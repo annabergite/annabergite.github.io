@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：20.4k</span>
+                     <span>字数总计：22.1k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：72分钟</span>
+                    <span>阅读估时：78分钟</span>
                 
                 
                     
@@ -409,7 +409,17 @@
 <p><strong>工程推演</strong>：若中间有代理，原来的“一条端到端连接”可能实际变为两条TCP连接。客户端与代理之间的ACK，不能证明代理已把数据交给最终服务。排障前先画真实连接边界，而不是只画业务箭头。</p>
 <h2 id="三、链路、ARP与路由：先决定去哪里，再决定当前这一跳交给谁"><a href="#三、链路、ARP与路由：先决定去哪里，再决定当前这一跳交给谁" class="headerlink" title="三、链路、ARP与路由：先决定去哪里，再决定当前这一跳交给谁"></a>三、链路、ARP与路由：先决定去哪里，再决定当前这一跳交给谁</h2><p><strong>原书依据：卷一第2—4、9、10章；卷二第3—6、18—21章。</strong></p>
 <h3 id="3-1-远端主机不在本地子网，为什么还需要ARP"><a href="#3-1-远端主机不在本地子网，为什么还需要ARP" class="headerlink" title="3.1 远端主机不在本地子网，为什么还需要ARP"></a>3.1 远端主机不在本地子网，为什么还需要ARP</h3><p>ARP的核心是：在支持ARP的本地链路上，把下一跳IPv4地址映射为链路层地址。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">路由判断目的地可以直接到达</span><br><span class="line">  → 对目的主机做ARP</span><br><span class="line"></span><br><span class="line">路由判断必须经过网关</span><br><span class="line">  → 对网关做ARP，而不是对远端服务器做ARP</span><br></pre></td></tr></table></figure>
+<p><strong>机制图解（笔记归纳，依据本节原书章节）</strong>：先由路由选择下一跳，再对这个下一跳做链路层地址解析；图中仅表示支持ARP的IPv4链路。</p>
+<pre class="mermaid">flowchart TD
+    Route["路由判断：目的地能否直接到达？"]
+    Route --&gt;|可以直接到达| Host["下一跳是目的主机"]
+    Route --&gt;|必须经过网关| Gateway["下一跳是网关，不是远端服务器"]
+    Host --&gt; Resolve["查询下一跳的ARP缓存"]
+    Gateway --&gt; Resolve
+    Resolve --&gt; Hit{"存在可用映射？"}
+    Hit --&gt;|是| Frame["以该下一跳的链路层地址构造帧"]
+    Hit --&gt;|否| Query["对下一跳做ARP解析"]
+    Query --&gt;|获得映射后| Frame</pre>
 
 <p>因此，目标IP没有变化，并不代表以太网帧的目的地址就是目标服务器的MAC。路由和邻居解析是两次不同决策。</p>
 <h3 id="3-2-ARP缓存是性能机制，也是故障状态"><a href="#3-2-ARP缓存是性能机制，也是故障状态" class="headerlink" title="3.2 ARP缓存是性能机制，也是故障状态"></a>3.2 ARP缓存是性能机制，也是故障状态</h3><p>ARP请求、响应与缓存减少了逐包解析的开销，但引入状态：记录可能过期、失效，或与实际网络变化不一致。</p>
@@ -555,18 +565,53 @@
 </tbody></table>
 <p>TCP也会最终失败并向应用报告错误；“可靠”不是网络断开之后仍能交付一切。</p>
 <h3 id="7-2-序号按字节计算，ACK通常指向下一个期望字节"><a href="#7-2-序号按字节计算，ACK通常指向下一个期望字节" class="headerlink" title="7.2 序号按字节计算，ACK通常指向下一个期望字节"></a>7.2 序号按字节计算，ACK通常指向下一个期望字节</h3><p>用一组<strong>笔记自拟、仅为演示</strong>的序号：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">客户端 → 服务端：SYN，seq=1000</span><br><span class="line">服务端 → 客户端：SYN+ACK，seq=7000，ack=1001</span><br><span class="line">客户端 → 服务端：ACK，seq=1001，ack=7001</span><br><span class="line"></span><br><span class="line">客户端 → 服务端：seq=1001，len=500</span><br><span class="line">服务端 → 客户端：ack=1501</span><br><span class="line"></span><br><span class="line">客户端 → 服务端：FIN，seq=1501</span><br><span class="line">服务端 → 客户端：ack=1502</span><br></pre></td></tr></table></figure>
+<pre class="mermaid">sequenceDiagram
+    participant Client as 客户端TCP
+    participant Server as 服务端TCP
+    Client-&gt;&gt;Server: SYN，seq=1000
+    Server-&gt;&gt;Client: SYN+ACK，seq=7000，ack=1001
+    Client-&gt;&gt;Server: ACK，seq=1001，ack=7001
+    Note over Client,Server: 双向初始序号已同步
+    Client-&gt;&gt;Server: seq=1001，len=500
+    Server-&gt;&gt;Client: ack=1501
+    Note over Server: 累计确认，下一期望字节是1501
+    Client-&gt;&gt;Server: FIN，seq=1501
+    Server-&gt;&gt;Client: ack=1502
+    Note over Client,Server: 这里只画客户端方向结束，未画完整双向关闭</pre>
 
 <p>SYN和FIN各占一个序号；不携带数据的普通ACK不额外消耗序号。<code>ack=1501</code>表示累计确认此前字节，不是“确认第1501个报文段”。实际抓包工具还可能显示相对序号，比较不同抓包前先统一口径。</p>
 <p>如果先收到<code>seq=2001</code>的后续字节，而<code>1501</code>起的一段还没到，累计ACK仍可能停在<code>1501</code>。后来收到缺口后，ACK可以一次跨过已经缓存的连续数据。</p>
 <h3 id="7-3-“粘包”不是TCP失误，而是应用没有定义边界"><a href="#7-3-“粘包”不是TCP失误，而是应用没有定义边界" class="headerlink" title="7.3 “粘包”不是TCP失误，而是应用没有定义边界"></a>7.3 “粘包”不是TCP失误，而是应用没有定义边界</h3><p>连续两次写入<code>HELLO</code>、<code>WORLD</code>，接收方可能一次读到<code>HELLOWORLD</code>，也可能分成多次读取。TCP只负责字节顺序。</p>
-<p>常见应用分帧：</p>
-<ul>
-<li>固定长度：简单但不适合任意大小消息。</li>
-<li>分隔符：必须定义转义和编码，不能假设正文不会出现分隔符。</li>
-<li>长度前缀：必须限制最大值，并处理头部、正文分多次到达。</li>
-<li>协议语法：例如明确区分首部与消息体，并定义长度或结束条件。</li>
-</ul>
+<p>常见应用分帧，按本节内容整理为比较表：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>边界依据与适用条件</th>
+<th>必须保留的检查与取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定长度</td>
+<td>每条消息长度预先固定，规则简单</td>
+<td>不适合任意大小消息</td>
+</tr>
+<tr>
+<td>分隔符</td>
+<td>以约定分隔符识别消息结束</td>
+<td>必须定义转义和编码，不能假设正文不会出现分隔符</td>
+</tr>
+<tr>
+<td>长度前缀</td>
+<td>先读长度，再按长度收集正文</td>
+<td>必须限制最大值，并处理头部、正文分多次到达</td>
+</tr>
+<tr>
+<td>协议语法</td>
+<td>例如明确区分首部与消息体</td>
+<td>必须定义长度或结束条件，不能借用TCP段边界代替</td>
+</tr>
+</tbody></table>
 <p><strong>工程推演：一个长度前缀解码器至少验证</strong>：字段是否已收齐、长度是否合法、是否溢出、正文是否完整、多帧是否连在一起、半帧超时、断连后的残留状态如何释放。单纯调大接收数组不解决边界问题。</p>
 <h3 id="7-4-TCP按序交付的另一面：后续数据可能被前面的缺口挡住"><a href="#7-4-TCP按序交付的另一面：后续数据可能被前面的缺口挡住" class="headerlink" title="7.4 TCP按序交付的另一面：后续数据可能被前面的缺口挡住"></a>7.4 TCP按序交付的另一面：后续数据可能被前面的缺口挡住</h3><p>接收端已经看到后面一些字节，也可能不能把它们作为连续流交给应用。于是，一个早期段的丢失可以增加后续应用消息的等待。</p>
 <p><strong>工程推演</strong>：在一个TCP连接中复用多个逻辑请求时，不要把逻辑并发误认为网络层完全独立。也不能从这点跳到“多建连接总是更快”，连接数会消耗端口、内存和拥塞状态。</p>
@@ -589,6 +634,22 @@
 <p>ACK与FIN可以合并，也可能重传，还存在同时关闭。因此，“四次挥手”是典型过程的记忆辅助，不是每次抓包必须出现恰好四个包。</p>
 <h3 id="8-4-半关闭是能力，不只是异常"><a href="#8-4-半关闭是能力，不只是异常" class="headerlink" title="8.4 半关闭是能力，不只是异常"></a>8.4 半关闭是能力，不只是异常</h3><p>发送FIN表示本方向不再发送更多字节。对端应用在读完已排队字节后可观察到EOF，仍可能继续向另一方向发送。</p>
 <p>例如，客户端发完一段输入后关闭写方向，服务端以EOF为输入结束标记，然后返回最终结果。<strong>正常EOF、读取超时、连接复位是不同事件。</strong></p>
+<p><strong>交互图解（笔记归纳）</strong>：把上述半关闭例子与典型关闭状态合在一起；这里主动关闭的是客户端，只画正常、分开发送ACK与FIN的路径，不含丢包、复位和同时关闭。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Client as 客户端（主动关闭方）
+    participant Server as 服务端（被动关闭方）
+    Client-&gt;&gt;Server: FIN：请求字节已发完
+    Note over Client: FIN_WAIT_1
+    Server-&gt;&gt;Client: ACK：确认该方向结束
+    Note over Client: FIN_WAIT_2
+    Note over Server: CLOSE_WAIT；应用读完排队字节后观察EOF
+    Server-&gt;&gt;Client: 返回最终结果（此方向仍可发送）
+    Server-&gt;&gt;Client: FIN：服务端也结束发送
+    Note over Server: LAST_ACK
+    Client-&gt;&gt;Server: 最终ACK
+    Note over Client: TIME_WAIT；等待结束后CLOSED
+    Note over Server: 收到最终ACK后CLOSED</pre>
+
 <h3 id="8-5-TIME-WAIT保护什么"><a href="#8-5-TIME-WAIT保护什么" class="headerlink" title="8.5 TIME_WAIT保护什么"></a>8.5 TIME_WAIT保护什么</h3><p>两个关键目的：</p>
 <ol>
 <li>若对方没有收到最终确认而重传FIN，仍有状态回应。</li>
@@ -624,6 +685,20 @@
 <p><strong>工程推演</strong>：出现零窗口时，先检查是谁通告的，再看该端读路径与缓冲；一味增大发送方重试不会创造接收空间。</p>
 <h3 id="10-3-坚持定时器解决的是丢失窗口更新后的死锁"><a href="#10-3-坚持定时器解决的是丢失窗口更新后的死锁" class="headerlink" title="10.3 坚持定时器解决的是丢失窗口更新后的死锁"></a>10.3 坚持定时器解决的是丢失窗口更新后的死锁</h3><p>假设接收端通告过零窗口，之后空间恢复并发出窗口更新，但这条更新丢了。发送方可能一直等待开放，接收方却以为已经通知。</p>
 <p>窗口探测使发送方有机会重新获知当前窗口状态。它与“因为怀疑数据丢失而重传”不是同一个问题，也与“检查空闲连接存活”的保活不是一回事。</p>
+<p><strong>机制图解（笔记归纳，依据卷一第22章）</strong>：图中窗口更新丢失是示例条件，不能据此认定每次零窗口都发生了丢包。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Sender as 发送端TCP
+    participant Receiver as 接收端TCP
+    participant App as 接收端应用
+    Receiver-&gt;&gt;Sender: 通告零窗口
+    Note over Sender: 暂停普通数据发送，等待窗口开放
+    App-&gt;&gt;Receiver: 读取数据，释放接收空间
+    Receiver--xSender: 窗口恢复通知在途中丢失
+    Note over Sender,Receiver: 一端等待通知，另一端以为已经通知
+    Sender-&gt;&gt;Receiver: 坚持定时器驱动窗口探测
+    Receiver-&gt;&gt;Sender: 回复当前可用窗口
+    Note over Sender: 据当前窗口重新判断能否发送</pre>
+
 <h3 id="10-4-糊涂窗口综合症：双方把大流量做成细碎往返"><a href="#10-4-糊涂窗口综合症：双方把大流量做成细碎往返" class="headerlink" title="10.4 糊涂窗口综合症：双方把大流量做成细碎往返"></a>10.4 糊涂窗口综合症：双方把大流量做成细碎往返</h3><p>接收端每释放一点空间就通告很小窗口，发送端只要有一点数据就立即发送，会导致头部与处理成本占比过高。书中分别讨论发送端和接收端避免这种现象的策略。</p>
 <p>关键不是某个固定阈值，而是<strong>批处理效率与等待延迟的取舍</strong>。</p>
 <h3 id="10-5-从socket缓存到业务队列的背压链"><a href="#10-5-从socket缓存到业务队列的背压链" class="headerlink" title="10.5 从socket缓存到业务队列的背压链"></a>10.5 从socket缓存到业务队列的背压链</h3><p><strong>工程推演</strong>：</p>
@@ -832,6 +907,19 @@
 <h3 id="14-5-从一个入站包追踪接收路径"><a href="#14-5-从一个入站包追踪接收路径" class="headerlink" title="14.5 从一个入站包追踪接收路径"></a>14.5 从一个入站包追踪接收路径</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">接口接收</span><br><span class="line">  → 链路层识别与协议分派</span><br><span class="line">  → IP检查、目的判断，必要时重组</span><br><span class="line">  → TCP查找连接并验证输入</span><br><span class="line">  → 更新ACK、窗口和状态</span><br><span class="line">  → 处理顺序与重组</span><br><span class="line">  → 将可交付字节放进接收缓存</span><br><span class="line">  → 唤醒等待者</span><br><span class="line">  → 应用读取</span><br></pre></td></tr></table></figure>
 
 <p>TCP输入还会处理SYN、RST、FIN等控制信息，并可能立即触发输出。<strong>输入不是只收数据，输出也不只是应用write的后半段</strong>；两条路径通过连接状态互相影响。</p>
+<p><strong>关系图解（笔记归纳，Net&#x2F;3概念模型）</strong>：保留前面两条顺序路径，再用此图突出它们共享状态、共同驱动输出的关系；箭头不代表所有现代内核都采用相同函数调用顺序。</p>
+<pre class="mermaid">flowchart TD
+    App["应用write / send"] --&gt; Send["socket与协议用户请求&lt;br/&gt;数据进入发送缓存"]
+    Send --&gt; Output["tcp_output&lt;br/&gt;判断能否发、发多少"]
+    Packet["入站TCP段"] --&gt; Input["TCP输入处理"]
+    Input --&gt; State["连接状态&lt;br/&gt;序号、窗口、确认进展"]
+    State --&gt;|影响发送决策| Output
+    Input --&gt;|可触发响应| Output
+    Timer["定时事件"] --&gt;|可驱动输出处理| Output
+    Input --&gt;|重组后可交付字节| Receive["接收缓存 → 唤醒 → 应用读取"]
+    Input --&gt;|确认推进| Release["从发送缓存移除已确认数据"]
+    Output --&gt; Network["IP输出 → 接口与驱动"]</pre>
+
 <h3 id="14-6-为什么输入处理代码复杂"><a href="#14-6-为什么输入处理代码复杂" class="headerlink" title="14.6 为什么输入处理代码复杂"></a>14.6 为什么输入处理代码复杂</h3><p>因为它面对的是来自网络的事件，不是可信的顺序调用：包可能旧、重复、越界，连接可能正在关闭，ACK可能不推进状态，数据可能有缺口。</p>
 <p>阅读顺序可按：验证结构和校验和 → 匹配控制块 → 按当前状态处理 → 检查序号与窗口 → 更新确认 → 数据重组与FIN → 必要输出。具体顺序以书中分支为准。</p>
 <p>书中的头部预测等快速路径，说明常见情况可以专门优化，但必须保留复杂慢路径处理边界。<strong>不能根据快速路径的几行代码推断整个协议语义。</strong></p>
@@ -856,6 +944,36 @@
 </ol>
 <p><strong>现代校准</strong>：RFC 6247把T&#x2F;TCP等相关规范转为Historic。不能把它当作新系统应该开启的性能特性，也不能把它与现代TCP Fast Open、TLS恢复或QUIC混为一谈。</p>
 <p><strong>工程推演</strong>：先避免无必要的重复建连，再评估协议层新机制。任何0-RTT或类似优化都要单独核对其重放、认证和回退条件，不能仅以“少一个RTT”批准上线。</p>
+<p><strong>优化评审表（工程推演，重组本节已有问题）</strong>：它用于约束结论，不是为T&#x2F;TCP提供部署步骤。</p>
+<table>
+<thead>
+<tr>
+<th>评审角度</th>
+<th>应核对的条件</th>
+<th>缺少条件时不能下的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>收益来源</td>
+<td>工作负载是否主要受往返次数和重复建连影响</td>
+<td>“减少一次握手就必然显著加速”</td>
+</tr>
+<tr>
+<td>历史状态</td>
+<td>缓存何时有效，对端重启、地址变化后如何识别旧状态</td>
+<td>“曾经通信成功，本次就能跳过验证”</td>
+</tr>
+<tr>
+<td>安全与副作用</td>
+<td>重复、迟到或伪造请求的影响，以及重放和认证条件</td>
+<td>“少一个RTT只影响性能，不改变风险”</td>
+</tr>
+<tr>
+<td>失败与成本</td>
+<td>冷启动、未命中时的回退，以及额外状态、内存与失效逻辑</td>
+<td>“只改快速路径即可，不需要完整生命周期设计”</td>
+</tr>
+</tbody></table>
 <h2 id="十六、卷三第二、三条主线：真实流量与Unix域协议"><a href="#十六、卷三第二、三条主线：真实流量与Unix域协议" class="headerlink" title="十六、卷三第二、三条主线：真实流量与Unix域协议"></a>十六、卷三第二、三条主线：真实流量与Unix域协议</h2><p><strong>原书依据：卷三第13—18章；卷二第15—16章。</strong></p>
 <h3 id="16-1-HTTP：应用交互方式会改变TCP成本结构"><a href="#16-1-HTTP：应用交互方式会改变TCP成本结构" class="headerlink" title="16.1 HTTP：应用交互方式会改变TCP成本结构"></a>16.1 HTTP：应用交互方式会改变TCP成本结构</h3><p>卷三讨论早期HTTP的请求、响应、对象获取和连接行为。页面不只是一个字符串，多个对象意味着更多请求；若每次都重新连接，握手、慢启动、关闭等成本会反复出现。</p>
 <p><strong>值得保留的问题</strong>：如何划分请求和响应边界？连接是否复用？并发发生在哪一层？额外请求带来多少往返？</p>
@@ -883,6 +1001,14 @@
 <p>选择本地IPC时，比较接口一致性、权限、是否跨主机、消息语义、运维方式和实测成本，而不是只选理论最快的名词。</p>
 <h3 id="16-5-描述符传递：传递的是内核对象引用，不是一个整数值"><a href="#16-5-描述符传递：传递的是内核对象引用，不是一个整数值" class="headerlink" title="16.5 描述符传递：传递的是内核对象引用，不是一个整数值"></a>16.5 描述符传递：传递的是内核对象引用，不是一个整数值</h3><p>描述符只是某个进程描述符表中的索引。把数字<code>7</code>当作普通消息发给另一个进程，接收方的<code>7</code>未必对应同一对象。</p>
 <p>卷三展示内核如何把发送方描述符转换为内部对象引用，再为接收进程分配本地描述符。接收方获得的整数可以不同，但引用的是相应的内核对象。</p>
+<p><strong>对象关系图（笔记归纳）</strong>：<code>7</code>沿用本节例子，<code>11</code>是自拟的接收方索引，仅用来说明两侧整数不必相同。虚线表示传递时的转换步骤，实线表示对对象的引用，不表示复制了一个独立底层对象。</p>
+<pre class="mermaid">flowchart LR
+    Sender["发送进程&lt;br/&gt;本地描述符7"] --&gt; Object["相应内核对象"]
+    Sender -.-&gt;|内核转换为对象引用| Transit["传递中的对象引用"]
+    Transit --&gt; Object
+    Transit -.-&gt;|在接收进程建立描述符| Receiver["接收进程&lt;br/&gt;本地描述符11（示例）"]
+    Receiver --&gt; Object</pre>
+
 <p><strong>价值</strong>：可以让一个进程完成资源获取或连接接入，再把使用权交给另一个进程。<strong>风险</strong>：这也是权限与生命周期的转移，不能当作无害的数据复制。</p>
 <h3 id="16-6-引用计数为什么仍然需要垃圾收集"><a href="#16-6-引用计数为什么仍然需要垃圾收集" class="headerlink" title="16.6 引用计数为什么仍然需要垃圾收集"></a>16.6 引用计数为什么仍然需要垃圾收集</h3><p>正在传递的描述符本身会保留对对象的引用；对象又可能是socket，socket队列中再保存其他对象引用。这样可以形成仅靠简单计数难以回收的循环。</p>
 <p>卷三第18章讨论相关回收逻辑。可迁移的认识是：</p>
@@ -995,6 +1121,19 @@
 <h2 id="十九、能直接使用的排障清单与命令模板"><a href="#十九、能直接使用的排障清单与命令模板" class="headerlink" title="十九、能直接使用的排障清单与命令模板"></a>十九、能直接使用的排障清单与命令模板</h2><p>**以下是现代实践模板，不是原书命令的逐项翻译。只在自己有权管理和抓取的环境使用；命令未在用户网络上执行。**Linux与macOS的命令、接口名和权限不同，先核对本机帮助。示例地址采用文档用途地址，必须换成实际测试目标。</p>
 <h3 id="19-1-通用步骤：先证明哪层坏，再决定调什么"><a href="#19-1-通用步骤：先证明哪层坏，再决定调什么" class="headerlink" title="19.1 通用步骤：先证明哪层坏，再决定调什么"></a>19.1 通用步骤：先证明哪层坏，再决定调什么</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">确定业务样本和成功条件</span><br><span class="line">  → 名称解析是否正确</span><br><span class="line">  → 本机路由和下一跳是否正确</span><br><span class="line">  → 目标是否监听、连接是否建立</span><br><span class="line">  → 请求是否实际发送并被确认</span><br><span class="line">  → 对端应用是否读取和处理</span><br><span class="line">  → 响应是否产生并返回</span><br><span class="line">  → 连接和业务状态是否正确回收</span><br></pre></td></tr></table></figure>
 
+<p><strong>证据分支图（实践推演）</strong>：将上面的顺序检查变成“当前证据指向下一步”的选择图。它不代替完整排查；尤其单点未观察到ACK，不等于对端一定没有收到。</p>
+<pre class="mermaid">flowchart TD
+    Sample["固定业务样本、成功条件和观测点"] --&gt; Resolve{"解析地址是否符合预期？"}
+    Resolve --&gt;|否| DNS["查DNS应答与客户端缓存"]
+    Resolve --&gt;|是| Connect{"连接是否建立？"}
+    Connect --&gt;|否| Path["查路由、监听、两端SYN与策略"]
+    Connect --&gt;|是| Sent{"请求字节是否实际发送？"}
+    Sent --&gt;|否| Local["查应用排队、编码与发送路径"]
+    Sent --&gt;|是| Ack{"是否观察到对应ACK？"}
+    Ack --&gt;|否| Evidence["结合两端证据查缺口、窗口和重传"]
+    Ack --&gt;|是| Process["查对端应用读取、处理与响应"]
+    Process --&gt; Result["核对业务结果与资源回收&lt;br/&gt;ACK不能代替业务成功"]</pre>
+
 <h3 id="19-2-只读观察示例"><a href="#19-2-只读观察示例" class="headerlink" title="19.2 只读观察示例"></a>19.2 只读观察示例</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Linux：路由、邻居和监听状态</span></span><br><span class="line">ip route get 192.0.2.10</span><br><span class="line">ip neigh show</span><br><span class="line">ss -lnt</span><br><span class="line">ss -tin</span><br><span class="line"></span><br><span class="line"><span class="comment"># macOS：查看对应路由、邻居和本机TCP状态</span></span><br><span class="line">route -n get 192.0.2.10</span><br><span class="line">arp -an</span><br><span class="line">netstat -an -p tcp</span><br><span class="line"></span><br><span class="line"><span class="comment"># 若已安装dig，分别观察记录与TCP查询路径</span></span><br><span class="line">dig example.com A</span><br><span class="line">dig +tcp example.com A</span><br><span class="line"></span><br><span class="line"><span class="comment"># 有权限时抓取限定主机与端口的流量；接口名应先核对</span></span><br><span class="line"><span class="built_in">sudo</span> tcpdump -i en0 -nn -s 0 -w /tmp/tcpip-case.pcap \</span><br><span class="line">  <span class="string">&#x27;host 192.0.2.10 and tcp port 443&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 读取已保存的抓包，不做名称反查</span></span><br><span class="line">tcpdump -nn -tttt -r /tmp/tcpip-case.pcap</span><br></pre></td></tr></table></figure>
 
 <p>Linux的接口可能是<code>eth0</code>、<code>ens...</code>等，macOS的<code>en0</code>也不保证就是实际出口。<code>-s 0</code>倾向于记录完整包，可能包含请求正文、凭证与个人信息，应限制范围、时长和访问权限；不要把pcap直接提交到公共博客或代码仓库。</p>
@@ -1089,6 +1228,26 @@
 </tbody></table>
 <p>最终成功条件应由业务定义，例如取得稳定结果ID、查询到已提交状态，并按需要核对相关副作用。</p>
 <h3 id="20-3-重试策略不是“失败就再来三次”"><a href="#20-3-重试策略不是“失败就再来三次”" class="headerlink" title="20.3 重试策略不是“失败就再来三次”"></a>20.3 重试策略不是“失败就再来三次”</h3><p>自拟场景：客户端创建订单，服务端提交成功，响应中途丢失。再次发送相同请求，如果没有稳定操作ID和唯一约束，可能创建第二笔订单。</p>
+<p><strong>交互图解（工程推演，自拟订单场景）</strong>：将“服务端已完成”和“客户端仍不确定”并排展示。下图的按ID查询&#x2F;重试是需要业务实现的设计分支，不是TCP自动提供的能力，也不表示所有系统已有查询接口。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Client as 客户端
+    participant Service as 服务端应用
+    participant Store as 业务存储
+    Client-&gt;&gt;Service: 创建订单（操作ID=X）
+    Service-&gt;&gt;Store: 执行业务写入
+    Store--&gt;&gt;Service: 提交成功
+    Service--xClient: 结果响应途中丢失
+    Note over Client: 等待超时；不能据此证明操作失败
+    Note over Service,Store: 业务已经完成
+    alt 系统支持按操作ID确认结果
+        Client-&gt;&gt;Service: 按X查询，或沿用X重试
+        Note over Service: 必须有幂等与一致性约束
+        Service--&gt;&gt;Client: 按约定返回旧结果或处理中状态
+    else 换新标识盲目重发且无唯一约束
+        Client-&gt;&gt;Service: 再次创建
+        Note over Service,Store: 存在重复创建风险
+    end</pre>
+
 <p>较完整的设计至少包括：</p>
 <ul>
 <li>第一次与后续重试沿用同一业务操作标识。</li>
@@ -1846,7 +2005,7 @@
             autocomplete="off"
             spellcheck="false"
             data-search-provider="auto"
-            data-search-path="/search.xml"
+            data-search-path="/search.json"
             data-search-limit="20"
             data-algolia-application-id=""
             data-algolia-api-key=""

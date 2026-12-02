@@ -11,7 +11,7 @@
     }
 
     const provider = input.dataset.searchProvider || 'auto';
-    const searchPath = input.dataset.searchPath || '/search.xml';
+    const searchPath = input.dataset.searchPath || '/search.json';
     const limit = Math.max(1, Number.parseInt(input.dataset.searchLimit || '20', 10) || 20);
     const algoliaConfig = {
         applicationID: input.dataset.algoliaApplicationId || '',
@@ -57,19 +57,27 @@
         return '#';
     }
 
+    function localEntryFromData(entry) {
+        const title = normalize(entry.title || '无标题');
+        const content = htmlToText(entry.content || '');
+
+        return {
+            title,
+            link: safeUrl(entry.url || ''),
+            excerpt: content,
+            searchText: `${title} ${content}`.toLowerCase()
+        };
+    }
+
     function localEntryFromElement(entry) {
         const titleElement = entry.querySelector('title');
         const urlElement = entry.querySelector('url');
         const contentElement = entry.querySelector('content');
-        const title = normalize(titleElement ? titleElement.textContent : '无标题');
-        const content = htmlToText(contentElement ? contentElement.textContent : '');
-
-        return {
-            title,
-            link: safeUrl(urlElement ? urlElement.textContent.trim() : ''),
-            excerpt: content,
-            searchText: `${title} ${content}`.toLowerCase()
-        };
+        return localEntryFromData({
+            title: titleElement ? titleElement.textContent : '',
+            url: urlElement ? urlElement.textContent.trim() : '',
+            content: contentElement ? contentElement.textContent : ''
+        });
     }
 
     function loadLocalEntries() {
@@ -81,8 +89,16 @@
                     }
                     return response.text();
                 })
-                .then((xmlText) => {
-                    const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+                .then((text) => {
+                    if (new URL(searchPath, window.location.href).pathname.endsWith('.json')) {
+                        const entries = JSON.parse(text);
+                        if (!Array.isArray(entries)) {
+                            throw new Error('搜索数据 JSON 格式无效');
+                        }
+                        return entries.map(localEntryFromData);
+                    }
+
+                    const xml = new DOMParser().parseFromString(text, 'text/xml');
                     if (xml.querySelector('parsererror')) {
                         throw new Error('搜索数据 XML 格式无效');
                     }
