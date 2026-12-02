@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：20.2k</span>
+                     <span>字数总计：22.3k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：68分钟</span>
+                    <span>阅读估时：76分钟</span>
                 
                 
                     
@@ -500,8 +500,16 @@
 <li>数据越来越大以后，索引如何放置？</li>
 <li>删除如何表示，如何防止旧数据复活？</li>
 </ul>
-<h3 id="4-2-LSM-树：把随机更新转成顺序写与后台合并"><a href="#4-2-LSM-树：把随机更新转成顺序写与后台合并" class="headerlink" title="4.2 LSM 树：把随机更新转成顺序写与后台合并"></a>4.2 LSM 树：把随机更新转成顺序写与后台合并</h3><p>基本路径可以理解为：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">写入 → 预写日志与内存有序结构 → 刷成不可变 SSTable</span><br><span class="line">                                      ↓</span><br><span class="line">                         后台合并、清理旧版本与删除标记</span><br></pre></td></tr></table></figure>
+<h3 id="4-2-LSM-树：把随机更新转成顺序写与后台合并"><a href="#4-2-LSM-树：把随机更新转成顺序写与后台合并" class="headerlink" title="4.2 LSM 树：把随机更新转成顺序写与后台合并"></a>4.2 LSM 树：把随机更新转成顺序写与后台合并</h3><p>基本路径可以理解为下图。<strong>机制归纳，自绘，非作者原图</strong>：依据第3章“构建和维护 SSTables”，区分前台写入、后台合并与崩溃恢复；箭头表示数据用途，不规定具体产品的确认时点。</p>
+<pre class="mermaid">flowchart TD
+    Write["接收键值写入"] --&gt; WAL["追加恢复日志"]
+    Write --&gt; Memory["更新内存有序表"]
+    Memory --&gt;|达到阈值| Segment["刷成不可变 SSTable"]
+    Segment --&gt; Merge["后台合并多个段"]
+    Merge --&gt; Result["生成合并后的有序段"]
+    Merge --&gt; Cleanup["清理已覆盖值；满足条件后清理删除标记"]
+    WAL -. 崩溃后重放 .-&gt; Memory
+    Segment -. 对应数据已安全刷出 .-&gt; Retire["可回收相应恢复日志"]</pre>
 
 <p>有序段支持归并，也允许使用稀疏索引缩小查找范围；布隆过滤器可以帮助排除某些不含目标键的文件，但不能提供数据本身，也可能给出假阳性。</p>
 <p>代价主要有：</p>
@@ -673,6 +681,20 @@
 </tr>
 </tbody></table>
 <p>业务常常不需要所有读取都线性一致，却需要以上某一种体验保证。精确命名后，可以缩小强协调的范围。</p>
+<p><strong>异常时序归纳，自绘，非作者原图</strong>：依据第5章“读己之写”（图5-3的文字解释），以下展示异步复制下的一种合法执行，而不是说每次读从库都会读旧值。</p>
+<pre class="mermaid">sequenceDiagram
+    participant User as 用户
+    participant Leader as 主库
+    participant Follower as 从库
+    User-&gt;&gt;Leader: 提交自己的修改
+    Leader--&gt;&gt;User: 写入成功
+    Note over Leader,Follower: 本次修改尚未在从库应用
+    User-&gt;&gt;Follower: 立即刷新，读取同一内容
+    Follower--&gt;&gt;User: 返回旧内容
+    Leader-&gt;&gt;Follower: 复制并应用本次修改
+    Note over User,Follower: 写入确认与从库可见是两个完成点</pre>
+
+<p>读己之写需要约束本次读的位置或路由；它不承诺立即看见其他用户的全部新写入，也不自动提供单调读或全局线性一致性。</p>
 <h3 id="6-4-故障转移中最危险的不是选不出新主，而是两个主都写"><a href="#6-4-故障转移中最危险的不是选不出新主，而是两个主都写" class="headerlink" title="6.4 故障转移中最危险的不是选不出新主，而是两个主都写"></a>6.4 故障转移中最危险的不是选不出新主，而是两个主都写</h3><p>需要推理的步骤包括：如何怀疑旧主故障、如何选择新主、客户端如何改路由、旧主恢复后如何处置。</p>
 <p>不能仅因为旧主联系不上就断言它停止了工作。网络隔离可能只影响部分节点。<strong>领导选举和写入资格约束必须配套</strong>，否则旧主可能继续接受请求，产生冲突或违反唯一性约束。</p>
 <h3 id="6-5-法定人数的交集，不等于线性一致性证明"><a href="#6-5-法定人数的交集，不等于线性一致性证明" class="headerlink" title="6.5 法定人数的交集，不等于线性一致性证明"></a>6.5 法定人数的交集，不等于线性一致性证明</h3><p>在固定的 <code>n</code> 个副本集合内，成功写入需要 <code>w</code> 个响应，读取需要 <code>r</code> 个响应。<code>w + r &gt; n</code> 保证对应集合相交，但这只是推理起点。</p>
@@ -852,8 +874,22 @@
 <p>把递增放到数据库原子更新里，可以避免这类客户端覆盖写；也可使用版本号比较并更新，并在冲突时重新读和重算。</p>
 <p>但“原子递增”只解决这一类局部操作，不自动保护跨行的总额度约束。</p>
 <h3 id="8-4-写偏差：每个人都读对了，整体仍然错了"><a href="#8-4-写偏差：每个人都读对了，整体仍然错了" class="headerlink" title="8.4 写偏差：每个人都读对了，整体仍然错了"></a>8.4 写偏差：每个人都读对了，整体仍然错了</h3><p>原书以医生值班等例子说明：约束要求至少一名医生值班。A、B 都在一致快照中看到两人值班，然后分别把自己设为不值班。它们改的是不同行，不一定产生写写冲突，但最后没有任何人值班。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">约束：on_call_count ≥ 1</span><br><span class="line"></span><br><span class="line">A：看到 2 人值班 → 允许自己退出</span><br><span class="line">B：看到 2 人值班 → 允许自己退出</span><br><span class="line"></span><br><span class="line">各自判断成立 + 各自写入成功 ≠ 共同约束成立</span><br></pre></td></tr></table></figure>
+<p><strong>原书案例的自绘时序，非作者原图</strong>：依据第7章“写入偏斜与幻读”（图7-8的文字解释）。约束是 <code>on_call_count ≥ 1</code>；关键是两次判断都发生在对方退出可见之前。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 事务 A
+    participant DB as 值班记录
+    participant B as 事务 B
+    A-&gt;&gt;DB: 在自己的快照中查询值班人数
+    DB--&gt;&gt;A: 2 人，可以退出
+    B-&gt;&gt;DB: 在自己的快照中查询值班人数
+    DB--&gt;&gt;B: 2 人，可以退出
+    A-&gt;&gt;DB: 只把 A 的记录改为不值班
+    DB--&gt;&gt;A: 提交成功
+    B-&gt;&gt;DB: 只把 B 的记录改为不值班
+    DB--&gt;&gt;B: 提交成功
+    Note over A,B: 修改不同行，仍共同破坏至少一人值班的约束</pre>
 
+<p>**各自判断成立 + 各自写入成功 ≠ 共同约束成立。**图中没有丢失更新，异常来自检查条件与不同对象的修改之间的依赖。</p>
 <p>解决思路：</p>
 <ul>
 <li>使用真正防止该异常的可串行化隔离，并处理事务重试；</li>
@@ -929,7 +965,23 @@
 </tr>
 </tbody></table>
 <p>物理时间戳较大，不证明该操作在因果上更新。依赖时间戳的冲突解决、租约和快照，需要把时钟误差纳入假设。</p>
-<h3 id="9-4-分布式锁真正危险的时间线"><a href="#9-4-分布式锁真正危险的时间线" class="headerlink" title="9.4 分布式锁真正危险的时间线"></a>9.4 分布式锁真正危险的时间线</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">A 获得租约，令牌 33</span><br><span class="line">  → A 长时间暂停</span><br><span class="line">  → 租约过期</span><br><span class="line">  → B 获得租约，令牌 34，并写入资源</span><br><span class="line">  → A 恢复，仍按旧逻辑继续写入</span><br></pre></td></tr></table></figure>
+<h3 id="9-4-分布式锁真正危险的时间线"><a href="#9-4-分布式锁真正危险的时间线" class="headerlink" title="9.4 分布式锁真正危险的时间线"></a>9.4 分布式锁真正危险的时间线</h3><p><strong>原书机制的自绘时序，非作者原图</strong>：依据第8章“防护令牌”（图8-5的文字解释）。这里明确画出资源端已经接受 34，随后才拒绝迟到的 33；租约到期本身不会向所有资源自动广播撤销。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 执行器 A
+    participant Lock as 租约服务
+    participant B as 执行器 B
+    participant Store as 资源存储
+    A-&gt;&gt;Lock: 申请租约
+    Lock--&gt;&gt;A: 授予令牌 33
+    Note over A: 长时间暂停
+    Note over Lock: A 的租约到期
+    B-&gt;&gt;Lock: 申请租约
+    Lock--&gt;&gt;B: 授予令牌 34
+    B-&gt;&gt;Store: 携带 34 写入
+    Store--&gt;&gt;B: 接受，记住代际 34
+    Note over A: 恢复运行，仍按旧逻辑写入
+    A-&gt;&gt;Store: 携带 33 写入
+    Store--&gt;&gt;A: 拒绝，33 小于已接受的 34</pre>
 
 <p>只让 A 在写入前检查一次锁不够：检查之后仍可能暂停，或者写请求在网络中迟到。</p>
 <p>**防护令牌（fencing token）**的关键是：每次授权的代际单调递增，资源端记录已经接受的代际，并拒绝旧代际请求。安全边界必须落在真正产生副作用的地方。</p>
@@ -1002,6 +1054,26 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">准备阶段：协调者询问参与者能否提交</span><br><span class="line">          参与者持久化准备状态，回答同意或拒绝</span><br><span class="line"></span><br><span class="line">决定阶段：协调者记录提交或中止决定</span><br><span class="line">          通知参与者执行该决定</span><br></pre></td></tr></table></figure>
 
 <p>参与者一旦投了同意，不能因为等待超时就自行反悔：另一参与者可能已经按提交决定完成。协调者恰在此时失联，就出现存疑事务，锁和资源可能长期占用。</p>
+<p><strong>参与者视角的状态归纳，自绘，非作者原图</strong>：依据第9章“系统承诺”“协调者失效”。图中的超时只对应准备后无法获知决定，不能被当成中止决定。</p>
+<pre class="mermaid">stateDiagram-v2
+    state "本地事务执行中" as Working
+    state "已准备并投同意；等待决定" as Prepared
+    state "存疑；保留准备状态" as InDoubt
+    state "已提交" as Committed
+    state "已中止" as Aborted
+    [*] --&gt; Working
+    Working --&gt; Aborted: 准备检查失败并投拒绝
+    Working --&gt; Prepared: 持久化准备状态并投同意
+    Prepared --&gt; Committed: 收到提交决定
+    Prepared --&gt; Aborted: 收到中止决定
+    Prepared --&gt; InDoubt: 协调者失联或等待超时
+    InDoubt --&gt; InDoubt: 仅仅继续超时，不能自行决定
+    InDoubt --&gt; Committed: 恢复后获知提交决定
+    InDoubt --&gt; Aborted: 恢复后获知中止决定
+    Committed --&gt; [*]
+    Aborted --&gt; [*]</pre>
+
+<p>这是基本 2PC 的局部状态图，不展开协调者决策日志、通知重试和额外的恢复协议；“收到决定”的前提是协议允许信任的有效决定，而非参与者猜测。</p>
 <p>所以：</p>
 <ul>
 <li>2PC 处理的是原子提交，不自动提供完整隔离；</li>
@@ -1108,9 +1180,19 @@
 <p>**CDC（变更数据捕获）**从数据库提交的变更序列中获取更新，让衍生系统跟随已提交事实。它缓解了应用在两个独立系统间双写的问题，但仍需处理日志保留、顺序、重复、模式变化和下游失败。</p>
 <h3 id="12-3-快照与日志必须正确衔接"><a href="#12-3-快照与日志必须正确衔接" class="headerlink" title="12.3 快照与日志必须正确衔接"></a>12.3 快照与日志必须正确衔接</h3><p>只消费新日志，会漏掉长期没有变化的老记录；只做一次全量快照，又会漏掉扫描期间的新修改。</p>
 <p>正确衔接需要知道快照对应的日志位置，并安排从该位置开始的增量应用，避免空洞与错误覆盖。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">一致性快照 S，绑定日志位置 L</span><br><span class="line">        ↓</span><br><span class="line">装载 S → 从合适位置接续变更 → 追平 → 提供新视图</span><br></pre></td></tr></table></figure>
+<p><strong>衔接机制归纳，自绘，非作者原图</strong>：依据第11章“初始快照”及第5章“设置新从库”。先确定快照与日志的对应关系，再装载和接续；并不是先随意复制文件、最后猜一个偏移量。</p>
+<pre class="mermaid">flowchart TD
+    Pair["取得一致性快照 S 及对应日志位置 L"] --&gt; Load["装载快照 S"]
+    Pair --&gt; Keep["保留从接续边界开始所需的日志"]
+    Load --&gt; Boundary{"快照与日志边界是否可确认？"}
+    Keep --&gt; Boundary
+    Boundary --&gt;|否| Repair["补足边界或重新获取一致输入；不宣称完整"]
+    Boundary --&gt;|是| Replay["按约定边界应用后续变更"]
+    Replay --&gt; Catchup["处理积压，追平到选定位置"]
+    Catchup --&gt; Live["提供新视图，并持续消费新变更"]</pre>
 
 <p>是否允许重复、怎样去重、如何保证快照和日志边界，必须由具体方案说明，不能一句“先全量再增量”就算完成设计。</p>
+<p>图中没有把接续边界写成通用的 <code>L + 1</code>：具体位置的包含关系、事务边界与恢复方式取决于实现。追平到一个检查位置，也不表示之后不会产生新变更。</p>
 <h3 id="12-4-CDC、事件溯源和命令不能混为一谈"><a href="#12-4-CDC、事件溯源和命令不能混为一谈" class="headerlink" title="12.4 CDC、事件溯源和命令不能混为一谈"></a>12.4 CDC、事件溯源和命令不能混为一谈</h3><ul>
 <li><strong>CDC</strong>：捕获数据库行级等状态变化，应用仍可能以可变记录为中心。</li>
 <li><strong>事件溯源</strong>：将业务事实事件作为记录系统，当前状态由事件计算得出。</li>
@@ -1132,6 +1214,27 @@
 <li>下游能否理解“暂定结果”与“更新后结果”。</li>
 </ol>
 <p>窗口、水位线等机制依赖明确假设，不是看透未来的工具。原书强调：在没有额外信息时，无法确定所有早期事件是否已经到齐。</p>
+<p><strong>两种迟到策略的比较归纳</strong>：依据第11章“知道什么时候准备好了”；核验项为本笔记的实践展开，不是作者给出的产品配置。</p>
+<table>
+<thead>
+<tr>
+<th>窗口输出后遇到迟到事件</th>
+<th>得到什么、付出什么</th>
+<th>实践中要检查什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>忽略迟到事件</td>
+<td>已输出值不用修订，但不再计入这部分事件</td>
+<td>是否允许漏计；丢弃数量是否可监控、可报警</td>
+</tr>
+<tr>
+<td>发布更正，必要时撤回旧输出</td>
+<td>可以纳入迟到事件，但下游必须理解结果会变化</td>
+<td>下游是替换旧值还是再次累加；旧输出是否需要撤回</td>
+</tr>
+</tbody></table>
+<p>延长等待只能在及时性与迟到风险之间取舍，不能在没有额外条件时证明“再也不会迟到”。旁路或重算可以是工程补救，但不构成原书之外的完整性保证。</p>
 <h3 id="12-6-三类流连接与历史语义"><a href="#12-6-三类流连接与历史语义" class="headerlink" title="12.6 三类流连接与历史语义"></a>12.6 三类流连接与历史语义</h3><table>
 <thead>
 <tr>
@@ -1172,6 +1275,18 @@
 <li>使用检查点和回放恢复内部一致状态，并配合支持相应语义的输出端；</li>
 <li>对外部效果做幂等控制，让重复尝试只生效一次。</li>
 </ul>
+<p><strong>故障窗口归纳，自绘，非作者原图</strong>：依据第11章“原子提交再现”“幂等性”及第12章“操作标识符”。这里把“结果”限定为业务所关心的效果；图的三个分支是提交边界的比较，不是推荐先提交消费位置。</p>
+<pre class="mermaid">flowchart TD
+    Event["处理一条事件"] --&gt; Boundary{"消费位置与相关效果怎样提交？"}
+    Boundary --&gt;|先提交消费位置| Offset["位置已前移，效果尚未完成"]
+    Offset --&gt;|此时崩溃| Missing["恢复后可能跳过事件，漏掉效果"]
+    Boundary --&gt;|先提交效果| Effect["效果已生效，位置尚未前移"]
+    Effect --&gt;|此时崩溃并回放| Duplicate["再次尝试相同效果"]
+    Duplicate --&gt; Protect["目标端需可靠幂等或去重，防止重复生效"]
+    Boundary --&gt;|支持同一原子边界| Atomic["位置与相关效果一起提交或回滚"]
+    Atomic --&gt; Outside["另查未纳入边界的外部副作用"]</pre>
+
+<p>检查点方案还要协调状态恢复与输出端；图中没有展开这一过程。原子性只覆盖被纳入的效果，幂等性也要落实到最终产生效果的地方，两者都不能仅凭框架名称推定。</p>
 <p>**幂等不只是“重复请求返回 200”。**业务变更和幂等记录应在同一可靠边界内完成；同一标识对应不同参数时要拒绝或明确处理；清理幂等记录也必须考虑最大重试和回放时间。</p>
 <p>设置某个值在顺序重复时可能幂等，但若旧事件在新事件之后再次写入，仍可能把新状态覆盖为旧状态。去重、版本条件和顺序保护解决的是不同问题。</p>
 <h2 id="十三、第十二章：从“使用多个组件”，转向“设计一条可验证的数据流”"><a href="#十三、第十二章：从“使用多个组件”，转向“设计一条可验证的数据流”" class="headerlink" title="十三、第十二章：从“使用多个组件”，转向“设计一条可验证的数据流”"></a>十三、第十二章：从“使用多个组件”，转向“设计一条可验证的数据流”</h2><p>来源：第12章“数据集成”“分拆数据库”“围绕数据流设计应用”“将事情做正确”“做正确的事情”。</p>
@@ -1233,10 +1348,52 @@
 <p>隐私也不等于把所有事情保密，而涉及人能否决定什么信息向谁开放、用于什么目的。采集更多数据会增加权力，也增加泄露、滥用和误判的代价。</p>
 <p><strong>工程推演</strong>：可重放、不可变日志很有技术价值，却与删除要求、访问控制、用途变化产生张力。设计时要考虑数据最小化、保留期限、敏感数据隔离和可追踪删除；不能用“日志不可变”终止对人的权利的讨论。</p>
 <h3 id="13-8-回放如何支持演化：新旧视图并行，而不是原地冒险"><a href="#13-8-回放如何支持演化：新旧视图并行，而不是原地冒险" class="headerlink" title="13.8 回放如何支持演化：新旧视图并行，而不是原地冒险"></a>13.8 回放如何支持演化：新旧视图并行，而不是原地冒险</h3><p>原书“应用演化后重新处理数据”“铁路上的模式迁移”强调，可以保留旧视图服务请求，同时用新逻辑从已有输入生成新视图，再接续实时变更，验证并切换。</p>
-<p><strong>工程推演的迁移顺序</strong>：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">保留旧版本 → 建立新版本 → 全量重算 → 接续增量</span><br><span class="line">    → 核对差异和追平位置 → 切换读取 → 保留回退窗口 → 回收旧版本</span><br></pre></td></tr></table></figure>
+<p><strong>工程推演的迁移顺序，自绘，非作者原图</strong>：依赖第11章的快照／增量衔接，以及第12章“铁路上的模式迁移”的新旧视图并行与逐步切换思想。验证分支是本笔记的实践归纳。</p>
+<pre class="mermaid">flowchart TD
+    Old["旧视图继续服务"] --&gt; New["旁路建立新视图"]
+    New --&gt; Rebuild["全量重算，并正确接续增量"]
+    Rebuild --&gt; Check{"差异可解释，且达到切换要求？"}
+    Check --&gt;|否| Fix["不扩大切换，修正后重新核验"]
+    Fix --&gt; Rebuild
+    Check --&gt;|是| Canary["先让少量读取使用新视图"]
+    Canary --&gt; Observe{"性能与结果是否符合预期？"}
+    Observe --&gt;|否| Rollback["退回仍可用的旧视图"]
+    Rollback --&gt; Fix
+    Observe --&gt;|是| Expand["逐步扩大新视图流量"]
+    Expand --&gt; Retire["确认回退窗口结束后，再回收旧视图"]</pre>
 
 <p>不能只比较记录总数。需要比较业务不变量、关键明细与汇总；如果新规则本来就应改变结果，还应能解释预期差异。重放也不得重新触发历史支付、邮件等副作用。</p>
+<p><strong>迁移关口检查表（实践推演）</strong>：把上述机制变成可检查的进入条件，不是原书规定的验收标准。</p>
+<table>
+<thead>
+<tr>
+<th>关口</th>
+<th>进入下一阶段前要证明什么</th>
+<th>未满足时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全量转增量</td>
+<td>输入、规则版本与接续位置明确，所需日志未丢失</td>
+<td>继续使用旧视图，修复输入或重建</td>
+</tr>
+<tr>
+<td>开始切换读取</td>
+<td>达到约定追平位置，不变量与样本差异可解释</td>
+<td>不把计数相同当作验证通过</td>
+</tr>
+<tr>
+<td>扩大新视图流量</td>
+<td>小流量下的结果与性能符合预期</td>
+<td>退回仍可用的旧路径，定位问题</td>
+</tr>
+<tr>
+<td>回收旧视图</td>
+<td>回退窗口结束，旧路径已无必要依赖</td>
+<td>延后回收；不能删除后仍声称可即时回退</td>
+</tr>
+</tbody></table>
+<p>回退能力取决于旧视图及其依赖在窗口内仍然可用；如果旧视图已经停止接续更新，应先解决其陈旧问题，不能直接假定回退后仍满足原承诺。</p>
 <p>这让“可重建”不只是一种灾难恢复能力，也变成日常演进能力。</p>
 <h3 id="13-9-Lambda-架构的启发与负担"><a href="#13-9-Lambda-架构的启发与负担" class="headerlink" title="13.9 Lambda 架构的启发与负担"></a>13.9 Lambda 架构的启发与负担</h3><p>原书讨论 Lambda 架构：批路径处理完整历史，流路径快速处理近期变化，再将结果结合，兼顾低延迟与重算能力。</p>
 <p>价值是把事实保留和衍生重建放在中心；问题是同一业务逻辑可能实现两次，两条路径不易保持语义一致，结果合并也有边界和纠错成本。</p>
@@ -1735,11 +1892,11 @@
     
             <div class="post-footer-pre-next">
                 
-                    <span>上一篇：<a href='/reading/user-story-mapping-practice/'>阅读笔记——《用户故事地图》机制与实践详解：从需求清单走向共同理解与有效交付</a></span>
+                    <span>上一篇：<a href='/2026/12/02/reading/the-goal/'>阅读笔记——《目标》：从局部忙碌到系统产出</a></span>
                 
 
                 
-                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/user-story-mapping-practice/">阅读笔记——《用户故事地图》机制与实践详解：从需求清单走向共同理解与有效交付</a>
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/user-story-mapping-practice/">《用户故事地图》——机制拆解、协作流程与实践工具</a>
                     </span>
                 
             </div>

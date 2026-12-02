@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：15.4k</span>
+                     <span>字数总计：17.3k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：52分钟</span>
+                    <span>阅读估时：59分钟</span>
                 
                 
                     
@@ -402,6 +402,18 @@
 </ul>
 <h3 id="2-3-迁移顺序体现安全优先级"><a href="#2-3-迁移顺序体现安全优先级" class="headerlink" title="2.3 迁移顺序体现安全优先级"></a>2.3 迁移顺序体现安全优先级</h3><p>原书基本顺序是：<strong>筛出符合条件的数据 → 插入冷库 → 从热库删除</strong>。</p>
 <p>这个顺序优先避免丢失。若冷库写入成功而热库删除失败，可能暂时保留两份，但可以重试；若先删除再插入，中途失败可能丢数据。</p>
+<p><strong>迁移失败分支图（笔记归纳，依据原书1.4.3；不是作者原图）</strong>：原书还把待迁移状态持久化，使失败记录能够被再次发现。图中的重试以冷数据不再变化、写入幂等为前提，不表示冷热库拥有同一个事务。</p>
+<pre class="mermaid">flowchart TD
+    selectCold["筛出冷数据并持久化待迁移标识"] --&gt; scanPending["扫描本批待迁移记录"]
+    scanPending --&gt; copyCold["幂等写入冷库"]
+    copyCold --&gt; copyResult{"本批冷库写入成功？"}
+    copyResult --&gt;|否| keepPending["保留热库数据与待迁移标识"]
+    keepPending --&gt;|下次重试| scanPending
+    copyResult --&gt;|是| deleteHot["删除热库中对应记录"]
+    deleteHot --&gt; deleteResult{"删除成功？"}
+    deleteResult --&gt;|否| keepPending
+    deleteResult --&gt;|是| archived["本批迁移完成"]</pre>
+
 <p>必须考虑：</p>
 <ul>
 <li><strong>幂等</strong>：重跑同一条数据，不应产生多份归档记录。</li>
@@ -469,6 +481,20 @@
 </tbody></table>
 <p>原书通过更新时间检测来讨论时序补偿，值得理解它的问题意识；具体实现不能仅凭“最后再检查一次”就认定覆盖了全部交错。</p>
 <p><strong>落地补充的稳健表达</strong>：读出记录及其版本<code>v</code>，同步读模型；目标存储按版本规则拒绝旧写入；源端只有当前版本仍为<code>v</code>时才清理待办，否则保留，后续继续处理新版本。这里的版本可以是单调递增业务版本，不能把精度不足的时间戳天然当作严格顺序。</p>
+<p><strong>待办与版本协作图（实践推演）</strong>：依托原书2.3.2的待办、重试和时序问题，将上面的工程补充展开。版本拒绝旧写、条件清标记和定时扫描是笔记建议，不是原书提供的现成协议；图中只画一次同步尝试，失败或版本变化均留待后续尝试，不要求无限原地重试。</p>
+<pre class="mermaid">flowchart TD
+    commit["本地事务：业务更新并标记待同步"] --&gt; notify["尝试发送MQ唤醒信号"]
+    notify --&gt;|送达| scan["扫描待办并读取数据版本v"]
+    timer["定时兜底扫描"] --&gt; scan
+    notify -.-&gt;|信号丢失时仍保留待办| timer
+    scan --&gt; sync["更新读模型：拒绝旧版本覆盖"]
+    sync --&gt; result{"同步确认成功？"}
+    result --&gt;|否或不确定| pending["保留待办，后续重试"]
+    result --&gt;|是| clear["仅当源端仍为v时清标记"]
+    clear --&gt; matched{"条件清理命中？"}
+    matched --&gt;|是| done["该版本同步完成"]
+    matched --&gt;|否，源端已更新| pending</pre>
+
 <h3 id="3-4-搜索侧还有四笔账"><a href="#3-4-搜索侧还有四笔账" class="headerlink" title="3.4 搜索侧还有四笔账"></a>3.4 搜索侧还有四笔账</h3><ol>
 <li><strong>可见性延迟</strong>：更新成功不等于立刻能通过搜索查到。需要告诉业务何处要求读己之写，何处允许延迟。</li>
 <li><strong>结构演进</strong>：字段类型变化不能当作随手改表；保留旧字段、增加新字段，必要时重建索引并切换，兼容回滚。</li>
@@ -485,11 +511,29 @@
 <li>键值是否稳定，不会随业务变化而迁移大量数据。</li>
 </ul>
 <p><strong>落地补充</strong>：数据条数均匀不等于请求均匀。一个超级客户或大商家，可能让某个分片成为热点。没有分片键的客服查询、按订单ID查询、跨用户统计，也要在设计时明确走索引映射、搜索侧还是分析侧，不能上线后才靠全库广播救场。</p>
-<h3 id="4-2-选中间件，本质是在选择复杂度放在哪里"><a href="#4-2-选中间件，本质是在选择复杂度放在哪里" class="headerlink" title="4.2 选中间件，本质是在选择复杂度放在哪里"></a>4.2 选中间件，本质是在选择复杂度放在哪里</h3><p>原书将中间件分为：</p>
-<ul>
-<li><strong>Proxy模式</strong>：路由、SQL处理和结果归并在代理服务，对应用侵入较低；需要单独考虑代理层部署与故障。</li>
-<li><strong>Client模式</strong>：这些能力在应用依赖中实现，作者看重代码可控而采用Sharding-JDBC；代价是应用语言、依赖与升级协调。</li>
-</ul>
+<h3 id="4-2-选中间件，本质是在选择复杂度放在哪里"><a href="#4-2-选中间件，本质是在选择复杂度放在哪里" class="headerlink" title="4.2 选中间件，本质是在选择复杂度放在哪里"></a>4.2 选中间件，本质是在选择复杂度放在哪里</h3><p>原书将中间件分为两种。下表按3.2.4归纳处理位置和选型取舍；“需要承担的成本”沿用本笔记的工程补充，不是原书工具对比表的复刻。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>路由、SQL处理与结果归并放在哪里</th>
+<th>主要取舍</th>
+<th>需要承担的成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proxy</td>
+<td>独立代理服务</td>
+<td>对应用侵入较低，把分片处理集中在代理层</td>
+<td>代理层部署、容量和故障处理</td>
+</tr>
+<tr>
+<td>Client</td>
+<td>应用依赖中</td>
+<td>作者看重代码可控，案例采用Sharding-JDBC</td>
+<td>应用语言、依赖及升级协调</td>
+</tr>
+</tbody></table>
 <p>不管选哪种，跨分片排序、分页、连接、聚合和事务都不会因为“有中间件”而凭空消失。</p>
 <h3 id="4-3-从第一天设计扩容，而不是分完才想搬家"><a href="#4-3-从第一天设计扩容，而不是分完才想搬家" class="headerlink" title="4.3 从第一天设计扩容，而不是分完才想搬家"></a>4.3 从第一天设计扩容，而不是分完才想搬家</h3><p>原书讨论范围、Hash以及混合分片，强调扩容时应尽量少搬数据，并用2的幂次分片说明可拆分性。</p>
 <p>书中案例采用32个库、每库16张表。<strong>这不是通用推荐配置。</strong> “尽量多分库”必须受运维、连接、实例、备份和查询成本约束。</p>
@@ -557,6 +601,19 @@
 
 <p>而旧接口压测约2200 TPS。原书出现“9万&#x2F;60&#x3D;1.5万”的排版或算术错误；根据上下文应是“90万&#x2F;60&#x3D;1.5万”。比错误本身更值得记住的是：<strong>设计必须依据可能的到达分布，而不是只看活动平均值。</strong></p>
 <p>作者因活动临时、工期有限，采用Redis暂存，再定时或达到一定数量时批量落库。选择Redis而非MQ，主要是复用既有依赖与团队经验，不是论证Redis普遍更适合可靠消息。</p>
+<p><strong>双触发批量写图（笔记归纳，依据原书5.3.2—5.3.5）</strong>：数量阈值处理高流量，定时器处理低流量时凑不满一批的尾部请求。两者是“任一触发”，不是先满足数量再等待时间；原书还要求协调落库并发，防止同时处理同一批数据。</p>
+<pre class="mermaid">flowchart TD
+    incoming["预约请求写入缓冲"] --&gt; count{"达到数量阈值？"}
+    count --&gt;|是| batch["协调批处理并发，读取本批数据"]
+    count --&gt;|否| waiting["保留待处理数据"]
+    clock["定时器到期"] --&gt; batch
+    waiting -.-&gt;|由后续数量或定时触发处理| batch
+    batch --&gt; writeDb["幂等批量落库"]
+    writeDb --&gt; saved{"本批写入确认成功？"}
+    saved --&gt;|否或不确定| retry["保留本批，后续重试"]
+    retry -.-&gt; batch
+    saved --&gt;|是| removeBatch["只删除已处理的本批记录"]</pre>
+
 <h3 id="6-2-这个方案把什么问题换成了什么问题"><a href="#6-2-这个方案把什么问题换成了什么问题" class="headerlink" title="6.2 这个方案把什么问题换成了什么问题"></a>6.2 这个方案把什么问题换成了什么问题</h3><table>
 <thead>
 <tr>
@@ -598,8 +655,17 @@
 <p>最后一式只有处理速度大于持续到达速度时才有意义。还要把条目大小换成内存或磁盘容量。</p>
 <p>如果到达长期高于处理能力，加缓存只是把立即故障改成晚一点故障。第6章引入持续数据处理流水线，正是因为问题已经不同。</p>
 <h2 id="七、数据收集：把原始事实、搜索和统计分开"><a href="#七、数据收集：把原始事实、搜索和统计分开" class="headerlink" title="七、数据收集：把原始事实、搜索和统计分开"></a>七、数据收集：把原始事实、搜索和统计分开</h2><p>对应第6章。</p>
-<h3 id="7-1-一条清晰的数据流水线"><a href="#7-1-一条清晰的数据流水线" class="headerlink" title="7.1 一条清晰的数据流水线"></a>7.1 一条清晰的数据流水线</h3><p>原书方案可以压缩成：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">服务本地请求日志</span><br><span class="line">  → Logstash采集</span><br><span class="line">  → Kafka保存原始日志</span><br><span class="line">  → Flink加工</span><br><span class="line">      ├─ Elasticsearch：查询条件和请求ID</span><br><span class="line">      ├─ HBase：详细请求数据</span><br><span class="line">      └─ MySQL：加工后的结算/统计结果</span><br></pre></td></tr></table></figure>
+<h3 id="7-1-一条清晰的数据流水线"><a href="#7-1-一条清晰的数据流水线" class="headerlink" title="7.1 一条清晰的数据流水线"></a>7.1 一条清晰的数据流水线</h3><p><strong>写入与查询分路图（笔记归纳，依据原书6.3及图6-5的文字解释；不是作者原图）</strong>：实线表示采集加工后写入，虚线表示查询侧先定位请求ID、再取详情的路径，不表示ES主动把数据同步到HBase。</p>
+<pre class="mermaid">flowchart TD
+    logs["服务本地请求日志"] --&gt; collect["Logstash采集"]
+    collect --&gt; raw["Kafka：原始日志"]
+    raw --&gt; process["Flink：业务加工"]
+    process --&gt; searchIndex["Elasticsearch：查询条件与请求ID"]
+    process --&gt; detailStore["HBase：详细请求数据"]
+    process --&gt; aggregate["MySQL：结算与统计结果"]
+    query["用户查询"] -.-&gt;|按条件定位| searchIndex
+    searchIndex -.-&gt;|返回请求ID| detailQuery["查询端按ID取详情"]
+    detailQuery -.-&gt; detailStore</pre>
 
 <p>有价值的不是“组件越多越好”，而是每层职责不同：先把原始数据接住，再加工；搜索引擎不必保存全部大字段；详细内容和聚合结果分别选择存储。</p>
 <p><strong>落地补充</strong>：保留原始事实，为重放、修复计算逻辑和解释结果提供机会，但要同时规划保留时间、脱敏、访问控制和删除策略。</p>
@@ -682,6 +748,20 @@
 <blockquote>
 <p>调用超时表示“我没有及时获得确定结果”，不表示“对方没有执行”。</p>
 </blockquote>
+<p><strong>超时后的交错时序（笔记归纳，依据原书10.5.2）</strong>：这里只展示一种可能发生的次序，不声称每次超时后下游都会成功。调用端的计时结束，与下游业务的执行结束是两条时间线。</p>
+<pre class="mermaid">sequenceDiagram
+    participant caller as 服务A：调用端
+    participant remote as 服务B：下游
+    participant store as B的数据存储
+    caller-&gt;&gt;remote: 发起有副作用的业务调用
+    remote-&gt;&gt;store: 开始业务写入
+    Note over caller: 等待超过超时阈值
+    caller-&gt;&gt;caller: 执行fallback
+    Note over remote,store: 下游未因调用端超时自动停止
+    store--&gt;&gt;remote: 写入最终成功
+    remote--&gt;&gt;caller: 原调用结果迟到
+    Note over caller,remote: A已走降级路径，B却可能已产生业务效果</pre>
+
 <p><strong>落地补充</strong>：有副作用的调用需要幂等键、状态查询、业务状态机和补偿；重试要服从整个链路的超时预算，不能每层各自无条件重试。</p>
 <h3 id="11-3-fallback也必须有业务合同"><a href="#11-3-fallback也必须有业务合同" class="headerlink" title="11.3 fallback也必须有业务合同"></a>11.3 fallback也必须有业务合同</h3><ul>
 <li>推荐服务失败，可以省略推荐模块。</li>
@@ -795,6 +875,21 @@
 <li>中间数据会被其他流程读取或修改：必须定义可见性和并发规则。</li>
 </ul>
 <p>这些正是原书提醒的空回滚、迟到调用和幂等问题的实质。TCC不是把一个方法机械拆成三个方法。</p>
+<p><strong>TCC局部状态图（笔记归纳，依据原书13.4）</strong>：只展示一个参与方如何面对Try、Confirm、Cancel的关键交错，不是完整事务协调器。资源状态与“已经取消”的处理记录必须区分：即使没有成功预留，也要防止迟到Try重新占用资源。</p>
+<pre class="mermaid">stateDiagram-v2
+    state "尚未预留" as fresh
+    state "已预留资源" as reserved
+    state "已确认" as confirmed
+    state "已取消或已记录取消" as cancelled
+    [*] --&gt; fresh
+    fresh --&gt; reserved: Try检查并预留成功
+    fresh --&gt; cancelled: Try未成功却收到Cancel，处理空回滚
+    reserved --&gt; confirmed: Confirm完成实际业务
+    reserved --&gt; cancelled: Cancel释放预留
+    cancelled --&gt; cancelled: 迟到Try拒绝；重复Cancel幂等
+    confirmed --&gt; confirmed: 重复Confirm幂等</pre>
+
+<p>图中将取消结果记录下来，是对原书“Cancel后拒绝迟到Try”要求的状态化表达，不指定某个框架的表结构；Try重复也必须幂等，且Confirm、Cancel的并发与异常恢复仍需另外设计，不能据此认为完整协议已经实现。</p>
 <h3 id="14-4-AT降低业务侵入，不会抹掉隔离和运维成本"><a href="#14-4-AT降低业务侵入，不会抹掉隔离和运维成本" class="headerlink" title="14.4 AT降低业务侵入，不会抹掉隔离和运维成本"></a>14.4 AT降低业务侵入，不会抹掉隔离和运维成本</h3><p>原书以Seata AT解释自动记录前后镜像、回滚日志、全局锁，以及提交后清理日志的思路。</p>
 <p>应记住的是：<strong>用基础设施保存“如何撤销”的信息，减少业务手写补偿。</strong> 但不能把一个注解理解为任意数据库、SQL、外部接口和读取路径都获得了统一强一致。</p>
 <p>原书使用“实时一致性”这一业务表达，实际需要继续说明全局事务的隔离级别、谁遵守全局锁、普通查询能看到什么、事务超时和脏写时如何恢复。业务要求整体失败撤销，与所有观察者始终看到原子状态，不是同一句承诺。</p>
@@ -812,9 +907,20 @@
 </ul>
 <p>还要区分：订单展示“当前商品名”与保存“下单时商品名”是两种需求。前者可跟随副本更新，后者可能需要交易快照。不能让数据同步无意中改写历史事实。</p>
 <h2 id="十六、BFF：让变化速度不同的层分开演化"><a href="#十六、BFF：让变化速度不同的层分开演化" class="headerlink" title="十六、BFF：让变化速度不同的层分开演化"></a>十六、BFF：让变化速度不同的层分开演化</h2><p>对应第15章。</p>
-<h3 id="16-1-面向客户端的编排，不应不断污染领域服务"><a href="#16-1-面向客户端的编排，不应不断污染领域服务" class="headerlink" title="16.1 面向客户端的编排，不应不断污染领域服务"></a>16.1 面向客户端的编排，不应不断污染领域服务</h3><p>不同客户端的字段、页面布局和聚合需要不一样。原书用BFF思路划分：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">客户端 → 网关 → 面向客户端/API编排层 → 领域后台服务 → 数据与缓存</span><br></pre></td></tr></table></figure>
+<h3 id="16-1-面向客户端的编排，不应不断污染领域服务"><a href="#16-1-面向客户端的编排，不应不断污染领域服务" class="headerlink" title="16.1 面向客户端的编排，不应不断污染领域服务"></a>16.1 面向客户端的编排，不应不断污染领域服务</h3><p>不同客户端的字段、页面布局和聚合需要不一样。<strong>下图按原书15.4及15.4.1归纳BFF分层</strong>，用App与小程序代表两类客户端；连线表示允许的调用关系，不表示每次请求都必须调用所有领域服务。</p>
+<pre class="mermaid">flowchart TD
+    app["App客户端"] --&gt; gateway["网关：按入口路由"]
+    mini["小程序客户端"] --&gt; gateway
+    gateway --&gt; appApi["App API：面向App编排"]
+    gateway --&gt; miniApi["小程序API：面向小程序编排"]
+    appApi --&gt; orders["订单等领域后台服务"]
+    appApi --&gt; products["商品等领域后台服务"]
+    miniApi --&gt; orders
+    miniApi --&gt; products
+    orders --&gt; orderData["对应领域的数据与缓存"]
+    products --&gt; productData["对应领域的数据与缓存"]</pre>
 
+<p>API层在书中不自有数据库；这里的领域服务名称只是分层示意，重点是客户端编排与领域数据所有权分开，不是另给一套服务拆分标准。</p>
 <p>API层负责聚合、调用和数据装饰；后台服务承担领域业务及数据所有权。大型组织还要结合部门边界，防止一个聚合层变成所有团队的共同排期中心。</p>
 <p>有些API只是简单转发，作者仍选择保留显式接口，而不为了删掉少量代码引入动态回退路由。这里体现的判断是：<strong>少写几十行不一定值得增加隐式行为和排查难度。</strong></p>
 <h3 id="16-2-重用策略要看变化和组织成本"><a href="#16-2-重用策略要看变化和组织成本" class="headerlink" title="16.2 重用策略要看变化和组织成本"></a>16.2 重用策略要看变化和组织成本</h3><p>原书列出共享JAR、公共API以及保留少量重复三种方式，并未要求统一答案。判断核心是重复逻辑是否稳定、由谁维护、修改是否需要多团队同步。</p>
@@ -822,14 +928,41 @@
 <p>作者还提到专门API团队的全局视角优势，以及工作偏简单带来的人员轮换问题，说明分层设计最终会影响岗位和协作，不只是目录结构。</p>
 <h2 id="十七、接口Mock：减少等待，但不取消真实验证"><a href="#十七、接口Mock：减少等待，但不取消真实验证" class="headerlink" title="十七、接口Mock：减少等待，但不取消真实验证"></a>十七、接口Mock：减少等待，但不取消真实验证</h2><p>对应第16章。</p>
 <h3 id="17-1-Mock真正解决的是外部依赖准备不同步"><a href="#17-1-Mock真正解决的是外部依赖准备不同步" class="headerlink" title="17.1 Mock真正解决的是外部依赖准备不同步"></a>17.1 Mock真正解决的是外部依赖准备不同步</h3><p>原书遇到第三方支付测试环境等了3周、内部团队接口反复延期。Mock让本团队先完成自身流程，不必一直占住原班人马等待。</p>
-<p>原书列出的能力很实用：</p>
-<ol>
-<li>动态字段，例如当前时间。</li>
-<li>按输入返回不同结果，覆盖成功和失败流程。</li>
-<li>支持异步回调。</li>
-<li>校验入参格式和规则。</li>
-<li>导入接口文档，降低重复维护。</li>
-</ol>
+<p>原书列出的能力很实用。下表对应16.3.1—16.3.5；场景来自原书，“补上哪种测试缺口”是笔记归纳，不表示模拟通过就完成真实联调。</p>
+<table>
+<thead>
+<tr>
+<th>Mock能力</th>
+<th>原书对应场景</th>
+<th>补上哪种测试缺口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>动态字段</td>
+<td>每次返回当前时间等动态值</td>
+<td>不只验证一份固定响应</td>
+</tr>
+<tr>
+<td>按输入执行简单逻辑</td>
+<td>特定用户返回成功，其他输入返回失败</td>
+<td>让成功、失败分支都能走到</td>
+</tr>
+<tr>
+<td>异步回调</td>
+<td>返回后，稍后调用传入的回调地址</td>
+<td>不只验证同步应答，还能接续后续流程</td>
+</tr>
+<tr>
+<td>入参规则校验</td>
+<td>用户ID为数字、订单号长度、回调URL格式</td>
+<td>避免Mock无条件接受不符合契约的输入</td>
+</tr>
+<tr>
+<td>接口文档导入</td>
+<td>导入Swagger定义</td>
+<td>降低接口定义与Mock重复维护的成本</td>
+</tr>
+</tbody></table>
 <p>客户端还需要接口级别的Mock切换，而不只是把整个服务全部替换；历史RPC协议可能要通过适配层转成Mock支持的形式。</p>
 <h3 id="17-2-最值得记住的是一次生产误配"><a href="#17-2-最值得记住的是一次生产误配" class="headerlink" title="17.2 最值得记住的是一次生产误配"></a>17.2 最值得记住的是一次生产误配</h3><p>原书曾因Mock配置错误，使线上服务调用Mock。后来增加生产启动检查：发现Mock接口配置或Mock地址则报错。</p>
 <p><strong>落地补充</strong>：除启动检查，还可用部署校验和网络边界阻止生产访问Mock；故障注入和动态Mock能力只向受控测试环境开放。</p>
@@ -867,6 +1000,19 @@
 </tr>
 </tbody></table>
 <p>这里最容易误读的是MQ：<strong>不同订单ID不等于消息路由隔离。</strong> 如果两个版本共享消费组，某条消息仍可能被错误版本的消费者取走。原书方案需要放回当时的测试约束看，不能理解为完整通用隔离。</p>
+<p><strong>隔离边界图（笔记归纳，依据原书17.2.1—17.2.5）</strong>：用同一个任务标识说明入口路由和RPC选址如何接力。虚线表示仍访问共享测试组件；它不承诺消息、缓存、数据库都已被物理隔离。</p>
+<pre class="mermaid">flowchart TD
+    client["测试请求：channelID为任务标识"] --&gt; gateway["网关按channelID与URL选API"]
+    gateway --&gt; api["该任务环境的API实例"]
+    api --&gt; selectService["RPC只选择相同环境tag"]
+    selectService --&gt; service["同任务环境的后台实例"]
+    other["其他tag或无tag的实例"] -.-&gt;|不在本次选址集合| selectService
+    service -.-&gt; data["共享数据库：数据区分与结构兼容"]
+    service -.-&gt; messaging["共享MQ与Redis：书中主要靠不同测试数据"]
+    config["共享配置中心"] -.-&gt; service
+    env["任务环境变量"] --&gt;|优先覆盖特有配置| service</pre>
+
+<p>同步调用找对实例，不代表异步消息也会找对消费者；这正是下面旁路检查仍然必要的原因。</p>
 <h3 id="18-3-落地时至少再检查四种旁路"><a href="#18-3-落地时至少再检查四种旁路" class="headerlink" title="18.3 落地时至少再检查四种旁路"></a>18.3 落地时至少再检查四种旁路</h3><p>以下为落地补充：</p>
 <ul>
 <li>异步消息：topic、消费组或过滤规则是否区分环境。</li>
