@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="高性能MySQL（第3版）读书笔记" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    高性能MySQL（第3版）读书笔记
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：22.7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：81分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E9%AB%98%E6%80%A7%E8%83%BDMySQL%EF%BC%88%E7%AC%AC3%E7%89%88%EF%BC%89%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">高性能MySQL（第3版）读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%A8%E4%B9%A6%E6%A0%B8%E5%BF%83%E6%96%B9%E6%B3%95%E8%AE%BA"><span class="post-toc-text">全书核心方法论</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC1%E7%AB%A0-MySQL-%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%8E%86%E5%8F%B2"><span class="post-toc-text">第1章　MySQL 架构与历史</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%80%BB%E8%BE%91%E6%9E%B6%E6%9E%84%EF%BC%9A%E4%B8%89%E5%B1%82%E7%BB%93%E6%9E%84"><span class="post-toc-text">1. 逻辑架构：三层结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6%EF%BC%9A%E8%AF%BB%E5%86%99%E9%94%81%E4%B8%8E%E9%94%81%E7%B2%92%E5%BA%A6"><span class="post-toc-text">2. 并发控制：读写锁与锁粒度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%BA%8B%E5%8A%A1%E4%B8%8E-ACID"><span class="post-toc-text">3. 事务与 ACID</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%9B%9B%E7%A7%8D%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB"><span class="post-toc-text">4. 四种隔离级别</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E4%BA%8B%E5%8A%A1%E6%97%A5%E5%BF%97%E4%B8%8E%E9%A2%84%E5%86%99%E5%BC%8F%E6%97%A5%E5%BF%97%EF%BC%88WAL%EF%BC%89"><span class="post-toc-text">5. 事务日志与预写式日志（WAL）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-MySQL-%E4%B8%AD%E7%9A%84%E4%BA%8B%E5%8A%A1%E7%BB%86%E8%8A%82"><span class="post-toc-text">6. MySQL 中的事务细节</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-MVCC-%E5%A4%9A%E7%89%88%E6%9C%AC%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6"><span class="post-toc-text">7. MVCC 多版本并发控制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-%E5%AD%98%E5%82%A8%E5%BC%95%E6%93%8E%E6%A6%82%E8%A7%88"><span class="post-toc-text">8. 存储引擎概览</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC2%E7%AB%A0-MySQL-%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95"><span class="post-toc-text">第2章　MySQL 基准测试</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%B5%8B%E8%AF%95%E4%BB%80%E4%B9%88%E6%8C%87%E6%A0%87"><span class="post-toc-text">1. 测试什么指标</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95%E7%AD%96%E7%95%A5%E4%B8%8E%E6%96%B9%E6%B3%95"><span class="post-toc-text">2. 基准测试策略与方法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7"><span class="post-toc-text">3. 常用工具</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC3%E7%AB%A0-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%80%A7%E8%83%BD%E5%89%96%E6%9E%90"><span class="post-toc-text">第3章　服务器性能剖析</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%9D%A2%E5%90%91%E5%93%8D%E5%BA%94%E6%97%B6%E9%97%B4%E7%9A%84%E4%BC%98%E5%8C%96%E6%96%B9%E6%B3%95"><span class="post-toc-text">1. 面向响应时间的优化方法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%98%BF%E5%A7%86%E8%BE%BE%E5%B0%94%E5%AE%9A%E5%BE%8B%E4%B8%8E%E4%BC%98%E5%8C%96%E5%8F%96%E8%88%8D"><span class="post-toc-text">2. 阿姆达尔定律与优化取舍</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%89%96%E6%9E%90%E5%B7%A5%E5%85%B7"><span class="post-toc-text">3. 剖析工具</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E8%AF%8A%E6%96%AD%E9%97%B4%E6%AD%87%E6%80%A7%E9%97%AE%E9%A2%98"><span class="post-toc-text">4. 诊断间歇性问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC4%E7%AB%A0-Schema-%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E4%BC%98%E5%8C%96"><span class="post-toc-text">第4章　Schema 与数据类型优化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%80%89%E6%8B%A9%E4%BC%98%E5%8C%96%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E7%9A%84%E5%8E%9F%E5%88%99"><span class="post-toc-text">1. 选择优化数据类型的原则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%90%84%E7%B1%BB%E5%9E%8B%E8%A6%81%E7%82%B9"><span class="post-toc-text">2. 各类型要点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%89%B9%E6%AE%8A%E7%B1%BB%E5%9E%8B%E6%95%B0%E6%8D%AE"><span class="post-toc-text">3. 特殊类型数据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-Schema-%E8%AE%BE%E8%AE%A1%E9%99%B7%E9%98%B1"><span class="post-toc-text">4. Schema 设计陷阱</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E8%8C%83%E5%BC%8F%E4%B8%8E%E5%8F%8D%E8%8C%83%E5%BC%8F"><span class="post-toc-text">5. 范式与反范式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E7%BC%93%E5%AD%98%E8%A1%A8%E4%B8%8E%E6%B1%87%E6%80%BB%E8%A1%A8"><span class="post-toc-text">6. 缓存表与汇总表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-%E5%8A%A0%E5%BF%AB-ALTER-TABLE"><span class="post-toc-text">7. 加快 ALTER TABLE</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC5%E7%AB%A0-%E5%88%9B%E5%BB%BA%E9%AB%98%E6%80%A7%E8%83%BD%E7%9A%84%E7%B4%A2%E5%BC%95"><span class="post-toc-text">第5章　创建高性能的索引</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-B-Tree-%E7%B4%A2%E5%BC%95%EF%BC%88%E5%AE%9E%E9%99%85%E6%98%AF-B-Tree%EF%BC%89"><span class="post-toc-text">1. B-Tree 索引（实际是 B+Tree）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%B4%A2%E5%BC%95%E7%9A%84%E4%B8%89%E4%B8%AA%E4%BC%98%E7%82%B9%EF%BC%88%E4%B8%89%E6%98%9F%E7%B3%BB%E7%BB%9F%EF%BC%89"><span class="post-toc-text">2. 索引的三个优点（三星系统）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%AB%98%E6%80%A7%E8%83%BD%E7%B4%A2%E5%BC%95%E7%AD%96%E7%95%A5"><span class="post-toc-text">3. 高性能索引策略</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E7%8B%AC%E7%AB%8B%E7%9A%84%E5%88%97"><span class="post-toc-text">独立的列</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E5%89%8D%E7%BC%80%E7%B4%A2%E5%BC%95"><span class="post-toc-text">前缀索引</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E5%A4%9A%E5%88%97%E7%B4%A2%E5%BC%95"><span class="post-toc-text">多列索引</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E9%80%89%E6%8B%A9%E5%90%88%E9%80%82%E7%9A%84%E7%B4%A2%E5%BC%95%E5%88%97%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">选择合适的索引列顺序</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E8%81%9A%E7%B0%87%E7%B4%A2%E5%BC%95%EF%BC%88Clustered-Index%EF%BC%89"><span class="post-toc-text">聚簇索引（Clustered Index）</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E8%A6%86%E7%9B%96%E7%B4%A2%E5%BC%95%EF%BC%88Covering-Index%EF%BC%89"><span class="post-toc-text">覆盖索引（Covering Index）</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E4%BD%BF%E7%94%A8%E7%B4%A2%E5%BC%95%E6%89%AB%E6%8F%8F%E5%81%9A%E6%8E%92%E5%BA%8F"><span class="post-toc-text">使用索引扫描做排序</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E5%86%97%E4%BD%99%E5%92%8C%E9%87%8D%E5%A4%8D%E7%B4%A2%E5%BC%95"><span class="post-toc-text">冗余和重复索引</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E7%B4%A2%E5%BC%95%E5%92%8C%E9%94%81"><span class="post-toc-text">索引和锁</span></a></li></ol></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC6%E7%AB%A0-%E6%9F%A5%E8%AF%A2%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96"><span class="post-toc-text">第6章　查询性能优化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9F%A5%E8%AF%A2%E4%BC%9A%E6%85%A2"><span class="post-toc-text">1. 为什么查询会慢</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%87%8D%E6%9E%84%E6%9F%A5%E8%AF%A2%E7%9A%84%E6%96%B9%E5%BC%8F"><span class="post-toc-text">2. 重构查询的方式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%9F%A5%E8%AF%A2%E6%89%A7%E8%A1%8C%E5%9F%BA%E7%A1%80"><span class="post-toc-text">3. 查询执行基础</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%BC%98%E5%8C%96%E5%99%A8%E5%B1%80%E9%99%90%E6%80%A7"><span class="post-toc-text">4. 优化器局限性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E4%BC%98%E5%8C%96%E7%89%B9%E5%AE%9A%E7%B1%BB%E5%9E%8B%E7%9A%84%E6%9F%A5%E8%AF%A2"><span class="post-toc-text">5. 优化特定类型的查询</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#COUNT-%E6%9F%A5%E8%AF%A2"><span class="post-toc-text">COUNT() 查询</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E4%BC%98%E5%8C%96%E5%85%B3%E8%81%94%E6%9F%A5%E8%AF%A2%EF%BC%88JOIN%EF%BC%89"><span class="post-toc-text">优化关联查询（JOIN）</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E4%BC%98%E5%8C%96-GROUP-BY-%E5%92%8C-DISTINCT"><span class="post-toc-text">优化 GROUP BY 和 DISTINCT</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E4%BC%98%E5%8C%96-LIMIT-%E5%88%86%E9%A1%B5"><span class="post-toc-text">优化 LIMIT 分页</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E4%BC%98%E5%8C%96-UNION"><span class="post-toc-text">优化 UNION</span></a></li></ol></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC7%E7%AB%A0-MySQL-%E9%AB%98%E7%BA%A7%E7%89%B9%E6%80%A7"><span class="post-toc-text">第7章　MySQL 高级特性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%88%86%E5%8C%BA%E8%A1%A8"><span class="post-toc-text">1. 分区表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E8%A7%86%E5%9B%BE"><span class="post-toc-text">2. 视图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%A4%96%E9%94%AE%E7%BA%A6%E6%9D%9F"><span class="post-toc-text">3. 外键约束</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%AD%98%E5%82%A8%E4%BB%A3%E7%A0%81%EF%BC%88%E5%AD%98%E5%82%A8%E8%BF%87%E7%A8%8B-%E5%87%BD%E6%95%B0-%E8%A7%A6%E5%8F%91%E5%99%A8-%E4%BA%8B%E4%BB%B6%EF%BC%89"><span class="post-toc-text">4. 存储代码（存储过程&#x2F;函数&#x2F;触发器&#x2F;事件）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E7%BB%91%E5%AE%9A%E5%8F%98%E9%87%8F%EF%BC%88Prepared-Statement%EF%BC%89"><span class="post-toc-text">5. 绑定变量（Prepared Statement）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E5%AD%97%E7%AC%A6%E9%9B%86%E4%B8%8E%E6%A0%A1%E5%AF%B9"><span class="post-toc-text">6. 字符集与校对</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-%E5%85%A8%E6%96%87%E7%B4%A2%E5%BC%95"><span class="post-toc-text">7. 全文索引</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-%E5%88%86%E5%B8%83%E5%BC%8F%EF%BC%88XA%EF%BC%89%E4%BA%8B%E5%8A%A1"><span class="post-toc-text">8. 分布式（XA）事务</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-%E6%9F%A5%E8%AF%A2%E7%BC%93%E5%AD%98%EF%BC%88Query-Cache%EF%BC%89"><span class="post-toc-text">9. 查询缓存（Query Cache）</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC8%E7%AB%A0-%E4%BC%98%E5%8C%96%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%AE%BE%E7%BD%AE"><span class="post-toc-text">第8章　优化服务器设置</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%85%8D%E7%BD%AE%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86"><span class="post-toc-text">1. 配置工作原理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%85%8D%E7%BD%AE%E5%86%85%E5%AD%98"><span class="post-toc-text">2. 配置内存</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%85%8D%E7%BD%AE-I-O"><span class="post-toc-text">3. 配置 I&#x2F;O</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E9%85%8D%E7%BD%AE%E5%B9%B6%E5%8F%91"><span class="post-toc-text">4. 配置并发</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E4%BA%8B%E5%8A%A1%E6%97%A5%E5%BF%97%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%97%A5%E5%BF%97%E5%88%86%E7%A6%BB"><span class="post-toc-text">5. 事务日志与二进制日志分离</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC9%E7%AB%A0-%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%92%8C%E7%A1%AC%E4%BB%B6%E4%BC%98%E5%8C%96"><span class="post-toc-text">第9章　操作系统和硬件优化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%80%E4%B9%88%E9%99%90%E5%88%B6%E4%BA%86-MySQL-%E6%80%A7%E8%83%BD"><span class="post-toc-text">1. 什么限制了 MySQL 性能</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-CPU-%E9%80%89%E6%8B%A9"><span class="post-toc-text">2. CPU 选择</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%86%85%E5%AD%98%E4%B8%8E%E7%A3%81%E7%9B%98%E7%9A%84%E5%B9%B3%E8%A1%A1"><span class="post-toc-text">3. 内存与磁盘的平衡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%9B%BA%E6%80%81%E5%AD%98%E5%82%A8%EF%BC%88SSD-%E9%97%AA%E5%AD%98%EF%BC%89"><span class="post-toc-text">4. 固态存储（SSD &#x2F; 闪存）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-RAID-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96"><span class="post-toc-text">5. RAID 性能优化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E5%85%B6%E4%BB%96"><span class="post-toc-text">6. 其他</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC10%E7%AB%A0-%E5%A4%8D%E5%88%B6"><span class="post-toc-text">第10章　复制</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%A4%8D%E5%88%B6%E8%A7%A3%E5%86%B3%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">1. 复制解决的问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%A4%8D%E5%88%B6%E5%A6%82%E4%BD%95%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">2. 复制如何工作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%9F%BA%E4%BA%8E%E8%AF%AD%E5%8F%A5-vs-%E5%9F%BA%E4%BA%8E%E8%A1%8C"><span class="post-toc-text">3. 基于语句 vs 基于行</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%A4%8D%E5%88%B6%E6%8B%93%E6%89%91"><span class="post-toc-text">4. 复制拓扑</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E5%A4%8D%E5%88%B6%E4%B8%8E%E5%AE%B9%E9%87%8F%E8%A7%84%E5%88%92"><span class="post-toc-text">5. 复制与容量规划</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="post-toc-text">6. 常见问题与解决方案</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-%E5%A4%8D%E5%88%B6%E7%9A%84%E5%B1%80%E9%99%90"><span class="post-toc-text">7. 复制的局限</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC11%E7%AB%A0-%E5%8F%AF%E6%89%A9%E5%B1%95%E7%9A%84-MySQL"><span class="post-toc-text">第11章　可扩展的 MySQL</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%80%E4%B9%88%E6%98%AF%E5%8F%AF%E6%89%A9%E5%B1%95%E6%80%A7"><span class="post-toc-text">1. 什么是可扩展性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%89%A9%E5%B1%95%E6%96%B9%E5%BC%8F"><span class="post-toc-text">2. 扩展方式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1"><span class="post-toc-text">3. 负载均衡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E8%A7%84%E5%88%92%E5%8F%AF%E6%89%A9%E5%B1%95%E6%80%A7"><span class="post-toc-text">4. 规划可扩展性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC12%E7%AB%A0-%E9%AB%98%E5%8F%AF%E7%94%A8%E6%80%A7"><span class="post-toc-text">第12章　高可用性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="post-toc-text">1. 核心概念</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%AF%BC%E8%87%B4%E5%AE%95%E6%9C%BA%E7%9A%84%E5%8E%9F%E5%9B%A0"><span class="post-toc-text">2. 导致宕机的原因</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%81%BF%E5%85%8D%E5%8D%95%E7%82%B9%E5%A4%B1%E6%95%88%EF%BC%88SPOF%EF%BC%89"><span class="post-toc-text">3. 避免单点失效（SPOF）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%95%85%E9%9A%9C%E8%BD%AC%E7%A7%BB%EF%BC%88Failover%EF%BC%89%E4%B8%8E%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D"><span class="post-toc-text">4. 故障转移（Failover）与故障恢复</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC13%E7%AB%A0-%E4%BA%91%E7%AB%AF%E7%9A%84-MySQL"><span class="post-toc-text">第13章　云端的 MySQL</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC14%E7%AB%A0-%E5%BA%94%E7%94%A8%E5%B1%82%E4%BC%98%E5%8C%96"><span class="post-toc-text">第14章　应用层优化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="post-toc-text">1. 常见问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Web-%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8E%E7%BC%93%E5%AD%98"><span class="post-toc-text">2. Web 服务器与缓存</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%89%A9%E5%B1%95-MySQL-%E6%9B%BF%E4%BB%A3%E5%93%81"><span class="post-toc-text">3. 扩展 MySQL &#x2F; 替代品</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC15%E7%AB%A0-%E5%A4%87%E4%BB%BD%E4%B8%8E%E6%81%A2%E5%A4%8D"><span class="post-toc-text">第15章　备份与恢复</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%AE%9A%E4%B9%89%E6%81%A2%E5%A4%8D%E9%9C%80%E6%B1%82%EF%BC%9ARPO-%E4%B8%8E-RTO"><span class="post-toc-text">1. 定义恢复需求：RPO 与 RTO</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%A4%87%E4%BB%BD%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">2. 备份方案设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%BB%8E%E5%A4%87%E4%BB%BD%E4%B8%AD%E6%81%A2%E5%A4%8D"><span class="post-toc-text">3. 从备份中恢复</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%A4%87%E4%BB%BD%E8%84%9A%E6%9C%AC%E5%8C%96%E4%B8%8E%E9%AA%8C%E8%AF%81"><span class="post-toc-text">4. 备份脚本化与验证</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC16%E7%AB%A0-MySQL-%E7%94%A8%E6%88%B7%E5%B7%A5%E5%85%B7"><span class="post-toc-text">第16章　MySQL 用户工具</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%99%84%E5%BD%95%EF%BC%9A%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E7%BF%BB%E7%9C%8B%E7%9A%84%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">附录：值得反复翻看的速查表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#EXPLAIN-%E8%BE%93%E5%87%BA%E5%85%B3%E9%94%AE%E5%88%97"><span class="post-toc-text">EXPLAIN 输出关键列</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%80%A7%E8%83%BD%E8%AF%8A%E6%96%AD%E4%B8%89%E6%AD%A5%E6%B3%95"><span class="post-toc-text">性能诊断三步法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%80%BB%E7%BB%93%E5%85%A8%E4%B9%A6"><span class="post-toc-text">一句话总结全书</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%BA%E5%88%B6%E4%B8%8E%E5%AE%9E%E8%B7%B5%E8%AF%A6%E8%A7%A3%EF%BC%9A%E4%BB%8E%E7%9F%A5%E9%81%93%E7%BB%93%E8%AE%BA%EF%BC%8C%E5%88%B0%E8%83%BD%E5%A4%9F%E5%81%9A%E5%88%A4%E6%96%AD"><span class="post-toc-text">机制与实践详解：从知道结论，到能够做判断</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E7%94%A8%E5%8D%81%E4%BA%94%E4%B8%AA%E5%88%A4%E6%96%AD%E5%BB%BA%E7%AB%8B%E6%95%B4%E4%BD%93%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">一、先用十五个判断建立整体模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%80%A7%E8%83%BD%E5%89%96%E6%9E%90%EF%BC%9A%E5%AF%B9%E6%97%B6%E9%97%B4%E8%B4%9F%E8%B4%A3%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%AF%B9%E7%8C%9C%E6%B5%8B%E8%B4%9F%E8%B4%A3"><span class="post-toc-text">二、性能剖析：对时间负责，而不是对猜测负责</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#2-1-%E4%BB%8E%E7%94%A8%E6%88%B7%E4%BB%BB%E5%8A%A1%E5%90%91%E4%B8%8B%E5%88%86%E8%A7%A3"><span class="post-toc-text">2.1 从用户任务向下分解</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#2-2-%E5%90%8C%E6%97%B6%E7%9C%8B%E5%8D%95%E6%AC%A1%E3%80%81%E6%80%BB%E9%87%8F%E3%80%81%E9%95%BF%E5%B0%BE%E4%B8%8E%E4%B8%9A%E5%8A%A1%E4%BB%B7%E5%80%BC"><span class="post-toc-text">2.2 同时看单次、总量、长尾与业务价值</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#2-3-%E7%AE%97%E5%87%BA%E4%BC%98%E5%8C%96%E4%B8%8A%E9%99%90%EF%BC%8C%E9%81%BF%E5%85%8D%E4%BD%8E%E4%BB%B7%E5%80%BC%E5%8A%AA%E5%8A%9B"><span class="post-toc-text">2.3 算出优化上限，避免低价值努力</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#2-4-%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6%E6%98%AF%E4%BF%9D%E6%8A%A4%E5%BB%B6%E8%BF%9F%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E9%99%90%E5%88%B6%E8%83%BD%E5%8A%9B"><span class="post-toc-text">2.4 并发控制是保护延迟，而不是限制能力</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#2-5-%E5%81%B6%E5%8F%91%E9%97%AE%E9%A2%98%E8%A6%81%E5%9C%A8%E5%8F%91%E7%94%9F%E6%97%B6%E6%8A%93%E8%AF%81%E6%8D%AE"><span class="post-toc-text">2.5 偶发问题要在发生时抓证据</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%8F%AF%E4%BF%A1%E7%9A%84%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95%EF%BC%8C%E6%98%AF%E4%B8%80%E4%B8%AA%E6%9C%89%E6%8E%A7%E5%88%B6%E7%9A%84%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">三、可信的基准测试，是一个有控制的实验</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#3-1-%E5%85%88%E5%86%99%E6%B8%85%E9%97%AE%E9%A2%98%EF%BC%8C%E5%86%8D%E9%80%89%E6%8B%A9%E5%8E%8B%E6%B5%8B%E5%B7%A5%E5%85%B7"><span class="post-toc-text">3.1 先写清问题，再选择压测工具</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#3-2-%E4%B8%8D%E8%A6%81%E6%8A%8A%E5%8E%8B%E6%B5%8B%E7%AB%AF%E7%9A%84%E6%A8%A1%E5%9E%8B%E8%AF%AF%E8%AE%A4%E6%88%90%E7%94%9F%E4%BA%A7%E6%B5%81%E9%87%8F"><span class="post-toc-text">3.2 不要把压测端的模型误认成生产流量</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#3-3-%E5%9F%BA%E5%87%86%E5%BF%AB-40-%E5%80%8D%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E4%B8%9A%E5%8A%A1%E8%83%BD%E5%A2%9E%E9%95%BF-40-%E5%80%8D"><span class="post-toc-text">3.3 基准快 40 倍，不代表业务能增长 40 倍</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BA%8B%E5%8A%A1%E3%80%81%E9%94%81%E5%92%8C%E6%97%A5%E5%BF%97%EF%BC%9A%E6%80%A7%E8%83%BD%E4%B8%8E%E6%AD%A3%E7%A1%AE%E6%80%A7%E5%9C%A8%E8%BF%99%E9%87%8C%E7%9B%B8%E9%81%87"><span class="post-toc-text">四、事务、锁和日志：性能与正确性在这里相遇</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#4-1-ACID-%E4%B8%8D%E4%BC%9A%E8%87%AA%E5%8A%A8%E6%9B%BF%E4%B8%9A%E5%8A%A1%E8%AE%BE%E8%AE%A1%E6%AD%A3%E7%A1%AE%E8%A7%84%E5%88%99"><span class="post-toc-text">4.1 ACID 不会自动替业务设计正确规则</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#4-2-%E9%95%BF%E4%BA%8B%E5%8A%A1%E4%BC%9A%E5%90%8C%E6%97%B6%E6%8B%96%E4%BD%8F%E7%8E%B0%E5%9C%A8%E5%92%8C%E5%8E%86%E5%8F%B2"><span class="post-toc-text">4.2 长事务会同时拖住现在和历史</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#4-3-%E9%94%81%E8%8C%83%E5%9B%B4%E7%94%B1%E8%AE%BF%E9%97%AE%E8%B7%AF%E5%BE%84%E5%BD%B1%E5%93%8D%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E7%94%B1%E7%BB%93%E6%9E%9C%E5%86%B3%E5%AE%9A"><span class="post-toc-text">4.3 锁范围由访问路径影响，不只是由结果决定</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#4-4-RR-%E7%9A%84%E5%BF%AB%E7%85%A7%EF%BC%8C%E4%B8%8D%E7%BA%A6%E6%9D%9F%E6%89%80%E6%9C%89%E8%AF%AD%E5%8F%A5%E8%AF%BB%E5%90%8C%E4%B8%80%E5%8E%86%E5%8F%B2%E4%B8%96%E7%95%8C"><span class="post-toc-text">4.4 RR 的快照，不约束所有语句读同一历史世界</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#4-5-%E4%B8%89%E7%A7%8D%E6%97%A5%E5%BF%97%E4%B8%8E%E5%8E%86%E5%8F%B2%E6%9C%BA%E5%88%B6%E5%88%86%E5%B7%A5%E4%B8%8D%E5%90%8C"><span class="post-toc-text">4.5 三种日志与历史机制分工不同</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E6%95%B0%E6%8D%AE%E8%AE%BE%E8%AE%A1%EF%BC%9A%E4%BC%98%E5%8C%96%E4%B9%8B%E5%89%8D%E5%85%88%E6%8A%8A%E8%AF%AD%E4%B9%89%E5%88%86%E6%B8%85%E6%A5%9A"><span class="post-toc-text">五、数据设计：优化之前先把语义分清楚</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#5-1-%E6%9B%B4%E7%AA%84%E7%9A%84%E6%95%B0%E6%8D%AE%E9%80%9A%E5%B8%B8%E6%9B%B4%E4%BE%BF%E5%AE%9C%EF%BC%8C%E4%BD%86%E8%AF%AD%E4%B9%89%E4%BC%98%E5%85%88"><span class="post-toc-text">5.1 更窄的数据通常更便宜，但语义优先</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#5-2-%E5%8E%86%E5%8F%B2%E4%BA%8B%E5%AE%9E%E4%B8%8E%E5%86%97%E4%BD%99%E7%BC%93%E5%AD%98%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">5.2 历史事实与冗余缓存不是一回事</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#5-3-%E5%8F%8D%E8%8C%83%E5%BC%8F%E5%92%8C%E6%B1%87%E6%80%BB%E8%A1%A8%E8%A6%81%E6%9C%89%E9%87%8D%E5%BB%BA%E8%83%BD%E5%8A%9B"><span class="post-toc-text">5.3 反范式和汇总表要有重建能力</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E8%B4%AF%E7%A9%BF%E6%A1%88%E4%BE%8B%EF%BC%9A%E4%BB%8E%E8%AE%A2%E5%8D%95%E5%88%97%E8%A1%A8%E7%90%86%E8%A7%A3%E8%81%94%E5%90%88%E7%B4%A2%E5%BC%95"><span class="post-toc-text">六、贯穿案例：从订单列表理解联合索引</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#6-1-%E4%BB%8E%E5%AE%8C%E6%95%B4%E6%9F%A5%E8%AF%A2%E6%8E%A8%E5%AF%BC%E5%80%99%E9%80%89%E7%B4%A2%E5%BC%95"><span class="post-toc-text">6.1 从完整查询推导候选索引</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#6-2-%E4%B8%80%E4%B8%AA%E7%B4%A2%E5%BC%95%E4%B8%8D%E4%BC%9A%E8%87%AA%E5%8A%A8%E6%BB%A1%E8%B6%B3%E6%89%80%E6%9C%89%E7%9B%B8%E8%BF%91%E6%9F%A5%E8%AF%A2"><span class="post-toc-text">6.2 一个索引不会自动满足所有相近查询</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#6-3-%E8%A6%86%E7%9B%96%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%89%AB%E6%8F%8F%E5%B0%91%EF%BC%8C%E7%94%A8%E7%B4%A2%E5%BC%95%E4%B8%8D%E7%AD%89%E4%BA%8E%E8%BF%87%E6%BB%A4%E5%A5%BD"><span class="post-toc-text">6.3 覆盖不等于扫描少，用索引不等于过滤好</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#6-4-%E5%8F%82%E6%95%B0%E5%88%86%E5%B8%83%E6%98%AF%E7%B4%A2%E5%BC%95%E8%AE%BE%E8%AE%A1%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">6.4 参数分布是索引设计的一部分</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%9F%A5%E8%AF%A2%E9%87%8D%E6%9E%84%EF%BC%9A%E5%87%8F%E5%B0%91%E6%89%AB%E6%8F%8F%E3%80%81%E5%BE%80%E8%BF%94%E4%B8%8E%E4%B8%AD%E9%97%B4%E7%BB%93%E6%9E%9C"><span class="post-toc-text">七、查询重构：减少扫描、往返与中间结果</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#7-1-%E6%B7%B1%E5%88%86%E9%A1%B5%E4%B8%8D%E6%98%AF%E5%8F%AA%E8%AF%BB%E5%8F%96%E6%9C%80%E5%90%8E%E4%BA%8C%E5%8D%81%E8%A1%8C"><span class="post-toc-text">7.1 深分页不是只读取最后二十行</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#7-2-N-1-%E6%98%AF%E6%95%B4%E4%B8%AA%E8%B0%83%E7%94%A8%E6%A8%A1%E5%BC%8F%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">7.2 N+1 是整个调用模式的问题</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#7-3-COUNT-%E8%A6%81%E5%85%88%E5%AE%9A%E4%B9%89%E7%B2%BE%E7%A1%AE%E6%80%A7%E9%9C%80%E6%B1%82"><span class="post-toc-text">7.3 COUNT 要先定义精确性需求</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#7-4-%E5%A4%A7%E5%88%A0%E9%99%A4%E5%92%8C%E5%BD%92%E6%A1%A3%E8%A6%81%E6%8C%89%E7%A8%B3%E5%AE%9A%E8%BE%B9%E7%95%8C%E6%8E%A8%E8%BF%9B"><span class="post-toc-text">7.4 大删除和归档要按稳定边界推进</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92%EF%BC%9A%E8%AF%BB%E5%87%BA%E5%B7%A5%E4%BD%9C%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%BB%99%E5%AD%97%E6%AE%B5%E6%8E%92%E5%90%8D"><span class="post-toc-text">八、执行计划：读出工作，不是给字段排名</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E9%85%8D%E7%BD%AE%E4%B8%8E%E7%A1%AC%E4%BB%B6%EF%BC%9A%E5%85%88%E5%81%9A%E8%B5%84%E6%BA%90%E9%A2%84%E7%AE%97%EF%BC%8C%E5%86%8D%E8%B0%83%E5%8F%82%E6%95%B0"><span class="post-toc-text">九、配置与硬件：先做资源预算，再调参数</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#9-1-%E5%86%85%E5%AD%98%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E2%80%9C%E7%BB%99%E7%BC%93%E5%86%B2%E6%B1%A0%E7%99%BE%E5%88%86%E4%B9%8B%E5%A4%9A%E5%B0%91%E2%80%9D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">9.1 内存不是一个“给缓冲池百分之多少”的问题</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#9-2-%E5%88%B7%E7%9B%98%E6%98%AF%E5%9C%A8%E9%80%89%E6%8B%A9%E6%95%85%E9%9A%9C%E6%89%BF%E8%AF%BA"><span class="post-toc-text">9.2 刷盘是在选择故障承诺</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#9-3-%E4%B8%8D%E5%90%8C%E7%97%87%E7%8A%B6%E9%9C%80%E8%A6%81%E4%B8%8D%E5%90%8C%E8%AF%81%E6%8D%AE"><span class="post-toc-text">9.3 不同症状需要不同证据</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%A4%8D%E5%88%B6%EF%BC%9A%E6%8A%8A%E7%A1%AE%E8%AE%A4%E3%80%81%E5%BA%94%E7%94%A8%E3%80%81%E5%8F%AF%E8%A7%81%E6%80%A7%E6%8B%86%E5%BC%80"><span class="post-toc-text">十、复制：把确认、应用、可见性拆开</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#10-1-%E5%85%88%E5%AE%9A%E4%BD%8D%E6%85%A2%E5%9C%A8%E5%93%AA%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">10.1 先定位慢在哪个阶段</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#10-2-%E5%8D%8A%E5%90%8C%E6%AD%A5%E4%B8%8D%E6%98%AF%E2%80%9C%E5%89%AF%E6%9C%AC%E5%B7%B2%E7%BB%8F%E6%9F%A5%E5%BE%97%E5%88%B0%E2%80%9D"><span class="post-toc-text">10.2 半同步不是“副本已经查得到”</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#10-3-%E5%86%99%E5%90%8E%E8%AF%BB%E9%9C%80%E8%A6%81%E6%98%8E%E7%A1%AE%E7%AD%96%E7%95%A5"><span class="post-toc-text">10.3 写后读需要明确策略</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#10-4-%E5%A4%8D%E5%88%B6%E6%95%85%E9%9A%9C%E4%B8%8D%E8%83%BD%E9%9D%A0%E2%80%9C%E8%B7%B3%E8%BF%87%E9%94%99%E8%AF%AF%E2%80%9D%E9%97%AD%E7%8E%AF"><span class="post-toc-text">10.4 复制故障不能靠“跳过错误”闭环</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%89%A9%E5%B1%95%E4%B8%8E%E9%AB%98%E5%8F%AF%E7%94%A8%EF%BC%9A%E6%9C%BA%E5%99%A8%E5%A2%9E%E5%8A%A0%E5%90%8E%EF%BC%8C%E8%B4%A3%E4%BB%BB%E6%B2%A1%E6%9C%89%E6%B6%88%E5%A4%B1"><span class="post-toc-text">十一、扩展与高可用：机器增加后，责任没有消失</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#11-1-%E5%88%86%E7%89%87%E9%94%AE%E5%86%B3%E5%AE%9A%E6%9C%AA%E6%9D%A5%E4%BA%8B%E5%8A%A1%E5%92%8C%E6%9F%A5%E8%AF%A2%E8%BE%B9%E7%95%8C"><span class="post-toc-text">11.1 分片键决定未来事务和查询边界</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#11-2-%E9%AB%98%E5%8F%AF%E7%94%A8%E6%98%AF%E4%B8%80%E6%9D%A1%E7%BB%8F%E8%BF%87%E6%BC%94%E7%BB%83%E7%9A%84%E6%95%85%E9%9A%9C%E8%B7%AF%E5%BE%84"><span class="post-toc-text">11.2 高可用是一条经过演练的故障路径</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#11-3-%E6%8F%90%E5%8D%87%E5%AE%8C%E6%88%90%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E5%BA%94%E7%94%A8%E5%B7%B2%E7%BB%8F%E6%81%A2%E5%A4%8D"><span class="post-toc-text">11.3 提升完成，不代表应用已经恢复</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#11-4-%E4%BA%91%E6%89%98%E7%AE%A1%E8%BD%AC%E7%A7%BB%E8%B4%A3%E4%BB%BB%EF%BC%8C%E4%B8%8D%E5%8F%96%E6%B6%88%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">11.4 云托管转移责任，不取消责任</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%BA%94%E7%94%A8%E4%BC%98%E5%8C%96%EF%BC%9A%E7%BC%93%E5%AD%98%E3%80%81%E6%89%B9%E9%87%8F%E5%92%8C%E9%A2%84%E8%AE%A1%E7%AE%97%E5%A6%82%E4%BD%95%E7%9C%9F%E6%AD%A3%E7%9C%81%E9%92%B1"><span class="post-toc-text">十二、应用优化：缓存、批量和预计算如何真正省钱</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#12-1-%E5%85%88%E9%97%AE%E7%BC%93%E5%AD%98%E8%B7%B3%E8%BF%87%E4%BA%86%E5%93%AA%E4%BA%9B%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">12.1 先问缓存跳过了哪些工作</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#12-2-%E9%87%8D%E5%BB%BA%E4%B8%8E%E9%87%8D%E8%AF%95%E8%A6%81%E9%81%BF%E5%85%8D%E6%94%BE%E5%A4%A7%E6%95%85%E9%9A%9C"><span class="post-toc-text">12.2 重建与重试要避免放大故障</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#12-3-%E4%B8%93%E7%94%A8%E5%AD%98%E5%82%A8%E6%98%AF%E8%BD%AC%E7%A7%BB%E5%B7%A5%E4%BD%9C%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%85%8D%E9%99%A4%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">12.3 专用存储是转移工作，不是免除工作</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%81%A2%E5%A4%8D%EF%BC%9A%E6%8A%8A%E2%80%9C%E6%9C%89%E5%A4%87%E4%BB%BD%E2%80%9D%E5%8F%98%E6%88%90%E2%80%9C%E8%83%BD%E6%81%A2%E5%A4%8D%E4%B8%9A%E5%8A%A1%E2%80%9D"><span class="post-toc-text">十三、恢复：把“有备份”变成“能恢复业务”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#13-1-RTO-%E6%98%AF%E5%AE%8C%E6%95%B4%E6%81%A2%E5%A4%8D%E9%93%BE%E7%9A%84%E6%97%B6%E9%97%B4%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%8B%B7%E8%B4%9D%E6%97%B6%E9%97%B4"><span class="post-toc-text">13.1 RTO 是完整恢复链的时间，不只是拷贝时间</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#13-2-%E6%95%B0%E6%8D%AE%E4%B8%80%E8%87%B4%E6%80%A7%E4%B8%8E%E6%96%87%E4%BB%B6%E4%B8%80%E8%87%B4%E6%80%A7%E5%88%86%E5%88%AB%E8%AF%81%E6%98%8E"><span class="post-toc-text">13.2 数据一致性与文件一致性分别证明</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#13-3-%E5%85%A8%E5%A4%87%E4%B8%8E%E6%97%A5%E5%BF%97%E8%A6%81%E5%BD%A2%E6%88%90%E8%BF%9E%E7%BB%AD%E5%8F%AF%E7%94%A8%E7%9A%84%E9%93%BE"><span class="post-toc-text">13.3 全备与日志要形成连续可用的链</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#13-4-%E8%AF%AF%E5%88%A0%E6%81%A2%E5%A4%8D%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%8A%8A%E6%95%B4%E4%B8%AA%E7%94%9F%E4%BA%A7%E5%BA%93%E5%80%92%E9%80%80"><span class="post-toc-text">13.4 误删恢复不等于把整个生产库倒退</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#13-5-%E5%A4%87%E4%BB%BD%E6%9D%90%E6%96%99%E4%B8%8D%E4%BB%85%E6%98%AF%E8%A1%A8%E6%95%B0%E6%8D%AE"><span class="post-toc-text">13.5 备份材料不仅是表数据</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#13-6-%E4%B8%80%E6%AC%A1%E6%81%A2%E5%A4%8D%E6%BC%94%E7%BB%83%E7%9A%84%E5%90%88%E6%A0%BC%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">13.6 一次恢复演练的合格条件</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E4%B8%89%E4%B8%AA%E5%AE%8C%E6%95%B4%E5%88%A4%E6%96%AD%E6%A1%88%E4%BE%8B"><span class="post-toc-text">十四、三个完整判断案例</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%A1%88%E4%BE%8B-A%EF%BC%9A%E8%AE%A2%E5%8D%95%E5%88%97%E8%A1%A8%E5%88%B0%E5%90%8E%E9%9D%A2%E8%B6%8A%E6%9D%A5%E8%B6%8A%E6%85%A2"><span class="post-toc-text">案例 A：订单列表到后面越来越慢</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%A1%88%E4%BE%8B-B%EF%BC%9ACPU-%E4%B8%8D%E9%AB%98%EF%BC%8C%E6%8E%A5%E5%8F%A3%E5%8D%B4%E9%A2%91%E7%B9%81%E8%B6%85%E6%97%B6"><span class="post-toc-text">案例 B：CPU 不高，接口却频繁超时</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%A1%88%E4%BE%8B-C%EF%BC%9A%E6%9C%89%E4%B8%BB%E4%BB%8E%E3%80%81%E6%9C%89%E6%AF%8F%E5%A4%A9%E5%A4%87%E4%BB%BD%EF%BC%8C%E4%BB%8D%E6%97%A0%E6%B3%95%E6%8C%89%E6%97%B6%E6%81%A2%E5%A4%8D"><span class="post-toc-text">案例 C：有主从、有每天备份，仍无法按时恢复</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E4%BA%94%E5%BC%A0%E5%8F%AF%E7%9B%B4%E6%8E%A5%E7%94%A8%E4%BA%8E%E5%B7%A5%E4%BD%9C%E7%9A%84%E6%A3%80%E6%9F%A5%E5%8D%A1"><span class="post-toc-text">十五、五张可直接用于工作的检查卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%85%A2%E6%8E%A5%E5%8F%A3%E8%AF%8A%E6%96%AD%E5%8D%A1"><span class="post-toc-text">慢接口诊断卡</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%9F%A5%E8%AF%A2%E4%B8%8E%E7%B4%A2%E5%BC%95%E8%AF%84%E5%AE%A1%E5%8D%A1"><span class="post-toc-text">查询与索引评审卡</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E5%8E%8B%E6%B5%8B%E4%B8%8E%E5%8F%98%E6%9B%B4%E9%AA%8C%E8%AF%81%E5%8D%A1"><span class="post-toc-text">压测与变更验证卡</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%95%85%E9%9A%9C%E5%88%87%E6%8D%A2%E6%BC%94%E7%BB%83%E5%8D%A1"><span class="post-toc-text">故障切换演练卡</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E5%A4%87%E4%BB%BD%E6%81%A2%E5%A4%8D%E9%AA%8C%E6%94%B6%E5%8D%A1"><span class="post-toc-text">备份恢复验收卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E5%A6%82%E4%BD%95%E6%A3%80%E9%AA%8C%E6%98%AF%E4%B8%8D%E6%98%AF%E7%9C%9F%E7%9A%84%E7%90%86%E8%A7%A3%E4%BA%86"><span class="post-toc-text">十六、如何检验是不是真的理解了</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E5%9B%9E%E5%88%B0%E5%8E%9F%E4%B9%A6%EF%BC%9A%E4%B8%BB%E9%A2%98%E5%AE%9A%E4%BD%8D%E4%B8%8E%E7%89%88%E6%9C%AC%E6%A0%A1%E6%AD%A3"><span class="post-toc-text">十七、回到原书：主题定位与版本校正</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%9C%80%E7%BB%88%E5%8E%8B%E7%BC%A9%EF%BC%9A%E6%8A%8A%E4%B9%A6%E5%8F%98%E6%88%90%E4%B8%80%E6%9D%A1%E5%B7%A5%E4%BD%9C%E5%8E%9F%E5%88%99"><span class="post-toc-text">最终压缩：把书变成一条工作原则</span></a></li></ol></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="高性能MySQL（第3版）读书笔记"><a href="#高性能MySQL（第3版）读书笔记" class="headerlink" title="高性能MySQL（第3版）读书笔记"></a>高性能MySQL（第3版）读书笔记</h1><p>本书是 Baron Schwartz、Peter Zaitsev、Vadim Tkachenko 合著的《High Performance MySQL》第 3 版中译本。最有价值的不是一张调优参数表，而是把性能、数据设计、并发正确性、扩展和恢复连起来的工程判断方式。</p>
+<p><strong>阅读依据与范围</strong>：本次修订依据本地中文 EPUB；版权页标注英文版 ©2012，正文主要以 MySQL 5.5 及当时的 5.6 新特性为背景。已提取全文、核对 16 章与附录目录，重点交叉核读性能剖析、Schema、索引、查询、配置、复制、扩展、高可用与恢复的重要论述；不是逐页、逐图精读。</p>
+<p><strong>版本与归属</strong>：保留原有逐章笔记并修正明显的绝对化说法；文末增加机制详解、自拟案例和实践模板，它们不是作者原书案例。MySQL 8.4 官方手册用于核对一致性读、锁、半同步、执行分析、刷盘和恢复的版本补充；未在真实数据库验证示例 SQL，不提供可直接用于生产的操作脚本。具体应用必须核对目标版本、工具和负载。</p>
+<p><strong>怎么读</strong>：快速回顾看前半部逐章整理；需要用于工作时看文末“机制与实践详解”，重点理解如何判断、怎样验证，以及每种优化把成本转移到哪里。</p>
+<span id="more"></span>
+
+<h2 id="全书核心方法论"><a href="#全书核心方法论" class="headerlink" title="全书核心方法论"></a>全书核心方法论</h2><p>全书贯穿的一条主线是<strong>面向响应时间的优化</strong>：性能不是 CPU 利用率、不是每秒查询数，而是<strong>完成某项任务所需的时间</strong>，即”性能 &#x3D; 响应时间”。因此优化不是盲目改参数，而是”先测量时间花在哪里，再消除不必要的工作”。</p>
+<pre class="mermaid">flowchart TD
+    A[性能 = 响应时间] --&gt; B[测量时间花在哪里]
+    B --&gt; C[性能剖析 Profiling]
+    C --&gt; D{瓶颈在哪一层?}
+    D --&gt;|Schema| E[第4章 数据类型与范式]
+    D --&gt;|索引| F[第5章 高性能索引]
+    D --&gt;|查询| G[第6章 查询优化]
+    D --&gt;|服务器配置| H[第8章 服务器设置]
+    D --&gt;|硬件/OS| I[第9章 硬件优化]
+    D --&gt;|架构| J[第10-12章 复制/扩展/高可用]
+    E &amp; F &amp; G &amp; H &amp; I &amp; J --&gt; K[消除不必要的工作]
+    K --&gt; L[重新测量验证收益]
+    L --&gt; B</pre>
+
+<hr>
+<h2 id="第1章-MySQL-架构与历史"><a href="#第1章-MySQL-架构与历史" class="headerlink" title="第1章　MySQL 架构与历史"></a>第1章　MySQL 架构与历史</h2><h3 id="1-逻辑架构：三层结构"><a href="#1-逻辑架构：三层结构" class="headerlink" title="1. 逻辑架构：三层结构"></a>1. 逻辑架构：三层结构</h3><p>MySQL 服务器从逻辑上分为三层，理解这层结构是理解一切 MySQL 行为的基础。</p>
+<pre class="mermaid">flowchart TB
+    subgraph L1["第一层：连接/认证层"]
+        A1[连接处理]
+        A2[授权认证]
+        A3[安全/SSL]
+    end
+    subgraph L2["第二层：核心服务层（跨引擎）"]
+        B1[查询解析]
+        B2[优化器]
+        B3[查询缓存]
+        B4[内置函数]
+        B5[存储过程/触发器/视图]
+    end
+    subgraph L3["第三层：存储引擎层"]
+        C1[InnoDB]
+        C2[MyISAM]
+        C3[Memory]
+        C4[其他引擎]
+    end
+    L1 --&gt; L2 --&gt; L3
+    L2 -.-&gt;|存储引擎API| L3</pre>
+
+<p>关键知识点：</p>
+<ul>
+<li><strong>连接与线程</strong>：原书以常见的每连接一线程模型说明会话执行与线程缓存；线程池插件、并行功能及不同发行版需单独确认，不能把模型当成所有部署的强制实现。</li>
+<li><strong>第二层集中了 MySQL 的核心功能</strong>：查询解析、分析、优化、缓存、内置函数，以及存储过程、触发器、视图等所有跨存储引擎的功能。</li>
+<li><strong>存储引擎不解析 SQL</strong>，不同存储引擎之间也不通信，只是响应上层服务器的请求。服务器通过存储引擎 API（几十个底层函数，如”开始事务”、”按主键取一行”）与引擎通信。</li>
+<li><strong>优化器不关心表的存储引擎</strong>，但存储引擎会影响优化决策——优化器会向引擎请求容量、操作开销、表统计信息。</li>
+<li>对于 SELECT，<strong>服务器在解析查询前先检查查询缓存（Query Cache）</strong>，命中则直接返回结果（注意：MySQL 8.0 已彻底移除查询缓存）。</li>
+</ul>
+<h3 id="2-并发控制：读写锁与锁粒度"><a href="#2-并发控制：读写锁与锁粒度" class="headerlink" title="2. 并发控制：读写锁与锁粒度"></a>2. 并发控制：读写锁与锁粒度</h3><ul>
+<li><strong>共享锁（读锁）&#x2F; 排他锁（写锁）</strong>：共享锁通常相容，排他锁与冲突的锁请求互斥；这不代表有写事务时所有读都阻塞，InnoDB 的一致性读通常可通过 MVCC 读取可见版本。</li>
+<li><strong>锁粒度是锁开销与数据安全性之间的平衡</strong>。锁定的数据量越少，并发越高，但加锁&#x2F;释放锁本身也有开销。</li>
+<li><strong>表级锁与元数据锁</strong>：不同层次、不同引擎的锁不要混称。DDL 涉及元数据锁等协调；是否重建、长时间阻塞读写，取决于操作、算法和版本，不能把所有 <code>ALTER TABLE</code> 都理解为同一种全程表锁。</li>
+<li><strong>行级锁（Row Lock）</strong>：并发度最高、开销最大，<strong>只在存储引擎层实现</strong>（InnoDB、XtraDB），服务器层完全不了解引擎的锁实现。</li>
+</ul>
+<h3 id="3-事务与-ACID"><a href="#3-事务与-ACID" class="headerlink" title="3. 事务与 ACID"></a>3. 事务与 ACID</h3><p>事务是”一组原子性的 SQL 查询”。ACID 四特性：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>含义</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原子性 Atomicity</td>
+<td>要么全部成功，要么全部回滚</td>
+<td>不可分割的最小工作单元</td>
+</tr>
+<tr>
+<td>一致性 Consistency</td>
+<td>事务应保持约束和业务不变量</td>
+<td>数据库约束与应用规则需共同设计，并非自动防止所有业务错误</td>
+</tr>
+<tr>
+<td>隔离性 Isolation</td>
+<td>未提交的修改通常对其他事务不可见</td>
+<td>“通常”二字引出隔离级别</td>
+</tr>
+<tr>
+<td>持久性 Durability</td>
+<td>提交后修改永久保存</td>
+<td>也分级别，无法做到 100%</td>
+</tr>
+</tbody></table>
+<h3 id="4-四种隔离级别"><a href="#4-四种隔离级别" class="headerlink" title="4. 四种隔离级别"></a>4. 四种隔离级别</h3><table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>脏读</th>
+<th>不可重复读</th>
+<th>幻读</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>READ UNCOMMITTED</td>
+<td>✅ 可能</td>
+<td>✅ 可能</td>
+<td>✅ 可能</td>
+<td>读未提交，几乎不用</td>
+</tr>
+<tr>
+<td>READ COMMITTED</td>
+<td>❌</td>
+<td>✅ 可能</td>
+<td>✅ 可能</td>
+<td>多数数据库默认（MySQL 不是）</td>
+</tr>
+<tr>
+<td>REPEATABLE READ</td>
+<td>❌</td>
+<td>❌</td>
+<td>标准允许</td>
+<td>InnoDB 的快照读与范围锁定行为须分别理解</td>
+</tr>
+<tr>
+<td>SERIALIZABLE</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>更强的串行化隔离，可能增加锁与等待</td>
+</tr>
+</tbody></table>
+<p>关键点：</p>
+<ul>
+<li><strong>READ COMMITTED</strong> 是“读已提交”：同一事务中每次一致性读建立新快照，因此重复读取可能变化。</li>
+<li><strong>InnoDB 默认采用 REPEATABLE READ</strong>；一致性读用 MVCC 保持快照，范围锁定访问还要理解 gap lock 与 next-key lock。不要把混合快照读、锁定读和写操作的行为概括成“所有语句都读同一版本”。</li>
+<li><strong>死锁</strong>：事务间形成资源等待环。InnoDB 可检测并回滚一个牺牲事务，选择与事务规模等有关，并非固定只数行锁；应用应在幂等、有界、重新读取决策数据的前提下重试整个事务。</li>
+</ul>
+<h3 id="5-事务日志与预写式日志（WAL）"><a href="#5-事务日志与预写式日志（WAL）" class="headerlink" title="5. 事务日志与预写式日志（WAL）"></a>5. 事务日志与预写式日志（WAL）</h3><ul>
+<li><strong>WAL</strong>：相关日志先满足持久化要求，数据页可以稍后写回；不意味着每次提交都要刷出所有修改的数据页，也不是机械地“每次修改恰好写两次磁盘”。</li>
+<li>日志的顺序追加与批处理通常有利于降低持久化成本；收益仍与存储介质、刷盘和并发有关。</li>
+<li>崩溃恢复：数据未落盘但日志已持久化，重启时引擎能根据日志恢复。</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    T[事务执行] --&gt; M[修改内存缓冲页]
+    M --&gt; L[顺序写事务日志 redo log]
+    L --&gt;|后台| D[刷脏页回磁盘]
+    L --&gt;|崩溃| R[重启按日志恢复]
+    D --&gt; R</pre>
+
+<h3 id="6-MySQL-中的事务细节"><a href="#6-MySQL-中的事务细节" class="headerlink" title="6. MySQL 中的事务细节"></a>6. MySQL 中的事务细节</h3><ul>
+<li><strong>AUTOCOMMIT 默认开启</strong>：每条语句都是独立事务；<code>AUTOCOMMIT=0</code> 后所有查询在一个事务中，直到显式 COMMIT&#x2F;ROLLBACK。</li>
+<li><strong>DDL（如 ALTER TABLE）会强制提交当前活动事务</strong>。</li>
+<li><strong>不要在同一个事务中混合使用事务型和非事务型表</strong>（如 InnoDB + MyISAM）：回滚时非事务表上的变更无法撤销，会导致数据不一致且难以修复。</li>
+<li><strong>锁的生命周期</strong>：许多写锁持有到事务结束；不同隔离级别、锁类型及未匹配记录的处理存在区别，不应说所有锁都只在 COMMIT&#x2F;ROLLBACK 释放。</li>
+<li>显式锁：<code>SELECT ... LOCK IN SHARE MODE</code>（读锁）和 <code>SELECT ... FOR UPDATE</code>（写锁）不在 SQL 规范内。</li>
+<li><strong>不要用 LOCK TABLES 替代事务</strong>，也不要对已用 InnoDB 的表再显式 LOCK TABLES，会严重影响性能。</li>
+</ul>
+<h3 id="7-MVCC-多版本并发控制"><a href="#7-MVCC-多版本并发控制" class="headerlink" title="7. MVCC 多版本并发控制"></a>7. MVCC 多版本并发控制</h3><ul>
+<li>MVCC 通过可见性规则和历史版本支持一致性读，减少读写互相阻塞；不等于没有锁，也不保证写操作只涉及最终匹配的行。</li>
+<li>RR 下一般复用首次一致性读建立的快照；RC 下每次一致性读建立新快照。不能统一说“快照就是事务开始时间”。</li>
+<li>下面的创建&#x2F;删除版本号是<strong>原书用于解释可见性的简化模型</strong>，不是当前 InnoDB 的真实物理字段清单；实际实现要结合事务 ID、回滚指针、undo 和 Read View 理解。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>InnoDB MVCC 行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SELECT</td>
+<td>找版本 ≤ 当前事务版本的行；删除版本未定义或 &gt; 当前事务版本</td>
+</tr>
+<tr>
+<td>INSERT</td>
+<td>新行保存当前系统版本号为创建版本</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>保存当前系统版本号为删除标识</td>
+</tr>
+<tr>
+<td>UPDATE</td>
+<td>插入新记录 + 给原记录打删除标识</td>
+</tr>
+</tbody></table>
+<ul>
+<li>一致性非锁定读主要结合 RC、RR 理解；RU 允许脏读，SERIALIZABLE 的普通读行为还受显式事务与 autocommit 等条件影响，不宜概括成“任何读都加锁”。</li>
+</ul>
+<h3 id="8-存储引擎概览"><a href="#8-存储引擎概览" class="headerlink" title="8. 存储引擎概览"></a>8. 存储引擎概览</h3><ul>
+<li><strong>旧版文件组织</strong>：原书时代常见 <code>.frm</code> 保存表定义；MySQL 8.0 的事务数据字典已改变这套机制，不要照搬文件级操作经验。数据与索引的组织仍取决于引擎。</li>
+<li><strong>InnoDB</strong>（首选、默认事务引擎）：<ul>
+<li>为”大量短期事务”设计；基于<strong>聚簇索引</strong>，二级索引必须包含主键列，所以<strong>主键应尽可能小</strong>。</li>
+<li>支持 MVCC、间隙锁防幻读、自适应哈希索引、插入缓冲、可预测预读；支持热备份（XtraBackup、MEB）。</li>
+</ul>
+</li>
+<li><strong>MyISAM</strong>：5.1 之前的默认引擎；<strong>不支持事务和行级锁，崩溃后无法安全恢复</strong>；支持全文索引、压缩表、延迟更新索引键；适合只读或小表。</li>
+<li>其他引擎：<strong>Archive</strong>（只 INSERT&#x2F;SELECT，zlib 压缩，适合日志采集）、<strong>Blackhole</strong>（丢弃数据、记录日志）、<strong>CSV</strong>（数据交换）、<strong>Memory</strong>（内存表，Hash 索引，表级锁，重启丢数据）、<strong>Merge</strong>（已被分区取代）、<strong>NDB Cluster</strong>。</li>
+<li>第三方：<strong>XtraDB</strong>（Percona 的 InnoDB 改进版）、<strong>TokuDB</strong>（分形树索引、高压缩）、<strong>Infobright&#x2F;InfiniDB</strong>（面向列）。</li>
+</ul>
+<blockquote>
+<p><strong>结论</strong>：除非有特别原因，否则<strong>默认使用 InnoDB</strong>；时间应该重点花在 InnoDB 上，收益最高。</p>
+</blockquote>
+<hr>
+<h2 id="第2章-MySQL-基准测试"><a href="#第2章-MySQL-基准测试" class="headerlink" title="第2章　MySQL 基准测试"></a>第2章　MySQL 基准测试</h2><h3 id="1-测试什么指标"><a href="#1-测试什么指标" class="headerlink" title="1. 测试什么指标"></a>1. 测试什么指标</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>吞吐量</td>
+<td>单位时间处理的事务&#x2F;查询数</td>
+<td>主要指标，受并发影响</td>
+</tr>
+<tr>
+<td>响应时间&#x2F;延迟</td>
+<td>任务所需整体时间</td>
+<td>看<strong>百分比响应时间</strong>（如 95%），而非最大&#x2F;平均</td>
+</tr>
+<tr>
+<td>并发性</td>
+<td>同时工作中的线程&#x2F;连接数</td>
+<td>是测试的属性而非结果，关注并发增加时吞吐&#x2F;响应如何变化</td>
+</tr>
+<tr>
+<td>可扩展性</td>
+<td>资源翻倍能否吞吐翻倍</td>
+<td>多数系统无法线性扩展</td>
+</tr>
+</tbody></table>
+<ul>
+<li>最大响应时间易受偶发因素影响，但不能说没有意义；应结合 P95&#x2F;P99、最大值、样本量、错误率与业务阈值判断。</li>
+<li><strong>可扩展性</strong>：给系统加一倍工作（或一倍资源）理想下获得两倍吞吐。</li>
+</ul>
+<h3 id="2-基准测试策略与方法"><a href="#2-基准测试策略与方法" class="headerlink" title="2. 基准测试策略与方法"></a>2. 基准测试策略与方法</h3><ul>
+<li>用<strong>真实数据</strong>（真实分布、真实大小），否则测试结果不可信。</li>
+<li>使用<strong>默认服务器配置</strong>测试，先找出问题再调优。</li>
+<li><strong>运行足够长时间</strong>，让系统进入稳态；预热缓冲池。</li>
+<li><strong>获取准确的性能与状态信息</strong>（SHOW STATUS、SHOW INNODB STATUS、慢日志）。</li>
+<li><strong>绘图很重要</strong>：平均值会掩盖问题（如”疯狂刷新”导致的周期性吞吐下跌，平均&#x2F;95% 响应时间都发现不了，图形能显示出来）。</li>
+<li>结果要从”数字”变成”知识”，回答测试前设定的问题。</li>
+</ul>
+<h3 id="3-常用工具"><a href="#3-常用工具" class="headerlink" title="3. 常用工具"></a>3. 常用工具</h3><ul>
+<li><strong>sysbench</strong>：最常用，可测 CPU、内存、文件 I&#x2F;O、线程、MySQL OLTP。</li>
+<li><strong>mysqlslap</strong>、MySQL 自带的基准测试套件。</li>
+<li><strong>Percona TPCC-MySQL</strong>、dbt2（TPC-C）。</li>
+<li><strong>http_load</strong>（HTTP 层）。</li>
+</ul>
+<hr>
+<h2 id="第3章-服务器性能剖析"><a href="#第3章-服务器性能剖析" class="headerlink" title="第3章　服务器性能剖析"></a>第3章　服务器性能剖析</h2><h3 id="1-面向响应时间的优化方法"><a href="#1-面向响应时间的优化方法" class="headerlink" title="1. 面向响应时间的优化方法"></a>1. 面向响应时间的优化方法</h3><ul>
+<li><strong>性能 &#x3D; 响应时间</strong>，不是 CPU 利用率。升级后 CPU 利用率上升可能是好事（新版本更好地利用资源），关键是查询响应时间是否变好。</li>
+<li><strong>无法测量就无法有效优化</strong>：第一步测量时间花在哪。作者的做法是<strong>花 90% 时间测量</strong>，而不是急着改东西。</li>
+<li><strong>性能剖析（Profiling）</strong>：启动&#x2F;停止计时器求差，对相似任务分组汇总，按总响应时间降序输出。</li>
+</ul>
+<h3 id="2-阿姆达尔定律与优化取舍"><a href="#2-阿姆达尔定律与优化取舍" class="headerlink" title="2. 阿姆达尔定律与优化取舍"></a>2. 阿姆达尔定律与优化取舍</h3><ul>
+<li><strong>阿姆达尔定律</strong>：优化一个占总响应时间不超过 5% 的查询，收益不会超过 5%。</li>
+<li>如果优化成本大于收益，应当停止（”逆优化”）。</li>
+<li>但也要注意：<strong>执行频率低、单次极慢的查询</strong>虽总占比不高，却严重影响用户体验，也值得优化。</li>
+<li><strong>平均值是危险的</strong>：医院所有病人平均体温没有价值——1 万次几十微秒的查询里藏了 2 次 1 秒的查询，只看平均值发现不了。</li>
+</ul>
+<h3 id="3-剖析工具"><a href="#3-剖析工具" class="headerlink" title="3. 剖析工具"></a>3. 剖析工具</h3><ul>
+<li><strong>慢查询日志</strong>（最轻量全面的工具）：MySQL 5.1+ 支持 <code>long_query_time=0</code> 捕获所有查询、微秒级时间。</li>
+<li><strong>pt-query-digest</strong>（Percona Toolkit，前身 mk-query-digest）：分析慢日志&#x2F;通用日志，按响应时间汇总排序。</li>
+<li>SHOW PROFILE、SHOW STATUS、INFORMATION_SCHEMA、strace、New Relic。</li>
+</ul>
+<h3 id="4-诊断间歇性问题"><a href="#4-诊断间歇性问题" class="headerlink" title="4. 诊断间歇性问题"></a>4. 诊断间歇性问题</h3><ul>
+<li>先判断是<strong>单条查询问题还是服务器问题</strong>：用 <code>SHOW GLOBAL STATUS</code> 观察 Threads_running 等。</li>
+<li>捕获诊断数据：周期性收集状态快照、慢日志、进程列表。</li>
+</ul>
+<hr>
+<h2 id="第4章-Schema-与数据类型优化"><a href="#第4章-Schema-与数据类型优化" class="headerlink" title="第4章　Schema 与数据类型优化"></a>第4章　Schema 与数据类型优化</h2><blockquote>
+<p>本章是”逻辑&#x2F;物理设计”的基础，核心原则一句话：<strong>保持小而简单（small and simple）</strong>。</p>
+</blockquote>
+<h3 id="1-选择优化数据类型的原则"><a href="#1-选择优化数据类型的原则" class="headerlink" title="1. 选择优化数据类型的原则"></a>1. 选择优化数据类型的原则</h3><ol>
+<li><strong>更小通常更好</strong>：使用能正确存储和表示数据的最小类型（TINYINT 比 INT 少 3 字节，作外键时差异会被放大）。</li>
+<li><strong>简单更好</strong>：整型比字符类型操作代价低（如用整型存 IP 而非 VARCHAR(15)）。</li>
+<li><strong>尽量避免 NULL</strong>：NULL 使索引、索引统计和值比较更复杂；可空列占用更多空间。但<strong>不要走极端</strong>，确实需要表示未知值时 NULL 比”魔法常数”（如 -1、’0000-00-00’）更好。</li>
+</ol>
+<h3 id="2-各类型要点"><a href="#2-各类型要点" class="headerlink" title="2. 各类型要点"></a>2. 各类型要点</h3><ul>
+<li><strong>整数</strong>：TINYINT(8位)&#x2F;SMALLINT(16)&#x2F;MEDIUMINT(24)&#x2F;INT(32)&#x2F;BIGINT(64)，可 UNSIGNED。整数的”显示宽度”（如 INT(11)）只是显示格式，不影响存储和计算。</li>
+<li><strong>实数</strong>：FLOAT&#x2F;DOUBLE（浮点，有精度问题）与 DECIMAL（精确，空间大、计算慢）。<strong>数据量大时可用 BIGINT 存小数</strong>（如把金额乘以 100 存为整数）。</li>
+<li><strong>字符串</strong>：<ul>
+<li>VARCHAR：变长，节省空间但需 1~2 字节记录长度；UPDATE 变长可能产生页分裂&#x2F;碎片。</li>
+<li>CHAR：定长，适合很短或长度接近的值（MD5 值、短字符串），不易碎片。</li>
+<li><strong>VARCHAR(n) 的 n 是字符数不是字节数</strong>，多字节字符集占用更多空间。</li>
+<li>BLOB&#x2F;TEXT：存大对象；避免在临时表和排序时按最大长度分配内存。</li>
+</ul>
+</li>
+<li><strong>日期时间</strong>：<ul>
+<li>DATETIME：原书时代讨论的存储格式与新版不同；应按版本核对字节数和小数秒。其值不自动进行 TIMESTAMP 式会话时区转换，业务仍需定义时区语义。</li>
+<li>TIMESTAMP：4 字节，范围 1970~2038，<strong>依赖时区</strong>，有特殊自动更新行为。</li>
+<li>通常<strong>优先用 TIMESTAMP</strong>（空间效率高）；需要跨时区存储时注意两者差异。</li>
+<li><strong>不推荐用整数存时间戳</strong>（不方便处理）。</li>
+</ul>
+</li>
+<li><strong>BIT&#x2F;SET</strong>：BIT 行为诡异（当字符串返回），谨慎使用；SET 用打包位集合存多个 true&#x2F;false，但改变定义要 ALTER TABLE；也可用整数按位操作替代。</li>
+<li><strong>标识符（主键）</strong>：优先<strong>整型</strong>（快、可 AUTO_INCREMENT）；<strong>避免字符串作标识列</strong>（尤其 MyISAM 压缩索引可慢 6 倍）；<strong>避免随机字符串（MD5&#x2F;UUID）</strong>——随机写导致页分裂、随机 I&#x2F;O、缓存局部性失效。若必须用 UUID，用 <code>UNHEX()</code> 转成 16 字节存 BINARY(16)。</li>
+</ul>
+<h3 id="3-特殊类型数据"><a href="#3-特殊类型数据" class="headerlink" title="3. 特殊类型数据"></a>3. 特殊类型数据</h3><ul>
+<li><strong>IPv4 用无符号整数存储</strong>：<code>INET_ATON()</code> &#x2F; <code>INET_NTOA()</code> 转换，而不是 VARCHAR(15)。</li>
+<li>低于秒级精度的时间戳：BIGINT 存微秒，或 DOUBLE 存秒的小数部分。</li>
+</ul>
+<h3 id="4-Schema-设计陷阱"><a href="#4-Schema-设计陷阱" class="headerlink" title="4. Schema 设计陷阱"></a>4. Schema 设计陷阱</h3><ul>
+<li><strong>太多列</strong>：服务器层和存储引擎层间行缓冲格式转换代价高（数千字段的表 CPU 极高）。</li>
+<li><strong>太多关联</strong>：EAV 设计模式是常见糟糕设计；MySQL 每个关联最多 61 张表；<strong>单查询最好控制在 12 张表以内</strong>。</li>
+<li><strong>全能的枚举</strong>：把国家、状态塞进 ENUM 列表；新增值要 ALTER TABLE（阻塞操作）。</li>
+<li><strong>变相的枚举</strong>：真&#x2F;假两种情况不会同时出现时，应用 ENUM 而非 SET。</li>
+<li><strong>ORM 自动生成的 schema</strong>：常是性能噩梦（大 VARCHAR、任意类型）。”对开发者隐藏复杂性”的应用通常不能很好地扩展。</li>
+</ul>
+<h3 id="5-范式与反范式"><a href="#5-范式与反范式" class="headerlink" title="5. 范式与反范式"></a>5. 范式与反范式</h3><ul>
+<li><strong>范式化优点</strong>：更新快、重复数据少、表更小（更易放内存）、检索列表时更少需要 DISTINCT&#x2F;GROUP BY。</li>
+<li><strong>范式化缺点</strong>：需要关联（JOIN），可能使索引策略失效。</li>
+<li><strong>反范式化优点</strong>：避免关联、全表扫描（顺序 I&#x2F;O）可能比关联的随机 I&#x2F;O 快、能建更有效的索引（如 <code>(account_type, published)</code>）。</li>
+<li><strong>实践结论</strong>：范式化与反范式要按访问模式取舍；常见手段是冗余查询、排序或聚合所需列。触发器只是维护派生值的一种选择，必须同时设计同步&#x2F;异步更新、失败检测、重建和校验。</li>
+</ul>
+<h3 id="6-缓存表与汇总表"><a href="#6-缓存表与汇总表" class="headerlink" title="6. 缓存表与汇总表"></a>6. 缓存表与汇总表</h3><ul>
+<li><strong>汇总表</strong>：保存 GROUP BY 聚合结果（如每小时消息数）；<strong>计数器表</strong>是特殊汇总表。</li>
+<li><strong>缓存表</strong>：存储可从其他表获取但速度慢的数据；可对缓存表用不同存储引擎（如 InnoDB 主表 + MyISAM 缓存表做全文搜索）。</li>
+<li><strong>影子表重建</strong>：<code>CREATE ... LIKE</code> 建新表填充后，用<strong>原子 RENAME 切换</strong>，保留旧表可快速回滚。</li>
+<li><strong>计数器表的并发优化</strong>：单行计数器有全局互斥锁，改成 <strong>100 行槽位随机更新 + SUM() 聚合</strong>，消除串行瓶颈。</li>
+<li><strong>物化视图</strong>：MySQL 不原生支持，可用 <strong>Flexviews</strong>（基于二进制日志 CDC 增量刷新）。</li>
+</ul>
+<h3 id="7-加快-ALTER-TABLE"><a href="#7-加快-ALTER-TABLE" class="headerlink" title="7. 加快 ALTER TABLE"></a>7. 加快 ALTER TABLE</h3><ul>
+<li>大部分 ALTER TABLE 会<strong>锁表并重建整表</strong>（建新表 → 拷数据 → 删旧表），大表可能数小时。</li>
+<li><code>MODIFY COLUMN</code> 即使只改默认值也会重建表；改用 <strong><code>ALTER COLUMN ... SET DEFAULT</code></strong> 只改 .frm 文件，秒级完成。</li>
+<li>通用技巧：<strong>在备机执行 ALTER 再切换为主库</strong>；或用 Percona Toolkit 的 <code>pt-online-schema-change</code>、Facebook 的 OSC 做在线变更。</li>
+<li>MyISAM 快速建索引：<code>DISABLE KEYS</code> → 载入数据 → <code>ENABLE KEYS</code>（排序构建索引，碎片更少）。</li>
+</ul>
+<hr>
+<h2 id="第5章-创建高性能的索引"><a href="#第5章-创建高性能的索引" class="headerlink" title="第5章　创建高性能的索引"></a>第5章　创建高性能的索引</h2><blockquote>
+<p>索引是存储引擎快速定位记录的<strong>数据结构</strong>（在 MySQL 中叫”键 key”）。<strong>索引优化是对查询性能优化最有效的手段</strong>——能把性能提升几个数量级；”最优”索引比”好”索引能再快两个数量级。</p>
+</blockquote>
+<h3 id="1-B-Tree-索引（实际是-B-Tree）"><a href="#1-B-Tree-索引（实际是-B-Tree）" class="headerlink" title="1. B-Tree 索引（实际是 B+Tree）"></a>1. B-Tree 索引（实际是 B+Tree）</h3><ul>
+<li>所有值<strong>按顺序存储</strong>，每个叶子页到根距离相同，适合<strong>全键值、键值范围、最左前缀</strong>查找。</li>
+<li><strong>InnoDB 用 B+Tree</strong>；MyISAM 用前缀压缩使索引更小；NDB 用 T-Tree。</li>
+</ul>
+<pre class="mermaid">flowchart TB
+    Root[根节点页] --&gt; N1[中间节点页1]
+    Root --&gt; N2[中间节点页2]
+    N1 --&gt; L1[叶子页: 数据/主键指针]
+    N1 --&gt; L2[叶子页]
+    N2 --&gt; L3[叶子页]
+    N2 --&gt; L4[叶子页]
+    L1 -.-&gt;|InnoDB: 直接含行数据| D1[(数据行)]
+    L3 -.-&gt;|MyISAM: 物理位置指针| D2[(数据行)]</pre>
+
+<p><strong>B-Tree 索引适用的查询类型</strong>（以 <code>KEY(last_name, first_name, dob)</code> 为例）：</p>
+<ol>
+<li>全值匹配：<code>last_name=&#39;Allen&#39; AND first_name=&#39;K&#39; AND dob=&#39;...&#39;</code></li>
+<li>匹配最左前缀：<code>last_name=&#39;Allen&#39;</code></li>
+<li>匹配列前缀：<code>last_name LIKE &#39;J%&#39;</code></li>
+<li>匹配范围值：<code>last_name BETWEEN &#39;Allen&#39; AND &#39;Barrymore&#39;</code></li>
+<li>精确匹配某一列 + 范围匹配另一列：<code>last_name=&#39;Allen&#39; AND first_name LIKE &#39;K%&#39;</code></li>
+<li>只访问索引的查询（<strong>覆盖索引</strong>）</li>
+</ol>
+<p><strong>B-Tree 的限制</strong>：</p>
+<ul>
+<li>普通复合 B-Tree 的有效查找范围通常依赖最左前缀；未约束首列不等于绝无覆盖、扫描或版本相关的其他优化用途。</li>
+<li>跳过中间列通常限制后续列参与连续范围定位，但后续列仍可能用于过滤或覆盖，不能统称“只能用第一列”。</li>
+<li>范围条件常限制后续列继续缩小定位范围；范围定位、过滤、覆盖和排序是不同能力，不应说“右边的列全部失效”。</li>
+</ul>
+<h3 id="2-索引的三个优点（三星系统）"><a href="#2-索引的三个优点（三星系统）" class="headerlink" title="2. 索引的三个优点（三星系统）"></a>2. 索引的三个优点（三星系统）</h3><p>Lahdenmaki 和 Leach 的**”三星系统”**评价索引：</p>
+<ol>
+<li>⭐ 索引把相关记录<strong>放到一起</strong>（顺序存储，利于 ORDER BY&#x2F;GROUP BY）；</li>
+<li>⭐ 索引中数据顺序与查找的<strong>排列顺序一致</strong>；</li>
+<li>⭐ 索引包含查询需要的<strong>全部列</strong>（覆盖索引，避免回表）。</li>
+</ol>
+<blockquote>
+<p>对非常小的表，全表扫描更高效；对特大型表，建立&#x2F;使用索引的代价增长，应考虑<strong>分区</strong>或<strong>块级元数据</strong>技术。</p>
+</blockquote>
+<h3 id="3-高性能索引策略"><a href="#3-高性能索引策略" class="headerlink" title="3. 高性能索引策略"></a>3. 高性能索引策略</h3><h4 id="独立的列"><a href="#独立的列" class="headerlink" title="独立的列"></a>独立的列</h4><ul>
+<li>对普通列索引，给列套算术或函数可能妨碍有效范围定位，应尽量改为直接的等值或范围条件。新版函数索引、生成列索引等需另行判断，不能说出现函数必然无法使用任何索引。</li>
+</ul>
+<h4 id="前缀索引"><a href="#前缀索引" class="headerlink" title="前缀索引"></a>前缀索引</h4><ul>
+<li>对 BLOB&#x2F;TEXT&#x2F;长 VARCHAR，<strong>索引开始的部分字符</strong>，牺牲部分选择性换取更小更快的索引。</li>
+<li><strong>选择性</strong> &#x3D; 不重复索引值（基数 cardinality）÷ 总行数，范围 1&#x2F;#T ~ 1；唯一索引选择性为 1，最优。</li>
+<li>诀窍：选<strong>足够长以保证选择性接近完整列，又不能太长</strong>的前缀长度。</li>
+<li>缺点：<strong>前缀索引不能用于 ORDER BY &#x2F; GROUP BY，也不能做覆盖扫描</strong>。</li>
+<li>变通：对”后缀匹配”（如按域名找邮箱）可把字符串反转存储后再建前缀索引。</li>
+</ul>
+<h4 id="多列索引"><a href="#多列索引" class="headerlink" title="多列索引"></a>多列索引</h4><ul>
+<li><strong>错误做法</strong>：为每个列建独立单列索引（”把 WHERE 里的列都建索引”是错误的建议），最多只能得”一星”。</li>
+<li>MySQL 5.0+ 有<strong>索引合并（index merge）</strong>，能用多个单列索引定位行，但不如好的多列索引。</li>
+<li>正确做法：建合适的<strong>多列索引</strong>。</li>
+</ul>
+<h4 id="选择合适的索引列顺序"><a href="#选择合适的索引列顺序" class="headerlink" title="选择合适的索引列顺序"></a>选择合适的索引列顺序</h4><ul>
+<li>经验法则”选择性最高的列放最前面”<strong>有时有用，但通常不如避免随机 I&#x2F;O 和排序重要</strong>（没有放之四海皆准的法则）。</li>
+<li>不考虑排序&#x2F;分组时，选择性高的列放前面能最快过滤行；但性能还取决于<strong>值的分布</strong>（如特殊账号 guest&#x2F;admin 的基数异常高）。</li>
+<li>实际应根据<strong>运行频率最高的查询</strong>调整列顺序。</li>
+</ul>
+<h4 id="聚簇索引（Clustered-Index）"><a href="#聚簇索引（Clustered-Index）" class="headerlink" title="聚簇索引（Clustered Index）"></a>聚簇索引（Clustered Index）</h4><ul>
+<li><strong>不是独立索引类型，而是一种数据存储方式</strong>：InnoDB 在同一 B-Tree 中保存索引和数据行，数据行存在叶子页。</li>
+<li><strong>一个表只能有一个聚簇索引</strong>；InnoDB 通过主键聚集数据（无主键则选唯一非空索引，再没有则隐式定义主键）。</li>
+</ul>
+<pre class="mermaid">flowchart TB
+    subgraph InnoDB聚簇索引
+    direction TB
+    PK[主键索引 = 表本身] --&gt; PKL[叶子页含: 主键值 + 事务ID + 回滚指针 + 全部剩余列]
+    SK[二级索引 col2] --&gt; SKL[叶子页含: 索引列 + 主键值]
+    SKL -.回表查主键.-&gt; PKL
+    end</pre>
+
+<p><strong>聚簇索引的优点</strong>：相关数据存一起（少磁盘 I&#x2F;O）、数据访问更快、覆盖扫描可直接用叶子节点主键值。<br><strong>聚簇索引的缺点</strong>：插入速度依赖插入顺序（乱序插入引发页分裂）、更新聚簇列代价高、页分裂占用更多空间、全表扫描可能变慢、二级索引更大且<strong>需要两次索引查找（回表）</strong>。</p>
+<ul>
+<li><strong>主键顺序插入是最快方式</strong>：用 <strong>AUTO_INCREMENT 自增代理键</strong>。</li>
+<li><strong>UUID 作聚簇主键最糟糕</strong>：随机插入导致大量随机 I&#x2F;O、频繁页分裂（一次插入最少改三个页）。</li>
+</ul>
+<blockquote>
+<p>InnoDB 二级索引叶子存的是<strong>主键值</strong>而非物理指针——行移动&#x2F;页分裂时无需更新二级索引指针，代价是二级索引更大、要回表。</p>
+</blockquote>
+<h4 id="覆盖索引（Covering-Index）"><a href="#覆盖索引（Covering-Index）" class="headerlink" title="覆盖索引（Covering Index）"></a>覆盖索引（Covering Index）</h4><ul>
+<li>索引包含（覆盖）查询所需的全部列，则<strong>只访问索引不访问数据行</strong>（”只访问索引的查询”）。</li>
+<li>是三星索引的第三颗星；尤其对 InnoDB 二级索引（含主键值）容易实现覆盖，避免回表。</li>
+</ul>
+<h4 id="使用索引扫描做排序"><a href="#使用索引扫描做排序" class="headerlink" title="使用索引扫描做排序"></a>使用索引扫描做排序</h4><ul>
+<li>B-Tree 有序，若 ORDER BY 满足索引顺序则可<strong>用索引排序</strong>，避免 Filesort。</li>
+<li>只有当索引列顺序和 ORDER BY 完全一致、且所有列排序方向相同（全 ASC 或全 DESC）时才能用索引排序。</li>
+</ul>
+<h4 id="冗余和重复索引"><a href="#冗余和重复索引" class="headerlink" title="冗余和重复索引"></a>冗余和重复索引</h4><ul>
+<li><strong>重复索引</strong>：同类型、同列顺序的索引（如 PRIMARY KEY(id) 和 UNIQUE(id)）。</li>
+<li><strong>冗余索引</strong>：索引 (A, B) 已覆盖索引 (A)（前缀）。冗余索引通常该删，但有时可留作覆盖不同查询。</li>
+<li>定期用工具（如 pt-duplicate-key-checker）清理<strong>未使用的索引</strong>。</li>
+</ul>
+<h4 id="索引和锁"><a href="#索引和锁" class="headerlink" title="索引和锁"></a>索引和锁</h4><ul>
+<li>索引让查询锁定更少的行（锁是行级，InnoDB 只在访问行时加锁）。</li>
+<li><strong>索引减少锁争用</strong>：合适索引能缩小扫描范围，减少不必要的行锁定。</li>
+</ul>
+<hr>
+<h2 id="第6章-查询性能优化"><a href="#第6章-查询性能优化" class="headerlink" title="第6章　查询性能优化"></a>第6章　查询性能优化</h2><h3 id="1-为什么查询会慢"><a href="#1-为什么查询会慢" class="headerlink" title="1. 为什么查询会慢"></a>1. 为什么查询会慢</h3><p>优化查询本质是<strong>减少或消除不必要的工作</strong>。判断依据是”响应时间 &#x3D; 服务时间 + 排队时间”。慢查询的两个常见原因：</p>
+<ol>
+<li><strong>请求了不需要的数据</strong>：<code>SELECT *</code>、重复查询相同数据、查询了过多的行。</li>
+<li><strong>扫描了额外的记录</strong>：衡量标准是”扫描的行数”和”返回的行数”的比值，以及”访问类型”（EXPLAIN 的 type）。</li>
+</ol>
+<p><strong>评估查询质量的三个指标</strong>（EXPLAIN）：</p>
+<ul>
+<li>响应时间</li>
+<li>扫描的行数</li>
+<li>返回的行数</li>
+</ul>
+<p>理想是”扫描行数 &#x3D; 返回行数”，即索引能精确过滤。</p>
+<h3 id="2-重构查询的方式"><a href="#2-重构查询的方式" class="headerlink" title="2. 重构查询的方式"></a>2. 重构查询的方式</h3><ul>
+<li><strong>一个复杂查询 vs 多个简单查询</strong>：MySQL 连接&#x2F;断开的开销其实很小，<strong>不要迷信”一次完成所有事情”</strong>；分步查询有时更高效、更易维护。</li>
+<li><strong>切分查询（分而治之）</strong>：一个大 DELETE&#x2F;UPDATE 切成多个小语句，减少锁持有时间和主从延迟。如每月删除旧数据改为每天&#x2F;每批删除。</li>
+<li><strong>分解关联查询</strong>：把多表 JOIN 拆成多个单表查询在应用层组合，好处：缓存更高效、减少锁争用、可水平扩展、可 IN() 代替关联（IN 列表大时注意）。</li>
+</ul>
+<h3 id="3-查询执行基础"><a href="#3-查询执行基础" class="headerlink" title="3. 查询执行基础"></a>3. 查询执行基础</h3><pre class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant S as MySQL服务器
+    C-&gt;&gt;S: 发送查询
+    S-&gt;&gt;S: 检查查询缓存(命中则直接返回)
+    S-&gt;&gt;S: 解析/预处理/生成解析树
+    S-&gt;&gt;S: 查询优化器(重写/决定执行计划)
+    S-&gt;&gt;S: 执行引擎按计划调用存储引擎API
+    S--&gt;&gt;C: 返回结果集</pre>
+
+<ul>
+<li><strong>通信与结果消费也是耗时</strong>：MySQL 经典协议的请求—响应交互不等于服务器不能流式返回结果；客户端既可缓冲结果，也可逐步读取。慢速消费可能延长资源占用，需结合驱动与实际流程分析。</li>
+<li><strong>查询状态</strong>：SHOW FULL PROCESSLIST 可看到 Sleep、Query、Locked、Analyzing、Sorting result、Sending data 等。</li>
+<li><strong>优化器基于成本</strong>（cost-based）：评估各种执行计划的成本（I&#x2F;O、CPU），选择最小成本。<code>SHOW STATUS LIKE &#39;Last_query_cost&#39;</code> 可看成本。</li>
+<li><strong>优化器策略</strong>：等值传播、关联子查询优化、索引合并、范围优化、覆盖索引扫描等。</li>
+<li><strong>旧版关联模型</strong>：原书主要按嵌套循环解释驱动顺序与重复访问成本；新版还存在其他执行算法，不能说任何 MySQL 关联都必定采用嵌套循环。</li>
+</ul>
+<h3 id="4-优化器局限性"><a href="#4-优化器局限性" class="headerlink" title="4. 优化器局限性"></a>4. 优化器局限性</h3><ul>
+<li><strong>旧版子查询限制</strong>：原书讨论某些 IN 子查询退化为逐行相关执行的问题；新版已有不同优化能力。是否改 JOIN 要依据实际计划和重复行、NULL 等语义，不可机械改写。</li>
+<li><strong>UNION</strong>：不需要去重时可评估 <code>UNION ALL</code>，但必须保证语义允许重复；去重策略、物化和条件下推能力随查询及版本变化，不能把旧版限制当成永久规律。</li>
+<li><strong>等值传递</strong>有时会失效。</li>
+<li><strong>查询并行能力</strong>：原书描述的是当时实现；不同发行版、引擎与版本能力不同，不要将其视为永久限制。</li>
+<li>对同一表”查询并更新”（<code>UPDATE t SET a=(SELECT ... FROM t ...)</code>）可能出错，注意用派生表包裹。</li>
+</ul>
+<h3 id="5-优化特定类型的查询"><a href="#5-优化特定类型的查询" class="headerlink" title="5. 优化特定类型的查询"></a>5. 优化特定类型的查询</h3><h4 id="COUNT-查询"><a href="#COUNT-查询" class="headerlink" title="COUNT() 查询"></a>COUNT() 查询</h4><ul>
+<li><code>COUNT(*)</code> 统计所有行；<code>COUNT(col)</code> 忽略 NULL；<code>COUNT(col)</code> 与 <code>COUNT(*)</code> 语义不同。</li>
+<li><strong>MyISAM 的 COUNT(*) 无 WHERE 时极快（有准确行数），InnoDB 需要扫描</strong>；有 WHERE 时二者都要扫描。</li>
+<li>优化：用汇总表&#x2F;缓存计数替代实时 COUNT（见第4章计数器表）。</li>
+</ul>
+<h4 id="优化关联查询（JOIN）"><a href="#优化关联查询（JOIN）" class="headerlink" title="优化关联查询（JOIN）"></a>优化关联查询（JOIN）</h4><ul>
+<li>确保 ON&#x2F;WHERE 列有索引。</li>
+<li>小表驱动大表（通常优化器会选，但要确保驱动表小）。</li>
+<li>避免在关联列上做函数&#x2F;类型转换。</li>
+</ul>
+<h4 id="优化-GROUP-BY-和-DISTINCT"><a href="#优化-GROUP-BY-和-DISTINCT" class="headerlink" title="优化 GROUP BY 和 DISTINCT"></a>优化 GROUP BY 和 DISTINCT</h4><ul>
+<li>GROUP BY 优化：用索引排序避免临时表；最有效方法是<strong>索引按 GROUP BY 列顺序</strong>。</li>
+<li>DISTINCT 与 GROUP BY 语义相近，可用相同手段优化。</li>
+</ul>
+<h4 id="优化-LIMIT-分页"><a href="#优化-LIMIT-分页" class="headerlink" title="优化 LIMIT 分页"></a>优化 LIMIT 分页</h4><ul>
+<li>深分页 <code>LIMIT 100000, 20</code> 会扫描并丢弃前 10 万行。</li>
+<li>优化手段：<ul>
+<li><strong>延迟关联</strong>：先 <code>SELECT id</code> 覆盖索引快速定位，再回表取需要的数据。</li>
+<li><strong>记录上次位置</strong>（seek 分页）：<code>WHERE id &gt; 上次最大id LIMIT 20</code>，但只适用于有序且无跳页场景。</li>
+<li>避免 <code>SQL_CALC_FOUND_ROWS</code>（会扫全表），用单独的 COUNT 查询或估算。</li>
+</ul>
+</li>
+</ul>
+<h4 id="优化-UNION"><a href="#优化-UNION" class="headerlink" title="优化 UNION"></a>优化 UNION</h4><ul>
+<li>用 <strong>UNION ALL</strong>（不去重）替代 UNION（去重），除非确需去重。</li>
+<li>把 WHERE&#x2F;LIMIT 下推到每个子查询。</li>
+</ul>
+<hr>
+<h2 id="第7章-MySQL-高级特性"><a href="#第7章-MySQL-高级特性" class="headerlink" title="第7章　MySQL 高级特性"></a>第7章　MySQL 高级特性</h2><h3 id="1-分区表"><a href="#1-分区表" class="headerlink" title="1. 分区表"></a>1. 分区表</h3><ul>
+<li>分区是”粗粒度索引”：<strong>在索引无法发挥作用的大数据量场景</strong>（TB 级），分区能直接定位到需要的分区，跳过无关数据。</li>
+<li>原理：把一张表拆成多个物理子表，逻辑上仍是一张表；<strong>索引独立建立</strong>，每个分区有自己的索引。</li>
+<li>适用场景：<strong>扫描大表时</strong>（如按日期删除&#x2F;归档旧数据），而非 OLTP 点查询（点查询用索引更好）。</li>
+<li>注意：分区列必须是主键&#x2F;唯一键的一部分；分区可能增加打开文件数；<code>NULL</code> 会落到第一个分区。</li>
+</ul>
+<h3 id="2-视图"><a href="#2-视图" class="headerlink" title="2. 视图"></a>2. 视图</h3><ul>
+<li>视图是”虚拟表”，本身无数据；MySQL 有两种算法：<strong>MERGE</strong>（把视图 SQL 合并进外层查询，性能好）和 <strong>TEMPTABLE</strong>（先物化成临时表，可能慢）。</li>
+<li>可更新视图（可对其 UPDATE&#x2F;INSERT）有限制。</li>
+<li>视图对性能的影响：通常 MERGE 算法开销小；TEMPTABLE 物化会带来临时表开销。</li>
+</ul>
+<h3 id="3-外键约束"><a href="#3-外键约束" class="headerlink" title="3. 外键约束"></a>3. 外键约束</h3><ul>
+<li>InnoDB 支持外键，但外键会带来锁与开销。<strong>很多高性能场景刻意不用外键，把约束放到应用层</strong>，以换取灵活性和性能（分库分表也无法用外键）。</li>
+</ul>
+<h3 id="4-存储代码（存储过程-函数-触发器-事件）"><a href="#4-存储代码（存储过程-函数-触发器-事件）" class="headerlink" title="4. 存储代码（存储过程&#x2F;函数&#x2F;触发器&#x2F;事件）"></a>4. 存储代码（存储过程&#x2F;函数&#x2F;触发器&#x2F;事件）</h3><ul>
+<li>存储代码能<strong>减少网络开销</strong>（多次操作在服务器端完成），但：<ul>
+<li>与<strong>基于语句的复制配合有陷阱</strong>（不确定语句导致主备不一致）。</li>
+<li>触发器可能导致连锁反应和性能开销。</li>
+<li>事件用于定时任务（定期维护、重建缓存、构建汇总表模拟物化视图）。</li>
+</ul>
+</li>
+<li>不建议在 MySQL 中大量使用存储过程做业务逻辑。</li>
+</ul>
+<h3 id="5-绑定变量（Prepared-Statement）"><a href="#5-绑定变量（Prepared-Statement）" class="headerlink" title="5. 绑定变量（Prepared Statement）"></a>5. 绑定变量（Prepared Statement）</h3><ul>
+<li>好处：<strong>只解析一次、可重复执行</strong>；避免 SQL 注入；减少解析开销。</li>
+<li>对<strong>重复执行且结果集相似</strong>的查询最有利；单次执行反而可能多一次往返。</li>
+</ul>
+<h3 id="6-字符集与校对"><a href="#6-字符集与校对" class="headerlink" title="6. 字符集与校对"></a>6. 字符集与校对</h3><ul>
+<li>字符集是”符号到编码”的映射，校对规则（collation）是”字符比较”的规则。</li>
+<li><strong>混合字符集&#x2F;排序规则可能引入转换或比较语义变化</strong>，进而影响访问计划；是否失去有效索引定位要看具体表达式和版本，不能一概而论。</li>
+<li>建议：<strong>统一用 utf8mb4</strong>（完整支持 emoji），校对规则按需选择（大小写敏感 <code>_bin</code>&#x2F;<code>_cs</code> 与不敏感 <code>_ci</code>）。</li>
+</ul>
+<h3 id="7-全文索引"><a href="#7-全文索引" class="headerlink" title="7. 全文索引"></a>7. 全文索引</h3><ul>
+<li>MyISAM 支持自然语言全文索引与布尔全文索引；InnoDB 5.6+ 也支持。</li>
+<li>局限：分词不支持中文（需 ngram 插件或外部方案）、维护开销大。</li>
+<li>生产环境常用 <strong>Sphinx &#x2F; Elasticsearch &#x2F; Lucene</strong> 替代 MySQL 全文索引。</li>
+</ul>
+<h3 id="8-分布式（XA）事务"><a href="#8-分布式（XA）事务" class="headerlink" title="8. 分布式（XA）事务"></a>8. 分布式（XA）事务</h3><ul>
+<li>内部 XA：协调<strong>存储引擎与二进制日志</strong>（把 binlog 看作一个独立”存储引擎”，提交事务需两者同步）。</li>
+<li>开启 binlog 后，一个事务至少需要 <strong>3 次 fsync()</strong>（binlog 1 次 + InnoDB 事务日志 2 次），性能下降明显。</li>
+<li><strong>不要随意改 <code>innodb_support_xa</code></strong>，它与 binlog 协调保证崩溃后一致恢复。</li>
+<li>外部 XA 用于跨数据库分布式事务，很少使用。</li>
+</ul>
+<h3 id="9-查询缓存（Query-Cache）"><a href="#9-查询缓存（Query-Cache）" class="headerlink" title="9. 查询缓存（Query Cache）"></a>9. 查询缓存（Query Cache）</h3><ul>
+<li>命中条件：查询语句<strong>字节级完全相同</strong>（大小写、空格、注释都算）、涉及表未变更。</li>
+<li>只对<strong>读多写少、重复查询完全相同</strong>的场景有效；写频繁时缓存频繁失效，反而成负担。</li>
+<li><strong>InnoDB 与查询缓存配合需注意</strong>（MVCC 快照与缓存失效）。</li>
+<li>MySQL 8.0 已<strong>移除查询缓存</strong>，替代方案是应用层缓存（Redis&#x2F;Memcached）。</li>
+</ul>
+<hr>
+<h2 id="第8章-优化服务器设置"><a href="#第8章-优化服务器设置" class="headerlink" title="第8章　优化服务器设置"></a>第8章　优化服务器设置</h2><h3 id="1-配置工作原理"><a href="#1-配置工作原理" class="headerlink" title="1. 配置工作原理"></a>1. 配置工作原理</h3><ul>
+<li>配置变量有<strong>作用域</strong>：全局、会话级；有<strong>动态性</strong>：可在线 SET 或需重启。</li>
+<li><strong>设置变量的副作用</strong>：如调大缓冲池可能引发内存交换；<code>query_cache_size</code> 调大不一定有收益。</li>
+<li><strong>正确方法</strong>：先建配置基线 → 用基准测试迭代优化，<strong>一次只改一个变量</strong>并测量。</li>
+<li><strong>什么不该做</strong>：不要盲目套用网上的”万能配置”、不要随意调大所有缓存、不要用”比率”式的经验法则（如”缓冲池设为内存 75%”）。</li>
+</ul>
+<h3 id="2-配置内存"><a href="#2-配置内存" class="headerlink" title="2. 配置内存"></a>2. 配置内存</h3><ul>
+<li><strong>为操作系统保留内存</strong>：留出足够内存给 OS、其他进程，避免 MySQL 把内存吃光导致交换。</li>
+<li><strong>并发执行会增加内存需求</strong>：sort、join、read 等工作缓冲往往按需分配，不是每条空闲连接同时占满所有最大值；高峰并发仍可能集中放大内存开销。</li>
+<li><strong>InnoDB 缓冲池（Buffer Pool）是最重要的内存配置</strong>：<ul>
+<li>主要缓存数据页和索引页；其他 InnoDB 内存结构与日志缓冲等也有开销，不能把全部引擎内存都当作缓冲池。</li>
+<li>配置方法：从可用内存中扣除 OS、其他进程、引擎其他结构、并发工作区和安全余量；磁盘日志文件大小不能直接当作等额内存扣除。</li>
+<li><strong>留安全余量</strong>：过大可导致交换、抖动或内存耗尽；过小的损失也可能很大，不能承诺只损失几个百分点，应按工作集和实测平衡。</li>
+<li>大缓冲池冷启动需评估预热；按目标版本选择缓冲池加载或代表性访问，盲目全表扫描可能污染工作集并制造 I&#x2F;O 压力。</li>
+</ul>
+</li>
+<li><strong>线程缓存</strong>（thread_cache）、<strong>表缓存</strong>（table_open_cache）也要合理设置。</li>
+</ul>
+<h3 id="3-配置-I-O"><a href="#3-配置-I-O" class="headerlink" title="3. 配置 I&#x2F;O"></a>3. 配置 I&#x2F;O</h3><ul>
+<li><code>innodb_flush_method = O_DIRECT</code>（类 Unix）绕过 OS 缓存，避免双重缓存。</li>
+<li><code>innodb_flush_log_at_trx_commit</code>：<ul>
+<li><strong>1</strong>：提交时写出并持久化日志，持久性仍依赖存储兑现刷盘；</li>
+<li><strong>2</strong>：提交时写出，周期刷盘；操作系统或掉电等故障下可能丢失尚未持久化的提交；</li>
+<li><strong>0</strong>：写出与刷盘主要按周期进行，数据库进程故障等也可能导致损失。</li>
+</ul>
+</li>
+<li>周期受配置与调度影响，不是“精确最多丢一秒”的承诺；应与 <code>sync_binlog</code> 等 binlog 持久化配置一起评估。组提交、存储及负载会改变性能，不能简单给三者排固定速度榜。</li>
+</ul>
+<h3 id="4-配置并发"><a href="#4-配置并发" class="headerlink" title="4. 配置并发"></a>4. 配置并发</h3><ul>
+<li>InnoDB 并发控制参数：<code>innodb_thread_concurrency</code>、<code>innodb_concurrency_tickets</code> 等。</li>
+<li><strong>不要随意限制线程并发</strong>，现代 InnoDB 已能很好扩展；先测量再调整。</li>
+</ul>
+<h3 id="5-事务日志与二进制日志分离"><a href="#5-事务日志与二进制日志分离" class="headerlink" title="5. 事务日志与二进制日志分离"></a>5. 事务日志与二进制日志分离</h3><ul>
+<li><strong>二进制日志与数据分卷存放更安全</strong>（数据丢失时 binlog 还能用于时间点恢复）。</li>
+<li>事务日志大能减少”激烈刷写”（furious flushing），提升写性能。</li>
+</ul>
+<hr>
+<h2 id="第9章-操作系统和硬件优化"><a href="#第9章-操作系统和硬件优化" class="headerlink" title="第9章　操作系统和硬件优化"></a>第9章　操作系统和硬件优化</h2><h3 id="1-什么限制了-MySQL-性能"><a href="#1-什么限制了-MySQL-性能" class="headerlink" title="1. 什么限制了 MySQL 性能"></a>1. 什么限制了 MySQL 性能</h3><ul>
+<li>通常是<strong>磁盘 I&#x2F;O</strong>，其次是内存，再次才是 CPU。定位瓶颈用 <code>vmstat</code>、<code>iostat</code>、<code>top</code>。</li>
+</ul>
+<h3 id="2-CPU-选择"><a href="#2-CPU-选择" class="headerlink" title="2. CPU 选择"></a>2. CPU 选择</h3><ul>
+<li>更快（更高主频）vs 更多（更多核）：<strong>OLTP 事务短小、依赖单核主频</strong>，更快的 CPU 更好；分析型&#x2F;批处理能并行，核多更好。</li>
+<li>关注 CPU 架构（缓存、指令集），扩展到多核的收益通常<strong>非线</strong>性。</li>
+</ul>
+<h3 id="3-内存与磁盘的平衡"><a href="#3-内存与磁盘的平衡" class="headerlink" title="3. 内存与磁盘的平衡"></a>3. 内存与磁盘的平衡</h3><ul>
+<li><strong>随机 I&#x2F;O 和顺序 I&#x2F;O 天壤之别</strong>：机械盘随机 I&#x2F;O 慢（磁头移动），顺序 I&#x2F;O 快。</li>
+<li><strong>工作集（working set）</strong>：应用频繁访问的数据集。理想是<strong>工作集能放进内存</strong>，否则大量随机读命中磁盘。</li>
+<li>找到有效内存&#x2F;磁盘比例：通过不同缓冲池大小的基准测试画”内存曲线”。</li>
+</ul>
+<h3 id="4-固态存储（SSD-闪存）"><a href="#4-固态存储（SSD-闪存）" class="headerlink" title="4. 固态存储（SSD &#x2F; 闪存）"></a>4. 固态存储（SSD &#x2F; 闪存）</h3><ul>
+<li>闪存<strong>随机读极快、无寻道时间</strong>，比机械盘高几个数量级；但<strong>写入有寿命（擦写次数）和写放大</strong>问题。</li>
+<li>SSD 适合 MySQL 的高随机 I&#x2F;O 负载。</li>
+<li>优化固态上的 MySQL：调整 I&#x2F;O 调度器（noop&#x2F;deadline）、对齐分区、开启 TRIM。</li>
+</ul>
+<h3 id="5-RAID-性能优化"><a href="#5-RAID-性能优化" class="headerlink" title="5. RAID 性能优化"></a>5. RAID 性能优化</h3><ul>
+<li>RAID 0（条带，快无冗余）、RAID 1（镜像）、RAID 5（分布式奇偶校验，写性能差）、RAID 10（条带+镜像，<strong>最推荐</strong>）。</li>
+<li>**带电池保护写缓存（BBU）**能大幅加速 fsync，是关键配置。</li>
+</ul>
+<h3 id="6-其他"><a href="#6-其他" class="headerlink" title="6. 其他"></a>6. 其他</h3><ul>
+<li><strong>选择磁盘队列调度策略</strong>：机械盘用 deadline&#x2F;cfq，SSD 用 noop。</li>
+<li><strong>线程</strong>：Linux 上 MySQL 线程映射，避免过多线程切换。</li>
+<li><strong>避免内存交换（swap）</strong>：交换会严重拖慢 MySQL；合理设置 <code>swappiness</code>。</li>
+<li>网络：足够的带宽和低延迟。</li>
+</ul>
+<hr>
+<h2 id="第10章-复制"><a href="#第10章-复制" class="headerlink" title="第10章　复制"></a>第10章　复制</h2><blockquote>
+<p>复制是 MySQL 的”杀手级特性”：多台服务器从一台主库同步数据。</p>
+</blockquote>
+<h3 id="1-复制解决的问题"><a href="#1-复制解决的问题" class="headerlink" title="1. 复制解决的问题"></a>1. 复制解决的问题</h3><ul>
+<li><strong>数据分布</strong>（地理分布）、<strong>负载均衡</strong>（读分散到备库）、<strong>备份</strong>、<strong>高可用与故障切换</strong>、<strong>MySQL 升级测试</strong>。</li>
+</ul>
+<h3 id="2-复制如何工作"><a href="#2-复制如何工作" class="headerlink" title="2. 复制如何工作"></a>2. 复制如何工作</h3><pre class="mermaid">flowchart LR
+    M[主库 Master] --&gt;|1.写binlog二进制日志| B[(binlog)]
+    B --&gt;|2.IO线程读取| R[备库 Relay Log]
+    R --&gt;|3.SQL线程重放| D[(备库数据)]</pre>
+
+<p>三步：<strong>主库把变更写入二进制日志</strong> → <strong>备库 I&#x2F;O 线程读取主库 binlog 并写入中继日志（relay log）</strong> → <strong>备库 SQL 线程重放中继日志事件</strong>。</p>
+<h3 id="3-基于语句-vs-基于行"><a href="#3-基于语句-vs-基于行" class="headerlink" title="3. 基于语句 vs 基于行"></a>3. 基于语句 vs 基于行</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>基于语句（SBR）</th>
+<th>基于行（RBR）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>日志量</td>
+<td>某些批量操作记录语句较小</td>
+<td>大量行变化可能更大，镜像内容还取决于配置</td>
+</tr>
+<tr>
+<td>确定性</td>
+<td>非确定性语句、无序 LIMIT、环境差异等需注意；部分函数有专门复制处理</td>
+<td>减少对语句重现的依赖，但结构、过滤、类型兼容等仍要验证</td>
+</tr>
+<tr>
+<td>主备差异</td>
+<td>要求函数、触发器确定</td>
+<td>更健壮</td>
+</tr>
+<tr>
+<td>推荐</td>
+<td>5.1 前默认</td>
+<td>5.1.8+ 可用，通常更优</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>基于行的复制更健壮</strong>，能复制每一行的确切变更；不确定语句、存储过程等在 RBR 下问题更少。</li>
+<li>二进制日志有 3 种格式：STATEMENT &#x2F; ROW &#x2F; MIXED。</li>
+</ul>
+<h3 id="4-复制拓扑"><a href="#4-复制拓扑" class="headerlink" title="4. 复制拓扑"></a>4. 复制拓扑</h3><pre class="mermaid">flowchart TB
+    subgraph 一主多备
+    M1[主库] --&gt; S1[备库1]
+    M1 --&gt; S2[备库2]
+    M1 --&gt; S3[备库3]
+    end
+    subgraph 主主复制
+    M2[主库A] &lt;--&gt; M3[主库B]
+    end
+    subgraph 分发主库
+    MD[主库] --&gt; DD[分发主库]
+    DD --&gt; SD1[备库1]
+    DD --&gt; SD2[备库2]
+    end</pre>
+
+<ul>
+<li><strong>一主多备</strong>：最常用，读扩展 + 冗余。</li>
+<li><strong>主-主复制</strong>：分<strong>主动-主动</strong>（双写，危险，易冲突）和<strong>主动-被动</strong>（仅一个可写，用于快速故障切换，更安全）。</li>
+<li><strong>分发主库</strong>：主库只给一个”分发主库”同步，由它再分发到多个备库，减轻主库负担。</li>
+<li><strong>树&#x2F;金字塔形</strong>：层层分发，进一步减轻上游压力。</li>
+</ul>
+<h3 id="5-复制与容量规划"><a href="#5-复制与容量规划" class="headerlink" title="5. 复制与容量规划"></a>5. 复制与容量规划</h3><ul>
+<li><strong>复制无法扩展写操作</strong>：所有备库都要重放主库的写，写吞吐受限于单台主库。</li>
+<li><strong>备库延迟</strong>：旧版单线程应用是重要限制；新版并行复制能力已不同。仍要分别检查日志接收、应用、事务大小、锁和资源瓶颈，不能只按线程数解释。</li>
+<li>规划冗余容量：保留一台备库用于故障切换，其他用于读。</li>
+</ul>
+<h3 id="6-常见问题与解决方案"><a href="#6-常见问题与解决方案" class="headerlink" title="6. 常见问题与解决方案"></a>6. 常见问题与解决方案</h3><ul>
+<li><strong>数据损坏&#x2F;丢失</strong>：<code>sync_binlog=1</code> + 事务日志安全配置。</li>
+<li><strong>使用非事务型表</strong>：崩溃后主备不一致，应统一用 InnoDB。</li>
+<li><strong>不确定语句</strong>：<code>NOW()</code>、<code>RAND()</code>、<code>LIMIT</code> 无 ORDER BY——用 RBR 或改写语句。</li>
+<li><strong>主备存储引擎不同</strong>：可能导致锁&#x2F;事务语义不同。</li>
+<li><strong>备库被误写数据</strong>：用 <code>read_only</code> 保护备库。</li>
+<li><strong>不唯一&#x2F;未定义的 server_id</strong>：导致复制环或无法识别。</li>
+<li><strong>主-主双写</strong>：自增冲突、数据不一致——避免双写或用 <code>auto_increment_increment/offset</code> 错开。</li>
+<li><strong>过大的复制延迟</strong>：优化重放速度、拆分、多线程复制。</li>
+</ul>
+<h3 id="7-复制的局限"><a href="#7-复制的局限" class="headerlink" title="7. 复制的局限"></a>7. 复制的局限</h3><ul>
+<li>备库单线程重放（传统版本）是延迟主因。</li>
+<li>复制是<strong>异步</strong>的（半同步可部分缓解），主库故障可能丢数据。</li>
+</ul>
+<hr>
+<h2 id="第11章-可扩展的-MySQL"><a href="#第11章-可扩展的-MySQL" class="headerlink" title="第11章　可扩展的 MySQL"></a>第11章　可扩展的 MySQL</h2><h3 id="1-什么是可扩展性"><a href="#1-什么是可扩展性" class="headerlink" title="1. 什么是可扩展性"></a>1. 什么是可扩展性</h3><ul>
+<li><strong>可扩展性 ≠ 性能</strong>。可扩展性是”系统在增加资源（工作）时，能以线性或接近线性的方式提升吞吐”的能力。</li>
+<li>正式定义：<code>可扩展性 = 增加的资源带来的吞吐提升 / 资源增加量</code>，理想为 1（线性），实际会递减。</li>
+</ul>
+<h3 id="2-扩展方式"><a href="#2-扩展方式" class="headerlink" title="2. 扩展方式"></a>2. 扩展方式</h3><pre class="mermaid">flowchart LR
+    A[扩展方向] --&gt; B[向上扩展 Scale Up]
+    A --&gt; C[向外扩展 Scale Out]
+    A --&gt; D[向内扩展 Scale In]
+    B --&gt; B1[更强的单机: CPU/内存/SSD]
+    C --&gt; C1[更多机器: 分片/复制]
+    D --&gt; D1[拆分大表大库到小机器]</pre>
+
+<ul>
+<li><strong>向上扩展</strong>（scale up）：加 CPU、内存、SSD；简单但有硬件上限。</li>
+<li><strong>向外扩展</strong>（scale out）：加机器，<strong>功能分片（按业务拆库）或数据分片（按用户&#x2F;键拆数据）</strong>；复杂但无上限。</li>
+<li><strong>向内扩展</strong>（scale in）：把大而慢的表拆成小而快的表。</li>
+<li><strong>通过多实例扩展</strong>：单机跑多个 MySQL 实例。</li>
+<li><strong>通过集群扩展</strong>：NDB Cluster 等（share-nothing）。</li>
+</ul>
+<h3 id="3-负载均衡"><a href="#3-负载均衡" class="headerlink" title="3. 负载均衡"></a>3. 负载均衡</h3><ul>
+<li><strong>直接连接</strong>：应用自己选主备（读写分离）。</li>
+<li><strong>引入中间件</strong>：如 MySQL Proxy、HAProxy、ProxySQL、LVS，屏蔽后端拓扑。</li>
+<li><strong>一主多备间的负载均衡</strong>：读请求分发到备库，写请求到主库。</li>
+</ul>
+<h3 id="4-规划可扩展性"><a href="#4-规划可扩展性" class="headerlink" title="4. 规划可扩展性"></a>4. 规划可扩展性</h3><ul>
+<li><strong>为扩展赢得时间</strong>：先优化查询、加缓存，别急着分片。</li>
+<li>分片是最后手段：分片带来跨分片 JOIN、分布式事务、运维复杂等巨大成本。</li>
+</ul>
+<hr>
+<h2 id="第12章-高可用性"><a href="#第12章-高可用性" class="headerlink" title="第12章　高可用性"></a>第12章　高可用性</h2><h3 id="1-核心概念"><a href="#1-核心概念" class="headerlink" title="1. 核心概念"></a>1. 核心概念</h3><ul>
+<li><strong>高可用 &#x3D; 减少宕机时间</strong>。两个方向：<ul>
+<li><strong>提升 MTBF</strong>（平均失效时间）：减少故障发生（硬件冗余、软件稳定）。</li>
+<li><strong>降低 MTTR</strong>（平均恢复时间）：快速恢复（监控、自动化切换）。</li>
+</ul>
+</li>
+<li><strong>可用性 &#x3D; 正常运行时间 &#x2F; 总时间</strong>，常用”几个 9”衡量（99.9% ≈ 年宕机 8.76 小时）。</li>
+</ul>
+<h3 id="2-导致宕机的原因"><a href="#2-导致宕机的原因" class="headerlink" title="2. 导致宕机的原因"></a>2. 导致宕机的原因</h3><p>硬件故障、软件 bug、人为误操作、网络故障、容量不足、恶意攻击、维护停机等。</p>
+<h3 id="3-避免单点失效（SPOF）"><a href="#3-避免单点失效（SPOF）" class="headerlink" title="3. 避免单点失效（SPOF）"></a>3. 避免单点失效（SPOF）</h3><ul>
+<li><strong>共享存储或磁盘复制</strong>：DRBD 等。</li>
+<li><strong>不同复制方案的确认语义</strong>：半同步与同步复制不是同义词，必须说明确认了接收、日志持久化还是实际应用，以及超时后的行为。</li>
+<li><strong>基于复制的冗余</strong>：最常用，主备切换。</li>
+</ul>
+<h3 id="4-故障转移（Failover）与故障恢复"><a href="#4-故障转移（Failover）与故障恢复" class="headerlink" title="4. 故障转移（Failover）与故障恢复"></a>4. 故障转移（Failover）与故障恢复</h3><ul>
+<li><strong>提升备库&#x2F;切换角色</strong>：手动或脚本把备库提升为主库。</li>
+<li><strong>虚拟 IP &#x2F; IP 接管</strong>：VIP 漂移到新主库。</li>
+<li><strong>中间件</strong>：ProxySQL&#x2F;HAProxy 自动路由。</li>
+<li><strong>应用层处理故障转移</strong>：应用检测并重连。</li>
+</ul>
+<hr>
+<h2 id="第13章-云端的-MySQL"><a href="#第13章-云端的-MySQL" class="headerlink" title="第13章　云端的 MySQL"></a>第13章　云端的 MySQL</h2><ul>
+<li>云的优势：弹性、按需付费、免运维底层；缺点：性能不稳定（邻居效应）、I&#x2F;O 有抖动、网络延迟。</li>
+<li>四种基础资源：<strong>CPU、内存、磁盘 I&#x2F;O、网络</strong>，云主机常以配额限制。</li>
+<li>云上 MySQL 性能基准测试需考虑<strong>多租户干扰</strong>，结果波动大。</li>
+<li><strong>DBaaS</strong>（数据库即服务）：Amazon RDS、Google Cloud SQL 等，省运维但灵活性受限。</li>
+<li>云上高可用：多可用区（AZ）部署、自动备份、跨区域复制。</li>
+</ul>
+<hr>
+<h2 id="第14章-应用层优化"><a href="#第14章-应用层优化" class="headerlink" title="第14章　应用层优化"></a>第14章　应用层优化</h2><h3 id="1-常见问题"><a href="#1-常见问题" class="headerlink" title="1. 常见问题"></a>1. 常见问题</h3><ul>
+<li><strong>性能是全栈的</strong>：从浏览器到应用代码到数据库，任何一个环节都可能成为瓶颈；只优化数据库往往不够。</li>
+<li>常见应用问题：N+1 查询、无缓存、连接池配置不当、过度序列化。</li>
+</ul>
+<h3 id="2-Web-服务器与缓存"><a href="#2-Web-服务器与缓存" class="headerlink" title="2. Web 服务器与缓存"></a>2. Web 服务器与缓存</h3><ul>
+<li><strong>寻找最优并发度</strong>：并发过高会因上下文切换&#x2F;锁争用而吞吐下降。</li>
+<li><strong>缓存分层</strong>（从下到上）：<ol>
+<li>数据库查询缓存（已废弃）</li>
+<li>应用层缓存（本地&#x2F;分布式：Redis、Memcached）</li>
+<li>缓存对象分层（数据对象、页面片段、整页）</li>
+<li>预生成内容（静态化）</li>
+</ol>
+</li>
+<li><strong>缓存控制策略</strong>：TTL、主动失效（写后失效）、缓存穿透&#x2F;击穿&#x2F;雪崩防护。</li>
+<li><strong>缓存作为基础组件</strong>：如用 HandlerSocket &#x2F; Memcached 绕过 SQL 层直连数据。</li>
+</ul>
+<h3 id="3-扩展-MySQL-替代品"><a href="#3-扩展-MySQL-替代品" class="headerlink" title="3. 扩展 MySQL &#x2F; 替代品"></a>3. 扩展 MySQL &#x2F; 替代品</h3><ul>
+<li>扩展：读写分离、分片、缓存前置。</li>
+<li>替代品：NoSQL（Redis、MongoDB）、NewSQL（TiDB、NuoDB）等，按场景选择。</li>
+</ul>
+<hr>
+<h2 id="第15章-备份与恢复"><a href="#第15章-备份与恢复" class="headerlink" title="第15章　备份与恢复"></a>第15章　备份与恢复</h2><h3 id="1-定义恢复需求：RPO-与-RTO"><a href="#1-定义恢复需求：RPO-与-RTO" class="headerlink" title="1. 定义恢复需求：RPO 与 RTO"></a>1. 定义恢复需求：RPO 与 RTO</h3><ul>
+<li><strong>RPO（恢复点目标）</strong>：能容忍丢失多少数据（如”最多丢 5 分钟”）。</li>
+<li><strong>RTO（恢复时间目标）</strong>：需要多久恢复（如”1 小时内恢复”）。</li>
+<li>备份策略由 RPO&#x2F;RTO 驱动，而不是”每天备份一次”拍脑袋。</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A[备份] --&gt; B[全量备份]
+    A --&gt; C[增量备份: binlog]
+    B --&gt; D[恢复: 还原全备]
+    C --&gt; E[重放binlog前滚]
+    D --&gt; E
+    E --&gt; F[基于时间点恢复 PITR]</pre>
+
+<h3 id="2-备份方案设计"><a href="#2-备份方案设计" class="headerlink" title="2. 备份方案设计"></a>2. 备份方案设计</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>选项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>在线 vs 离线</td>
+<td>在线备份</td>
+<td>不停止服务，InnoDB 支持</td>
+</tr>
+<tr>
+<td>逻辑 vs 物理</td>
+<td>逻辑备份（mysqldump）</td>
+<td>SQL 文本，可移植，但慢、备份大</td>
+</tr>
+<tr>
+<td></td>
+<td>物理备份（XtraBackup）</td>
+<td>通常更适合大库；须满足工具、格式和版本兼容要求</td>
+</tr>
+<tr>
+<td>备份内容</td>
+<td>数据 + binlog + 配置</td>
+<td>binlog 用于 PITR</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>二进制日志是恢复链的重要部分</strong>：可用全备、匹配起点和连续完整的 binlog，才能前滚到覆盖范围内经过确认的事务&#x2F;事件边界。</li>
+<li>日志保留需覆盖备份周期、事故发现延迟与恢复时间；<code>expire_logs_days</code> 是旧版参数，新版需核对对应配置，不能只保留两次全备之间的日志就认为一定足够。</li>
+<li>逻辑备份：<code>mysqldump</code>（单线程，大库慢）、<code>mydumper</code>（多线程并行）。</li>
+<li>物理备份：Percona XtraBackup、MySQL Enterprise Backup、文件系统快照等。热备不代表全程无锁；要检查工具、版本、引擎、一致性及准备步骤。</li>
+</ul>
+<h3 id="3-从备份中恢复"><a href="#3-从备份中恢复" class="headerlink" title="3. 从备份中恢复"></a>3. 从备份中恢复</h3><ul>
+<li><strong>恢复物理备份</strong>：按工具要求完成 prepare 等准备 → 确认兼容性、配置、权限、密钥 → 隔离还原并启动 → 校验；不只是把文件拷回去。</li>
+<li><strong>还原逻辑备份</strong>：执行 dump 出的 SQL。</li>
+<li><strong>基于时间点的恢复（PITR）</strong>：还原全备 → 重放 binlog 到目标时间点（<code>mysqlbinlog --stop-datetime</code>）。</li>
+<li><strong>InnoDB 崩溃恢复</strong>：自动，依据 redo log 重做、undo 回滚。</li>
+</ul>
+<h3 id="4-备份脚本化与验证"><a href="#4-备份脚本化与验证" class="headerlink" title="4. 备份脚本化与验证"></a>4. 备份脚本化与验证</h3><ul>
+<li>备份要<strong>脚本化、自动化</strong>，更要<strong>定期验证可恢复性</strong>（不做恢复演练的备份等于没有备份）。</li>
+</ul>
+<hr>
+<h2 id="第16章-MySQL-用户工具"><a href="#第16章-MySQL-用户工具" class="headerlink" title="第16章　MySQL 用户工具"></a>第16章　MySQL 用户工具</h2><ul>
+<li><strong>接口工具</strong>：MySQL Workbench、phpMyAdmin、Navicat。</li>
+<li><strong>命令行工具集</strong>：mysql、mysqladmin、mysqldump、mysqlbinlog、mysqlimport、mysqlslap。</li>
+<li><strong>SQL 实用集</strong>：<code>SHOW STATUS</code>、<code>SHOW INNODB STATUS</code>、<code>INFORMATION_SCHEMA</code>、<code>PERFORMANCE_SCHEMA</code>。</li>
+<li><strong>监测工具</strong>：<ul>
+<li>开源：<strong>Percona Toolkit</strong>（pt-query-digest、pt-online-schema-change、pt-duplicate-key-checker 等，必学）、innotop、MySQL Enterprise Monitor。</li>
+<li><code>innotop</code>：命令行实时监控 InnoDB。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="附录：值得反复翻看的速查表"><a href="#附录：值得反复翻看的速查表" class="headerlink" title="附录：值得反复翻看的速查表"></a>附录：值得反复翻看的速查表</h2><h3 id="EXPLAIN-输出关键列"><a href="#EXPLAIN-输出关键列" class="headerlink" title="EXPLAIN 输出关键列"></a>EXPLAIN 输出关键列</h3><table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>type</td>
+<td>访问类型，包括 const、eq_ref、ref、range、index、ALL；结合实际工作量判断，不能当固定性能排行榜</td>
+</tr>
+<tr>
+<td>possible_keys</td>
+<td>可能用到的索引</td>
+</tr>
+<tr>
+<td>key</td>
+<td>实际使用的索引</td>
+</tr>
+<tr>
+<td>rows</td>
+<td>估计扫描行数</td>
+</tr>
+<tr>
+<td>Extra</td>
+<td>Using index 表示覆盖访问；Using filesort 表示额外排序，不直接说明落盘；Using temporary 需结合中间结果规模判断，不是必然错误</td>
+</tr>
+</tbody></table>
+<h3 id="性能诊断三步法"><a href="#性能诊断三步法" class="headerlink" title="性能诊断三步法"></a>性能诊断三步法</h3><ol>
+<li>用慢日志 + <code>pt-query-digest</code> 找出最耗时的查询。</li>
+<li>用 <code>EXPLAIN</code> 分析执行计划，看扫描行数、访问类型、是否 filesort&#x2F;temporary。</li>
+<li>针对性优化：加索引 &#x2F; 改写查询 &#x2F; 调 schema，然后<strong>重新测量验证</strong>。</li>
+</ol>
+<h3 id="一句话总结全书"><a href="#一句话总结全书" class="headerlink" title="一句话总结全书"></a>一句话总结全书</h3><blockquote>
+<p><strong>性能 &#x3D; 响应时间</strong>；优化的本质是<strong>测量时间花在哪里，然后消除不必要的工作</strong>。Schema 要小而简单，索引要贴合查询的最左前缀与覆盖，查询要减少扫描与排序，配置要基于测量而非比率，复制解决读扩展与高可用但扩展不了写，备份的价值在于”恢复”而非”备份”本身。</p>
+</blockquote>
+<hr>
+<p><em>笔记基于《高性能MySQL（第3版）》（Baron Schwartz &#x2F; Peter Zaitsev &#x2F; Vadim Tkachenko 著）整理，书中版本以 MySQL 5.5&#x2F;5.6 为主，部分内容（如查询缓存、默认存储引擎）随 MySQL 8.0 已有变化，使用时注意结合当前版本。</em></p>
+<h2 id="机制与实践详解：从知道结论，到能够做判断"><a href="#机制与实践详解：从知道结论，到能够做判断" class="headerlink" title="机制与实践详解：从知道结论，到能够做判断"></a>机制与实践详解：从知道结论，到能够做判断</h2><p>下面不是另一份目录摘要，而是把前面的知识连接起来。机制解释依据原书，案例、工作卡及开发场景推演为本笔记补充，不是原书案例。</p>
+<h3 id="一、先用十五个判断建立整体模型"><a href="#一、先用十五个判断建立整体模型" class="headerlink" title="一、先用十五个判断建立整体模型"></a>一、先用十五个判断建立整体模型</h3><ol>
+<li>**优化对象是用户任务的响应时间，不是看起来漂亮的资源指标。**CPU 低也可能很慢，QPS 高也可能在做重复工作。</li>
+<li>**先减少工作量，再提高单位工作的速度。**完全不需要执行的查询，比执行得更快的查询更便宜。</li>
+<li>**整体最耗时的查询，不一定是单次最慢的查询。**频率、总耗时、长尾和业务重要性要一起看。</li>
+<li>**测不到的时间不等于不存在。**连接池、网络、应用锁和结果消费，可能都不在慢日志中。</li>
+<li>**并发不是越多越好。**超过有效处理能力以后，新并发主要制造等待和超时。</li>
+<li>**索引不只用于定位。**它也能减少扫描、避免排序、提供覆盖访问，但同时让写入更贵。</li>
+<li>**索引必须围绕完整查询设计。**过滤、关联、排序、投影、分页和锁范围是一个问题的不同部分。</li>
+<li>**返回少不等于扫描少。**返回 20 行之前可能已经扫描、回表、排序了几十万行。</li>
+<li>**事务边界也是资源占用边界。**事务里等待网络，相当于让数据库为网络延迟买单。</li>
+<li>**缓存和反范式是在交换成本。**读成本下降，更新、失效、重建和一致性成本不会消失。</li>
+<li>**复制变更，不等于自动复制业务一致性。**读到哪里、是否追上、故障后是否丢失，都要另外设计。</li>
+<li>**分片会改变系统的基本边界。**事务、唯一性、查询路由和运维都会受影响。</li>
+<li>**备用机器不等于高可用。**检测、隔离、提升、路由与应用恢复必须闭环。</li>
+<li>**备份成功要由恢复证明。**备份文件存在，只说明产生了一个文件。</li>
+<li>**版本属于结论的一部分。**优化器限制、引擎比较与硬件经验都不能脱离年代照搬。</li>
+</ol>
+<p>这些判断的共同方向是：把“我知道某个技巧”变成“我能解释它减少了什么、增加了什么，并验证是否值得”。</p>
+<h3 id="二、性能剖析：对时间负责，而不是对猜测负责"><a href="#二、性能剖析：对时间负责，而不是对猜测负责" class="headerlink" title="二、性能剖析：对时间负责，而不是对猜测负责"></a>二、性能剖析：对时间负责，而不是对猜测负责</h3><h4 id="2-1-从用户任务向下分解"><a href="#2-1-从用户任务向下分解" class="headerlink" title="2.1 从用户任务向下分解"></a>2.1 从用户任务向下分解</h4><p>一次串行请求可粗略分解为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">总耗时 = 应用排队 + 获取连接 + 网络往返</span><br><span class="line">       + 数据库处理与等待 + 结果传输与消费</span><br><span class="line">       + 其他依赖调用与应用计算</span><br></pre></td></tr></table></figure>
+
+<p>存在并行分支时，要看关键路径，不能将全部分支简单相加。跨请求累计的数据库耗时，也不是某一个用户请求的耗时。</p>
+<p>原书 3.1.1 节把剖析分成测量和聚合排序两步；3.1.2 节进一步提醒，未显示出来的信息同样重要：低频关键任务、丢失时间、平均值掩盖的异常，都可能改变优化优先级。</p>
+<p><strong>自拟例子</strong>：接口总耗时 1.2 秒，SQL 共 80 毫秒。此时最重要的问题不是“建哪个索引”，而是另外 1.12 秒在哪里。可能是连接池排队，也可能是下游 HTTP 调用；不知道就先补观测。</p>
+<h4 id="2-2-同时看单次、总量、长尾与业务价值"><a href="#2-2-同时看单次、总量、长尾与业务价值" class="headerlink" title="2.2 同时看单次、总量、长尾与业务价值"></a>2.2 同时看单次、总量、长尾与业务价值</h4><table>
+<thead>
+<tr>
+<th>观察角度</th>
+<th>能发现什么</th>
+<th>单独使用的盲区</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单次耗时</td>
+<td>一次执行异常慢</td>
+<td>高频中等耗时查询可能更贵</td>
+</tr>
+<tr>
+<td>总耗时</td>
+<td>对整体负载贡献最大的查询族</td>
+<td>低频但关键的操作可能被淹没</td>
+</tr>
+<tr>
+<td>P95&#x2F;P99 与极值</td>
+<td>抖动和特定参数问题</td>
+<td>需要足够样本和合理分组</td>
+</tr>
+<tr>
+<td>业务价值</td>
+<td>支付、登录、核心交付链路</td>
+<td>不能替代实际资源测量</td>
+</tr>
+</tbody></table>
+<p><strong>自拟算例</strong>：查询甲每次 0.8 毫秒，每分钟执行 50 万次，累计 400 秒调用时间；查询乙每次 3 秒，每分钟 5 次，累计 15 秒。甲是全局减负机会，乙若位于支付链路，也不能因为总耗时低就忽略。累计时间可以超过一分钟，因为查询并发执行。</p>
+<p>对 SQL 归一化聚合时，还应保留租户、参数和数据倾斜信息。超大租户与普通租户执行同一形状的 SQL，可能完全不是同一种性能问题。</p>
+<h4 id="2-3-算出优化上限，避免低价值努力"><a href="#2-3-算出优化上限，避免低价值努力" class="headerlink" title="2.3 算出优化上限，避免低价值努力"></a>2.3 算出优化上限，避免低价值努力</h4><p>若目标部分占总耗时比例为 <code>p</code>，将它加速至原来的 <code>s</code> 倍，则阿姆达尔定律给出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">整体加速比 = 1 / ((1 - p) + p / s)</span><br></pre></td></tr></table></figure>
+
+<p>只占 10% 的部分，即使变成零耗时，整体也最多减少 10% 时间。这个推理依赖对应的固定耗时分解；系统接近饱和时，减负还可能通过减少排队产生额外收益，不要机械外推。</p>
+<p>原书进一步指出：工具不能替你判断优化是否在经济上值得。为一个没有实际业务收益的任务投入巨大成本，即使跑分快了，也可能是坏决策。</p>
+<p><strong>实践推演</strong>：优先级应考虑业务收益、发生频率、影响范围，以及开发、验证、回归和长期维护成本，而不是只比较 SQL 毫秒数。</p>
+<h4 id="2-4-并发控制是保护延迟，而不是限制能力"><a href="#2-4-并发控制是保护延迟，而不是限制能力" class="headerlink" title="2.4 并发控制是保护延迟，而不是限制能力"></a>2.4 并发控制是保护延迟，而不是限制能力</h4><p>连接数、活跃事务数、正在运行的线程数是不同指标。增加应用实例后，每个实例都把连接池开大，可能共同超过数据库的有效并发点。</p>
+<p>Little 定律在稳定系统中描述：<code>平均在途任务数 = 平均完成速率 × 平均停留时间</code>。它不是容量预测公式，但能帮助检查数据：吞吐不变、在途任务持续增加，意味着等待正在加重。</p>
+<p><strong>实践推演</strong>：有界队列、总并发预算、超时和拒绝策略，往往比无限排队更能保护整体。数据库慢了就不断扩池，可能把原本少数慢请求变成全体超时。</p>
+<h4 id="2-5-偶发问题要在发生时抓证据"><a href="#2-5-偶发问题要在发生时抓证据" class="headerlink" title="2.5 偶发问题要在发生时抓证据"></a>2.5 偶发问题要在发生时抓证据</h4><p>原书 3.4 节反对随机改参数试运气；它举出的疑似数据库故障包括外部汇率服务慢、缓存失效、DNS 超时等。</p>
+<p>可执行的顺序是：定义异常阈值 → 捕获事故前后窗口 → 对齐应用、SQL、锁、线程、磁盘和网络时间线 → 找变化先后 → 提出可证伪假设。</p>
+<p>没有复现条件时，先补足观测。“改了某参数后暂时没再发生”，只能证明时间顺序，不能证明因果关系。</p>
+<h3 id="三、可信的基准测试，是一个有控制的实验"><a href="#三、可信的基准测试，是一个有控制的实验" class="headerlink" title="三、可信的基准测试，是一个有控制的实验"></a>三、可信的基准测试，是一个有控制的实验</h3><p>对应第 2 章，尤其 2.3 节。</p>
+<h4 id="3-1-先写清问题，再选择压测工具"><a href="#3-1-先写清问题，再选择压测工具" class="headerlink" title="3.1 先写清问题，再选择压测工具"></a>3.1 先写清问题，再选择压测工具</h4><p>“能跑多少 TPS”不是唯一有价值的问题。更具体的提问包括：</p>
+<ul>
+<li>在 P99 延迟目标内，最大稳定到达速率是多少？</li>
+<li>新索引改善了哪个参数范围，又让多少写入变贵？</li>
+<li>新机器缓解了随机读，还是压测工作集全部在内存中？</li>
+<li>持续写入、备份、复制同时运行时，容量是否仍然成立？</li>
+</ul>
+<p>至少记录：负载比例、事务大小、参数分布、热点、数据量、索引、统计、版本、配置、硬件、预热与测量阶段、错误率、资源和复制延迟。</p>
+<h4 id="3-2-不要把压测端的模型误认成生产流量"><a href="#3-2-不要把压测端的模型误认成生产流量" class="headerlink" title="3.2 不要把压测端的模型误认成生产流量"></a>3.2 不要把压测端的模型误认成生产流量</h4><p><strong>实践推演</strong>：固定一批线程，等上次返回才发下一次，是闭环模型。系统越慢，压测端的实际到达速率反而越低；这可以回答某些并发问题，却可能掩盖外部请求持续到达时的队列崩溃。</p>
+<p>还要排除压测机器 CPU、网络和连接本身成为瓶颈；区分预热峰值、短时突发与长时间稳定能力；多轮重复并保留原始数据。</p>
+<h4 id="3-3-基准快-40-倍，不代表业务能增长-40-倍"><a href="#3-3-基准快-40-倍，不代表业务能增长-40-倍" class="headerlink" title="3.3 基准快 40 倍，不代表业务能增长 40 倍"></a>3.3 基准快 40 倍，不代表业务能增长 40 倍</h4><p>原书 2.1 节明确讨论这个误区。业务增长还会改变数据量、用户关系、热点、交互与功能；这些因素并不按同一个倍数增长。</p>
+<p>因此测试结果必须带上适用边界。最值得保留的不是一张漂亮曲线，而是可以重建环境、重复实验并解释差异的记录。</p>
+<h3 id="四、事务、锁和日志：性能与正确性在这里相遇"><a href="#四、事务、锁和日志：性能与正确性在这里相遇" class="headerlink" title="四、事务、锁和日志：性能与正确性在这里相遇"></a>四、事务、锁和日志：性能与正确性在这里相遇</h3><h4 id="4-1-ACID-不会自动替业务设计正确规则"><a href="#4-1-ACID-不会自动替业务设计正确规则" class="headerlink" title="4.1 ACID 不会自动替业务设计正确规则"></a>4.1 ACID 不会自动替业务设计正确规则</h4><p>事务原子性保证一个事务内的修改整体成功或回滚，但不知道你有没有把必须一起发生的操作放进去。约束能保护部分不变量，不能自动发明完整业务流程。</p>
+<p><strong>自拟案例</strong>：先减库存并提交，再调用外部支付，不会因第一步使用事务就成为跨系统原子操作。远程副作用、结果不确定、重试和补偿，需要明确状态机与幂等策略。</p>
+<h4 id="4-2-长事务会同时拖住现在和历史"><a href="#4-2-长事务会同时拖住现在和历史" class="headerlink" title="4.2 长事务会同时拖住现在和历史"></a>4.2 长事务会同时拖住现在和历史</h4><p>MVCC 要保留仍被活跃读视图需要的旧版本。长事务可能同时造成：行锁长时间持有、旧版本清理受阻、undo 和版本链积压、大事务回滚昂贵、复制应用出现突发压力。</p>
+<p><strong>行动原则</strong>：事务内只放维护同一不变量必须完成的操作，避免等待远程服务、人工操作和无界循环。但也不能为了缩短事务，拆坏必须原子完成的业务。</p>
+<h4 id="4-3-锁范围由访问路径影响，不只是由结果决定"><a href="#4-3-锁范围由访问路径影响，不只是由结果决定" class="headerlink" title="4.3 锁范围由访问路径影响，不只是由结果决定"></a>4.3 锁范围由访问路径影响，不只是由结果决定</h4><p>InnoDB 记录锁关联索引记录；范围锁定可能还涉及间隙和 next-key 锁。索引不足时，为寻找目标行访问更多记录，可能扩大争用。</p>
+<p><strong>版本补充</strong>：完整唯一键精确定位已存在行，通常只需记录锁，不需前方间隙锁；复合唯一键只匹配部分列，不符合这一前提。目标是否存在、隔离级别和具体语句也会改变结果。</p>
+<p>因此，改善索引除了减少 CPU&#x2F;I&#x2F;O，还可能缩小争用范围。不能只凭 <code>WHERE</code> 看起来是等值条件，就断言只锁一行。</p>
+<h4 id="4-4-RR-的快照，不约束所有语句读同一历史世界"><a href="#4-4-RR-的快照，不约束所有语句读同一历史世界" class="headerlink" title="4.4 RR 的快照，不约束所有语句读同一历史世界"></a>4.4 RR 的快照，不约束所有语句读同一历史世界</h4><p>在 RR 下，普通一致性读通常复用首次一致性读的快照；RC 下每次一致性读采用新快照。锁定读、UPDATE 和 DELETE 则不能简单按快照读推理。</p>
+<p>MySQL 8.4 手册专门说明：某事务的 SELECT 可能看不到其他事务后来提交的行，但 UPDATE&#x2F;DELETE 又可能影响那些行。自己的更新还会影响之后看到的内容。</p>
+<p>这不是“数据库随便违反隔离”，而是不同操作有不同语义。涉及先查再改的判断，必须结合锁、约束、原子条件更新等机制设计，不能只说“我开启了 RR”。</p>
+<h4 id="4-5-三种日志与历史机制分工不同"><a href="#4-5-三种日志与历史机制分工不同" class="headerlink" title="4.5 三种日志与历史机制分工不同"></a>4.5 三种日志与历史机制分工不同</h4><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>主要解决的问题</th>
+<th>不能替代什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>redo</td>
+<td>崩溃恢复中重放已记录的页修改，支持持久性</td>
+<td>不等于完整历史备份</td>
+</tr>
+<tr>
+<td>undo</td>
+<td>回滚与 MVCC 所需的历史版本访问</td>
+<td>不等于任意时间点恢复服务</td>
+</tr>
+<tr>
+<td>binlog</td>
+<td>服务器层变更记录，用于复制、时间点恢复等</td>
+<td>单独存在不能替代基线全备</td>
+</tr>
+</tbody></table>
+<p>持久性要同时考虑引擎日志、binlog、操作系统与存储兑现的保证。日志都开启，不等于它们的刷盘与提交配置已经满足业务要求。</p>
+<h3 id="五、数据设计：优化之前先把语义分清楚"><a href="#五、数据设计：优化之前先把语义分清楚" class="headerlink" title="五、数据设计：优化之前先把语义分清楚"></a>五、数据设计：优化之前先把语义分清楚</h3><h4 id="5-1-更窄的数据通常更便宜，但语义优先"><a href="#5-1-更窄的数据通常更便宜，但语义优先" class="headerlink" title="5.1 更窄的数据通常更便宜，但语义优先"></a>5.1 更窄的数据通常更便宜，但语义优先</h4><p>窄字段和窄索引有助于让一页容纳更多记录，改善缓存和 I&#x2F;O。与此同时：</p>
+<ul>
+<li>金额需要精确语义，不能为快而直接改浮点。</li>
+<li>NULL 可能表示未知、不适用或未发生，不能随意用 0 和空串替代。</li>
+<li>时间字段需明确时区、精度与业务边界，不只是比较占几字节。</li>
+<li>标识符要兼顾增长、分布、排序局部性和外部关联，不是机械选择某一种类型。</li>
+<li>关联列的数据类型、字符集、排序规则应尽量兼容。</li>
+</ul>
+<h4 id="5-2-历史事实与冗余缓存不是一回事"><a href="#5-2-历史事实与冗余缓存不是一回事" class="headerlink" title="5.2 历史事实与冗余缓存不是一回事"></a>5.2 历史事实与冗余缓存不是一回事</h4><p><strong>自拟案例</strong>：订单保留“购买时商品名称”，是一项历史事实，不该随商品改名变化；订单中缓存“当前商品名称”，才是需要更新的派生副本。</p>
+<p>如果不先区分两者，可能以“消除冗余”为由删掉历史事实，或以“保持一致”为由把历史订单全部改名。数据模型的正确性先于范式讨论。</p>
+<h4 id="5-3-反范式和汇总表要有重建能力"><a href="#5-3-反范式和汇总表要有重建能力" class="headerlink" title="5.3 反范式和汇总表要有重建能力"></a>5.3 反范式和汇总表要有重建能力</h4><p>对每个冗余字段或汇总结果，回答五个问题：权威来源是什么？谁更新？允许延迟多少？失败怎么发现？能否重建？</p>
+<p>按日、商户、状态聚合历史明细，可以大幅降低重复报表扫描，但迟到数据、撤销、补录与重复消费都要处理。单纯增量累加而没有去重，重试可能让统计越算越大。</p>
+<p>原书讨论把单行计数器分散到多个行来减少热点争用。它同样是交易：写冲突降低，读取聚合、初始化与精确性维护的成本增加。</p>
+<h3 id="六、贯穿案例：从订单列表理解联合索引"><a href="#六、贯穿案例：从订单列表理解联合索引" class="headerlink" title="六、贯穿案例：从订单列表理解联合索引"></a>六、贯穿案例：从订单列表理解联合索引</h3><p>以下为自拟示例，假设 <code>orders.id</code> 是主键；不承诺未经验证的真实执行计划。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id, created_at, amount</span><br><span class="line"><span class="keyword">FROM</span> orders</span><br><span class="line"><span class="keyword">WHERE</span> tenant_id <span class="operator">=</span> <span class="number">42</span></span><br><span class="line">  <span class="keyword">AND</span> status <span class="operator">=</span> <span class="string">&#x27;PAID&#x27;</span></span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> created_at <span class="keyword">DESC</span>, id <span class="keyword">DESC</span></span><br><span class="line">LIMIT <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<h4 id="6-1-从完整查询推导候选索引"><a href="#6-1-从完整查询推导候选索引" class="headerlink" title="6.1 从完整查询推导候选索引"></a>6.1 从完整查询推导候选索引</h4><p>考虑 <code>(tenant_id, status, created_at, id)</code>：</p>
+<ol>
+<li>前两列把访问限定到某租户、某状态的索引区间。</li>
+<li>后两列表达确定的排序键；相同时间也有 ID 打破平局。</li>
+<li>若执行计划能沿相应顺序扫描，就有机会省去额外排序、提前停在前 20 条。</li>
+<li><code>amount</code> 不在候选索引中，读取它可能需要回表。</li>
+<li>增加 <code>amount</code> 可探索覆盖，但索引加宽、写入和缓存成本也上升。</li>
+</ol>
+<p>InnoDB 二级索引本已包含主键信息，显式加入 <code>id</code> 是否必要，应结合隐含索引扩展、定义和实际计划判断，不机械添加重复列。</p>
+<h4 id="6-2-一个索引不会自动满足所有相近查询"><a href="#6-2-一个索引不会自动满足所有相近查询" class="headerlink" title="6.2 一个索引不会自动满足所有相近查询"></a>6.2 一个索引不会自动满足所有相近查询</h4><p>另一个接口若不筛 <code>status</code>、只按租户取最近订单，原索引中的状态列就会打断全租户按时间的直接顺序。可能需要 <code>(tenant_id, created_at, id)</code>，也可能接受排序、调整产品查询方式或使用其他访问结构。</p>
+<p>这解释了为什么“选择性最高列放最前”只是一条局部经验。多个等值、范围、排序、投影和查询复用，必须整体考虑。</p>
+<h4 id="6-3-覆盖不等于扫描少，用索引不等于过滤好"><a href="#6-3-覆盖不等于扫描少，用索引不等于过滤好" class="headerlink" title="6.3 覆盖不等于扫描少，用索引不等于过滤好"></a>6.3 覆盖不等于扫描少，用索引不等于过滤好</h4><p>一个查询可以覆盖访问，却扫描整个大索引；也可以精准定位少量行，再回表取宽字段，整体成本反而更低。</p>
+<p>评价时分开比较：扫描数、回表数、排序规模、返回宽度、缓存状态与写维护成本。目标不是让 <code>Extra</code> 出现一个好看的词。</p>
+<h4 id="6-4-参数分布是索引设计的一部分"><a href="#6-4-参数分布是索引设计的一部分" class="headerlink" title="6.4 参数分布是索引设计的一部分"></a>6.4 参数分布是索引设计的一部分</h4><p>平均每个租户 1000 条订单，并不能证明拥有千万条订单的租户也快。状态分布也可能高度倾斜。样本必须包含典型值、热点值和极端值，不能只测开发库里的小租户。</p>
+<h3 id="七、查询重构：减少扫描、往返与中间结果"><a href="#七、查询重构：减少扫描、往返与中间结果" class="headerlink" title="七、查询重构：减少扫描、往返与中间结果"></a>七、查询重构：减少扫描、往返与中间结果</h3><h4 id="7-1-深分页不是只读取最后二十行"><a href="#7-1-深分页不是只读取最后二十行" class="headerlink" title="7.1 深分页不是只读取最后二十行"></a>7.1 深分页不是只读取最后二十行</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id, created_at, amount</span><br><span class="line"><span class="keyword">FROM</span> orders</span><br><span class="line"><span class="keyword">WHERE</span> tenant_id <span class="operator">=</span> <span class="number">42</span> <span class="keyword">AND</span> status <span class="operator">=</span> <span class="string">&#x27;PAID&#x27;</span></span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> created_at <span class="keyword">DESC</span>, id <span class="keyword">DESC</span></span><br><span class="line">LIMIT <span class="number">100000</span>, <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>通常要越过前面的大量候选，才能返回后面的 20 行。把 LIMIT 写小并未消除 OFFSET 的工作。</p>
+<p><strong>自拟游标改写</strong>：以上一页最后的时间与 ID 为边界：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id, created_at, amount</span><br><span class="line"><span class="keyword">FROM</span> orders</span><br><span class="line"><span class="keyword">WHERE</span> tenant_id <span class="operator">=</span> <span class="number">42</span></span><br><span class="line">  <span class="keyword">AND</span> status <span class="operator">=</span> <span class="string">&#x27;PAID&#x27;</span></span><br><span class="line">  <span class="keyword">AND</span> (</span><br><span class="line">    created_at <span class="operator">&lt;</span> <span class="string">&#x27;2026-12-01 12:00:00&#x27;</span></span><br><span class="line">    <span class="keyword">OR</span> (created_at <span class="operator">=</span> <span class="string">&#x27;2026-12-01 12:00:00&#x27;</span> <span class="keyword">AND</span> id <span class="operator">&lt;</span> <span class="number">900000</span>)</span><br><span class="line">  )</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> created_at <span class="keyword">DESC</span>, id <span class="keyword">DESC</span></span><br><span class="line">LIMIT <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>它提供了从边界定位的机会，但具体 OR 表达式能否形成理想范围要验证。代价是难以任意跳页；并发插入、删除、排序字段变化时，还要定义是否允许遗漏、重复或看到新数据。</p>
+<p>原书的延迟关联思路，是先在窄索引里定位 ID，再取宽行。这减少回表，却不一定消除大 OFFSET 本身的遍历工作。两种技巧不能混为一谈。</p>
+<h4 id="7-2-N-1-是整个调用模式的问题"><a href="#7-2-N-1-是整个调用模式的问题" class="headerlink" title="7.2 N+1 是整个调用模式的问题"></a>7.2 N+1 是整个调用模式的问题</h4><p>查 100 条订单后各查一次用户，即使每条 SQL 都快，101 次往返、线程调度和对象处理仍可能很贵。</p>
+<p>候选方案是 JOIN、批量获取或恰当缓存，不是“JOIN 永远优于多条 SQL”。需比较关联后的行放大、重复字段、网络流量、缓存复用和快照一致性。</p>
+<p>原书也讨论在应用中分解关联的价值：便于缓存、降低单条 SQL 复杂度、支持跨实例组合。代价则是应用组装、往返和一致性责任。</p>
+<h4 id="7-3-COUNT-要先定义精确性需求"><a href="#7-3-COUNT-要先定义精确性需求" class="headerlink" title="7.3 COUNT 要先定义精确性需求"></a>7.3 COUNT 要先定义精确性需求</h4><p>列表真的需要每次精确计算总条数吗？有些场景只需要“还有下一页”，另一些统计允许一分钟延迟。精确、近似和预计算是三种不同产品语义。</p>
+<p>改变语义前必须得到业务认可；优化是用更低成本满足要求，不是悄悄降低结果正确性。</p>
+<h4 id="7-4-大删除和归档要按稳定边界推进"><a href="#7-4-大删除和归档要按稳定边界推进" class="headerlink" title="7.4 大删除和归档要按稳定边界推进"></a>7.4 大删除和归档要按稳定边界推进</h4><p>小批次可缩短锁持有时间，降低单次日志、回滚和复制压力；太小又会增加提交与往返成本。</p>
+<p>实践上可按有索引的稳定键推进，设置限速、断点和在线延迟反馈。不要对一个持续变化的集合反复用大 OFFSET；也不要只关心每张表删了多少，忽略关联数据完整性。</p>
+<h3 id="八、执行计划：读出工作，不是给字段排名"><a href="#八、执行计划：读出工作，不是给字段排名" class="headerlink" title="八、执行计划：读出工作，不是给字段排名"></a>八、执行计划：读出工作，不是给字段排名</h3><p>原书附录 D 值得反复回查，但应避免这些误读：</p>
+<ul>
+<li><code>rows</code> 是估算，不是实际计数；倾斜与关联基数估错会影响计划。</li>
+<li><code>Using index</code> 说明覆盖，并不证明扫描量小。</li>
+<li><code>Using filesort</code> 说明额外排序，不直接说明发生磁盘排序。</li>
+<li><code>Using temporary</code> 不直接证明落盘，也不是必然设计错误。</li>
+<li><code>ALL</code> 对小表或读取大比例行可能是合理选择。</li>
+<li><code>key_len</code> 长不等于快，应判断是否使用了预期的索引部分。</li>
+</ul>
+<p><strong>版本补充</strong>：<code>EXPLAIN ANALYZE</code> 实际执行受支持语句，提供真实行数、时间和循环信息；它不是安全的纯静态检查。大查询可能消耗资源或涉及锁等待，应在可控环境下使用。</p>
+<p>有时内层访问每次都快，但被外层重复几十万次，整体仍然很慢。因此看 JOIN 不要只盯单步毫秒数，要把循环次数乘进去理解。</p>
+<h3 id="九、配置与硬件：先做资源预算，再调参数"><a href="#九、配置与硬件：先做资源预算，再调参数" class="headerlink" title="九、配置与硬件：先做资源预算，再调参数"></a>九、配置与硬件：先做资源预算，再调参数</h3><h4 id="9-1-内存不是一个“给缓冲池百分之多少”的问题"><a href="#9-1-内存不是一个“给缓冲池百分之多少”的问题" class="headerlink" title="9.1 内存不是一个“给缓冲池百分之多少”的问题"></a>9.1 内存不是一个“给缓冲池百分之多少”的问题</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">内存预算 = 全局缓存与引擎开销</span><br><span class="line">         + 实际并发产生的会话执行缓冲与临时工作区</span><br><span class="line">         + 复制、备份、监控等开销</span><br><span class="line">         + 操作系统、其他进程与安全余量</span><br></pre></td></tr></table></figure>
+
+<p>每个连接不一定同时分配全部缓冲，不能把所有最大值机械相乘；但高峰下多个按需分配又可能同时发生。容器限制、共享主机与专用实例也不能使用同一比例。</p>
+<p>命中率很高仍可能有大量物理读：极大的请求量乘以小比例未命中，结果也可能压满存储。要同时看物理读数量、延迟与工作集。</p>
+<h4 id="9-2-刷盘是在选择故障承诺"><a href="#9-2-刷盘是在选择故障承诺" class="headerlink" title="9.2 刷盘是在选择故障承诺"></a>9.2 刷盘是在选择故障承诺</h4><p>按 MySQL 8.4 官方语义概括 <code>innodb_flush_log_at_trx_commit</code>：</p>
+<table>
+<thead>
+<tr>
+<th>值</th>
+<th>主要行为</th>
+<th>风险理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>1</code></td>
+<td>提交时写出并刷日志到持久存储</td>
+<td>强持久性常用选择，但依赖存储兑现刷盘承诺</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>提交时写日志，刷盘按周期进行</td>
+<td>操作系统或掉电等故障可丢失未持久化提交</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>写与刷主要按周期进行</td>
+<td>数据库进程故障等也可能丢失尚未写出的提交</td>
+</tr>
+</tbody></table>
+<p>周期还受配置、调度等影响，不能承诺“精确最多丢一秒”。binlog 的 <code>sync_binlog</code> 等配置也要协调考虑。</p>
+<p><strong>核心取舍</strong>：放松持久性以提高吞吐，需要业务接受相应的数据损失风险，不是无代价的性能技巧。</p>
+<h4 id="9-3-不同症状需要不同证据"><a href="#9-3-不同症状需要不同证据" class="headerlink" title="9.3 不同症状需要不同证据"></a>9.3 不同症状需要不同证据</h4><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>候选原因</th>
+<th>应取的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 高</td>
+<td>扫描、计算、并发竞争</td>
+<td>查询画像、采样、运行线程、上下文切换</td>
+</tr>
+<tr>
+<td>CPU 低但请求慢</td>
+<td>锁、存储、网络、连接池</td>
+<td>等待事件、阻塞链、I&#x2F;O 延迟、连接等待</td>
+</tr>
+<tr>
+<td>周期性停顿</td>
+<td>刷盘、备份、批任务、共享资源抖动</td>
+<td>对齐时间线、脏页与后台活动</td>
+</tr>
+<tr>
+<td>内存突然升高</td>
+<td>并发工作区、缓存预算、其他进程</td>
+<td>实际内存、容器限制、交换与 OOM</td>
+</tr>
+</tbody></table>
+<p>快 CPU 不能消除锁等待；更多核心不保证单查询线性加速；SSD 也不取消刷盘与尾延迟。RAID 提供的冗余不代替备份。所有硬件建议都要回到访问模式和故障模型。</p>
+<h3 id="十、复制：把确认、应用、可见性拆开"><a href="#十、复制：把确认、应用、可见性拆开" class="headerlink" title="十、复制：把确认、应用、可见性拆开"></a>十、复制：把确认、应用、可见性拆开</h3><h4 id="10-1-先定位慢在哪个阶段"><a href="#10-1-先定位慢在哪个阶段" class="headerlink" title="10.1 先定位慢在哪个阶段"></a>10.1 先定位慢在哪个阶段</h4><p>源库生成变更 → 发送 → 副本接收并保存 relay log → 应用为数据。接收快、应用慢，与网络传输慢不是同一个问题。</p>
+<p>副本的重查询、慢存储、大事务与锁等待都可能影响追赶。增加副本也不自动扩展单一数据分片的写能力，因为每个副本仍需应用相关写入。</p>
+<h4 id="10-2-半同步不是“副本已经查得到”"><a href="#10-2-半同步不是“副本已经查得到”" class="headerlink" title="10.2 半同步不是“副本已经查得到”"></a>10.2 半同步不是“副本已经查得到”</h4><p>MySQL 8.4 手册说明，半同步确认是在事务事件接收并写入、刷出 relay log 之后；不等于已经应用成查询结果。等待超时还可能退回异步，副本追上后再恢复。</p>
+<p>设计时必须分别回答：提交成功代表哪些节点保存了什么？哪个节点已可读？当前是不是仍处于半同步？故障候选是否包含必须保留的事务？</p>
+<h4 id="10-3-写后读需要明确策略"><a href="#10-3-写后读需要明确策略" class="headerlink" title="10.3 写后读需要明确策略"></a>10.3 写后读需要明确策略</h4><p><strong>自拟案例</strong>：创建订单写主库，立刻从副本读列表，用户看不到订单，就重复点击。</p>
+<p>可以为强一致读走主库；写后短时间保持读主；按复制进度等待副本追上后再读；或在业务上明确显示处理中。固定等几秒是经验缓冲，不是严格一致性证明。</p>
+<p>策略越强，延迟或可用性成本可能越高。不能只画“读写分离”拓扑，而不规定具体读语义。</p>
+<h4 id="10-4-复制故障不能靠“跳过错误”闭环"><a href="#10-4-复制故障不能靠“跳过错误”闭环" class="headerlink" title="10.4 复制故障不能靠“跳过错误”闭环"></a>10.4 复制故障不能靠“跳过错误”闭环</h4><p>初始化时，快照与复制起点必须匹配；运行中，线程正常不等于没有延迟或数据分歧。错误过滤、不同结构、非确定性操作、双向写入都可能制造问题。</p>
+<p>不分析就跳过错误事务，可能把可见的中断变成不可见的数据损坏。误删也会正常复制，因此副本不是历史备份。</p>
+<h3 id="十一、扩展与高可用：机器增加后，责任没有消失"><a href="#十一、扩展与高可用：机器增加后，责任没有消失" class="headerlink" title="十一、扩展与高可用：机器增加后，责任没有消失"></a>十一、扩展与高可用：机器增加后，责任没有消失</h3><h4 id="11-1-分片键决定未来事务和查询边界"><a href="#11-1-分片键决定未来事务和查询边界" class="headerlink" title="11.1 分片键决定未来事务和查询边界"></a>11.1 分片键决定未来事务和查询边界</h4><p>原书第 11 章关注的是资源增长与处理能力增长的关系，不是单纯增加机器。</p>
+<p><strong>自拟比较</strong>：按租户分片便于租户内事务与隔离，但超大租户可能超过单分片；按订单散列更均匀，却让租户列表、统计变成跨分片操作。</p>
+<p>评审必须包含：热点、跨分片 JOIN、排序分页、唯一 ID、业务唯一约束、分布式事务、迁移、备份与扩容。不存在脱离访问模式的最佳分片键。</p>
+<p>原书“向内扩展”的思路也很重要：移走不再需要在线访问的历史数据，可以同时改善索引、缓存、备份、恢复和改表成本。归档要能回查，且保持关联完整性与保留要求。</p>
+<h4 id="11-2-高可用是一条经过演练的故障路径"><a href="#11-2-高可用是一条经过演练的故障路径" class="headerlink" title="11.2 高可用是一条经过演练的故障路径"></a>11.2 高可用是一条经过演练的故障路径</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">检测业务异常 → 判断故障与影响范围</span><br><span class="line">→ 隔离旧写入者 → 选择候选副本 → 提升并校验</span><br><span class="line">→ 切换路由和连接 → 应用业务验收 → 安全纳管旧节点</span><br></pre></td></tr></table></figure>
+
+<p>这是一条实践归纳，不是可直接运行的自动化脚本。关键点是 <strong>fencing：确保旧主不能继续写</strong>。网络分区时，我连不到它，不代表其他客户端也连不到它；盲目提升可能制造双写分歧。</p>
+<p>节点数也不等于故障域数量。同电源、共享存储、网络、控制平面和同一次错误发布，都可能同时击穿多个副本。</p>
+<h4 id="11-3-提升完成，不代表应用已经恢复"><a href="#11-3-提升完成，不代表应用已经恢复" class="headerlink" title="11.3 提升完成，不代表应用已经恢复"></a>11.3 提升完成，不代表应用已经恢复</h4><p>原书 12.5.1 节提醒，不承担读流量的备库可能缺少热缓存，提升后还会遇到性能问题。</p>
+<p>应用必须处理失效连接、连接池重建、代理或 DNS 切换，以及“提交结果不确定”：响应丢失可能发生在提交成功之后。</p>
+<p><strong>实践推演</strong>：写操作需要业务幂等键与结果查询能力，不能把数据库连接异常都当成“肯定没执行”再盲目重复。</p>
+<h4 id="11-4-云托管转移责任，不取消责任"><a href="#11-4-云托管转移责任，不取消责任" class="headerlink" title="11.4 云托管转移责任，不取消责任"></a>11.4 云托管转移责任，不取消责任</h4><p>原书的具体云产品规格是历史材料，长期有效的是四种资源的约束和成本。应检查持续而非短时性能、配额&#x2F;突发限制、跨故障域网络、真实切换中断、备份可恢复范围、权限和密钥。</p>
+<p>买到“自动备份、自动切换”功能，不等于完成灾难恢复。至少真实还原一个隔离实例，并从应用端跑通业务链路。</p>
+<h3 id="十二、应用优化：缓存、批量和预计算如何真正省钱"><a href="#十二、应用优化：缓存、批量和预计算如何真正省钱" class="headerlink" title="十二、应用优化：缓存、批量和预计算如何真正省钱"></a>十二、应用优化：缓存、批量和预计算如何真正省钱</h3><p>对应第 14 章。最便宜的数据库工作，往往是从调用侧就不再发生。</p>
+<h4 id="12-1-先问缓存跳过了哪些工作"><a href="#12-1-先问缓存跳过了哪些工作" class="headerlink" title="12.1 先问缓存跳过了哪些工作"></a>12.1 先问缓存跳过了哪些工作</h4><p>原书区分应用层以下缓存、应用层缓存、对象分层与预生成内容。关键不在组件名，而在缓存了哪段计算、命中时省去什么、失效后怎样重建。</p>
+<p>每种缓存都需回答：</p>
+<ul>
+<li>允许陈旧多久，哪些操作必须读权威数据？</li>
+<li>键是否完整区分租户、权限、语言、参数与版本？</li>
+<li>谁更新&#x2F;删除，失败如何发现与重试？</li>
+<li>热点和大对象会不会挤走其他有效数据？</li>
+<li>集中过期、缓存故障时，数据库能否承受回源？</li>
+<li>数据能否从权威源重建，重建需要多久？</li>
+</ul>
+<p><strong>实践推演</strong>：缓存隔离不足可能是数据越权问题，不只是命中率问题；没有可重建来源的所谓缓存，事实上可能已成为权威数据。</p>
+<h4 id="12-2-重建与重试要避免放大故障"><a href="#12-2-重建与重试要避免放大故障" class="headerlink" title="12.2 重建与重试要避免放大故障"></a>12.2 重建与重试要避免放大故障</h4><p>热门数据失效后，同一时刻大量请求重建，会制造瞬时风暴。下游变慢时，上游不断重试，又会增加负载。</p>
+<p>可评估请求合并、重建并发限制、错开失效、可接受旧值、有界重试与退避。但具体选择必须服从陈旧容忍度，不能给任何缓存一律套复杂机制。</p>
+<h4 id="12-3-专用存储是转移工作，不是免除工作"><a href="#12-3-专用存储是转移工作，不是免除工作" class="headerlink" title="12.3 专用存储是转移工作，不是免除工作"></a>12.3 专用存储是转移工作，不是免除工作</h4><p>将搜索、分析或键值访问放到适合的系统，能减少 MySQL 不擅长的工作；同时带来同步、回放、权限、跨系统一致性和故障定位。</p>
+<p>选型应明确得到什么、放弃什么，以及团队能否维护。原书附录 F 的 Sphinx 等历史案例适合学习专用检索思路，不应当作今天的默认产品推荐。</p>
+<h3 id="十三、恢复：把“有备份”变成“能恢复业务”"><a href="#十三、恢复：把“有备份”变成“能恢复业务”" class="headerlink" title="十三、恢复：把“有备份”变成“能恢复业务”"></a>十三、恢复：把“有备份”变成“能恢复业务”</h3><h4 id="13-1-RTO-是完整恢复链的时间，不只是拷贝时间"><a href="#13-1-RTO-是完整恢复链的时间，不只是拷贝时间" class="headerlink" title="13.1 RTO 是完整恢复链的时间，不只是拷贝时间"></a>13.1 RTO 是完整恢复链的时间，不只是拷贝时间</h4><p>发现事故、决策、准备环境、获取权限、下载解密、解压还原、重放日志、校验与应用切换，都会消耗恢复时间。</p>
+<p>每天全备也不能直接证明 RPO&#x2F;RTO。备份位置、日志归档、恢复资源和人员可达性，必须与目标一起验证。</p>
+<h4 id="13-2-数据一致性与文件一致性分别证明"><a href="#13-2-数据一致性与文件一致性分别证明" class="headerlink" title="13.2 数据一致性与文件一致性分别证明"></a>13.2 数据一致性与文件一致性分别证明</h4><p>原书 15.3.4 节区分：关联数据是否来自合理一致点，以及物理文件与日志能否共同恢复成合法状态。</p>
+<p>事务快照有助于 InnoDB 一致性逻辑备份，但混合引擎、DDL 和长时间快照仍需处理。它也修不好错误业务事务边界：付款提交后另开事务写发货单，备份可能恰好位于两者之间。</p>
+<h4 id="13-3-全备与日志要形成连续可用的链"><a href="#13-3-全备与日志要形成连续可用的链" class="headerlink" title="13.3 全备与日志要形成连续可用的链"></a>13.3 全备与日志要形成连续可用的链</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">选择早于目标时刻的可用全备</span><br><span class="line">→ 按工具要求完成准备与隔离还原</span><br><span class="line">→ 从与全备匹配的日志起点开始</span><br><span class="line">→ 顺序重放连续完整的 binlog</span><br><span class="line">→ 在核对后的事务/事件边界停止</span><br><span class="line">→ 验证数据、业务与接管方案</span><br></pre></td></tr></table></figure>
+
+<p>按时间过滤有助于定位，但时区、事务边界与同一秒内多事件都会影响精度。真正误删时应检查事件和位置，不照抄一个时间参数就在生产重放。</p>
+<h4 id="13-4-误删恢复不等于把整个生产库倒退"><a href="#13-4-误删恢复不等于把整个生产库倒退" class="headerlink" title="13.4 误删恢复不等于把整个生产库倒退"></a>13.4 误删恢复不等于把整个生产库倒退</h4><p><strong>自拟案例</strong>：10:05 误删，10:40 发现，期间其他用户正常写入。如果把整个生产库倒回 10:04，正常写入也会丢失。</p>
+<p>可考虑在隔离环境恢复到误删前，提取受影响数据，分析之后变化，再做有冲突检测的合并修复。仍需判断是否后来重建、关联是否改变、唯一键是否冲突。</p>
+<p>数据库能启动，是技术恢复的一步；正确业务状态恢复，才是目标。</p>
+<h4 id="13-5-备份材料不仅是表数据"><a href="#13-5-备份材料不仅是表数据" class="headerlink" title="13.5 备份材料不仅是表数据"></a>13.5 备份材料不仅是表数据</h4><p>还要清点日志与起点、例程&#x2F;触发器&#x2F;事件、配置、版本、插件、账户权限、证书与密钥、备份工具元信息，以及它们独立可恢复的路径。</p>
+<p>备份与生产共用同一可删除凭据或故障域，可能一起被误操作或攻击破坏。备份本身含敏感数据，也需要访问控制和保留销毁策略。</p>
+<h4 id="13-6-一次恢复演练的合格条件"><a href="#13-6-一次恢复演练的合格条件" class="headerlink" title="13.6 一次恢复演练的合格条件"></a>13.6 一次恢复演练的合格条件</h4><ol>
+<li>不借助生产原机“当前还活着”才能拿到必要材料。</li>
+<li>在隔离环境还原启动，记录真实步骤和耗时。</li>
+<li>验证关键记录、关联、约束和业务不变量。</li>
+<li>跑通关键读写流程，证明应用可用。</li>
+<li>与 RPO&#x2F;RTO 对照，确认真实损失范围。</li>
+<li>记录问题和责任，更新下一次可重复的操作流程。</li>
+</ol>
+<h3 id="十四、三个完整判断案例"><a href="#十四、三个完整判断案例" class="headerlink" title="十四、三个完整判断案例"></a>十四、三个完整判断案例</h3><p>以下均为自拟推演，不是原书案例，也不是本人项目事实。</p>
+<h4 id="案例-A：订单列表到后面越来越慢"><a href="#案例-A：订单列表到后面越来越慢" class="headerlink" title="案例 A：订单列表到后面越来越慢"></a>案例 A：订单列表到后面越来越慢</h4><p>不要直接判定需要分库分表。先对齐链路耗时，再按租户和页深分组，检查扫描、回表、排序和分布；比较现有查询、候选索引、延迟关联和游标分页；确认是否真的需要任意跳页、精确总数。</p>
+<p>验收不仅看查询变快，还要看写放大、索引空间、缓存与复制代价。可能只需索引和产品语义调整，也可能需要归档或隔离巨型租户。答案由数据决定。</p>
+<h4 id="案例-B：CPU-不高，接口却频繁超时"><a href="#案例-B：CPU-不高，接口却频繁超时" class="headerlink" title="案例 B：CPU 不高，接口却频繁超时"></a>案例 B：CPU 不高，接口却频繁超时</h4><p>候选是锁、应用连接池、存储、外部依赖，或者持锁事务等待远程服务。对齐超时窗口，采集阻塞链，找到事务对应应用调用，验证事务边界。</p>
+<p>若根因是事务包住远程调用，扩池可能只增加等待者。将调用移出事务又改变原子性，需要同时设计状态、幂等与补偿。验收必须包含延迟改善与业务不变量不被破坏。</p>
+<h4 id="案例-C：有主从、有每天备份，仍无法按时恢复"><a href="#案例-C：有主从、有每天备份，仍无法按时恢复" class="headerlink" title="案例 C：有主从、有每天备份，仍无法按时恢复"></a>案例 C：有主从、有每天备份，仍无法按时恢复</h4><p>误删被正常复制；全备很大，binlog 重放耗时；密钥、权限或应用切换流程不完整。这种情况下增加同样的副本未必解决恢复目标。</p>
+<p>修复方向是重新设计恢复链、保留范围、隔离环境、凭据与演练。完成条件是实测业务恢复时间与数据损失，而不是一张“备份成功”的截图。</p>
+<h3 id="十五、五张可直接用于工作的检查卡"><a href="#十五、五张可直接用于工作的检查卡" class="headerlink" title="十五、五张可直接用于工作的检查卡"></a>十五、五张可直接用于工作的检查卡</h3><p>这些是本笔记的实践归纳，不需要为此再建立复杂管理系统。</p>
+<h4 id="慢接口诊断卡"><a href="#慢接口诊断卡" class="headerlink" title="慢接口诊断卡"></a>慢接口诊断卡</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">业务任务、延迟目标、时间窗口与样本：</span><br><span class="line">参数分布、热点、租户与数据量：</span><br><span class="line">时间拆分：排队 / 连接 / SQL / 其他依赖 / 结果消费：</span><br><span class="line">主要 SQL 族：次数、总耗时、尾延迟、扫描与返回量：</span><br><span class="line">锁、等待、CPU、I/O 等证据：</span><br><span class="line">当前假设，以及能推翻它的证据：</span><br><span class="line">最小实验、预期改善、回归风险与回退：</span><br><span class="line">实测结果是否满足业务目标：</span><br></pre></td></tr></table></figure>
+
+<h4 id="查询与索引评审卡"><a href="#查询与索引评审卡" class="headerlink" title="查询与索引评审卡"></a>查询与索引评审卡</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">完整 SQL：投影、过滤、JOIN、排序、分页：</span><br><span class="line">常见/极端参数与现有索引、唯一约束：</span><br><span class="line">候选访问路径与列顺序理由：</span><br><span class="line">预期减少：扫描、回表、排序、循环：</span><br><span class="line">新增成本：写放大、空间、缓存与上线：</span><br><span class="line">对其他查询、锁范围的影响：</span><br><span class="line">验证结果与删除/恢复方案：</span><br></pre></td></tr></table></figure>
+
+<h4 id="压测与变更验证卡"><a href="#压测与变更验证卡" class="headerlink" title="压测与变更验证卡"></a>压测与变更验证卡</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">问题与成功阈值：</span><br><span class="line">基线版本、配置、数据、硬件与环境：</span><br><span class="line">负载模型、分布、预热、持续时间：</span><br><span class="line">本次主要变量：</span><br><span class="line">吞吐、P95/P99、错误、资源与复制延迟：</span><br><span class="line">重复轮次、原始记录、异常与压测端限制：</span><br><span class="line">回退办法与线上适用边界：</span><br></pre></td></tr></table></figure>
+
+<h4 id="故障切换演练卡"><a href="#故障切换演练卡" class="headerlink" title="故障切换演练卡"></a>故障切换演练卡</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">故障假设、业务影响、检测与误报处理：</span><br><span class="line">旧写入者隔离方法：</span><br><span class="line">副本选择、复制进度与允许损失：</span><br><span class="line">提升、校验、路由、连接重建：</span><br><span class="line">结果不确定时的幂等与查询路径：</span><br><span class="line">缓存预热、应用验收与旧节点重新纳管：</span><br><span class="line">实际中断、损失、回退条件与剩余风险：</span><br></pre></td></tr></table></figure>
+
+<h4 id="备份恢复验收卡"><a href="#备份恢复验收卡" class="headerlink" title="备份恢复验收卡"></a>备份恢复验收卡</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">业务 RPO / RTO：</span><br><span class="line">已验证全备、日志起点与连续范围：</span><br><span class="line">配置、版本、工具、文件、权限与密钥：</span><br><span class="line">隔离恢复环境和容量：</span><br><span class="line">准备、还原、重放、校验、业务恢复耗时：</span><br><span class="line">关键数据、不变量与业务流程验收：</span><br><span class="line">实际可恢复时点、损失范围与待改问题：</span><br></pre></td></tr></table></figure>
+
+<h3 id="十六、如何检验是不是真的理解了"><a href="#十六、如何检验是不是真的理解了" class="headerlink" title="十六、如何检验是不是真的理解了"></a>十六、如何检验是不是真的理解了</h3><p>下面的问题比“能否解释 B+Tree”更接近工作能力：</p>
+<ol>
+<li>SQL 共 30 毫秒，接口却要 2 秒，下一步取什么证据？</li>
+<li>最慢 SQL 与总耗时最高 SQL 不同，优先处理哪个，为什么？</li>
+<li>订单查询增加或去掉状态条件，为什么影响排序索引的价值？</li>
+<li>覆盖索引改善读却拖慢写，怎样判断是否接受？</li>
+<li>RR 中 SELECT 和 UPDATE 为什么可能涉及不同版本的行？</li>
+<li>只更新一个业务对象，为什么会阻塞许多请求？</li>
+<li>提交成功后副本查不到，如何区分接收、应用与路由问题？</li>
+<li>数据库连接异常后，能否重试扣款，需要什么业务机制？</li>
+<li>分片方案如何处理超大租户、跨片唯一性与迁移？</li>
+<li>只剩备份材料、不能依赖生产原机时，是否仍能按 RTO 恢复？</li>
+</ol>
+<p>合格答案应包含：<strong>业务语义、机制、证据、实验与副作用</strong>，而不是再背一段定义。</p>
+<h3 id="十七、回到原书：主题定位与版本校正"><a href="#十七、回到原书：主题定位与版本校正" class="headerlink" title="十七、回到原书：主题定位与版本校正"></a>十七、回到原书：主题定位与版本校正</h3><p>EPUB 页码不稳定，按章节回查更可靠。</p>
+<table>
+<thead>
+<tr>
+<th>想深入的问题</th>
+<th>原书位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事务、死锁、隔离、MVCC、引擎</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>基准设计、负载与数据、结果分析</td>
+<td>第 2 章，尤其 2.3</td>
+</tr>
+<tr>
+<td>剖析、优化价值、丢失时间</td>
+<td>3.1.1、3.1.2</td>
+</tr>
+<tr>
+<td>偶发故障与触发采集</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>类型、范式、汇总与计数器</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>索引顺序、聚簇、覆盖与排序</td>
+<td>第 5 章，尤其 5.3</td>
+</tr>
+<tr>
+<td>扫描工作量、重构、执行与特定查询</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>分区、视图、外键、存储代码等取舍</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>内存、日志、I&#x2F;O 与并发配置</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>CPU、存储、操作系统与硬件</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>复制原理、拓扑、切换与维护</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>扩展定义、分片、均衡与归档</td>
+<td>第 11 章，归档见 11.2.7</td>
+</tr>
+<tr>
+<td>可用性、故障原因、单点、切换</td>
+<td>第 12 章，缓存预热见 12.5.1</td>
+</tr>
+<tr>
+<td>云资源、性能与托管取舍</td>
+<td>第 13 章</td>
+</tr>
+<tr>
+<td>并发、缓存、预生成与替代方案</td>
+<td>第 14 章</td>
+</tr>
+<tr>
+<td>恢复需求、一致性与时间点恢复</td>
+<td>15.2、15.3.4、15.6</td>
+</tr>
+<tr>
+<td>状态、计划与锁定位</td>
+<td>第 16 章及附录 B、D、E</td>
+</tr>
+<tr>
+<td>大文件传输与迁移流水线</td>
+<td>附录 C</td>
+</tr>
+<tr>
+<td>分支与专用搜索的历史案例</td>
+<td>附录 A、F</td>
+</tr>
+</tbody></table>
+<p><strong>版本校正依据</strong>：2026-12-02 核对下列 MySQL 官方手册条目，仅用于注明的补充，不表示所有新版细节都已全面验证：</p>
+<ul>
+<li>MySQL 8.4 Reference Manual，17.7.2.3，Consistent Nonlocking Reads：快照读、RC&#x2F;RR 与 DML 的差异。</li>
+<li>MySQL 8.4 Reference Manual，17.7.1，InnoDB Locking：记录、间隙、next-key 与唯一键定位。</li>
+<li>MySQL 8.4 Reference Manual，15.8.2，EXPLAIN Statement：执行分析的真实执行行为。</li>
+<li>MySQL 8.4 Reference Manual，19.4.10，Semisynchronous Replication：relay log 确认与超时退回异步。</li>
+<li>MySQL 8.4 Reference Manual，17.14，InnoDB Startup Options and System Variables：刷盘参数语义。</li>
+<li>MySQL 8.4 Reference Manual，9.5，Point-in-Time (Incremental) Recovery：全备与 binlog 前滚。</li>
+<li>MySQL 8.0 Reference Manual，Server and Status Variables and Options Added, Deprecated, or Removed in MySQL 8.0：查询缓存相关变量在 8.0.3 移除。</li>
+</ul>
+<h3 id="最终压缩：把书变成一条工作原则"><a href="#最终压缩：把书变成一条工作原则" class="headerlink" title="最终压缩：把书变成一条工作原则"></a>最终压缩：把书变成一条工作原则</h3><p><strong>先确定业务要求，再画出请求、数据和故障路径；对每一段工作与等待拿出证据，优先消除不必要的工作，并把正确性、回退和恢复一起验证。</strong></p>
+<p>索引、配置、缓存、复制与分片都是工具。能在具体问题中选工具、说明代价、证明结果，才是这本书最值得留下的能力。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-10-24</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/10/24/%E8%AF%BB%E4%B9%A6/9.%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%EF%BC%88%E7%AC%AC2%E7%89%88%EF%BC%89/'>统计学习方法（第2版）读书笔记</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/10/24/%E8%AF%BB%E4%B9%A6/9.%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%EF%BC%88%E5%91%A8%E5%BF%97%E5%8D%8E%EF%BC%89%E8%A5%BF%E7%93%9C%E4%B9%A6/">机器学习（周志华）读书笔记</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

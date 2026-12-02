@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《架构整洁之道》：控制依赖，让变化停在边界之外" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《架构整洁之道》：控制依赖，让变化停在边界之外
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：15.8k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：54分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%9E%B6%E6%9E%84%E6%95%B4%E6%B4%81%E4%B9%8B%E9%81%93%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%9A%E6%8E%A7%E5%88%B6%E4%BE%9D%E8%B5%96%EF%BC%8C%E8%AE%A9%E5%8F%98%E5%8C%96%E5%81%9C%E5%9C%A8%E8%BE%B9%E7%95%8C%E4%B9%8B%E5%A4%96"><span class="post-toc-text">《架构整洁之道》读书笔记：控制依赖，让变化停在边界之外</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E"><span class="post-toc-text">阅读说明</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8A%93%E4%BD%8F%E5%85%A8%E4%B9%A6%E7%9A%84%E5%8D%81%E4%BA%8C%E4%B8%AA%E6%94%AF%E7%82%B9"><span class="post-toc-text">一、先抓住全书的十二个支点</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E9%87%8D%E6%96%B0%E7%90%86%E8%A7%A3%E6%9E%B6%E6%9E%84%EF%BC%9A%E5%AE%83%E6%98%AF%E4%B8%80%E9%A1%B9%E7%BB%8F%E6%B5%8E%E5%86%B3%E7%AD%96"><span class="post-toc-text">二、重新理解架构：它是一项经济决策</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E6%9E%B6%E6%9E%84%E7%9A%84%E7%9B%AE%E6%A0%87%E4%B8%8D%E6%98%AF%E2%80%9C%E6%98%BE%E5%BE%97%E9%AB%98%E7%BA%A7%E2%80%9D"><span class="post-toc-text">2.1 架构的目标不是“显得高级”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E8%A1%8C%E4%B8%BA%E4%BB%B7%E5%80%BC%E4%B8%8E%E6%9E%B6%E6%9E%84%E4%BB%B7%E5%80%BC"><span class="post-toc-text">2.2 行为价值与架构价值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E4%BF%9D%E7%95%99%E9%80%89%E6%8B%A9%E6%9D%83%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%9B%9E%E9%81%BF%E5%86%B3%E7%AD%96"><span class="post-toc-text">2.3 保留选择权，不是回避决策</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%89%E7%A7%8D%E7%BC%96%E7%A8%8B%E8%8C%83%E5%BC%8F%EF%BC%9A%E5%8A%9B%E9%87%8F%E6%9D%A5%E8%87%AA%E9%99%90%E5%88%B6"><span class="post-toc-text">三、三种编程范式：力量来自限制</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E7%BB%93%E6%9E%84%E5%8C%96%EF%BC%9A%E6%8B%86%E5%88%86%E7%9A%84%E6%84%8F%E4%B9%89%E6%98%AF%E5%8F%AF%E9%AA%8C%E8%AF%81"><span class="post-toc-text">3.1 结构化：拆分的意义是可验证</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%EF%BC%9A%E5%A4%9A%E6%80%81%E7%9A%84%E6%9E%B6%E6%9E%84%E4%BB%B7%E5%80%BC%E6%AF%94%E8%AF%AD%E6%B3%95%E6%A0%87%E7%AD%BE%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">3.2 面向对象：多态的架构价值比语法标签更重要</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%87%BD%E6%95%B0%E5%BC%8F%EF%BC%9A%E6%8A%8A%E7%8A%B6%E6%80%81%E5%85%B3%E8%BF%9B%E6%9B%B4%E5%B0%8F%E7%9A%84%E8%8C%83%E5%9B%B4"><span class="post-toc-text">3.3 函数式：把状态关进更小的范围</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81SOLID%EF%BC%9A%E4%BA%94%E4%B8%AA%E5%AD%97%E6%AF%8D%E8%83%8C%E5%90%8E%E7%9A%84%E5%85%B1%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">四、SOLID：五个字母背后的共同问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-SRP%EF%BC%9A%E6%8C%89%E5%8F%98%E6%9B%B4%E6%9D%A5%E6%BA%90%E5%88%86%E5%BC%80%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%8C%89%E6%96%B9%E6%B3%95%E6%95%B0%E9%87%8F%E5%88%86%E5%BC%80"><span class="post-toc-text">4.1 SRP：按变更来源分开，而不是按方法数量分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-OCP%EF%BC%9A%E5%AF%B9%E9%80%89%E5%AE%9A%E7%9A%84%E5%8F%98%E5%8C%96%E8%BD%B4%E5%BC%80%E6%94%BE%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%AF%B9%E4%B8%80%E5%88%87%E6%9C%AA%E6%9D%A5%E5%BC%80%E6%94%BE"><span class="post-toc-text">4.2 OCP：对选定的变化轴开放，不是对一切未来开放</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-LSP%EF%BC%9A%E5%8F%AF%E6%9B%BF%E6%8D%A2%E7%9A%84%E6%98%AF%E8%A1%8C%E4%B8%BA%E6%89%BF%E8%AF%BA%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%8E%A5%E5%8F%A3%E5%A4%96%E5%BD%A2"><span class="post-toc-text">4.3 LSP：可替换的是行为承诺，不是接口外形</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-ISP%EF%BC%9A%E4%B8%8D%E8%A6%81%E8%AE%A9%E8%B0%83%E7%94%A8%E8%80%85%E4%B8%BA%E4%B8%8D%E4%BD%BF%E7%94%A8%E7%9A%84%E4%B8%9C%E8%A5%BF%E4%BB%98%E8%B4%B9"><span class="post-toc-text">4.4 ISP：不要让调用者为不使用的东西付费</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-DIP%EF%BC%9A%E7%94%B1%E7%AD%96%E7%95%A5%E5%86%B3%E5%AE%9A%E8%87%AA%E5%B7%B1%E9%9C%80%E8%A6%81%E4%BB%80%E4%B9%88%E8%83%BD%E5%8A%9B"><span class="post-toc-text">4.5 DIP：由策略决定自己需要什么能力</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%BB%84%E4%BB%B6%E8%81%9A%E5%90%88%EF%BC%9A%E5%93%AA%E4%BA%9B%E4%B8%9C%E8%A5%BF%E5%BA%94%E8%AF%A5%E6%94%BE%E5%9C%A8%E4%B8%80%E8%B5%B7%EF%BC%9F"><span class="post-toc-text">五、组件聚合：哪些东西应该放在一起？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%B8%89%E8%80%85%E7%9A%84%E5%86%B2%E7%AA%81%E6%89%8D%E6%98%AF%E9%87%8D%E7%82%B9"><span class="post-toc-text">5.1 三者的冲突才是重点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E4%B8%80%E4%B8%AA%E5%BA%94%E7%94%A8%E4%BE%8B%E5%AD%90%EF%BC%9A%E4%B8%8D%E8%A6%81%E8%BD%BB%E6%98%93%E5%BB%BA%E7%AB%8B%E2%80%9C%E5%85%AC%E5%85%B1%E5%B7%A5%E5%85%B7%E5%A4%A7%E5%8C%85%E2%80%9D"><span class="post-toc-text">5.2 一个应用例子：不要轻易建立“公共工具大包”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%BB%84%E4%BB%B6%E8%80%A6%E5%90%88%EF%BC%9A%E4%BE%9D%E8%B5%96%E5%9B%BE%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E5%86%B3%E5%AE%9A%E5%9B%A2%E9%98%9F%E6%95%88%E7%8E%87%EF%BC%9F"><span class="post-toc-text">六、组件耦合：依赖图为什么会决定团队效率？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-ADP%EF%BC%9A%E4%B8%8D%E8%A6%81%E8%AE%A9%E7%BB%84%E4%BB%B6%E4%BE%9D%E8%B5%96%E5%BD%A2%E6%88%90%E7%8E%AF"><span class="post-toc-text">6.1 ADP：不要让组件依赖形成环</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-SDP%EF%BC%9A%E4%BE%9D%E8%B5%96%E5%BA%94%E6%8C%87%E5%90%91%E6%9B%B4%E7%A8%B3%E5%AE%9A%E7%9A%84%E9%83%A8%E5%88%86"><span class="post-toc-text">6.2 SDP：依赖应指向更稳定的部分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-SAP%EF%BC%9A%E9%9A%BE%E4%BB%A5%E4%BF%AE%E6%94%B9%E7%9A%84%E9%83%A8%E5%88%86%EF%BC%8C%E9%9C%80%E8%A6%81%E5%90%88%E9%80%82%E7%9A%84%E6%8A%BD%E8%B1%A1%E8%83%BD%E5%8A%9B"><span class="post-toc-text">6.3 SAP：难以修改的部分，需要合适的抽象能力</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%9E%B6%E6%9E%84%E8%BE%B9%E7%95%8C%EF%BC%9A%E6%8C%89%E5%8F%98%E5%8C%96%E5%88%92%E7%BA%BF%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%8C%89%E6%95%B0%E6%8D%AE%E6%B5%81%E7%94%BB%E5%B1%82"><span class="post-toc-text">七、架构边界：按变化划线，不是按数据流画层</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E7%9C%9F%E6%AD%A3%E8%A6%81%E5%88%86%E5%BC%80%E7%9A%84%EF%BC%8C%E6%98%AF%E7%AD%96%E7%95%A5%E5%92%8C%E6%9C%BA%E5%88%B6"><span class="post-toc-text">7.1 真正要分开的，是策略和机制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%8E%9F%E4%B9%A6%E6%A1%88%E4%BE%8B%EF%BC%9AFitNesse-%E7%9A%84%E5%AD%98%E5%82%A8%E5%86%B3%E7%AD%96"><span class="post-toc-text">7.2 原书案例：FitNesse 的存储决策</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%8E%9F%E4%B9%A6%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8F%92%E4%BB%B6%E5%85%B3%E7%B3%BB%E6%98%AF%E4%B8%8D%E5%AF%B9%E7%A7%B0%E7%9A%84"><span class="post-toc-text">7.3 原书案例：插件关系是不对称的</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E9%80%BB%E8%BE%91%E8%BE%B9%E7%95%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%89%A9%E7%90%86%E8%BE%B9%E7%95%8C"><span class="post-toc-text">7.4 逻辑边界不等于物理边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%95%B4%E6%B4%81%E6%9E%B6%E6%9E%84%EF%BC%9A%E5%9B%9B%E5%9C%88%E5%9B%BE%E5%8F%AA%E6%98%AF%E8%AF%B4%E6%98%8E%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%9B%AE%E5%BD%95%E6%A8%A1%E6%9D%BF"><span class="post-toc-text">八、整洁架构：四圈图只是说明，不是目录模板</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%9B%9B%E7%B1%BB%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">8.1 四类责任</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E5%AE%9E%E4%BD%93%E4%B8%8E%E7%94%A8%E4%BE%8B%E7%9A%84%E5%B7%AE%E5%88%AB"><span class="post-toc-text">8.2 实体与用例的差别</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E8%B7%A8%E8%BE%B9%E7%95%8C%E4%BC%A0%E6%95%B0%E6%8D%AE%EF%BC%8C%E4%B8%8D%E8%A6%81%E9%A1%BA%E6%89%8B%E4%BC%A0%E4%BE%9D%E8%B5%96"><span class="post-toc-text">8.3 跨边界传数据，不要顺手传依赖</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E5%B1%95%E7%A4%BA%E5%99%A8%E4%B8%BA%E4%BD%95%E4%B8%8D%E5%AF%BC%E8%87%B4%E5%90%91%E5%A4%96%E4%BE%9D%E8%B5%96%EF%BC%9F"><span class="post-toc-text">8.4 展示器为何不导致向外依赖？</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E4%B8%80%E4%B8%AA-Java-%E5%90%8E%E7%AB%AF%E4%BE%8B%E5%AD%90%EF%BC%9A%E6%80%8E%E6%A0%B7%E6%89%8D%E7%AE%97%E7%9C%9F%E6%AD%A3%E5%8F%8D%E8%BD%AC%E4%BE%9D%E8%B5%96%EF%BC%9F"><span class="post-toc-text">九、一个 Java 后端例子：怎样才算真正反转依赖？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E9%A2%86%E5%9F%9F%E8%A7%84%E5%88%99%E4%B8%8E%E7%94%A8%E4%BE%8B%E7%AB%AF%E5%8F%A3"><span class="post-toc-text">9.1 领域规则与用例端口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E5%A4%96%E5%9B%B4%E8%B4%9F%E8%B4%A3%E6%8A%80%E6%9C%AF%E5%AE%9E%E7%8E%B0%E4%B8%8E%E7%BB%84%E8%A3%85"><span class="post-toc-text">9.2 外围负责技术实现与组装</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E4%B8%8D%E8%83%BD%E8%A2%AB%E6%9E%B6%E6%9E%84%E5%9B%BE%E7%9C%81%E7%95%A5%E7%9A%84%E4%B8%89%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">9.3 不能被架构图省略的三个问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E9%87%8D%E5%A4%8D%EF%BC%9A%E4%B8%8D%E8%A6%81%E4%B8%BA%E4%BA%86-DRY-%E7%89%BA%E7%89%B2%E7%8B%AC%E7%AB%8B%E6%80%A7"><span class="post-toc-text">十、重复：不要为了 DRY 牺牲独立性</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%BE%AE%E6%9C%8D%E5%8A%A1%EF%BC%9A%E8%BE%B9%E7%95%8C%E5%8F%AF%E8%83%BD%E8%A2%AB%E9%83%A8%E7%BD%B2%E6%96%B9%E5%BC%8F%E6%8E%A9%E7%9B%96"><span class="post-toc-text">十一、微服务：边界可能被部署方式掩盖</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E5%8E%9F%E4%B9%A6%E2%80%9C%E8%BF%90%E9%80%81%E7%8C%AB%E5%92%AA%E2%80%9D%E7%9A%84%E6%A1%88%E4%BE%8B"><span class="post-toc-text">11.1 原书“运送猫咪”的案例</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E7%8B%AC%E7%AB%8B%E9%83%A8%E7%BD%B2%E8%A6%81%E7%94%A8%E4%BA%8B%E5%AE%9E%E9%AA%8C%E8%AF%81"><span class="post-toc-text">11.2 独立部署要用事实验证</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E6%89%8D%E5%80%BC%E5%BE%97%E5%A2%9E%E5%BC%BA%E7%89%A9%E7%90%86%E9%9A%94%E7%A6%BB%EF%BC%9F"><span class="post-toc-text">11.3 什么时候才值得增强物理隔离？</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E4%B8%8D%E5%AE%8C%E5%85%A8%E8%BE%B9%E7%95%8C%EF%BC%9A%E4%B8%8D%E8%A6%81%E6%8A%8A%E2%80%9C%E6%9C%89%E8%BF%9C%E8%A7%81%E2%80%9D%E7%90%86%E8%A7%A3%E6%88%90%E2%80%9C%E6%8F%90%E5%89%8D%E5%81%9A%E5%AE%8C%E4%B8%80%E5%88%87%E2%80%9D"><span class="post-toc-text">十二、不完全边界：不要把“有远见”理解成“提前做完一切”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E4%BD%95%E6%97%B6%E8%A1%A5%E5%BC%BA%E8%BE%B9%E7%95%8C%EF%BC%9F"><span class="post-toc-text">12.1 何时补强边界？</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E8%B0%A6%E5%8D%91%E5%AF%B9%E8%B1%A1%EF%BC%9A%E6%8A%8A%E9%9A%BE%E6%B5%8B%E8%AF%95%E7%9A%84%E9%83%A8%E5%88%86%E5%8F%98%E5%BE%97%E5%B0%BD%E9%87%8F%E6%97%A0%E8%81%8A"><span class="post-toc-text">十三、谦卑对象：把难测试的部分变得尽量无聊</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%8E%9F%E4%B9%A6%EF%BC%9A%E5%B1%95%E7%A4%BA%E5%99%A8%E4%B8%8E%E8%A7%86%E5%9B%BE"><span class="post-toc-text">13.1 原书：展示器与视图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E8%BF%81%E7%A7%BB%E5%88%B0%E5%90%8E%E7%AB%AF%E8%BE%B9%E7%95%8C"><span class="post-toc-text">13.2 迁移到后端边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%B5%8B%E8%AF%95%E8%BE%B9%E7%95%8C%EF%BC%9A%E6%B5%8B%E8%AF%95%E4%B9%9F%E4%BC%9A%E5%88%B6%E9%80%A0%E8%80%A6%E5%90%88"><span class="post-toc-text">十四、测试边界：测试也会制造耦合</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E4%B8%9A%E5%8A%A1%E6%B5%8B%E8%AF%95%E4%B8%8D%E5%BA%94%E8%A2%AB%E7%95%8C%E9%9D%A2%E5%AF%BC%E8%88%AA%E6%94%AF%E9%85%8D"><span class="post-toc-text">14.1 业务测试不应被界面导航支配</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E4%B8%8D%E8%A6%81%E6%8A%8A%E6%B5%8B%E8%AF%95%E7%BB%93%E6%9E%84%E9%94%81%E6%AD%BB%E5%9C%A8%E5%AE%9E%E7%8E%B0%E7%BB%93%E6%9E%84%E4%B8%8A"><span class="post-toc-text">14.2 不要把测试结构锁死在实现结构上</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E6%B5%8B%E8%AF%95-API-%E7%9A%84%E5%AE%89%E5%85%A8%E7%95%8C%E9%99%90"><span class="post-toc-text">14.3 测试 API 的安全界限</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-4-%E6%B5%8B%E8%AF%95%E5%A4%B1%E8%B4%A5%E4%B9%9F%E8%83%BD%E7%94%A8%E4%BA%8E%E8%AF%8A%E6%96%AD%E8%BE%B9%E7%95%8C"><span class="post-toc-text">14.4 测试失败也能用于诊断边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E3%80%81Web%E3%80%81%E6%A1%86%E6%9E%B6%E2%80%9C%E5%8F%AA%E6%98%AF%E7%BB%86%E8%8A%82%E2%80%9D%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D%EF%BC%9F"><span class="post-toc-text">十五、数据库、Web、框架“只是细节”到底是什么意思？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8D%E5%BA%94%E8%AF%A5%E6%88%90%E4%B8%BA%E4%B8%9A%E5%8A%A1%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%94%AF%E4%B8%80%E6%9D%A5%E6%BA%90"><span class="post-toc-text">15.1 数据库不应该成为业务模型的唯一来源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-Web-%E6%98%AF%E4%B8%80%E7%A7%8D%E4%BA%A4%E4%BB%98%E6%9C%BA%E5%88%B6"><span class="post-toc-text">15.2 Web 是一种交付机制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E4%BD%BF%E7%94%A8%E6%A1%86%E6%9E%B6%EF%BC%8C%E4%BD%86%E4%BF%9D%E7%95%99%E5%85%B3%E7%B3%BB%E7%9A%84%E4%B8%BB%E5%8A%A8%E6%9D%83"><span class="post-toc-text">15.3 使用框架，但保留关系的主动权</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E5%B5%8C%E5%85%A5%E5%BC%8F%E6%9E%B6%E6%9E%84%EF%BC%9A%E6%8A%8A%E2%80%9C%E7%9B%AE%E6%A0%87%E7%A1%AC%E4%BB%B6%E7%93%B6%E9%A2%88%E2%80%9D%E7%BF%BB%E8%AF%91%E6%88%90%E9%80%9A%E7%94%A8%E7%BB%8F%E9%AA%8C"><span class="post-toc-text">十六、嵌入式架构：把“目标硬件瓶颈”翻译成通用经验</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E5%B0%96%E5%8F%AB%E7%9A%84%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%EF%BC%9A%E8%AE%A9%E9%A1%B9%E7%9B%AE%E5%85%88%E8%AF%B4%E4%B8%9A%E5%8A%A1%EF%BC%8C%E5%86%8D%E8%AF%B4%E6%8A%80%E6%9C%AF"><span class="post-toc-text">十七、尖叫的软件架构：让项目先说业务，再说技术</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81Simon-Brown-%E7%9A%84%E6%8F%90%E9%86%92%EF%BC%9A%E7%BB%84%E7%BB%87%E5%BD%A2%E5%BC%8F%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%B0%81%E8%A3%85"><span class="post-toc-text">十八、Simon Brown 的提醒：组织形式不等于封装</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-1-%E5%9B%9B%E7%A7%8D%E7%BB%84%E7%BB%87%E6%96%B9%E5%BC%8F%E7%9A%84%E5%85%B3%E9%94%AE%E5%B7%AE%E5%88%AB"><span class="post-toc-text">18.1 四种组织方式的关键差别</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-2-%E8%AE%A9%E7%BC%96%E8%AF%91%E5%99%A8%E5%92%8C%E6%9E%84%E5%BB%BA%E7%B3%BB%E7%BB%9F%E5%8F%82%E4%B8%8E%E4%BF%9D%E6%8A%A4"><span class="post-toc-text">18.2 让编译器和构建系统参与保护</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E5%8E%9F%E4%B9%A6%E4%B8%A4%E4%B8%AA%E7%BB%BC%E5%90%88%E6%9D%90%E6%96%99%EF%BC%8C%E5%BA%94%E8%AF%A5%E6%80%8E%E6%A0%B7%E8%AF%BB%EF%BC%9F"><span class="post-toc-text">十九、原书两个综合材料，应该怎样读？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E7%AC%AC33%E7%AB%A0%EF%BC%9A%E8%A7%86%E9%A2%91%E9%94%80%E5%94%AE%E7%BD%91%E7%AB%99"><span class="post-toc-text">19.1 第33章：视频销售网站</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E9%99%84%E5%BD%95A%EF%BC%9A%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%80%83%E5%8F%A4"><span class="post-toc-text">19.2 附录A：架构设计考古</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E8%AF%BB%E5%AE%8C%E5%90%8E%E6%9C%80%E8%AF%A5%E5%BD%A2%E6%88%90%E7%9A%84%E5%85%AD%E7%A7%8D%E5%88%A4%E6%96%AD%E8%83%BD%E5%8A%9B"><span class="post-toc-text">二十、读完后最该形成的六种判断能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-1-%E4%BB%8E%E2%80%9C%E6%98%AF%E4%BB%80%E4%B9%88%E5%B1%82%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%80%E8%B5%B7%E5%8F%98%E2%80%9D"><span class="post-toc-text">20.1 从“是什么层”转向“为什么一起变”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-2-%E4%BB%8E%E2%80%9C%E6%9C%89%E6%B2%A1%E6%9C%89%E6%8E%A5%E5%8F%A3%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E8%B0%81%E5%AE%9A%E4%B9%89%E5%A5%91%E7%BA%A6%E2%80%9D"><span class="post-toc-text">20.2 从“有没有接口”转向“谁定义契约”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-3-%E4%BB%8E%E2%80%9C%E5%87%8F%E5%B0%91%E4%BB%A3%E7%A0%81%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E5%87%8F%E5%B0%91%E4%B8%8D%E5%90%88%E7%90%86%E7%9A%84%E5%85%B1%E5%90%8C%E5%8F%98%E5%8C%96%E2%80%9D"><span class="post-toc-text">20.3 从“减少代码”转向“减少不合理的共同变化”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-4-%E4%BB%8E%E2%80%9C%E8%83%BD%E5%8D%95%E7%8B%AC%E9%83%A8%E7%BD%B2%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E8%83%BD%E7%8B%AC%E7%AB%8B%E5%AE%8C%E6%88%90%E5%8F%98%E5%8C%96%E2%80%9D"><span class="post-toc-text">20.4 从“能单独部署”转向“能独立完成变化”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-5-%E4%BB%8E%E2%80%9C%E8%AE%BE%E8%AE%A1%E5%BE%97%E8%B6%8A%E5%AE%8C%E6%95%B4%E8%B6%8A%E5%A5%BD%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E6%8C%89%E8%AF%81%E6%8D%AE%E4%B9%B0%E8%BE%B9%E7%95%8C%E2%80%9D"><span class="post-toc-text">20.5 从“设计得越完整越好”转向“按证据买边界”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-6-%E4%BB%8E%E2%80%9C%E6%B5%8B%E8%AF%95%E8%A6%86%E7%9B%96%E7%8E%87%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E9%AA%8C%E8%AF%81%E6%98%AF%E5%90%A6%E4%BE%9D%E8%B5%96%E9%94%99%E4%BA%86%E4%B8%9C%E8%A5%BF%E2%80%9D"><span class="post-toc-text">20.6 从“测试覆盖率”转向“验证是否依赖错了东西”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E6%8A%8A%E6%9C%AC%E4%B9%A6%E7%94%A8%E4%BA%8E%E7%8E%B0%E6%9C%89%E9%A1%B9%E7%9B%AE%EF%BC%9A%E4%B8%80%E4%B8%AA%E6%B8%90%E8%BF%9B%E6%94%B9%E9%80%A0%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">二十一、把本书用于现有项目：一个渐进改造顺序</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E9%80%89%E4%B8%80%E6%9D%A1%E7%9C%9F%E5%AE%9E%E5%8F%98%E5%8C%96%EF%BC%8C%E4%B8%8D%E5%85%A8%E9%9D%A2%E9%87%8D%E6%9E%84"><span class="post-toc-text">第一步：选一条真实变化，不全面重构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E5%85%88%E8%A1%A5%E4%B8%80%E7%BB%84%E4%B8%9A%E5%8A%A1%E8%A1%8C%E4%B8%BA%E9%AA%8C%E8%AF%81"><span class="post-toc-text">第二步：先补一组业务行为验证</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E5%88%86%E6%B8%85%E8%A7%84%E5%88%99%E3%80%81%E7%BC%96%E6%8E%92%E5%92%8C%E6%8A%80%E6%9C%AF%E7%BF%BB%E8%AF%91"><span class="post-toc-text">第三步：分清规则、编排和技术翻译</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E6%8A%BD%E5%87%BA%E6%9C%80%E5%B0%8F%E5%BF%85%E8%A6%81%E7%AB%AF%E5%8F%A3"><span class="post-toc-text">第四步：抽出最小必要端口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E4%BA%94%E6%AD%A5%EF%BC%9A%E7%94%B1%E5%8E%9F%E5%AE%9E%E7%8E%B0%E9%80%82%E9%85%8D%E7%AB%AF%E5%8F%A3"><span class="post-toc-text">第五步：由原实现适配端口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E5%85%AD%E6%AD%A5%EF%BC%9A%E6%98%8E%E7%A1%AE%E7%BB%84%E8%A3%85%E4%B8%8E%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86"><span class="post-toc-text">第六步：明确组装与资源管理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%83%E6%AD%A5%EF%BC%9A%E7%94%A8%E7%AC%AC%E4%BA%8C%E6%AC%A1%E5%8F%98%E5%8C%96%E6%A3%80%E9%AA%8C%E6%94%B6%E7%9B%8A"><span class="post-toc-text">第七步：用第二次变化检验收益</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E5%8F%AF%E7%9B%B4%E6%8E%A5%E5%A4%8D%E7%94%A8%E7%9A%84%E5%9B%9B%E5%BC%A0%E5%AE%9E%E8%B7%B5%E5%8D%A1"><span class="post-toc-text">二十二、可直接复用的四张实践卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-1-%E8%BE%B9%E7%95%8C%E5%86%B3%E7%AD%96%E5%8D%A1"><span class="post-toc-text">22.1 边界决策卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-2-%E5%A4%96%E9%83%A8%E7%AB%AF%E5%8F%A3%E5%A5%91%E7%BA%A6%E5%8D%A1"><span class="post-toc-text">22.2 外部端口契约卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-3-%E4%B8%80%E6%AC%A1%E9%9C%80%E6%B1%82%E7%9A%84%E5%BD%B1%E5%93%8D%E9%9D%A2%E5%A4%8D%E7%9B%98%E5%8D%A1"><span class="post-toc-text">22.3 一次需求的影响面复盘卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-4-%E4%BA%A4%E4%BB%98%E9%AA%8C%E8%AF%81%E5%8D%A1"><span class="post-toc-text">22.4 交付验证卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%89%E3%80%81%E8%BF%81%E7%A7%BB%E5%88%B0-AI-%E5%BA%94%E7%94%A8%EF%BC%9A%E5%8F%AA%E8%BF%81%E7%A7%BB%E5%8E%9F%E5%88%99%EF%BC%8C%E4%B8%8D%E7%A1%AC%E5%A5%97%E5%B1%82%E5%90%8D"><span class="post-toc-text">二十三、迁移到 AI 应用：只迁移原则，不硬套层名</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%9B%9B%E3%80%81%E8%BF%99%E6%9C%AC%E4%B9%A6%E5%80%BC%E5%BE%97%E5%90%B8%E6%94%B6%EF%BC%8C%E4%B9%9F%E5%BF%85%E9%A1%BB%E5%B8%A6%E7%9D%80%E8%BE%B9%E7%95%8C%E9%98%85%E8%AF%BB"><span class="post-toc-text">二十四、这本书值得吸收，也必须带着边界阅读</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-1-%E6%9C%80%E5%BC%BA%E4%B9%8B%E5%A4%84"><span class="post-toc-text">24.1 最强之处</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-2-%E4%BA%94%E4%B8%AA%E4%B8%8D%E8%A6%81%E7%BB%9D%E5%AF%B9%E5%8C%96%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="post-toc-text">24.2 五个不要绝对化的地方</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-3-%E4%B8%8D%E9%80%82%E5%90%88%E6%8A%8A%E5%AE%83%E5%BD%93%E6%88%90%E4%BB%80%E4%B9%88"><span class="post-toc-text">24.3 不适合把它当成什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%94%E3%80%8134%E7%AB%A0%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95%EF%BC%9A%E9%81%87%E5%88%B0%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%EF%BC%8C%E5%9B%9E%E5%8E%BB%E8%AF%BB%E5%93%AA%E9%87%8C%EF%BC%9F"><span class="post-toc-text">二十五、34章回查索引：遇到什么问题，回去读哪里？</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%85%AD%E3%80%81%E6%9C%80%E7%BB%88%E5%8E%8B%E7%BC%A9%EF%BC%9A%E6%8A%8A%E4%B9%A6%E5%B8%A6%E5%9B%9E%E4%BB%A3%E7%A0%81%E8%AF%84%E5%AE%A1%EF%BC%8C%E5%8F%AA%E9%97%AE%E5%8D%81%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">二十六、最终压缩：把书带回代码评审，只问十个问题</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《架构整洁之道》读书笔记：控制依赖，让变化停在边界之外"><a href="#《架构整洁之道》读书笔记：控制依赖，让变化停在边界之外" class="headerlink" title="《架构整洁之道》读书笔记：控制依赖，让变化停在边界之外"></a>《架构整洁之道》读书笔记：控制依赖，让变化停在边界之外</h1><blockquote>
+<p><strong>全书最值得带走的判断</strong>：软件架构不是把系统画成几层，也不是选一组先进技术，而是有意识地安排依赖关系，使重要的业务策略不必跟着外围技术一起变化；最终衡量标准，是系统在整个生命周期内交付和改变的成本。</p>
+</blockquote>
+<h2 id="阅读说明"><a href="#阅读说明" class="headerlink" title="阅读说明"></a>阅读说明</h2><ul>
+<li><strong>书籍身份</strong>：Robert C. Martin 著，孙宇聪译，电子工业出版社，2018年9月第1版，ISBN 978-7-121-34796-2。孙宇聪是译者，不是原作者。第34章《拾遗》由 Simon Brown 撰写。</li>
+<li><strong>依据</strong>：用户提供的本地 EPUB《架构整洁之道》，已提取阅读顺序中的正文，核对六部分、34章与附录A的目录，并重点核读设计原则、组件原则、边界、整洁架构、测试和实现细节。不是逐图、逐页精读记录。</li>
+<li><strong>整理方式</strong>：以理解机制、说明取舍和转化实践为主，不做逐章缩写，也不大段摘录原文。用“第×章”定位，避免不同电子版页码不一致。</li>
+<li><strong>内容边界</strong>：标为“原书”的是书中论述或案例；Java 示例、交付模板、事务处理讨论、AI 场景和批判性补充属于本笔记的应用推演，不冒充作者原话。</li>
+</ul>
+<h2 id="一、先抓住全书的十二个支点"><a href="#一、先抓住全书的十二个支点" class="headerlink" title="一、先抓住全书的十二个支点"></a>一、先抓住全书的十二个支点</h2><ol>
+<li>**今天能运行与明天能修改，是两种价值。**交付功能之外，开发者也必须维护改变功能的能力。（第1—2章）</li>
+<li>**架构和细节不是互不相干的两件事。**高层设计最终由代码里的依赖、数据结构和调用方式实现。（第1章）</li>
+<li>**依赖是一种变化传播路径。**某模块一变，哪些地方不得不跟着理解、修改、验证、发布，才是边界好坏的证据。（第7、14、17章）</li>
+<li>**高层策略不应该被低层机制支配。**业务需要数据，不等于业务代码必须依赖某个数据库框架。（第11、19—22章）</li>
+<li>**运行时调用方向不等于源码依赖方向。**业务可以调用数据库适配器，但在源码中让适配器依赖业务定义的接口。（第5、18、22章）</li>
+<li>**单一职责不是一个类只能有一个方法。**关键是不要把服务不同变更来源的代码绑在一起。（第7章）</li>
+<li>**重复代码不一定表示重复知识。**只是今天长得一样、未来却会因不同原因变化的东西，过早共用反而会制造耦合。（第7、16章）</li>
+<li>**组件划分同时服务开发、复用和发布。**这些目标会冲突，不能靠“越小越好”或“越通用越好”解决。（第13章）</li>
+<li>**微服务是部署与通信形式，不自动等于良好架构。**一项业务变化仍可能迫使所有服务同步修改。（第27章）</li>
+<li>**边界有成本，也有强弱等级。**可以先在单体内隔离，必要时再强化，不必一开始就买齐所有独立部署能力。（第16、18、24—25章）</li>
+<li>**可测试性是边界质量的反馈。**测试业务必须启动大量基础设施，往往说明业务与环境缠得太紧。（第23、28—29章）</li>
+<li>**文件夹不等于封装。**真正的架构要能约束不该发生的依赖，而不只是让目录看起来整齐。（第34章）</li>
+</ol>
+<p>把这十二条串起来，可以得到全书的推理链：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">软件需要持续改变</span><br><span class="line">    → 变化成本取决于影响范围</span><br><span class="line">    → 影响范围受到依赖关系控制</span><br><span class="line">    → 边界应沿不同的变更原因划分</span><br><span class="line">    → 通过依赖反转保护高层策略</span><br><span class="line">    → 用测试、封装和发布机制维持边界</span><br><span class="line">    → 在收益与复杂度之间持续调整</span><br></pre></td></tr></table></figure>
+
+<span id="more"></span>
+
+<h2 id="二、重新理解架构：它是一项经济决策"><a href="#二、重新理解架构：它是一项经济决策" class="headerlink" title="二、重新理解架构：它是一项经济决策"></a>二、重新理解架构：它是一项经济决策</h2><h3 id="2-1-架构的目标不是“显得高级”"><a href="#2-1-架构的目标不是“显得高级”" class="headerlink" title="2.1 架构的目标不是“显得高级”"></a>2.1 架构的目标不是“显得高级”</h3><p>第1章通过人员增长、产出和成本的案例说明：持续增加人手，不一定能抵消设计退化。系统可能始终在新增功能，但每个功能都越来越贵，新增人员的时间也被理解旧代码、修复回归和协调修改消耗。</p>
+<p>所以，判断架构不能只看：</p>
+<ul>
+<li>用了多少组件、模式或中间件；</li>
+<li>是否有完整的架构图；</li>
+<li>当前功能能不能跑；</li>
+<li>一个短期版本写得有多快。</li>
+</ul>
+<p>更值得问的是：<strong>在满足运行要求的前提下，下一次合理变化需要付出多少成本？</strong></p>
+<p>第15章把架构支持的活动分为开发、部署、运行和维护。四者并不天然一致：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>真正关注的问题</th>
+<th>可能发生的局部最优</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开发</td>
+<td>团队能否理解、并行修改和验证？</td>
+<td>每个团队一个模块，但业务变化要横跨所有团队</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>能否可靠地交付，是否要协调大量步骤？</td>
+<td>组件拆得很细，发布却必须全部同步</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>容量、性能、可用性等要求能否满足？</td>
+<td>为一种运行要求，把业务代码与基础设施全面耦合</td>
+</tr>
+<tr>
+<td>维护</td>
+<td>问题能否定位，变更影响能否控制？</td>
+<td>当前写得很快，后续理解和回归成本持续上升</td>
+</tr>
+</tbody></table>
+<p><strong>应用推演</strong>：架构评审时，要求每个设计说明它改善哪种成本、增加哪种成本。只说“更解耦、更灵活、更先进”，还没有完成论证。</p>
+<h3 id="2-2-行为价值与架构价值"><a href="#2-2-行为价值与架构价值" class="headerlink" title="2.2 行为价值与架构价值"></a>2.2 行为价值与架构价值</h3><p>第2章区分两个维度：</p>
+<ul>
+<li><strong>行为价值</strong>：系统现在按要求做了什么。</li>
+<li><strong>架构价值</strong>：系统能否继续适应利益相关者的变化要求。</li>
+</ul>
+<p>业务需求往往紧急且显眼；架构退化却通常是累积发生、延迟显现。开发者若只响应紧急事项，就可能不断牺牲第二种价值，直到第一种价值也难以继续交付。</p>
+<p>这里最有力量的地方，不是“架构比业务更重要”的口号，而是：<strong>保护可修改性本身就是在保护未来的业务交付。</strong></p>
+<p><strong>取舍补充</strong>：这不等于每次需求都可以借机做大重构。合理做法是把设计工作与具体变化绑定：此次为了交付某项功能，哪个依赖让修改范围失控？能否用一个小边界降低当前和后续的成本？</p>
+<h3 id="2-3-保留选择权，不是回避决策"><a href="#2-3-保留选择权，不是回避决策" class="headerlink" title="2.3 保留选择权，不是回避决策"></a>2.3 保留选择权，不是回避决策</h3><p>第15章强调尽可能长时间保留可选项。作者借设备无关性等经历说明：如果核心逻辑不直接绑死于某个外部设备或技术，实现方式就可以晚一点确定。</p>
+<p>这背后是一个很实用的认识：<strong>信息不足时，过早承诺可能很贵；但保留选项也不是免费的。</strong></p>
+<p>本笔记的判断框架：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">预留边界是否值得</span><br><span class="line">    = 对未来变化的可信判断</span><br><span class="line">      × 不隔离时的修改损失</span><br><span class="line">      与 建设、理解、测试、维护边界的成本比较</span><br></pre></td></tr></table></figure>
+
+<p>它不是原书公式，也不要求算出一个精确数字。它要求说清楚：究竟在为哪种变化付费，而不是抽象地“为未来扩展”。</p>
+<p>对存储方案不确定，可以先隔离少量存取语义；对真实数据规模和查询性能不确定，则应该尽早做实验。<strong>推迟不可逆承诺，不应变成推迟验证风险。</strong></p>
+<h2 id="三、三种编程范式：力量来自限制"><a href="#三、三种编程范式：力量来自限制" class="headerlink" title="三、三种编程范式：力量来自限制"></a>三、三种编程范式：力量来自限制</h2><p>第3—6章不是语言发展史的闲笔，而是在为后面的架构设计建立共同基础：高质量软件依赖于有意识地限制某些自由。</p>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>原书强调的限制</th>
+<th>对架构的启发</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>结构化编程</td>
+<td>限制控制权的直接转移</td>
+<td>把大问题拆成能理解、能测试的单元</td>
+</tr>
+<tr>
+<td>面向对象编程</td>
+<td>约束间接控制转移，提供可控的多态机制</td>
+<td>让源码依赖不必跟着调用方向走</td>
+</tr>
+<tr>
+<td>函数式编程</td>
+<td>限制赋值与可变状态</td>
+<td>缩小状态变化发生的范围，减少推理负担</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-结构化：拆分的意义是可验证"><a href="#3-1-结构化：拆分的意义是可验证" class="headerlink" title="3.1 结构化：拆分的意义是可验证"></a>3.1 结构化：拆分的意义是可验证</h3><p>第4章借 Dijkstra 的讨论，把结构化编程与测试联系起来。一个巨大、跳转任意、状态互相污染的程序，很难判断哪里出了问题；拆为清晰单元之后，才更容易构造反例、定位错误。</p>
+<p>值得保留的思想是：<strong>设计一个模块时，也要设计怎样发现它是错的。</strong></p>
+<p>例如，“整个流程应该正常”不是一个好的验证对象；“资格不满足时不得创建申请”“超时结果不得被当成成功”就更容易被独立检验。</p>
+<p>这里不要把测试通过理解成数学意义上的绝对正确。原书自己的论述也强调，测试可以揭示错误，有限测试不能排除所有错误。</p>
+<h3 id="3-2-面向对象：多态的架构价值比语法标签更重要"><a href="#3-2-面向对象：多态的架构价值比语法标签更重要" class="headerlink" title="3.2 面向对象：多态的架构价值比语法标签更重要"></a>3.2 面向对象：多态的架构价值比语法标签更重要</h3><p>第5章认为，封装、继承和多态并非只能用面向对象语言实现；对架构师而言，关键收益是<strong>能够控制源码依赖方向</strong>。</p>
+<p>没有反转时：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">业务规则源码 → 数据库具体实现源码</span><br></pre></td></tr></table></figure>
+
+<p>反转后：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">业务规则源码 → 业务定义的存储接口 ← 数据库适配器源码</span><br></pre></td></tr></table></figure>
+
+<p>运行时，业务仍然会调用适配器提供的实际能力。改变的不是“谁干活”，而是“谁必须知道谁的名字和约定”。</p>
+<p>这也是全书最关键的技术突破口：<strong>调用可以向外，源码依赖仍然可以向内。</strong></p>
+<h3 id="3-3-函数式：把状态关进更小的范围"><a href="#3-3-函数式：把状态关进更小的范围" class="headerlink" title="3.3 函数式：把状态关进更小的范围"></a>3.3 函数式：把状态关进更小的范围</h3><p>第6章把可变性与并发困难联系起来，建议分离可变组件和不可变组件，让尽可能多的计算处于不可变部分。</p>
+<p>在业务代码中的应用推演：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">读取外部状态 → 纯计算得出决策 → 在明确边界提交状态变化</span><br></pre></td></tr></table></figure>
+
+<p>例如，把“根据订单明细、优惠规则计算应付金额”写成不读数据库、不调用网络、不读取隐藏全局变量的计算；把查询、加锁、保存放在外围协作中。</p>
+<p>原书还用事件溯源说明，可以保存事件而非不断覆盖最终状态。这提供了一个思考方向，<strong>不是要求所有业务改成事件溯源</strong>。</p>
+<p><strong>批判性补充</strong>：不可变性可以减少共享可变状态问题，但不能据此推断分布式系统不再需要处理并发。事件写入仍需要处理顺序、唯一性、幂等和一致性；重放、事件版本及存储成本也需要额外设计。</p>
+<h2 id="四、SOLID：五个字母背后的共同问题"><a href="#四、SOLID：五个字母背后的共同问题" class="headerlink" title="四、SOLID：五个字母背后的共同问题"></a>四、SOLID：五个字母背后的共同问题</h2><p>五条原则不是五个必须套用的设计模式。它们共同处理的是：<strong>变化怎样进入系统，怎样传播，以及怎样控制这种传播。</strong></p>
+<h3 id="4-1-SRP：按变更来源分开，而不是按方法数量分开"><a href="#4-1-SRP：按变更来源分开，而不是按方法数量分开" class="headerlink" title="4.1 SRP：按变更来源分开，而不是按方法数量分开"></a>4.1 SRP：按变更来源分开，而不是按方法数量分开</h3><p>原书第7章的最终表述，指向“一个模块只对某一类行为者负责”。这里的行为者可以是一组有相似变更诉求的人，不是一个具体自然人，也不等于当前组织架构中的一个部门。</p>
+<p><strong>原书案例：Employee 类。</strong></p>
+<ul>
+<li>工资计算服务于财务方面的诉求；</li>
+<li>工时报告服务于运营方面的诉求；</li>
+<li>数据保存服务于技术和存储方面的诉求。</li>
+</ul>
+<p>如果工资计算与工时报告共用一个“正常工时”算法，财务要求修改算法时，就可能悄悄改变运营报告。问题不在于代码复用不足，而在于<strong>把不同含义、不同变化来源的知识误当成同一件事</strong>。</p>
+<p>因此，SRP 的实用问法是：</p>
+<ol>
+<li>谁会要求修改这段代码？</li>
+<li>他们修改它的理由是否相同？</li>
+<li>一方的正常变化，会不会让另一方无故承担风险？</li>
+</ol>
+<p><strong>常见误用</strong>：把一个连贯流程拆成几十个一行类，声称每个类“只做一件事”。如果理解流程反而需要不断跳转，变化仍要修改整片代码，这并没有实现 SRP 的目标。</p>
+<h3 id="4-2-OCP：对选定的变化轴开放，不是对一切未来开放"><a href="#4-2-OCP：对选定的变化轴开放，不是对一切未来开放" class="headerlink" title="4.2 OCP：对选定的变化轴开放，不是对一切未来开放"></a>4.2 OCP：对选定的变化轴开放，不是对一切未来开放</h3><p>第8章通过不同报告展示方式的例子，讨论如何让高层逻辑免受展示细节变化影响。开闭原则要求通过扩展承接变化，同时保护不应该变化的部分。</p>
+<p>关键限定是：<strong>不存在对所有变化都关闭的设计。</strong></p>
+<p>要先说清楚希望隔离什么：</p>
+<ul>
+<li>新增一种展示方式，不改业务计算；</li>
+<li>新增一个外部渠道，不改核心资格规则；</li>
+<li>替换持久化方式，不改用例流程。</li>
+</ul>
+<p>如果连变化轴都说不清，却先搭建插件系统，通常只是在为想象中的需求增加复杂度。</p>
+<p><strong>应用标准</strong>：一个扩展点至少应能回答“将来新增什么”“哪些现有代码应该保持不动”“边界上的共同约定是什么”。</p>
+<h3 id="4-3-LSP：可替换的是行为承诺，不是接口外形"><a href="#4-3-LSP：可替换的是行为承诺，不是接口外形" class="headerlink" title="4.3 LSP：可替换的是行为承诺，不是接口外形"></a>4.3 LSP：可替换的是行为承诺，不是接口外形</h3><p>第9章从继承中的替换问题扩展到架构层面。两个实现即使同名同参数，也未必真的可替换。</p>
+<p><strong>原书案例</strong>：出租车调度接口约定了目的地字段，但某家供应商使用不同名称，调用方就需要特殊处理。若特殊判断不断渗入上层流程，系统会越来越复杂。</p>
+<p>应用到业务端口，可替换性至少包含：</p>
+<ul>
+<li>输入约束是否一致；</li>
+<li>成功结果的含义是否一致；</li>
+<li>“不存在”“失败”“超时”是否被一致区分；</li>
+<li>是否有调用者不知道的副作用；</li>
+<li>重复调用是否遵守约定。</li>
+</ul>
+<p>例如，一个实现把“查不到客户”返回为空，另一个把“外部超时”也返回为空，上层便无法区分业务事实与基础设施失败。它们虽然实现了同一个接口，却没有履行相同契约。</p>
+<p>这些维度是本笔记的实践展开。原书提供的核心判断是：<strong>不可替换的实现，会迫使调用者增加补丁和特例。</strong></p>
+<h3 id="4-4-ISP：不要让调用者为不使用的东西付费"><a href="#4-4-ISP：不要让调用者为不使用的东西付费" class="headerlink" title="4.4 ISP：不要让调用者为不使用的东西付费"></a>4.4 ISP：不要让调用者为不使用的东西付费</h3><p>第10章用不同用户分别使用不同操作的例子，说明接口应贴近使用者需要。它随后扩展到框架和数据库依赖：依赖了一个大框架，也可能被迫承担框架附带功能的变更与风险。</p>
+<p>应用推演：一个只需要“查询申请状态”的用例，不应该必须依赖同时包含批量导入、报表导出、管理员维护和全局事务控制的巨型客户端接口。</p>
+<p>接口拆分不必细到一个方法一个接口。目标是让一组有共同使用场景和共同变化原因的能力聚在一起，并避免无关使用者被牵连。</p>
+<p><strong>理解边界</strong>：原书用重新编译、重新部署举例，其中具体传播范围会受语言和构建方式影响。需要学习的是“不必要的依赖带来不必要的耦合”，而不是机械认定某个方法一改，全系统就一定重新发布。</p>
+<h3 id="4-5-DIP：由策略决定自己需要什么能力"><a href="#4-5-DIP：由策略决定自己需要什么能力" class="headerlink" title="4.5 DIP：由策略决定自己需要什么能力"></a>4.5 DIP：由策略决定自己需要什么能力</h3><p>第11章强调依赖稳定抽象，而不是易变的具体实现。它明确承认不应把原则绝对化：没有必要为了遵守 DIP 给稳定的字符串类型再包一层接口。</p>
+<p>真正应该重点处理的是易变实现，例如外部供应商、数据库访问、文件系统和其他技术机制。</p>
+<p>一个好的业务端口：</p>
+<ul>
+<li>用业务语言表达目的；</li>
+<li>由使用它的高层策略决定所需语义；</li>
+<li>不泄漏底层连接、SQL、SDK 响应等对象；</li>
+<li>允许外围适配器承担技术翻译。</li>
+</ul>
+<p>对比：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">业务端口：查询某客户的有效授权</span><br><span class="line">技术泄漏：执行一段查询并返回数据库游标</span><br></pre></td></tr></table></figure>
+
+<p>**依赖注入不等于依赖反转。**即使通过容器注入了一个对象，如果用例仍然引用具体 SDK 类、框架查询对象或数据库异常，它仍然可能被实现细节支配。</p>
+<h2 id="五、组件聚合：哪些东西应该放在一起？"><a href="#五、组件聚合：哪些东西应该放在一起？" class="headerlink" title="五、组件聚合：哪些东西应该放在一起？"></a>五、组件聚合：哪些东西应该放在一起？</h2><p>第12章把组件放在部署和链接的背景下理解。组件不只是“有几段代码的文件夹”，还涉及它怎样被构建、版本化、交付和使用。</p>
+<p>第13章提出三条聚合原则。它们之间存在张力，不能同时无限优化。</p>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>核心问题</th>
+<th>合理收益</th>
+<th>走极端的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>REP：复用&#x2F;发布等同</td>
+<td>被复用的东西，是否有清楚的发布边界和版本？</td>
+<td>使用者能控制升级，不被开发中代码随意影响</td>
+<td>为了复用制造大量发布管理负担</td>
+</tr>
+<tr>
+<td>CCP：共同闭包</td>
+<td>因相同原因一起变化的类，是否放在一起？</td>
+<td>一项需求尽可能局限于少量组件</td>
+<td>组件太大，让使用者接收很多无关变化</td>
+</tr>
+<tr>
+<td>CRP：共同复用</td>
+<td>放在一起的东西，使用者是否真的会一起使用？</td>
+<td>避免依赖无关代码和发布</td>
+<td>拆得太碎，一项变化横跨大量组件</td>
+</tr>
+</tbody></table>
+<h3 id="5-1-三者的冲突才是重点"><a href="#5-1-三者的冲突才是重点" class="headerlink" title="5.1 三者的冲突才是重点"></a>5.1 三者的冲突才是重点</h3><p>CCP 倾向把共同变化的东西聚合；CRP 倾向把不共同使用的东西分开。REP 要求复用具有可管理的发布形式，也会影响聚合方式。</p>
+<p>所以，架构师面对的不是“哪条原则永远正确”，而是：</p>
+<ul>
+<li>当前主要成本是需求开发，还是外部复用和升级？</li>
+<li>使用者真正使用哪部分能力？</li>
+<li>哪些修改经常同时出现？</li>
+<li>调整组件后，发布协调成本落到谁身上？</li>
+</ul>
+<p>原书认为，早期项目通常更重视开发便利和共同闭包；项目成熟、被更多地方复用后，聚合重心可能改变。</p>
+<h3 id="5-2-一个应用例子：不要轻易建立“公共工具大包”"><a href="#5-2-一个应用例子：不要轻易建立“公共工具大包”" class="headerlink" title="5.2 一个应用例子：不要轻易建立“公共工具大包”"></a>5.2 一个应用例子：不要轻易建立“公共工具大包”</h3><p>假设多个系统只是共用日期处理，却必须引入包含数据库、消息、文件上传和权限处理的统一工具包：</p>
+<ul>
+<li>日期功能的使用者承担了其他能力的依赖；</li>
+<li>无关变化也触发版本评估和回归；</li>
+<li>不同业务的约定逐渐混在“通用”代码中。</li>
+</ul>
+<p>这种“共享”节省了一部分复制成本，却把协调成本转嫁给所有使用者。</p>
+<p>更合理的分组依据是共同使用与共同变化，而不是“这些代码都不像业务，所以放一起”。</p>
+<h2 id="六、组件耦合：依赖图为什么会决定团队效率？"><a href="#六、组件耦合：依赖图为什么会决定团队效率？" class="headerlink" title="六、组件耦合：依赖图为什么会决定团队效率？"></a>六、组件耦合：依赖图为什么会决定团队效率？</h2><h3 id="6-1-ADP：不要让组件依赖形成环"><a href="#6-1-ADP：不要让组件依赖形成环" class="headerlink" title="6.1 ADP：不要让组件依赖形成环"></a>6.1 ADP：不要让组件依赖形成环</h3><p>第14章要求组件依赖图无环。循环依赖把多个组件绑成一个事实上的协作单元，使独立构建、测试和升级更困难。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C → A</span><br></pre></td></tr></table></figure>
+
+<p>这里任意一端的变化都可能绕回自己。一个团队准备发布时，可能不得不等待另外几个团队同时稳定。</p>
+<p>原书给出的破环方向包括：</p>
+<ol>
+<li><strong>依赖反转</strong>：把需要的接口放到合适一侧，让具体实现来依赖接口。</li>
+<li><strong>提取新组件</strong>：把共同需要的概念移动到双方都能依赖的独立组件。</li>
+</ol>
+<p><strong>实践补充</strong>：不要把“提取公共组件”变成万能答案。若它最后装满各方业务和实现，循环可能消失了，但新的中心耦合点出现了。先判断那个共同概念是否真正稳定、职责是否清楚。</p>
+<h3 id="6-2-SDP：依赖应指向更稳定的部分"><a href="#6-2-SDP：依赖应指向更稳定的部分" class="headerlink" title="6.2 SDP：依赖应指向更稳定的部分"></a>6.2 SDP：依赖应指向更稳定的部分</h3><p>这里“稳定”首先指<strong>难以改变</strong>，不是“质量高、没有 Bug”，也不是“最近没有提交”。</p>
+<p>一个被许多组件依赖的模块，改动时必须考虑许多使用者，因此天然更难变。若它反过来依赖某个频繁变化的实现，就会把大量使用者绑到那个实现的演进上。</p>
+<p>第14章的不稳定性指标：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">I = Fan-out / (Fan-in + Fan-out)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>Fan-in</code>：组件外部依赖该组件内部类的类数量。</li>
+<li><code>Fan-out</code>：该组件内部类所依赖的外部类数量。</li>
+<li><code>I</code> 越接近 0，结构上越稳定；越接近 1，结构上越易变化。</li>
+<li>当两者都为零时，分母为零，应单独处理，不能直接套公式。</li>
+</ul>
+<p>例如，某组件被3个外部类依赖，又依赖1个外部类，则 <code>I = 1 / 4 = 0.25</code>。原书的计数口径是相关的类；若工具按包或模块计数，必须先明确口径，不能混用数值。</p>
+<p>**不要误读为所有组件都应该稳定。**系统恰恰需要外围机制保持容易替换。应当做的是让这种易变性不会绑架整个系统。</p>
+<h3 id="6-3-SAP：难以修改的部分，需要合适的抽象能力"><a href="#6-3-SAP：难以修改的部分，需要合适的抽象能力" class="headerlink" title="6.3 SAP：难以修改的部分，需要合适的抽象能力"></a>6.3 SAP：难以修改的部分，需要合适的抽象能力</h3><p>稳定抽象原则要求稳定程度和抽象程度相匹配。大量组件依赖的部分，如果全是易变的具体实现，会很难演进；有大量抽象却无人使用，也没有价值。</p>
+<p>原书用以下指标作辅助观察：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">A = 抽象类与接口的数量 / 类的总数</span><br><span class="line">D = |A + I - 1|</span><br></pre></td></tr></table></figure>
+
+<p><code>D</code> 描述组件离 <code>A + I = 1</code> 这条“主序列”的距离：</p>
+<ul>
+<li>稳定、具体，且确实需要变化，可能落在“痛苦区”；</li>
+<li>抽象很多、依赖很少，可能落在“无用区”；</li>
+<li>稳定抽象与易变具体，是两个值得理解的端点。</li>
+</ul>
+<p><strong>重要限制</strong>：指标衡量的是某种结构模型，不直接衡量业务正确性、语义稳定性和团队效率。稳定的基础类型不因“具体”就需要重构；一个充满无意义接口的系统，也可能把数值做得很好看。指标用于提出问题，不用于自动判决。</p>
+<h2 id="七、架构边界：按变化划线，不是按数据流画层"><a href="#七、架构边界：按变化划线，不是按数据流画层" class="headerlink" title="七、架构边界：按变化划线，不是按数据流画层"></a>七、架构边界：按变化划线，不是按数据流画层</h2><h3 id="7-1-真正要分开的，是策略和机制"><a href="#7-1-真正要分开的，是策略和机制" class="headerlink" title="7.1 真正要分开的，是策略和机制"></a>7.1 真正要分开的，是策略和机制</h3><p>第17章主张，把核心业务逻辑与数据库、用户界面等细节分开；第19章进一步讨论策略与层次。</p>
+<p>这里的高层，不是代码树上更靠上，也不是“主管负责的模块”，而是<strong>距离具体输入输出更远、适用范围更广的策略</strong>。</p>
+<p>例如：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>在这套讨论中的位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一笔业务在什么条件下成立</td>
+<td>业务策略</td>
+</tr>
+<tr>
+<td>某次申请怎样组织核验步骤</td>
+<td>应用用例策略</td>
+</tr>
+<tr>
+<td>从 HTTP 请求取哪个字段</td>
+<td>输入适配</td>
+</tr>
+<tr>
+<td>怎样拼接 SQL、调用哪家 SDK</td>
+<td>外围实现机制</td>
+</tr>
+</tbody></table>
+<p>“业务先查库，再调用第三方，最后返回页面”描述的是数据和控制流程，不等于业务源码必须顺着这个流程依赖所有具体实现。</p>
+<h3 id="7-2-原书案例：FitNesse-的存储决策"><a href="#7-2-原书案例：FitNesse-的存储决策" class="headerlink" title="7.2 原书案例：FitNesse 的存储决策"></a>7.2 原书案例：FitNesse 的存储决策</h3><p>第17章用 FitNesse 的经历说明，存储可以先作为一个被隔离的实现选择，而不必成为核心设计的起点。其意义不是证明文件永远优于数据库，而是：<strong>核心逻辑足够独立时，团队不必为了开始开发，就对存储技术作过早承诺。</strong></p>
+<p>这也改变了需求讨论的顺序：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">先问业务需要保存和检索什么语义</span><br><span class="line">    → 定义业务需要的能力</span><br><span class="line">    → 再选择满足容量、查询和可靠性要求的实现</span><br></pre></td></tr></table></figure>
+
+<p><strong>边界补充</strong>：当业务依赖强一致性、复杂查询或大规模数据时，技术约束必须早期验证。隔离存储访问不意味着能够低成本、无语义差异地随意换数据库。</p>
+<h3 id="7-3-原书案例：插件关系是不对称的"><a href="#7-3-原书案例：插件关系是不对称的" class="headerlink" title="7.3 原书案例：插件关系是不对称的"></a>7.3 原书案例：插件关系是不对称的</h3><p>书中借开发工具与其插件的关系说明，依赖方向决定谁必须适应谁。我们希望数据库适配器和界面适配业务核心，而不是业务核心不断适配它们。</p>
+<p>需要注意，接口一旦改变，插件仍可能要修改。所谓“变化防火墙”主要保护的是<strong>不改变契约的外围变化</strong>；它不是让一切变化都不再传播。</p>
+<h3 id="7-4-逻辑边界不等于物理边界"><a href="#7-4-逻辑边界不等于物理边界" class="headerlink" title="7.4 逻辑边界不等于物理边界"></a>7.4 逻辑边界不等于物理边界</h3><p>第16、18章区分不同解耦模式：</p>
+<table>
+<thead>
+<tr>
+<th>边界形式</th>
+<th>可以获得什么</th>
+<th>需要付出什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同进程的源码边界</td>
+<td>职责和依赖隔离，调用廉价</td>
+<td>更依赖封装、构建约束和团队纪律</td>
+</tr>
+<tr>
+<td>独立构建或发布的组件</td>
+<td>版本和升级可以更独立</td>
+<td>制品、兼容和发布管理</td>
+</tr>
+<tr>
+<td>独立进程或服务</td>
+<td>更强的运行、部署和资源隔离</td>
+<td>网络、故障、协议、一致性和运维复杂度</td>
+</tr>
+</tbody></table>
+<p>后两列是本笔记的实践归纳。原书最重要的提醒是：<strong>单体可以有清楚的架构边界；服务也可以没有良好的策略边界。</strong></p>
+<p>从单体变成服务不只是把函数调用替换成 HTTP。运行方式改变后，失败语义、时延和一致性条件都会变化，需要重新设计契约。</p>
+<h2 id="八、整洁架构：四圈图只是说明，不是目录模板"><a href="#八、整洁架构：四圈图只是说明，不是目录模板" class="headerlink" title="八、整洁架构：四圈图只是说明，不是目录模板"></a>八、整洁架构：四圈图只是说明，不是目录模板</h2><p>第22章把多种相关架构思想综合成一幅同心圆图。真正不变的不是“四层”，而是<strong>源码依赖向内，外围机制不支配内层策略</strong>。</p>
+<h3 id="8-1-四类责任"><a href="#8-1-四类责任" class="headerlink" title="8.1 四类责任"></a>8.1 四类责任</h3><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>负责什么</th>
+<th>不应该知道什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务实体</td>
+<td>更通用的核心规则、约束和行为</td>
+<td>HTTP、页面导航、数据库记录格式</td>
+</tr>
+<tr>
+<td>用例</td>
+<td>特定应用场景的规则与实体协作</td>
+<td>Web 框架请求、具体 SQL、外部 SDK 对象</td>
+</tr>
+<tr>
+<td>接口适配器</td>
+<td>在业务模型与外部模型之间翻译</td>
+<td>不应把技术格式原样推入核心</td>
+</tr>
+<tr>
+<td>框架与驱动</td>
+<td>Web、数据库、设备等机制与接线</td>
+<td>不应该借技术方便反过来定义核心规则</td>
+</tr>
+</tbody></table>
+<p>业务实体可以是带行为的对象，也可以是数据结构和函数的组合。不要把“Entity”直接等同于一个带 ORM 注解、只有 getter&#x2F;setter 的数据库映射类。</p>
+<h3 id="8-2-实体与用例的差别"><a href="#8-2-实体与用例的差别" class="headerlink" title="8.2 实体与用例的差别"></a>8.2 实体与用例的差别</h3><p>第20章用借贷业务说明这两种规则：</p>
+<ul>
+<li>一种规则在多种应用情景下都有意义，例如某种金额和利息计算规则；</li>
+<li>一种规则描述某个自动化流程怎样组织输入、校验和操作，例如申请前必须满足哪些条件。</li>
+</ul>
+<p>前者更接近业务实体，后者更接近用例。用例可以依赖实体；实体不需要知道自己被哪个界面、哪条流程调用。</p>
+<p><strong>实用辨别</strong>：如果把系统从网页入口改成批处理，这条规则还应当成立吗？如果成立，它不应被埋在 Controller 中。它属于实体还是用例，还要看它是通用业务约束，还是该应用流程的组织规则。</p>
+<h3 id="8-3-跨边界传数据，不要顺手传依赖"><a href="#8-3-跨边界传数据，不要顺手传依赖" class="headerlink" title="8.3 跨边界传数据，不要顺手传依赖"></a>8.3 跨边界传数据，不要顺手传依赖</h3><p>原书要求跨边界使用简单、独立的数据结构，特别警惕数据库行对象、框架生成对象和业务实体被直接拿去充当所有层的通用模型。</p>
+<p>因为外形相同不等于职责相同：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>为何变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>外部请求</td>
+<td>接口契约和客户端交互变化</td>
+</tr>
+<tr>
+<td>用例输入输出</td>
+<td>应用流程与业务需求变化</td>
+</tr>
+<tr>
+<td>业务实体</td>
+<td>核心规则变化</td>
+</tr>
+<tr>
+<td>持久化记录</td>
+<td>存储组织和访问性能变化</td>
+</tr>
+<tr>
+<td>展示模型</td>
+<td>展示、格式和交互变化</td>
+</tr>
+</tbody></table>
+<p>专门映射这些模型有成本；但一个“大一统对象”可能把五种变更理由绑在一起。合理的映射不是为了凑层，而是为了切断不合理的共同变化。</p>
+<h3 id="8-4-展示器为何不导致向外依赖？"><a href="#8-4-展示器为何不导致向外依赖？" class="headerlink" title="8.4 展示器为何不导致向外依赖？"></a>8.4 展示器为何不导致向外依赖？</h3><p>原书流程是控制器接收输入，用例处理业务，再交给展示器格式化输出。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">运行时控制流：Controller → UseCase → Presenter</span><br><span class="line"></span><br><span class="line">源码依赖关系：Controller → 用例输入接口</span><br><span class="line">              UseCase → 用例输出接口 ← Presenter</span><br></pre></td></tr></table></figure>
+
+<p>输出接口由内层定义，展示器负责实现，所以用例不必知道具体 Presenter 的名字。</p>
+<p><strong>实践补充</strong>：不一定每个后台接口都需要一个独立 Presenter 类。简单 API 可以返回独立的用例结果，再由外层转换成响应。目标是保护依赖方向，不是强制复制书中每个角色。</p>
+<h2 id="九、一个-Java-后端例子：怎样才算真正反转依赖？"><a href="#九、一个-Java-后端例子：怎样才算真正反转依赖？" class="headerlink" title="九、一个 Java 后端例子：怎样才算真正反转依赖？"></a>九、一个 Java 后端例子：怎样才算真正反转依赖？</h2><p>**以下是本笔记自拟的简化示例，不是原书代码。**场景为“提交业务申请”。只展示领域与用例边界，省略生产级错误映射、鉴权、并发和持久化实现。各 <code>public</code> 类型分别放在独立源码文件中。</p>
+<h3 id="9-1-领域规则与用例端口"><a href="#9-1-领域规则与用例端口" class="headerlink" title="9.1 领域规则与用例端口"></a>9.1 领域规则与用例端口</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">SubmissionRequest</span><span class="params">(String customerId)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">SubmissionResult</span><span class="params">(String applicationId)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">CustomerEligibility</span><span class="params">(<span class="type">boolean</span> authorized, <span class="type">boolean</span> qualified)</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">canSubmit</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> authorized &amp;&amp; qualified;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">EligibilityLookup</span> &#123;</span><br><span class="line">    <span class="type">CustomerEligibility</span> <span class="title function_">findFor</span><span class="params">(String customerId)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">ApplicationWriter</span> &#123;</span><br><span class="line">    <span class="type">String</span> <span class="title function_">createFor</span><span class="params">(String customerId)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">SubmitApplication</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> EligibilityLookup eligibilityLookup;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> ApplicationWriter applicationWriter;</span><br><span class="line"></span><br><span class="line">    <span class="type">public</span> <span class="title function_">SubmitApplication</span><span class="params">(</span></span><br><span class="line"><span class="params">            EligibilityLookup eligibilityLookup,</span></span><br><span class="line"><span class="params">            ApplicationWriter applicationWriter)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.eligibilityLookup = eligibilityLookup;</span><br><span class="line">        <span class="built_in">this</span>.applicationWriter = applicationWriter;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">SubmissionResult</span> <span class="title function_">execute</span><span class="params">(SubmissionRequest request)</span> &#123;</span><br><span class="line">        <span class="type">CustomerEligibility</span> <span class="variable">eligibility</span> <span class="operator">=</span></span><br><span class="line">                eligibilityLookup.findFor(request.customerId());</span><br><span class="line">        <span class="keyword">if</span> (!eligibility.canSubmit()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalStateException</span>(<span class="string">&quot;Customer cannot submit&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">SubmissionResult</span>(</span><br><span class="line">                applicationWriter.createFor(request.customerId()));</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里值得注意的不是类数量，而是：</p>
+<ul>
+<li>用例没有接收 <code>HttpServletRequest</code>；</li>
+<li>用例不知道 SDK 响应格式或数据库映射对象；</li>
+<li>资格规则没有藏在 SQL 拼接或 Controller 分支中；</li>
+<li>适配器实现用例需要的端口，而不是用例迎合某个通用数据库客户端；</li>
+<li>用例测试可以直接构造对象，不需要启动 Web 容器。</li>
+</ul>
+<p>示例中的端口还需要进一步约定：查无客户怎样表达？超时怎样表达？<code>createFor</code> 是否支持重复提交？这些<strong>行为契约</strong>才决定替换实现是否安全。</p>
+<h3 id="9-2-外围负责技术实现与组装"><a href="#9-2-外围负责技术实现与组装" class="headerlink" title="9.2 外围负责技术实现与组装"></a>9.2 外围负责技术实现与组装</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">HTTP Controller ──────────→ SubmitApplication ──→ CustomerEligibility</span><br><span class="line">                                     │</span><br><span class="line">                                     ├──→ EligibilityLookup</span><br><span class="line">                                     └──→ ApplicationWriter</span><br><span class="line"></span><br><span class="line">外部资格适配器 ────────────→ EligibilityLookup</span><br><span class="line">数据库写入适配器 ──────────→ ApplicationWriter</span><br><span class="line"></span><br><span class="line">Bootstrap / Main：构造实现并注入用例</span><br></pre></td></tr></table></figure>
+
+<p>箭头表示源码依赖。Controller 和适配器都依赖内层类型，但内层不引用它们。</p>
+<p>第26章把 Main 视为最细节化的部分：它知道具体实现，负责创建和组装。这说明<strong>系统必须有人知道所有具体对象，但不应该让每个业务对象都知道它们</strong>。</p>
+<p>在 Java 项目里，可以让启动和配置模块承担这个角色。使用依赖注入工具没有问题，关键是控制其影响范围。</p>
+<h3 id="9-3-不能被架构图省略的三个问题"><a href="#9-3-不能被架构图省略的三个问题" class="headerlink" title="9.3 不能被架构图省略的三个问题"></a>9.3 不能被架构图省略的三个问题</h3><p>以下是应用补充，不是原书给出的事务方案：</p>
+<p>**第一，事务边界。**申请创建涉及多次写入时，必须说明哪些变更原子提交。可以使用应用边界的事务装饰器或框架事务机制；无论选择哪种方式，都要真实验证回滚与提交行为，而不是只因业务类“没有框架依赖”就认为设计完成。</p>
+<p>**第二，外部调用与本地提交。**一次远程核验和一次本地写库，不会因为放进同一个用例就自动成为原子操作。需要定义失败后如何恢复、结果是否可以重复使用、怎样避免重复业务动作。</p>
+<p>**第三，并发。**先核验再创建可能存在检查与写入之间的竞态。真正的“不重复申请”等不变量，可能还需要数据库唯一约束、条件写入或其他并发控制。</p>
+<p><strong>结论</strong>：整洁架构能帮助把责任放清楚，但不会替你完成一致性、事务和业务安全设计。</p>
+<h2 id="十、重复：不要为了-DRY-牺牲独立性"><a href="#十、重复：不要为了-DRY-牺牲独立性" class="headerlink" title="十、重复：不要为了 DRY 牺牲独立性"></a>十、重复：不要为了 DRY 牺牲独立性</h2><p>第16章明确区分“真正的重复”和“表面重复”。</p>
+<ul>
+<li><strong>真正的重复</strong>：多个地方表达同一条知识；这条知识一变，它们就应该一起变。</li>
+<li><strong>表面重复</strong>：代码暂时相似，但服务不同目的，未来会独立演进。</li>
+</ul>
+<p>例如，客户页面和监管报送最初都显示“金额、日期、状态”，不代表应该共享同一个展示模型。以后前者可能追求易读，后者需要严格口径和历史可追溯。</p>
+<p>如果为了减少几个字段映射，把数据库对象直接传到所有输出，就会把存储变化与业务契约变化绑在一起。</p>
+<p>一个实用检查：</p>
+<blockquote>
+<p>如果甲方要求改变这段逻辑，乙方理应跟着改变吗？</p>
+</blockquote>
+<p>若答案是否定的，就要警惕“消除重复”其实是在合并独立的变化来源。</p>
+<p>这不是鼓励随意复制核心规则。真正共享的授权规则、金额口径或身份定义，如果出现多个不一致版本，同样危险。<strong>先辨认知识是否相同，再判断代码是否应该相同。</strong></p>
+<h2 id="十一、微服务：边界可能被部署方式掩盖"><a href="#十一、微服务：边界可能被部署方式掩盖" class="headerlink" title="十一、微服务：边界可能被部署方式掩盖"></a>十一、微服务：边界可能被部署方式掩盖</h2><h3 id="11-1-原书“运送猫咪”的案例"><a href="#11-1-原书“运送猫咪”的案例" class="headerlink" title="11.1 原书“运送猫咪”的案例"></a>11.1 原书“运送猫咪”的案例</h3><p>第27章设想一个出租车系统，原来分成多个服务；后来新增运送猫咪的业务要求，这一变化会触及车辆、调度和其他相关部分。</p>
+<p>即使这些部分各自独立运行，面对这个横跨型变化，仍可能需要多个团队协调修改、验证和发布。</p>
+<p>它揭示了一个很重要的差别：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">进程隔离 ≠ 业务变化隔离</span><br><span class="line">能单独启动 ≠ 能独立演进</span><br><span class="line">有 HTTP 接口 ≠ 具有稳定契约</span><br></pre></td></tr></table></figure>
+
+<p>原书提出，可以在服务内部继续使用组件边界，把同一变化轴涉及的相关部分组织起来。<strong>架构不必与服务边界一一重合。</strong></p>
+<h3 id="11-2-独立部署要用事实验证"><a href="#11-2-独立部署要用事实验证" class="headerlink" title="11.2 独立部署要用事实验证"></a>11.2 独立部署要用事实验证</h3><p>本笔记建议检查：</p>
+<ul>
+<li>提供方新增能力，是否必须同时升级全部调用方？</li>
+<li>协议增加字段，是兼容扩展还是改变已有语义？</li>
+<li>多个服务是否读写同一组内部表？</li>
+<li>一项需求是否经常触发跨服务的同步联调？</li>
+<li>不同版本能否在发布过渡期共同工作？</li>
+</ul>
+<p>“增加字段必然让所有服务修改”也不能绝对化；是否受影响取决于是否使用字段、协议兼容性和业务语义。原书案例提醒的是<strong>共享数据与行为仍能形成耦合</strong>，不是宣告服务永远无法解耦。</p>
+<h3 id="11-3-什么时候才值得增强物理隔离？"><a href="#11-3-什么时候才值得增强物理隔离？" class="headerlink" title="11.3 什么时候才值得增强物理隔离？"></a>11.3 什么时候才值得增强物理隔离？</h3><p>这是应用推演：当独立扩容、故障隔离、不同发布节奏或运行环境确实形成重要约束时，可以考虑更强的运行边界。但在拆分之前，最好先证明业务接口和数据责任是清楚的。</p>
+<p>如果一个模块在单体里都无法被清楚地调用和测试，把它迁到网络另一端通常只会让原有问题更难观察。</p>
+<h2 id="十二、不完全边界：不要把“有远见”理解成“提前做完一切”"><a href="#十二、不完全边界：不要把“有远见”理解成“提前做完一切”" class="headerlink" title="十二、不完全边界：不要把“有远见”理解成“提前做完一切”"></a>十二、不完全边界：不要把“有远见”理解成“提前做完一切”</h2><p>第24章直接讨论完整边界的代价，包括接口、数据结构、依赖管理，以及后续独立发布和版本管理。</p>
+<p>作者提出几种不完全边界：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>保留什么</th>
+<th>暂不承担什么</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设计分离但合并构建、部署</td>
+<td>接口和代码边界</td>
+<td>多制品的发布管理</td>
+<td>隔离可能逐渐被绕过</td>
+</tr>
+<tr>
+<td>单向的策略式边界</td>
+<td>主要方向的依赖反转</td>
+<td>完整的双向隔离机制</td>
+<td>反向依赖可能悄悄出现</td>
+</tr>
+<tr>
+<td>Facade 门面</td>
+<td>一个相对清楚的访问入口</td>
+<td>更强的依赖反转</td>
+<td>背后依赖仍可能传递给调用者</td>
+</tr>
+</tbody></table>
+<p><strong>不完全不等于错误，而是有意识地购买部分保护。</strong></p>
+<p>但预留边界不是写一次接口就永久有效。书中的 FitNesse 反例说明：如果长期没有独立需求，边界可能逐渐弱化；将来真要拆时，仍然需要额外工作。</p>
+<h3 id="12-1-何时补强边界？"><a href="#12-1-何时补强边界？" class="headerlink" title="12.1 何时补强边界？"></a>12.1 何时补强边界？</h3><p>第25章提醒，边界太少会付出耦合代价，太多也会付出过度设计代价。架构师需要持续观察。</p>
+<p>本笔记的触发信号：</p>
+<ul>
+<li>原来偶发的变化开始反复出现；</li>
+<li>同一外部依赖频繁迫使多个用例修改；</li>
+<li>两个团队开始真正需要不同的发布节奏；</li>
+<li>原来依靠约定维持的隔离被多次打破；</li>
+<li>运行要求已经超过同进程协作能够合理承担的范围。</li>
+</ul>
+<p>没有这些证据时，可以先用轻量边界；出现证据后，补强也不是“前期设计失败”，而是架构随事实演化。</p>
+<h2 id="十三、谦卑对象：把难测试的部分变得尽量无聊"><a href="#十三、谦卑对象：把难测试的部分变得尽量无聊" class="headerlink" title="十三、谦卑对象：把难测试的部分变得尽量无聊"></a>十三、谦卑对象：把难测试的部分变得尽量无聊</h2><p>第23章的谦卑对象模式，是全书非常值得直接使用的工具。</p>
+<p>它不是让所有代码都通过复杂模拟测试，而是把行为拆成：</p>
+<ol>
+<li><strong>有判断、有规则、值得充分测试的部分</strong>；</li>
+<li><strong>必须接触难测试环境，但逻辑尽可能薄的部分</strong>。</li>
+</ol>
+<h3 id="13-1-原书：展示器与视图"><a href="#13-1-原书：展示器与视图" class="headerlink" title="13.1 原书：展示器与视图"></a>13.1 原书：展示器与视图</h3><p>展示器负责金额、日期、按钮状态等展示逻辑，形成简单 ViewModel；视图只负责把这些值放到界面上。</p>
+<p>这样，复杂的格式与状态判断可以不启动真实界面就验证；难测的视图则尽量不再包含重要决策。</p>
+<h3 id="13-2-迁移到后端边界"><a href="#13-2-迁移到后端边界" class="headerlink" title="13.2 迁移到后端边界"></a>13.2 迁移到后端边界</h3><table>
+<thead>
+<tr>
+<th>边界</th>
+<th>留在薄适配器里的内容</th>
+<th>应提取出来测试的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP</td>
+<td>读取协议字段、写响应、技术异常映射</td>
+<td>业务资格、状态流转、操作条件</td>
+</tr>
+<tr>
+<td>消息消费</td>
+<td>解码、接收、调用应用入口</td>
+<td>业务处理决策、重复业务动作的判断</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>查询、存储、记录映射</td>
+<td>业务不变量与计算规则</td>
+</tr>
+<tr>
+<td>第三方 SDK</td>
+<td>认证接线、请求编码、结果翻译</td>
+<td>是否继续、是否降级、失败对业务意味着什么</td>
+</tr>
+</tbody></table>
+<p>这是本笔记的应用展开。不要把“薄”误解为“不需要测试”：适配器仍需要验证真实 SQL、协议映射、异常处理和事务行为，只是不把所有业务分支都挤到集成测试里。</p>
+<h2 id="十四、测试边界：测试也会制造耦合"><a href="#十四、测试边界：测试也会制造耦合" class="headerlink" title="十四、测试边界：测试也会制造耦合"></a>十四、测试边界：测试也会制造耦合</h2><p>第28章最重要的提醒是：测试不是系统之外的附属品，它们也需要架构设计。</p>
+<h3 id="14-1-业务测试不应被界面导航支配"><a href="#14-1-业务测试不应被界面导航支配" class="headerlink" title="14.1 业务测试不应被界面导航支配"></a>14.1 业务测试不应被界面导航支配</h3><p>如果所有业务测试都从登录页面开始，经过菜单和按钮才能到达业务场景，那么一次页面改版就会让大量与业务规则无关的测试失败。</p>
+<p>这说明测试依赖了错误的变化轴。</p>
+<p>更合理的组合是：</p>
+<ul>
+<li>大量核心规则和用例测试，直接验证业务行为；</li>
+<li>适量真实数据库、外部协议和框架集成测试；</li>
+<li>少量关键端到端场景，确认完整链路接得起来。</li>
+</ul>
+<p>上述数量关系是本笔记的实践建议，不是书中规定的配额。最终应由风险和系统特征决定。</p>
+<h3 id="14-2-不要把测试结构锁死在实现结构上"><a href="#14-2-不要把测试结构锁死在实现结构上" class="headerlink" title="14.2 不要把测试结构锁死在实现结构上"></a>14.2 不要把测试结构锁死在实现结构上</h3><p>原书批评测试对生产类和函数一一绑定的结构性耦合。内部方法一改，测试就要大面积重写，可能让开发者不敢进行合理重构。</p>
+<p>这不等于禁止对具体类写单元测试，而是要求区分：</p>
+<ul>
+<li><strong>业务行为变了，测试应该变化</strong>；</li>
+<li><strong>实现重组了，外部行为没变，稳定的行为测试应该尽量保留</strong>。</li>
+</ul>
+<p>例如，验证“无授权时不创建申请”，比验证“内部方法按固定次序调用了三次”更能表达真正需要保护的约定。</p>
+<h3 id="14-3-测试-API-的安全界限"><a href="#14-3-测试-API-的安全界限" class="headerlink" title="14.3 测试 API 的安全界限"></a>14.3 测试 API 的安全界限</h3><p>原书讨论了用于测试的专用 API，也明确提醒：具备绕过安全检查和设置特殊状态能力的测试接口，如果进入生产，会很危险。</p>
+<p><strong>落地原则</strong>：优先用进程内测试入口、测试替身和独立测试组件实现所需能力；若确需特权测试组件，应在构建与部署上明确隔离，不能只靠“平时不访问这个 URL”。</p>
+<h3 id="14-4-测试失败也能用于诊断边界"><a href="#14-4-测试失败也能用于诊断边界" class="headerlink" title="14.4 测试失败也能用于诊断边界"></a>14.4 测试失败也能用于诊断边界</h3><p>应用推演：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能暴露的问题</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>测一个计算必须连数据库</td>
+<td>规则与存取耦合</td>
+<td>是否可以提取纯计算</td>
+</tr>
+<tr>
+<td>改页面导致大量业务测试失败</td>
+<td>入口变化传播到业务验证</td>
+<td>是否能从用例入口测试</td>
+</tr>
+<tr>
+<td>替换 SDK 后核心测试重写</td>
+<td>供应商模型进入内层</td>
+<td>端口是否泄漏外部类型</td>
+</tr>
+<tr>
+<td>重构私有方法导致大量断言失效</td>
+<td>测试过度绑定实现</td>
+<td>能否改为观察业务结果</td>
+</tr>
+<tr>
+<td>单测全绿但交付流程失败</td>
+<td>真实接线与环境验证不足</td>
+<td>增加关键集成和链路验收</td>
+</tr>
+</tbody></table>
+<p>最后一行很重要：<strong>可测试的核心不等于已经完成可交付的系统。</strong></p>
+<h2 id="十五、数据库、Web、框架“只是细节”到底是什么意思？"><a href="#十五、数据库、Web、框架“只是细节”到底是什么意思？" class="headerlink" title="十五、数据库、Web、框架“只是细节”到底是什么意思？"></a>十五、数据库、Web、框架“只是细节”到底是什么意思？</h2><p>这三个标题很容易被读成极端主张。第30—32章真正要争夺的是：<strong>谁来定义业务结构，谁来适应谁。</strong></p>
+<h3 id="15-1-数据库不应该成为业务模型的唯一来源"><a href="#15-1-数据库不应该成为业务模型的唯一来源" class="headerlink" title="15.1 数据库不应该成为业务模型的唯一来源"></a>15.1 数据库不应该成为业务模型的唯一来源</h3><p>“数据库是细节”不是说数据不重要，也不是说数据库工程不重要。它意味着业务规则不应该默认等同于表结构和 ORM 使用方式。</p>
+<p>例如：</p>
+<ul>
+<li>“金额必须满足某种约束”是业务规则；</li>
+<li>“金额存成哪个字段、用什么索引访问”是存储决策。</li>
+</ul>
+<p>两者有联系，但不应该不加区分地混成一块。</p>
+<p><strong>现实取舍</strong>：对于报表、搜索和数据密集型应用，查询模型与存储特征可能决定性能与能力上限。此时应诚实说明耦合，做针对性设计和基准验证，而不是为了“数据库无关”放弃重要能力。</p>
+<h3 id="15-2-Web-是一种交付机制"><a href="#15-2-Web-是一种交付机制" class="headerlink" title="15.2 Web 是一种交付机制"></a>15.2 Web 是一种交付机制</h3><p>第31章反对让业务规则因为 Web 交付形式而全面改变。一个业务用例的输入输出，应能用业务语言描述，而不必依赖路由、Cookie 或模板。</p>
+<p>这不代表 HTTP 状态、认证、安全和网络失败可以忽略。它们应该在适当边界被认真处理，而不是无意识地决定所有内层模型。</p>
+<h3 id="15-3-使用框架，但保留关系的主动权"><a href="#15-3-使用框架，但保留关系的主动权" class="headerlink" title="15.3 使用框架，但保留关系的主动权"></a>15.3 使用框架，但保留关系的主动权</h3><p>第32章提醒，框架作者优化的是框架使用方式，不一定是某个应用的长期演进。框架可能要求继承基类、使用特定注解、接受一套生命周期；这些选择会扩大应用对它的承诺。</p>
+<p>作者以 Spring 为例，主张不要让业务对象到处依赖注入框架，而把接线工作放在 Main 一侧。</p>
+<p>本笔记的取舍建议：</p>
+<ol>
+<li>核心计算和业务约束，尽量保持普通对象或函数。</li>
+<li>框架请求、数据库类型和 SDK 对象，优先留在外围。</li>
+<li>对低风险、稳定依赖，不要为了“纯洁”增加没有收益的包装。</li>
+<li>需要框架能力时，明确接受哪种耦合，以及它给团队换来了什么。</li>
+</ol>
+<p><strong>好架构不是零依赖，而是知道哪些依赖值得承担，哪些不该蔓延。</strong></p>
+<h2 id="十六、嵌入式架构：把“目标硬件瓶颈”翻译成通用经验"><a href="#十六、嵌入式架构：把“目标硬件瓶颈”翻译成通用经验" class="headerlink" title="十六、嵌入式架构：把“目标硬件瓶颈”翻译成通用经验"></a>十六、嵌入式架构：把“目标硬件瓶颈”翻译成通用经验</h2><p>第29章区分软件与紧贴硬件的固件，并提醒：“在目标硬件上能运行”不代表软件结构合理。</p>
+<p>如果所有业务逻辑都与芯片寄存器、设备驱动、特定操作系统调用混在一起，开发和验证就会被目标硬件限制。</p>
+<p>原书提倡用硬件抽象层、操作系统抽象等边界，把可独立验证的逻辑从设备细节中分离。</p>
+<p>它对普通后端同样有启发：</p>
+<table>
+<thead>
+<tr>
+<th>嵌入式中的限制</th>
+<th>后端项目的类似现象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有拿到目标硬件才能测试</td>
+<td>只有连上客户专网和真实第三方才敢验证规则</td>
+</tr>
+<tr>
+<td>规则与寄存器操作混在一起</td>
+<td>规则与 SDK 调用、部署脚本混在一起</td>
+</tr>
+<tr>
+<td>每次验证都受硬件资源限制</td>
+<td>每次测试都要申请稀缺共享环境</td>
+</tr>
+</tbody></table>
+<p>应用方向不是取消真实环境验收，而是分两层：<strong>规则尽可能随时验证，真实环境专门验证边界行为和完整交付。</strong></p>
+<h2 id="十七、尖叫的软件架构：让项目先说业务，再说技术"><a href="#十七、尖叫的软件架构：让项目先说业务，再说技术" class="headerlink" title="十七、尖叫的软件架构：让项目先说业务，再说技术"></a>十七、尖叫的软件架构：让项目先说业务，再说技术</h2><p>第21章要求，看到系统结构时，应当能理解它是做什么业务的，而不只是知道它用了什么框架。</p>
+<p>例如，顶层只有：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">controller / service / dao / entity / util</span><br></pre></td></tr></table></figure>
+
+<p>可以看出技术分类，却看不出系统为什么存在。</p>
+<p>一个应用推演的组织方向：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">application/</span><br><span class="line">  onboarding/</span><br><span class="line">  authorization/</span><br><span class="line">  settlement/</span><br><span class="line">  reporting/</span><br><span class="line">bootstrap/</span><br></pre></td></tr></table></figure>
+
+<p>每个业务能力内部再根据复杂度分离入口、用例、领域规则和适配器，不必所有地方采用相同层数。</p>
+<p>这不是说目录改名就完成了架构升级。它的价值是让导航方式与业务理解一致，并让真正的依赖边界有一个可落地的结构。</p>
+<h2 id="十八、Simon-Brown-的提醒：组织形式不等于封装"><a href="#十八、Simon-Brown-的提醒：组织形式不等于封装" class="headerlink" title="十八、Simon Brown 的提醒：组织形式不等于封装"></a>十八、Simon Brown 的提醒：组织形式不等于封装</h2><p>第34章比较了按层、按功能、端口与适配器、按组件几种组织方式，并指出一个非常具体的陷阱：如果所有类型都是 <code>public</code>，很多边界就只能靠约定维持。</p>
+<h3 id="18-1-四种组织方式的关键差别"><a href="#18-1-四种组织方式的关键差别" class="headerlink" title="18.1 四种组织方式的关键差别"></a>18.1 四种组织方式的关键差别</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>优点</th>
+<th>要警惕什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按技术层</td>
+<td>简单、熟悉，初期容易开始</td>
+<td>业务变化散落各层，顶层看不到业务含义</td>
+</tr>
+<tr>
+<td>按功能</td>
+<td>同一功能较集中</td>
+<td>内部实现可能仍随意暴露，彼此越界调用</td>
+</tr>
+<tr>
+<td>端口与适配器</td>
+<td>强调内外分离、保护业务核心</td>
+<td>只分两个目录，但依赖仍向外</td>
+</tr>
+<tr>
+<td>按组件封装</td>
+<td>对外暴露能力入口，隐藏内部协作</td>
+<td>接口太粗或内部仍无责任划分</td>
+</tr>
+</tbody></table>
+<p>第34章的“组件”强调清晰接口后面的相关功能封装，不应简单等同于第12章讨论的某一种制品文件。代码组织、源码隔离和物理部署是相关但不同的维度。</p>
+<h3 id="18-2-让编译器和构建系统参与保护"><a href="#18-2-让编译器和构建系统参与保护" class="headerlink" title="18.2 让编译器和构建系统参与保护"></a>18.2 让编译器和构建系统参与保护</h3><p>本笔记的 Java 实践方向：</p>
+<ul>
+<li>只公开需要跨边界使用的 API；</li>
+<li>同包内部实现可以使用 package-private，而不是全部 <code>public</code>；</li>
+<li>如果采用多模块，限制内层模块对外围模块的构建依赖；</li>
+<li>用架构测试或静态检查验证“不应出现的依赖”；</li>
+<li>不把配置装配方便当成所有实现必须公开的理由。</li>
+</ul>
+<p><strong>语法澄清</strong>：Java 顶层类型的包级可见性是省略访问修饰符的 package-private，不是把顶层类声明成 <code>protected</code>。应避免照搬译文中容易误解的表述。</p>
+<p>还要注意，子包不是同一个包。若实现分散到多个子包，不能假定 package-private 会跨子包生效；需要结合模块结构、工厂和组装位置设计。</p>
+<h2 id="十九、原书两个综合材料，应该怎样读？"><a href="#十九、原书两个综合材料，应该怎样读？" class="headerlink" title="十九、原书两个综合材料，应该怎样读？"></a>十九、原书两个综合材料，应该怎样读？</h2><h3 id="19-1-第33章：视频销售网站"><a href="#19-1-第33章：视频销售网站" class="headerlink" title="19.1 第33章：视频销售网站"></a>19.1 第33章：视频销售网站</h3><p>作者先分析角色和用例，再组织视图、展示器、交互器和控制器等组件，并讨论依赖与部署选择。</p>
+<p>这个案例最值得学的顺序是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">角色与业务目标</span><br><span class="line">    → 用例</span><br><span class="line">    → 不同变更原因和层次</span><br><span class="line">    → 组件责任与依赖</span><br><span class="line">    → 构建、交付和部署组合</span><br></pre></td></tr></table></figure>
+
+<p>不是先决定需要多少微服务，再往里面塞角色和功能。</p>
+<p>书中也讨论，把逻辑组件组合成不同数量的交付单元。这再次说明，<strong>先辨认业务和依赖，后决定物理组合</strong>，可以保留更多演进空间。</p>
+<h3 id="19-2-附录A：架构设计考古"><a href="#19-2-附录A：架构设计考古" class="headerlink" title="19.2 附录A：架构设计考古"></a>19.2 附录A：架构设计考古</h3><p>附录回顾作者从早期财务系统、设备监控、通信系统到其他软件项目的经历。它的价值不在于照抄旧技术，而在于观察作者为何重视设备无关、依赖控制和可替换机制。</p>
+<p>阅读时可以一直追问三个问题：</p>
+<ol>
+<li>当年的哪个外部约束被误当成了永久事实？</li>
+<li>哪种依赖让后来的变化变得昂贵？</li>
+<li>如果提前隔离，收益是否足以覆盖隔离成本？</li>
+</ol>
+<p>附录是经验来源和反思材料，不是严格控制变量的实验证据。它帮助理解原则从何而来，但不能单凭轶事证明每个项目都应该采用同样结构。</p>
+<h2 id="二十、读完后最该形成的六种判断能力"><a href="#二十、读完后最该形成的六种判断能力" class="headerlink" title="二十、读完后最该形成的六种判断能力"></a>二十、读完后最该形成的六种判断能力</h2><h3 id="20-1-从“是什么层”转向“为什么一起变”"><a href="#20-1-从“是什么层”转向“为什么一起变”" class="headerlink" title="20.1 从“是什么层”转向“为什么一起变”"></a>20.1 从“是什么层”转向“为什么一起变”</h3><p>一段代码属于 Service 还是 Domain，不如问：哪个业务决定会改变它？哪些地方应该随之改变？哪些地方不该动？</p>
+<h3 id="20-2-从“有没有接口”转向“谁定义契约”"><a href="#20-2-从“有没有接口”转向“谁定义契约”" class="headerlink" title="20.2 从“有没有接口”转向“谁定义契约”"></a>20.2 从“有没有接口”转向“谁定义契约”</h3><p>如果接口只是把 SDK 的方法原样复制一遍，SDK 的概念仍然在主导业务。高层需要的是自己的能力语言，不只是供应商接口的另一个名字。</p>
+<h3 id="20-3-从“减少代码”转向“减少不合理的共同变化”"><a href="#20-3-从“减少代码”转向“减少不合理的共同变化”" class="headerlink" title="20.3 从“减少代码”转向“减少不合理的共同变化”"></a>20.3 从“减少代码”转向“减少不合理的共同变化”</h3><p>映射代码看起来重复，但可能换来独立演进；通用代码看起来简洁，却可能把很多业务绑在一起。</p>
+<h3 id="20-4-从“能单独部署”转向“能独立完成变化”"><a href="#20-4-从“能单独部署”转向“能独立完成变化”" class="headerlink" title="20.4 从“能单独部署”转向“能独立完成变化”"></a>20.4 从“能单独部署”转向“能独立完成变化”</h3><p>真正的独立性要看协议、数据、语义和团队协作，不是看容器数量。</p>
+<h3 id="20-5-从“设计得越完整越好”转向“按证据买边界”"><a href="#20-5-从“设计得越完整越好”转向“按证据买边界”" class="headerlink" title="20.5 从“设计得越完整越好”转向“按证据买边界”"></a>20.5 从“设计得越完整越好”转向“按证据买边界”</h3><p>边界既保护未来，也持续消耗注意力。根据变化频率、影响面和团队需求选择强度。</p>
+<h3 id="20-6-从“测试覆盖率”转向“验证是否依赖错了东西”"><a href="#20-6-从“测试覆盖率”转向“验证是否依赖错了东西”" class="headerlink" title="20.6 从“测试覆盖率”转向“验证是否依赖错了东西”"></a>20.6 从“测试覆盖率”转向“验证是否依赖错了东西”</h3><p>除了覆盖率，更应看：规则能否快速验证？外围真实行为有无检查？完整交付链路是否验收？</p>
+<h2 id="二十一、把本书用于现有项目：一个渐进改造顺序"><a href="#二十一、把本书用于现有项目：一个渐进改造顺序" class="headerlink" title="二十一、把本书用于现有项目：一个渐进改造顺序"></a>二十一、把本书用于现有项目：一个渐进改造顺序</h2><p><strong>以下是本笔记的实施建议，不是原书步骤。</strong></p>
+<h3 id="第一步：选一条真实变化，不全面重构"><a href="#第一步：选一条真实变化，不全面重构" class="headerlink" title="第一步：选一条真实变化，不全面重构"></a>第一步：选一条真实变化，不全面重构</h3><p>选择最近反复遇到的一类需求，例如换供应商、增加资格条件、调整结果展示。把当前必须修改的文件、模块和联调对象列出来。</p>
+<p>重点不是找“坏味道”最多的地方，而是找一个有实际交付损耗、又能局部控制的变化轴。</p>
+<h3 id="第二步：先补一组业务行为验证"><a href="#第二步：先补一组业务行为验证" class="headerlink" title="第二步：先补一组业务行为验证"></a>第二步：先补一组业务行为验证</h3><p>记录输入、关键规则和输出，至少覆盖成功、拒绝和关键失败场景。若现在只能端到端验证，可以先保留这层保护，再逐步把可测规则提出来。</p>
+<h3 id="第三步：分清规则、编排和技术翻译"><a href="#第三步：分清规则、编排和技术翻译" class="headerlink" title="第三步：分清规则、编排和技术翻译"></a>第三步：分清规则、编排和技术翻译</h3><p>把核心规则从 Controller、SQL 拼接、SDK 结果处理中辨认出来；不要一开始就为每一行建立一个类。</p>
+<h3 id="第四步：抽出最小必要端口"><a href="#第四步：抽出最小必要端口" class="headerlink" title="第四步：抽出最小必要端口"></a>第四步：抽出最小必要端口</h3><p>只表达这个用例需要的外部能力，定义成功、缺失、失败和重试相关语义。不要顺手设计一个覆盖整个公司未来需求的通用平台。</p>
+<h3 id="第五步：由原实现适配端口"><a href="#第五步：由原实现适配端口" class="headerlink" title="第五步：由原实现适配端口"></a>第五步：由原实现适配端口</h3><p>原来的数据库或供应商调用先不替换，只把具体对象和数据格式留在适配器，确保业务层只看到自己的类型。</p>
+<h3 id="第六步：明确组装与资源管理"><a href="#第六步：明确组装与资源管理" class="headerlink" title="第六步：明确组装与资源管理"></a>第六步：明确组装与资源管理</h3><p>确定谁构造对象，谁启动事务，谁处理认证，谁管理连接和生命周期。不要让“解耦”把这些必要责任藏起来。</p>
+<h3 id="第七步：用第二次变化检验收益"><a href="#第七步：用第二次变化检验收益" class="headerlink" title="第七步：用第二次变化检验收益"></a>第七步：用第二次变化检验收益</h3><p>下一次同类需求到来时，观察：</p>
+<ul>
+<li>修改是否局限于更少的合理区域；</li>
+<li>核心规则是否不再受技术变化牵连；</li>
+<li>回归和联调是否更快、更可靠；</li>
+<li>新抽象是否容易理解，还是只增加跳转。</li>
+</ul>
+<p>如果没有收益，就重新检查边界是不是沿错了变化轴；必要时可以合并或删除抽象。</p>
+<h2 id="二十二、可直接复用的四张实践卡"><a href="#二十二、可直接复用的四张实践卡" class="headerlink" title="二十二、可直接复用的四张实践卡"></a>二十二、可直接复用的四张实践卡</h2><h3 id="22-1-边界决策卡"><a href="#22-1-边界决策卡" class="headerlink" title="22.1 边界决策卡"></a>22.1 边界决策卡</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">业务能力：</span><br><span class="line">当前最重要的用例：</span><br><span class="line">谁会要求修改它：</span><br><span class="line">需要保护的核心规则：</span><br><span class="line">希望隔离的具体变化：</span><br><span class="line">当前变化会波及哪些地方：</span><br><span class="line">建议边界与依赖方向：</span><br><span class="line">输入、输出和失败语义：</span><br><span class="line">采用何种边界强度，为什么：</span><br><span class="line">边界增加的成本：</span><br><span class="line">如何验证收益：</span><br><span class="line">何时重新评估、补强或删除：</span><br></pre></td></tr></table></figure>
+
+<h3 id="22-2-外部端口契约卡"><a href="#22-2-外部端口契约卡" class="headerlink" title="22.2 外部端口契约卡"></a>22.2 外部端口契约卡</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">用业务语言表达的能力：</span><br><span class="line">输入前置条件：</span><br><span class="line">成功结果的准确含义：</span><br><span class="line">不存在时如何表达：</span><br><span class="line">超时或不可用时如何表达：</span><br><span class="line">是否存在副作用：</span><br><span class="line">重复调用是否安全：</span><br><span class="line">一致性与时效性约定：</span><br><span class="line">哪些外部类型不允许进入内层：</span><br><span class="line">真实实现与测试替身如何验证同一契约：</span><br></pre></td></tr></table></figure>
+
+<h3 id="22-3-一次需求的影响面复盘卡"><a href="#22-3-一次需求的影响面复盘卡" class="headerlink" title="22.3 一次需求的影响面复盘卡"></a>22.3 一次需求的影响面复盘卡</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">本次变更的业务原因：</span><br><span class="line">理论上应该变化的部分：</span><br><span class="line">实际修改的部分：</span><br><span class="line">额外修改为什么发生：</span><br><span class="line">是否为共享模型、共享实现或循环依赖所迫：</span><br><span class="line">参与协调的团队与发布步骤：</span><br><span class="line">新增边界能否消除同类成本：</span><br><span class="line">下次同类变更的对照指标：</span><br></pre></td></tr></table></figure>
+
+<h3 id="22-4-交付验证卡"><a href="#22-4-交付验证卡" class="headerlink" title="22.4 交付验证卡"></a>22.4 交付验证卡</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">核心规则测试：成功 / 拒绝 / 边界值</span><br><span class="line">用例测试：外部失败 / 缺失 / 重复请求</span><br><span class="line">存储验证：约束 / 事务 / 查询与映射</span><br><span class="line">外部适配验证：协议 / 超时 / 错误语义</span><br><span class="line">关键链路：真实入口到真实结果</span><br><span class="line">部署验证：配置 / 依赖 / 版本兼容</span><br><span class="line">回滚与恢复：失败后数据和业务处于什么状态</span><br></pre></td></tr></table></figure>
+
+<p>最后一张卡是为弥补“单元测试方便了，就以为工作结束了”的误区。架构应同时服务可修改性与真实交付。</p>
+<h2 id="二十三、迁移到-AI-应用：只迁移原则，不硬套层名"><a href="#二十三、迁移到-AI-应用：只迁移原则，不硬套层名" class="headerlink" title="二十三、迁移到 AI 应用：只迁移原则，不硬套层名"></a>二十三、迁移到 AI 应用：只迁移原则，不硬套层名</h2><p><strong>本节是本笔记的延伸，不是原书对 AI 的讨论。</strong></p>
+<p>对于带模型调用、检索、工具执行的应用，可以借用本书的问题意识：</p>
+<ul>
+<li>业务目标和完成标准，是否被某家模型的响应格式绑死？</li>
+<li>工作流是否直接依赖某个 SDK 的会话对象和工具调用对象？</li>
+<li>更换模型时，哪些是技术映射变化，哪些是能力语义变化？</li>
+<li>能否用确定性样本测试流程规则，用专门评测检验模型行为？</li>
+</ul>
+<p>一个合理方向是，让应用定义“生成候选答案”“查询知识”“执行受控操作”等能力和结果约定，把供应商 SDK、提示封装和协议映射留在适配器。</p>
+<p>但<strong>统一接口不等于模型可直接替换</strong>。模型的输出分布、工具调用表现和错误方式不同；接口兼容之后，仍要验证业务效果和风险。</p>
+<p>还要分清稳定与易变：某个提示词如果承载业务审核规则，它就不仅是供应商细节；把它藏在适配器中，不会让它自动变成无关紧要的实现。</p>
+<h2 id="二十四、这本书值得吸收，也必须带着边界阅读"><a href="#二十四、这本书值得吸收，也必须带着边界阅读" class="headerlink" title="二十四、这本书值得吸收，也必须带着边界阅读"></a>二十四、这本书值得吸收，也必须带着边界阅读</h2><h3 id="24-1-最强之处"><a href="#24-1-最强之处" class="headerlink" title="24.1 最强之处"></a>24.1 最强之处</h3><p>它把源码依赖、职责分离、组件发布、业务用例和测试连接成一套连贯解释。读完后，不只是多记了几个原则，而是能更准确地指出：<strong>一个变化为什么会扩散到本来不该受影响的地方。</strong></p>
+<h3 id="24-2-五个不要绝对化的地方"><a href="#24-2-五个不要绝对化的地方" class="headerlink" title="24.2 五个不要绝对化的地方"></a>24.2 五个不要绝对化的地方</h3><ol>
+<li>**数据库和框架是细节，不等于它们的约束可以晚到最后才考虑。**应尽早验证性能、可靠性和一致性风险。</li>
+<li>**依赖抽象，不等于所有类前面都要加接口。**抽象如果没有真实的变化轴和语义契约，可能只是额外跳转。</li>
+<li>**核心可独立测试，不等于系统无需集成测试。**假实现无法自动保证 SQL、网络、事务和部署接线正确。</li>
+<li>**源码边界清楚，不等于分布式语义已经解决。**重试、并发、幂等、消息和失败恢复需要自己的设计。</li>
+<li>**结构指标好看，不等于架构好。**真正要看合理变化的成本、业务风险和团队实际工作方式。</li>
+</ol>
+<p>原书的一些表述刻意鲜明，适合打破技术中心主义，但实践时需要还原其保护业务策略的目的，而不是照字面追求“纯洁度”。</p>
+<h3 id="24-3-不适合把它当成什么"><a href="#24-3-不适合把它当成什么" class="headerlink" title="24.3 不适合把它当成什么"></a>24.3 不适合把它当成什么</h3><ul>
+<li>它不是完整的分布式系统设计手册。</li>
+<li>它不是性能、容量、可观测性和安全工程的替代品。</li>
+<li>它不是一套适用于所有 CRUD 项目的强制目录规范。</li>
+<li>它也没有替团队决定每个边界的最优粒度。</li>
+</ul>
+<p>这些限制不削弱它的价值，反而说明它解决的问题很具体：<strong>通过控制依赖，降低变化在软件结构中的不合理传播。</strong></p>
+<h2 id="二十五、34章回查索引：遇到什么问题，回去读哪里？"><a href="#二十五、34章回查索引：遇到什么问题，回去读哪里？" class="headerlink" title="二十五、34章回查索引：遇到什么问题，回去读哪里？"></a>二十五、34章回查索引：遇到什么问题，回去读哪里？</h2><table>
+<thead>
+<tr>
+<th>章</th>
+<th>原书主题</th>
+<th>适合回查的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>设计与架构究竟是什么</td>
+<td>为什么人多了，功能交付反而更贵？</td>
+</tr>
+<tr>
+<td>2</td>
+<td>两个价值维度</td>
+<td>当前功能与长期可修改性怎样同时负责？</td>
+</tr>
+<tr>
+<td>3</td>
+<td>编程范式总览</td>
+<td>为什么纪律和约束能提升设计能力？</td>
+</tr>
+<tr>
+<td>4</td>
+<td>结构化编程</td>
+<td>怎样把程序拆成可验证的单元？</td>
+</tr>
+<tr>
+<td>5</td>
+<td>面向对象编程</td>
+<td>为什么调用方向不必决定源码依赖方向？</td>
+</tr>
+<tr>
+<td>6</td>
+<td>函数式编程</td>
+<td>怎样缩小可变状态影响范围？</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SRP</td>
+<td>怎样辨认不同的变更来源？</td>
+</tr>
+<tr>
+<td>8</td>
+<td>OCP</td>
+<td>怎样保护一部分逻辑不受选定变化影响？</td>
+</tr>
+<tr>
+<td>9</td>
+<td>LSP</td>
+<td>为什么实现同一接口仍可能不可替换？</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ISP</td>
+<td>为什么无关功能也会让使用者付费？</td>
+</tr>
+<tr>
+<td>11</td>
+<td>DIP</td>
+<td>谁定义抽象，谁适应谁？</td>
+</tr>
+<tr>
+<td>12</td>
+<td>组件</td>
+<td>代码怎样形成构建、链接与交付单元？</td>
+</tr>
+<tr>
+<td>13</td>
+<td>组件聚合</td>
+<td>共同变化、共同使用与发布怎样权衡？</td>
+</tr>
+<tr>
+<td>14</td>
+<td>组件耦合</td>
+<td>如何破环，怎样理解稳定性与抽象度？</td>
+</tr>
+<tr>
+<td>15</td>
+<td>什么是软件架构</td>
+<td>开发、部署、运行、维护如何共同考虑？</td>
+</tr>
+<tr>
+<td>16</td>
+<td>独立性</td>
+<td>分层、用例隔离、解耦模式与假重复</td>
+</tr>
+<tr>
+<td>17</td>
+<td>划分边界</td>
+<td>数据库和界面怎样成为业务插件？</td>
+</tr>
+<tr>
+<td>18</td>
+<td>边界剖析</td>
+<td>单体、组件、进程与服务有哪些边界？</td>
+</tr>
+<tr>
+<td>19</td>
+<td>策略与层次</td>
+<td>高低层次究竟怎样定义？</td>
+</tr>
+<tr>
+<td>20</td>
+<td>业务逻辑</td>
+<td>实体、用例、输入输出模型如何区分？</td>
+</tr>
+<tr>
+<td>21</td>
+<td>尖叫的软件架构</td>
+<td>项目结构能否先表达业务用途？</td>
+</tr>
+<tr>
+<td>22</td>
+<td>整洁架构</td>
+<td>依赖规则、同心圆与跨边界数据</td>
+</tr>
+<tr>
+<td>23</td>
+<td>展示器和谦卑对象</td>
+<td>如何把难测试环境中的规则抽出来？</td>
+</tr>
+<tr>
+<td>24</td>
+<td>不完全边界</td>
+<td>如何以较低成本预留部分隔离？</td>
+</tr>
+<tr>
+<td>25</td>
+<td>层次与边界</td>
+<td>边界不足与边界过多如何判断？</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Main组件</td>
+<td>具体实现由谁创建和接线？</td>
+</tr>
+<tr>
+<td>27</td>
+<td>服务：宏观与微观</td>
+<td>为什么微服务仍会被横跨型变化牵连？</td>
+</tr>
+<tr>
+<td>28</td>
+<td>测试边界</td>
+<td>如何避免脆弱测试和结构性耦合？</td>
+</tr>
+<tr>
+<td>29</td>
+<td>整洁的嵌入式架构</td>
+<td>怎样摆脱目标硬件对开发测试的限制？</td>
+</tr>
+<tr>
+<td>30</td>
+<td>数据库只是实现细节</td>
+<td>怎样区分业务模型与数据存储机制？</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Web是实现细节</td>
+<td>业务规则能否脱离交付形式存在？</td>
+</tr>
+<tr>
+<td>32</td>
+<td>应用程序框架是实现细节</td>
+<td>使用框架时怎样控制长期承诺？</td>
+</tr>
+<tr>
+<td>33</td>
+<td>案例分析：视频销售网站</td>
+<td>怎样从角色、用例走向组件和部署？</td>
+</tr>
+<tr>
+<td>34</td>
+<td>拾遗</td>
+<td>目录、访问权限和真正封装有什么不同？</td>
+</tr>
+<tr>
+<td>附录A</td>
+<td>架构设计考古</td>
+<td>作者的原则来自哪些项目经验？</td>
+</tr>
+</tbody></table>
+<h2 id="二十六、最终压缩：把书带回代码评审，只问十个问题"><a href="#二十六、最终压缩：把书带回代码评审，只问十个问题" class="headerlink" title="二十六、最终压缩：把书带回代码评审，只问十个问题"></a>二十六、最终压缩：把书带回代码评审，只问十个问题</h2><ol>
+<li>这个模块保护的业务规则是什么？</li>
+<li>哪些人、出于哪些不同原因会要求它改变？</li>
+<li>源码依赖是否指向本应稳定的策略，而不是易变机制？</li>
+<li>接口是用调用方的业务语言定义，还是复制了供应商术语？</li>
+<li>跨边界的数据有没有偷偷携带框架、存储或供应商依赖？</li>
+<li>所谓复用共享的究竟是一条知识，还是暂时相似的代码？</li>
+<li>一项正常需求为什么需要跨这么多模块和团队？</li>
+<li>边界是否有编译、构建、测试或发布机制维护？</li>
+<li>能否快速验证核心规则，又真实验证外围和完整链路？</li>
+<li>这一层抽象减少的实际变化成本，是否值得它增加的复杂度？</li>
+</ol>
+<p><strong>如果只能记住一句话：架构的价值，不是让代码永远不变，而是让应该改变的地方容易改变，让不该被牵连的地方保持安静。</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-02</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/'>
+                            软件架构
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B4%E6%B4%81%E6%9E%B6%E6%9E%84/'>
+                            整洁架构
+                        </a>
+                    
+                        <a href='/tags/SOLID/'>
+                            SOLID
+                        </a>
+                    
+                        <a href='/tags/%E6%A8%A1%E5%9D%97%E5%8C%96/'>
+                            模块化
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/12/02/reading/clean-code/'>阅读笔记——《代码整洁之道》：让代码表达意图，让修改保持可控</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/12/02/reading/think-stats/">阅读笔记——《统计思维：程序员数学之概率统计》</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《重构：改善既有代码的设计（第2版）》读书笔记：让软件持续改得动" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《重构：改善既有代码的设计（第2版）》读书笔记：让软件持续改得动
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：16.5k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：57分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E9%87%8D%E6%9E%84%EF%BC%9A%E6%94%B9%E5%96%84%E6%97%A2%E6%9C%89%E4%BB%A3%E7%A0%81%E7%9A%84%E8%AE%BE%E8%AE%A1%EF%BC%88%E7%AC%AC2%E7%89%88%EF%BC%89%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《重构：改善既有代码的设计（第2版）》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E%E4%B8%8E%E5%AF%BC%E8%88%AA"><span class="post-toc-text">阅读说明与导航</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#1-%E6%9C%80%E5%80%BC%E5%BE%97%E5%B8%A6%E8%B5%B0%E7%9A%84%E5%8D%81%E4%B8%AA%E5%88%A4%E6%96%AD"><span class="post-toc-text">1. 最值得带走的十个判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#2-%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E6%AF%8F%E4%B8%80%E9%83%A8%E5%88%86%E7%A9%B6%E7%AB%9F%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="post-toc-text">2. 全书地图：每一部分究竟解决什么问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#3-%E7%AC%AC%E4%B8%80%E4%B8%AA%E7%A4%BA%E4%BE%8B%E7%9C%9F%E6%AD%A3%E6%95%99%E7%9A%84%EF%BC%9A%E5%85%88%E5%88%86%E5%BC%80%E5%8F%98%E5%8C%96%EF%BC%8C%E5%86%8D%E9%80%89%E6%8B%A9%E6%9C%BA%E5%88%B6"><span class="post-toc-text">3. 第一个示例真正教的：先分开变化，再选择机制</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E9%87%8D%E6%9E%84%E8%B7%AF%E5%BE%84%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E6%AD%A5%E8%B7%B3%E5%88%B0%E6%9C%80%E7%BB%88%E5%BD%A2%E6%80%81"><span class="post-toc-text">3.1 重构路径，而不是一步跳到最终形态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%B4%E6%97%B6%E5%A4%9A%E5%81%9A%E4%B8%80%E7%82%B9%E8%AE%A1%E7%AE%97%E3%80%81%E9%81%8D%E5%8E%86%E4%B8%A4%E9%81%8D%EF%BC%8C%E4%B9%9F%E5%8F%AF%E8%83%BD%E5%80%BC%E5%BE%97"><span class="post-toc-text">3.2 为什么临时多做一点计算、遍历两遍，也可能值得</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E6%96%B9%E6%B3%95%E8%AE%BA"><span class="post-toc-text">3.3 最重要的方法论</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#4-%E5%8E%9F%E5%88%99%EF%BC%9A%E9%87%8D%E6%9E%84%E5%88%B0%E5%BA%95%E5%9C%A8%E4%BC%98%E5%8C%96%E4%BB%80%E4%B9%88"><span class="post-toc-text">4. 原则：重构到底在优化什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E5%8F%AF%E8%A7%82%E5%AF%9F%E8%A1%8C%E4%B8%BA%E4%B8%8D%E5%8F%98%EF%BC%8C%E7%A9%B6%E7%AB%9F%E7%BA%A6%E6%9D%9F%E5%93%AA%E4%BA%9B%E4%B8%9C%E8%A5%BF"><span class="post-toc-text">4.1 可观察行为不变，究竟约束哪些东西</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E4%B8%A4%E9%A1%B6%E5%B8%BD%E5%AD%90%EF%BC%9A%E5%8C%BA%E5%88%86%E6%84%8F%E5%9B%BE%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%A7%84%E5%AE%9A%E6%8F%90%E4%BA%A4%E6%A0%BC%E5%BC%8F"><span class="post-toc-text">4.2 两顶帽子：区分意图，不是规定提交格式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E9%87%8D%E6%9E%84%E7%9A%84%E7%BB%8F%E6%B5%8E%E6%80%A7%EF%BC%9A%E4%B8%8D%E6%98%AF%E4%BB%A3%E7%A0%81%E9%81%93%E5%BE%B7%E7%AB%9E%E8%B5%9B"><span class="post-toc-text">4.3 重构的经济性：不是代码道德竞赛</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E4%BD%95%E6%97%B6%E5%81%9A%EF%BC%9A%E5%9B%B4%E7%BB%95%E6%AD%A3%E5%9C%A8%E5%8F%91%E7%94%9F%E7%9A%84%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">4.4 何时做：围绕正在发生的工作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-YAGNI-%E7%9A%84%E5%89%8D%E6%8F%90%EF%BC%9A%E5%B0%86%E6%9D%A5%E7%9C%9F%E7%9A%84%E6%94%B9%E5%BE%97%E5%8A%A8"><span class="post-toc-text">4.5 YAGNI 的前提：将来真的改得动</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-6-%E6%80%A7%E8%83%BD%EF%BC%9A%E5%8F%AF%E7%90%86%E8%A7%A3%E6%80%A7%E4%B8%8E%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E5%88%86%E5%BC%80%E9%AA%8C%E8%AF%81"><span class="post-toc-text">4.6 性能：可理解性与性能优化分开验证</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#5-%E6%B5%8B%E8%AF%95%EF%BC%9A%E5%BB%BA%E7%AB%8B%E6%95%A2%E6%94%B9%E4%BB%A3%E7%A0%81%E7%9A%84%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD"><span class="post-toc-text">5. 测试：建立敢改代码的基础设施</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E8%87%AA%E6%B5%8B%E8%AF%95%E7%9A%84%E6%A0%B8%E5%BF%83%E4%B8%8D%E6%98%AF%E6%A1%86%E6%9E%B6%EF%BC%8C%E8%80%8C%E6%98%AF%E8%87%AA%E5%8A%A8%E5%88%A4%E6%96%AD%E5%AF%B9%E9%94%99"><span class="post-toc-text">5.1 自测试的核心不是框架，而是自动判断对错</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E6%B5%8B%E4%BB%80%E4%B9%88%EF%BC%9A%E4%BC%98%E5%85%88%E4%BF%9D%E6%8A%A4%E5%AE%B9%E6%98%93%E5%87%BA%E9%94%99%E7%9A%84%E4%B8%9A%E5%8A%A1%E5%88%A4%E6%96%AD"><span class="post-toc-text">5.2 测什么：优先保护容易出错的业务判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E9%A2%84%E6%9C%9F%E7%BB%93%E6%9E%9C%E4%BB%8E%E5%93%AA%E9%87%8C%E6%9D%A5%EF%BC%8C%E6%AF%94%E6%B5%8B%E8%AF%95%E6%9D%A1%E6%95%B0%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">5.3 预期结果从哪里来，比测试条数更重要</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E6%B5%8B%E8%AF%95%E5%A4%B9%E5%85%B7%E3%80%81%E6%96%AD%E8%A8%80%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">5.4 测试夹具、断言与边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-5-%E8%A6%86%E7%9B%96%E7%8E%87%E4%B8%8D%E6%98%AF%E5%8F%AF%E4%BF%A1%E5%BA%A6"><span class="post-toc-text">5.5 覆盖率不是可信度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-6-%E9%81%97%E7%95%99%E7%B3%BB%E7%BB%9F%E6%B2%A1%E6%9C%89%E6%B5%8B%E8%AF%95%EF%BC%9A%E5%85%88%E8%8E%B7%E5%8F%96%E5%B1%80%E9%83%A8%E4%BF%9D%E6%8A%A4%EF%BC%8C%E4%B8%8D%E8%BF%BD%E6%B1%82%E4%B8%80%E6%AC%A1%E8%A1%A5%E9%BD%90"><span class="post-toc-text">5.6 遗留系统没有测试：先获取局部保护，不追求一次补齐</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#6-24-%E7%A7%8D%E5%9D%8F%E5%91%B3%E9%81%93%EF%BC%9A%E6%8A%8A%E8%A1%A8%E9%9D%A2%E7%8E%B0%E8%B1%A1%E7%BF%BB%E8%AF%91%E6%88%90%E7%BB%93%E6%9E%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">6. 24 种坏味道：把表面现象翻译成结构问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E6%9C%80%E5%80%BC%E5%BE%97%E7%90%86%E8%A7%A3%E7%9A%84%E4%B8%80%E7%BB%84%E5%AF%B9%E7%85%A7%EF%BC%9A%E5%8F%91%E6%95%A3%E4%B8%8E%E9%9C%B0%E5%BC%B9"><span class="post-toc-text">6.1 最值得理解的一组对照：发散与霰弹</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E6%9C%89%E4%B8%89%E7%A7%8D%E5%BE%88%E5%AE%B9%E6%98%93%E8%A2%AB%E8%AF%AF%E8%AF%BB%E7%9A%84%E2%80%9C%E5%91%B3%E9%81%93%E2%80%9D"><span class="post-toc-text">6.2 有三种很容易被误读的“味道”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#7-%E9%AB%98%E9%A2%91%E6%89%8B%E6%B3%95%E7%9A%84%E6%93%8D%E4%BD%9C%E5%86%85%E6%A0%B8%EF%BC%9A%E6%80%8E%E6%A0%B7%E6%94%B9%E6%89%8D%E4%B8%8D%E4%B8%A2%E8%AF%AD%E4%B9%89"><span class="post-toc-text">7. 高频手法的操作内核：怎样改才不丢语义</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E6%8F%90%E7%82%BC%E5%87%BD%E6%95%B0%EF%BC%9A%E4%BB%A5%E6%84%8F%E5%9B%BE%E5%91%BD%E5%90%8D%EF%BC%8C%E4%BB%A5%E6%95%B0%E6%8D%AE%E6%B5%81%E7%A1%AE%E5%AE%9A%E8%BE%B9%E7%95%8C"><span class="post-toc-text">7.1 提炼函数：以意图命名，以数据流确定边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E6%94%B9%E5%8F%98%E5%87%BD%E6%95%B0%E5%A3%B0%E6%98%8E%EF%BC%9A%E7%AE%80%E5%8D%95%E6%94%B9%E5%8A%A8%E4%B8%80%E6%AC%A1%E5%81%9A%EF%BC%8C%E5%A4%8D%E6%9D%82%E6%94%B9%E5%8A%A8%E9%80%9A%E8%BF%87%E8%BF%81%E7%A7%BB%E5%AE%8C%E6%88%90"><span class="post-toc-text">7.2 改变函数声明：简单改动一次做，复杂改动通过迁移完成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E6%8B%86%E5%88%86%E9%98%B6%E6%AE%B5%EF%BC%9A%E5%BB%BA%E7%AB%8B%E4%B8%80%E7%A7%8D%E8%83%BD%E6%89%BF%E6%8E%A5%E4%B8%A4%E4%B8%AA%E9%98%B6%E6%AE%B5%E7%9A%84%E6%95%B0%E6%8D%AE%E8%AF%AD%E8%A8%80"><span class="post-toc-text">7.3 拆分阶段：建立一种能承接两个阶段的数据语言</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E6%90%AC%E7%A7%BB%E5%87%BD%E6%95%B0%E4%B8%8E%E5%AD%97%E6%AE%B5%EF%BC%9A%E8%BF%BD%E9%9A%8F%E4%B8%BB%E8%A6%81%E4%BE%9D%E8%B5%96%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%96%87%E4%BB%B6%E7%BE%8E%E8%A7%82"><span class="post-toc-text">7.4 搬移函数与字段：追随主要依赖，而不只是文件美观</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-%E5%B0%81%E8%A3%85%E5%8F%98%E9%87%8F%E5%92%8C%E9%9B%86%E5%90%88%EF%BC%9A%E6%8E%A7%E5%88%B6%E5%86%99%E5%85%A5%E8%B7%AF%E5%BE%84%E6%AF%94%E6%B7%BB%E5%8A%A0-getter-%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">7.5 封装变量和集合：控制写入路径比添加 getter 更重要</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-6-%E5%BC%95%E5%85%A5%E5%8F%82%E6%95%B0%E5%AF%B9%E8%B1%A1%E4%B8%8E%E9%A2%86%E5%9F%9F%E5%80%BC%EF%BC%9A%E5%8F%91%E7%8E%B0%E6%A6%82%E5%BF%B5%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E7%BC%A9%E7%9F%AD%E7%AD%BE%E5%90%8D"><span class="post-toc-text">7.6 引入参数对象与领域值：发现概念，不只是缩短签名</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-7-%E6%B4%BE%E7%94%9F%E5%8F%98%E9%87%8F%EF%BC%9A%E5%87%8F%E5%B0%91%E2%80%9C%E5%BF%85%E9%A1%BB%E5%90%8C%E6%AD%A5%E6%9B%B4%E6%96%B0%E2%80%9D%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="post-toc-text">7.7 派生变量：减少“必须同步更新”的关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-8-%E5%80%BC%E5%AF%B9%E8%B1%A1%E4%B8%8E%E5%BC%95%E7%94%A8%E5%AF%B9%E8%B1%A1%EF%BC%9A%E5%85%88%E9%97%AE%E2%80%9C%E7%9B%B8%E7%AD%89%E2%80%9D%E6%98%AF%E4%BB%80%E4%B9%88%E6%84%8F%E6%80%9D"><span class="post-toc-text">7.8 值对象与引用对象：先问“相等”是什么意思</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-9-%E6%9D%A1%E4%BB%B6%E9%80%BB%E8%BE%91%EF%BC%9A%E5%85%88%E7%BB%99%E5%88%86%E6%94%AF%E5%90%AB%E4%B9%89%E5%91%BD%E5%90%8D%EF%BC%8C%E5%86%8D%E5%88%A4%E6%96%AD%E6%98%AF%E5%90%A6%E9%9C%80%E8%A6%81%E5%A4%9A%E6%80%81"><span class="post-toc-text">7.9 条件逻辑：先给分支含义命名，再判断是否需要多态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-10-%E6%9F%A5%E8%AF%A2%E4%B8%8E%E4%BF%AE%E6%94%B9%E5%88%86%E7%A6%BB%EF%BC%9A%E8%B0%83%E7%94%A8%E8%80%85%E5%BA%94%E5%BD%93%E8%83%BD%E9%A2%84%E6%B5%8B%E5%89%AF%E4%BD%9C%E7%94%A8"><span class="post-toc-text">7.10 查询与修改分离：调用者应当能预测副作用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-11-%E5%8F%82%E6%95%B0%E4%B8%8E%E6%9F%A5%E8%AF%A2%E7%9A%84%E5%8F%96%E8%88%8D%EF%BC%9A%E4%BE%9D%E8%B5%96%E5%BA%94%E8%AF%A5%E7%94%B1%E8%B0%81%E8%B4%9F%E8%B4%A3"><span class="post-toc-text">7.11 参数与查询的取舍：依赖应该由谁负责</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-12-%E7%A7%BB%E9%99%A4%E6%A0%87%E8%AE%B0%E5%8F%82%E6%95%B0%EF%BC%9A%E8%AE%A9%E8%B0%83%E7%94%A8%E8%80%85%E8%A1%A8%E8%BE%BE%E9%80%89%E6%8B%A9%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E8%AE%B0%E4%BD%8F%E5%B8%83%E5%B0%94%E5%90%AB%E4%B9%89"><span class="post-toc-text">7.12 移除标记参数：让调用者表达选择，而不是记住布尔含义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-13-%E5%87%BD%E6%95%B0%E4%B8%8E%E5%91%BD%E4%BB%A4%E5%AF%B9%E8%B1%A1%EF%BC%9A%E5%8F%AA%E6%9C%89%E9%9C%80%E8%A6%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%97%B6%E6%89%8D%E6%89%BF%E6%8B%85%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="post-toc-text">7.13 函数与命令对象：只有需要生命周期时才承担复杂度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-14-%E7%BB%A7%E6%89%BF%E4%B8%8E%E5%A7%94%E6%89%98%EF%BC%9A%E5%85%B1%E4%BA%AB%E5%AE%9E%E7%8E%B0%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%89%BF%E8%AF%BA%E5%8F%AF%E6%9B%BF%E6%8D%A2"><span class="post-toc-text">7.14 继承与委托：共享实现不等于承诺可替换</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#8-%E8%87%AA%E6%8B%9F-Java-%E7%A4%BA%E4%BE%8B%EF%BC%9A%E6%8A%8A%E4%BB%B7%E6%A0%BC%E8%AE%A1%E7%AE%97%E4%B8%8E%E5%B1%95%E7%A4%BA%E6%8B%86%E6%88%90%E4%B8%A4%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">8. 自拟 Java 示例：把价格计算与展示拆成两个阶段</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E9%87%8D%E6%9E%84%E5%89%8D%EF%BC%9A%E8%AE%A1%E7%AE%97%E4%B8%8E%E8%BE%93%E5%87%BA%E7%BA%A0%E7%BC%A0"><span class="post-toc-text">8.1 重构前：计算与输出纠缠</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E9%87%8D%E6%9E%84%E5%90%8E%EF%BC%9A%E8%AE%A1%E7%AE%97%E4%BA%A7%E7%94%9F%E7%BB%93%E6%9E%9C%EF%BC%8C%E5%B1%95%E7%A4%BA%E6%B6%88%E8%B4%B9%E7%BB%93%E6%9E%9C"><span class="post-toc-text">8.2 重构后：计算产生结果，展示消费结果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E6%80%8E%E6%A0%B7%E4%B8%80%E6%AD%A5%E6%AD%A5%E5%BE%97%E5%88%B0%E5%AE%83"><span class="post-toc-text">8.3 怎样一步步得到它</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E6%9C%80%E4%BD%8E%E9%99%90%E5%BA%A6%E7%9A%84%E9%AA%8C%E8%AF%81%E7%9F%A9%E9%98%B5"><span class="post-toc-text">8.4 最低限度的验证矩阵</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#9-%E9%80%89%E6%8B%A9%E6%89%8B%E6%B3%95%E7%9A%84%E5%86%B3%E7%AD%96%E6%A0%91%EF%BC%9A%E5%88%AB%E4%BB%8E%E2%80%9C%E6%88%91%E8%A6%81%E7%94%A8%E5%93%AA%E4%B8%AA%E6%A8%A1%E5%BC%8F%E2%80%9D%E5%BC%80%E5%A7%8B"><span class="post-toc-text">9. 选择手法的决策树：别从“我要用哪个模式”开始</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#10-%E5%B8%B8%E8%A7%81%E8%AF%AF%E7%94%A8%EF%BC%9A%E7%9C%8B%E8%B5%B7%E6%9D%A5%E5%83%8F%E9%87%8D%E6%9E%84%EF%BC%8C%E5%AE%9E%E9%99%85%E5%9C%A8%E5%A2%9E%E5%8A%A0%E9%A3%8E%E9%99%A9"><span class="post-toc-text">10. 常见误用：看起来像重构，实际在增加风险</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#11-%E5%B7%A5%E7%A8%8B%E5%BA%94%E7%94%A8%EF%BC%9A%E4%BB%8E%E4%B8%AA%E4%BA%BA%E5%8A%A8%E4%BD%9C%E5%88%B0%E5%8F%AF%E4%BA%A4%E4%BB%98%E7%9A%84%E5%8F%98%E6%9B%B4"><span class="post-toc-text">11. 工程应用：从个人动作到可交付的变更</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E9%95%BF%E6%9C%9F%E9%87%8D%E6%9E%84%EF%BC%9A%E7%94%A8%E6%8A%BD%E8%B1%A1%E8%BF%87%E6%B8%A1%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%8B%89%E4%B8%80%E4%B8%AA%E9%95%BF%E6%9C%9F%E5%88%86%E6%94%AF"><span class="post-toc-text">11.1 长期重构：用抽象过渡，而不是拉一个长期分支</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8E%E5%85%AC%E5%BC%80-API%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%88%86%E5%8F%91%E5%B8%83%E5%AE%8C%E6%88%90"><span class="post-toc-text">11.2 数据库与公开 API：为什么必须分发布完成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E6%8C%81%E7%BB%AD%E9%9B%86%E6%88%90%E9%98%B2%E7%9A%84%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%96%87%E6%9C%AC%E5%86%B2%E7%AA%81"><span class="post-toc-text">11.3 持续集成防的不只是文本冲突</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-Java-%E5%90%8E%E7%AB%AF%E8%BF%98%E8%A6%81%E6%A3%80%E6%9F%A5%E5%B7%A5%E5%85%B7%E8%A7%86%E9%87%8E%E4%B9%8B%E5%A4%96%E7%9A%84%E4%BD%BF%E7%94%A8%E7%82%B9"><span class="post-toc-text">11.4 Java 后端还要检查工具视野之外的使用点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-5-%E8%AF%84%E5%AE%A1%E9%87%8D%E6%9E%84%EF%BC%8C%E9%97%AE%E8%BF%99%E4%BA%9B%E9%97%AE%E9%A2%98%E6%AF%94%E4%BA%89%E8%AE%BA%E9%A3%8E%E6%A0%BC%E6%9B%B4%E6%9C%89%E7%94%A8"><span class="post-toc-text">11.5 评审重构，问这些问题比争论风格更有用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#12-AI-%E8%BE%85%E5%8A%A9%E9%87%8D%E6%9E%84%EF%BC%9A%E6%8A%8A%E8%83%BD%E5%8A%9B%E7%94%A8%E5%9C%A8%E5%8F%97%E7%BA%A6%E6%9D%9F%E7%9A%84%E5%B0%8F%E5%8F%98%E6%8D%A2%E4%B8%8A"><span class="post-toc-text">12. AI 辅助重构：把能力用在受约束的小变换上</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E5%8F%AF%E7%9B%B4%E6%8E%A5%E4%BD%BF%E7%94%A8%E7%9A%84%E5%8F%97%E7%BA%A6%E6%9D%9F%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="post-toc-text">12.1 可直接使用的受约束提示词</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E4%BA%BA%E9%9C%80%E8%A6%81%E4%BF%9D%E7%95%99%E7%9A%84%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">12.2 人需要保留的责任</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#13-%E6%8A%8A%E7%90%86%E8%A7%A3%E5%8F%98%E6%88%90%E5%AE%9E%E8%B7%B5%EF%BC%9A%E4%B8%89%E6%AC%A1%E7%BB%83%E4%B9%A0%E5%92%8C%E4%B8%80%E4%BB%BD%E8%AE%B0%E5%BD%95"><span class="post-toc-text">13. 把理解变成实践：三次练习和一份记录</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%B8%80%EF%BC%9A%E5%8F%AA%E6%95%B4%E7%90%86%E4%B8%80%E4%B8%AA%E8%AF%BB%E4%B8%8D%E6%87%82%E7%9A%84%E5%87%BD%E6%95%B0"><span class="post-toc-text">练习一：只整理一个读不懂的函数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%BA%8C%EF%BC%9A%E6%B6%88%E9%99%A4%E4%B8%80%E7%A7%8D%E7%9C%9F%E5%AE%9E%E7%9A%84%E8%81%94%E5%8A%A8%E4%BF%AE%E6%94%B9"><span class="post-toc-text">练习二：消除一种真实的联动修改</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%B8%89%EF%BC%9A%E6%8B%86%E5%BC%80%E4%B8%80%E6%AE%B5%E7%BA%AF%E8%AE%A1%E7%AE%97%E4%B8%8E%E5%89%AF%E4%BD%9C%E7%94%A8"><span class="post-toc-text">练习三：拆开一段纯计算与副作用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E9%A1%B5%E9%87%8D%E6%9E%84%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF"><span class="post-toc-text">一页重构记录模板</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#14-%E5%85%A8%E9%83%A8-61-%E9%A1%B9%E6%89%8B%E6%B3%95%E9%80%9F%E6%9F%A5%EF%BC%9A%E9%97%AE%E9%A2%98%E3%80%81%E5%8A%A8%E4%BD%9C%E4%B8%8E%E8%AD%A6%E6%83%95%E4%BA%8B%E9%A1%B9"><span class="post-toc-text">14. 全部 61 项手法速查：问题、动作与警惕事项</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E7%AC%AC-6-%E7%AB%A0%EF%BC%9A%E7%AC%AC%E4%B8%80%E7%BB%84%E9%87%8D%E6%9E%84%EF%BC%8811-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.1 第 6 章：第一组重构（11 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E7%AC%AC-7-%E7%AB%A0%EF%BC%9A%E5%B0%81%E8%A3%85%EF%BC%889-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.2 第 7 章：封装（9 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E7%AC%AC-8-%E7%AB%A0%EF%BC%9A%E6%90%AC%E7%A7%BB%E7%89%B9%E6%80%A7%EF%BC%889-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.3 第 8 章：搬移特性（9 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-4-%E7%AC%AC-9-%E7%AB%A0%EF%BC%9A%E9%87%8D%E6%96%B0%E7%BB%84%E7%BB%87%E6%95%B0%E6%8D%AE%EF%BC%885-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.4 第 9 章：重新组织数据（5 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-5-%E7%AC%AC-10-%E7%AB%A0%EF%BC%9A%E7%AE%80%E5%8C%96%E6%9D%A1%E4%BB%B6%E9%80%BB%E8%BE%91%EF%BC%886-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.5 第 10 章：简化条件逻辑（6 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-6-%E7%AC%AC-11-%E7%AB%A0%EF%BC%9A%E9%87%8D%E6%9E%84-API%EF%BC%8810-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.6 第 11 章：重构 API（10 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-7-%E7%AC%AC-12-%E7%AB%A0%EF%BC%9A%E5%A4%84%E7%90%86%E7%BB%A7%E6%89%BF%E5%85%B3%E7%B3%BB%EF%BC%8811-%E9%A1%B9%EF%BC%89"><span class="post-toc-text">14.7 第 12 章：处理继承关系（11 项）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-8-%E6%AF%94%E5%90%8D%E7%A7%B0%E6%9B%B4%E9%87%8D%E8%A6%81%E7%9A%84%E5%85%AD%E7%BB%84%E6%9D%83%E8%A1%A1"><span class="post-toc-text">14.8 比名称更重要的六组权衡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#15-%E6%9C%80%E5%90%8E%E5%A4%8D%E4%B9%A0%EF%BC%9A%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD%E8%87%AA%E5%B7%B1%E7%9C%9F%E7%9A%84%E5%AD%A6%E4%BC%9A%E4%BA%86"><span class="post-toc-text">15. 最后复习：如何判断自己真的学会了</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9D%A5%E6%BA%90%E5%9B%9E%E6%9F%A5%E4%B8%8E%E6%9D%90%E6%96%99%E8%BE%B9%E7%95%8C"><span class="post-toc-text">来源回查与材料边界</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《重构：改善既有代码的设计（第2版）》读书笔记"><a href="#《重构：改善既有代码的设计（第2版）》读书笔记" class="headerlink" title="《重构：改善既有代码的设计（第2版）》读书笔记"></a>《重构：改善既有代码的设计（第2版）》读书笔记</h1><blockquote>
+<p>马丁·福勒（Martin Fowler）著，熊节、林从羽译，人民邮电出版社，ISBN 9787115508652。<br>核心问题：<strong>怎样在不改变既有业务行为的前提下，持续降低理解和修改软件的成本？</strong></p>
+</blockquote>
+<h2 id="阅读说明与导航"><a href="#阅读说明与导航" class="headerlink" title="阅读说明与导航"></a>阅读说明与导航</h2><ul>
+<li><strong>材料依据</strong>：用户提供的中文版 PDF，共 496 个 PDF 页面。正文涉及第 1—12 章；第 6—12 章共 61 项重构手法。页码均指阅读器从封面开始计数的 <strong>PDF 页序号</strong>，不是纸书页码，也不是正文括号里指向其他手法的页码。</li>
+<li><strong>整理方式</strong>：不是逐段缩写，而是把全书重组为“判断依据 → 安全保障 → 识别问题 → 变换方法 → 工程应用”。保留适用条件、逆向手法和容易误用的边界，比只记手法名称更重要。</li>
+<li><strong>内容标识</strong>：原书观点以章节标注；“实践延伸”“自拟示例”“模板”是整理者的归纳或推导，不冒充作者原话。全篇以自己的话整理，不复刻原书案例代码和图表。</li>
+<li><strong>阅读顺序</strong>：快速建立框架读第 1—5 节；准备改代码读第 6—10 节；涉及团队、数据库和 AI 辅助开发读第 11—12 节；具体查手法用第 14 节。</li>
+</ul>
+<span id="more"></span>
+
+<h2 id="1-最值得带走的十个判断"><a href="#1-最值得带走的十个判断" class="headerlink" title="1. 最值得带走的十个判断"></a>1. 最值得带走的十个判断</h2><ol>
+<li><strong>重构不是把代码换一种写法，而是在行为不变的约束下，改善结构。</strong> 如果不能说明保留了什么行为，就很难说明它是安全的重构。</li>
+<li><strong>设计质量最终体现为修改成本。</strong> 类更多、层次更多、模式更多，都不自动等于设计更好。</li>
+<li><strong>小步不是慢，而是缩短犯错到发现错误的距离。</strong> 每次只引入少量变化，失败时需要排查的空间也更小。</li>
+<li><strong>先让当前修改容易，再完成修改。</strong> 重构最有说服力的收益，往往是让眼前的需求或缺陷更容易处理，而不是遥远的“架构升级”。</li>
+<li><strong>把理解留在代码里。</strong> 为概念命名、提炼函数、分开阶段，是把头脑中的分析转化为下一位维护者能直接使用的结构。</li>
+<li><strong>测试不是重构后的验收附件，而是重构过程中的导航和报警器。</strong> 没有可信的反馈，就容易把局部整理变成一次凭感觉进行的改写。</li>
+<li><strong>坏味道是调查线索，不是自动处罚规则。</strong> 函数长、出现循环、纯数据对象，都不足以单独判定需要改造。</li>
+<li><strong>不少重构都有反向操作。</strong> 需要能提炼，也需要能内联；能隐藏委托，也能移除中间人。判断依赖情境，不存在“抽象越多越好”的单向终点。</li>
+<li><strong>减少可变状态和依赖扩散，通常比减少几行代码更有价值。</strong> 很多难以定位的错误来自数据被多处修改、派生数据失去同步、调用者知道太多内部结构。</li>
+<li><strong>重构、快速自测试和频繁集成相互支撑。</strong> 如果团队只要求重构，却没有相应的测试与协作方式，很容易让结构性变更成为合并和交付风险。</li>
+</ol>
+<p>来源：第 1—4 章，尤其 §2.1—2.8、§3.1、§3.6—3.8、§4.1、§4.7。</p>
+<h2 id="2-全书地图：每一部分究竟解决什么问题"><a href="#2-全书地图：每一部分究竟解决什么问题" class="headerlink" title="2. 全书地图：每一部分究竟解决什么问题"></a>2. 全书地图：每一部分究竟解决什么问题</h2><table>
+<thead>
+<tr>
+<th>章节</th>
+<th>PDF 页面</th>
+<th>核心问题</th>
+<th>应当带走的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 章：第一个示例</td>
+<td>34—80</td>
+<td>如何把纠缠的计费与输出代码逐步拆开？</td>
+<td>看见每一步怎样保持可运行，而不是只看最终类图</td>
+</tr>
+<tr>
+<td>第 2 章：原则</td>
+<td>81—113</td>
+<td>为什么重构、什么时候做、如何与交付共存？</td>
+<td>用修改成本、风险和收益判断，而不是用审美争论</td>
+</tr>
+<tr>
+<td>第 3 章：坏味道</td>
+<td>114—139</td>
+<td>哪里可能存在结构问题？</td>
+<td>从现象追踪变化原因、数据归属和依赖方向</td>
+</tr>
+<tr>
+<td>第 4 章：测试</td>
+<td>140—160</td>
+<td>什么反馈让人敢持续改变结构？</td>
+<td>建立快速、自检、独立且有辨错能力的测试</td>
+</tr>
+<tr>
+<td>第 5 章：名录用法</td>
+<td>161—164</td>
+<td>如何阅读和选择手法？</td>
+<td>把动机、做法和例子组合使用，不把名录当命令集</td>
+</tr>
+<tr>
+<td>第 6 章：第一组重构</td>
+<td>165—223</td>
+<td>如何命名、提炼、封装、组合、分阶段？</td>
+<td>构建后续复杂重构的基本动作</td>
+</tr>
+<tr>
+<td>第 7 章：封装</td>
+<td>224—265</td>
+<td>如何隐藏数据与实现细节？</td>
+<td>在稳定接口后保留调整内部结构的空间</td>
+</tr>
+<tr>
+<td>第 8 章：搬移特性</td>
+<td>266—310</td>
+<td>行为与数据应该放在哪里？</td>
+<td>通过移动函数、字段和语句重新划定边界</td>
+</tr>
+<tr>
+<td>第 9 章：重新组织数据</td>
+<td>311—331</td>
+<td>如何减少变量混用与状态同步问题？</td>
+<td>区分独立值、派生值、值语义与身份语义</td>
+</tr>
+<tr>
+<td>第 10 章：条件逻辑</td>
+<td>332—377</td>
+<td>如何把分支中的业务概念表达出来？</td>
+<td>选择命名、合并、卫语句、多态或特例</td>
+</tr>
+<tr>
+<td>第 11 章：API</td>
+<td>378—424</td>
+<td>调用者应该知道什么、承担什么？</td>
+<td>调整参数、查询、副作用和调用生命周期</td>
+</tr>
+<tr>
+<td>第 12 章：继承</td>
+<td>425—486</td>
+<td>继承何时有用、何时应改用委托？</td>
+<td>让共享部分、变化部分和替换关系匹配</td>
+</tr>
+</tbody></table>
+<p>前四章决定“该不该改、怎样知道没有改坏”，后七章提供“具体怎么改”。只读后面的技巧，容易熟悉 IDE 菜单，却缺少判断力。</p>
+<h2 id="3-第一个示例真正教的：先分开变化，再选择机制"><a href="#3-第一个示例真正教的：先分开变化，再选择机制" class="headerlink" title="3. 第一个示例真正教的：先分开变化，再选择机制"></a>3. 第一个示例真正教的：先分开变化，再选择机制</h2><p>原书示例是戏剧演出的账单计算：一个函数同时遍历演出、区分剧目类型、计算金额与积分，并拼出文本账单。随后出现两类需求：增加 HTML 输出，以及增加剧目类型。（第 1 章）</p>
+<p>这里至少有两个不同的变化方向：</p>
+<ul>
+<li><strong>表达方式变化</strong>：同一份账单数据，需要文本、HTML 等不同输出。</li>
+<li><strong>业务规则变化</strong>：不同剧目类型，有不同金额和积分规则。</li>
+</ul>
+<p>如果直接复制整段函数来做 HTML，业务规则也被复制；以后调整计费规则，就必须记得同步多份实现。若把每一种差异都塞回原函数，条件分支又会互相缠绕。</p>
+<h3 id="3-1-重构路径，而不是一步跳到最终形态"><a href="#3-1-重构路径，而不是一步跳到最终形态" class="headerlink" title="3.1 重构路径，而不是一步跳到最终形态"></a>3.1 重构路径，而不是一步跳到最终形态</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+<th>为什么此时做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>用有代表性的输入和经核对的账单输出建立测试</td>
+<td>先有行为基线，后面的结构变化才有参照</td>
+</tr>
+<tr>
+<td>2</td>
+<td>提炼金额计算、积分计算、格式化等逻辑，并改进命名</td>
+<td>将当前理解固化下来，减少在大函数内反复推演</td>
+</tr>
+<tr>
+<td>3</td>
+<td>处理妨碍提炼与搬移的临时变量</td>
+<td>简化局部数据流，让函数可以独立计算和调用</td>
+</tr>
+<tr>
+<td>4</td>
+<td>拆分计算阶段和格式化阶段，引入账单中间数据</td>
+<td>文本与 HTML 不再各自拥有一份计费逻辑</td>
+</tr>
+<tr>
+<td>5</td>
+<td>把按类型变化的计算行为收拢到计算器中</td>
+<td>将同一种变化放在相近位置</td>
+</tr>
+<tr>
+<td>6</td>
+<td>在类型行为确实构成变化维度时引入多态</td>
+<td>新类型沿明确扩展点加入，而非修改散落各处的类型判断</td>
+</tr>
+</tbody></table>
+<p>这不是要求每个账单函数都必须拥有继承体系。<strong>阶段拆分解决输出变化，多态解决类型行为变化，二者针对的不是同一个问题。</strong></p>
+<h3 id="3-2-为什么临时多做一点计算、遍历两遍，也可能值得"><a href="#3-2-为什么临时多做一点计算、遍历两遍，也可能值得" class="headerlink" title="3.2 为什么临时多做一点计算、遍历两遍，也可能值得"></a>3.2 为什么临时多做一点计算、遍历两遍，也可能值得</h3><p>原书在整理结构时会接受额外查询或拆分循环，以换取更清楚的结构。它的判断顺序是：先理解并组织好代码，再通过测量处理真实热点，而不是在每次提炼时为未经证实的性能担忧停下来。（§1.4—1.8、§2.8）</p>
+<p><strong>实践边界</strong>：只有可重复计算、没有相关副作用、且读取语义稳定的查询，才能放心重复调用。数据库访问、网络请求、读取时钟、随机数、消费消息、修改状态，都不能简单套用“多调用一次没关系”。这类行为应先识别依赖、次数和时序，再决定缓存或拆分。</p>
+<h3 id="3-3-最重要的方法论"><a href="#3-3-最重要的方法论" class="headerlink" title="3.3 最重要的方法论"></a>3.3 最重要的方法论</h3><p>最终结构不是凭空设计出来再一次性替换旧实现的，而是在连续的小变换中逐渐显露。先让局部意图清晰，才更容易看见更高层的职责边界。</p>
+<p><strong>“我还没看懂，所以先不敢整理”与“我先大改一遍，改完就懂了”都不理想。</strong> 更稳妥的中间路径是：每理解一个很小的事实，就用改名、提炼等低风险动作记录它，再验证理解。</p>
+<h2 id="4-原则：重构到底在优化什么"><a href="#4-原则：重构到底在优化什么" class="headerlink" title="4. 原则：重构到底在优化什么"></a>4. 原则：重构到底在优化什么</h2><h3 id="4-1-可观察行为不变，究竟约束哪些东西"><a href="#4-1-可观察行为不变，究竟约束哪些东西" class="headerlink" title="4.1 可观察行为不变，究竟约束哪些东西"></a>4.1 可观察行为不变，究竟约束哪些东西</h3><p>原书定义强调：重构调整内部结构，提高可理解性、降低修改成本，但不改变用户应当关心的行为。（§2.1，PDF 82—83）</p>
+<p>这不是要求机器执行的每个细节都一样。提炼函数可能改变调用栈，搬移函数可能改变内部接口。但不能趁机把业务结果改掉，然后说“只是整理代码”。</p>
+<p><strong>实践延伸：开始前写清行为契约。</strong> 对后端系统，除了返回值，还可能包括：</p>
+<ul>
+<li>金额、精度、舍入、排序、默认值、空值语义；</li>
+<li>错误码、异常类型、失败时是否留下已提交状态；</li>
+<li>数据库写入内容、事务边界、幂等性；</li>
+<li>对外请求或事件的次数、先后关系与重复语义；</li>
+<li>已对外承诺的字段名、协议和兼容性。</li>
+</ul>
+<p>性能如果属于明确的服务承诺，也应纳入验证；不能借“重构允许实现不同”忽略它。反过来，不必把所有偶然的内部实现细节都冻结成契约，否则重构会被测试捆死。</p>
+<h3 id="4-2-两顶帽子：区分意图，不是规定提交格式"><a href="#4-2-两顶帽子：区分意图，不是规定提交格式" class="headerlink" title="4.2 两顶帽子：区分意图，不是规定提交格式"></a>4.2 两顶帽子：区分意图，不是规定提交格式</h3><p>开发新功能时，目标是改变能力；重构时，目标是保持能力、改变结构。可以频繁切换，但要知道此刻在做哪一种。（§2.2）</p>
+<p>例如：先把旧规则提炼成独立函数并运行测试，再新增规则分支与新测试，最后整理因新需求产生的重复。</p>
+<p><strong>容易记错的细节</strong>：福勒不把“重构提交必须与功能提交分开”当成普遍原则，因为两者可能紧密交织，硬拆也可能丢失上下文。他建议团队根据实际收益选择。（§2.4，PDF 92）</p>
+<p>因此，“明确区分操作意图”是原书原则；“分两个提交便于审核”是一种可选工作方式，不应把后者冒充前者。</p>
+<h3 id="4-3-重构的经济性：不是代码道德竞赛"><a href="#4-3-重构的经济性：不是代码道德竞赛" class="headerlink" title="4.3 重构的经济性：不是代码道德竞赛"></a>4.3 重构的经济性：不是代码道德竞赛</h3><p>原书反复强调，重构的理由在于提高开发速度、用更少工作创造价值，而不是证明自己有工程洁癖。（§2.3、§2.5）</p>
+<p><strong>实践延伸：判断收益时看三件事。</strong></p>
+<ol>
+<li><strong>未来还会不会改</strong>：一段丑但稳定、已被接口隔离的代码，不一定值得动。</li>
+<li><strong>每次改付出什么代价</strong>：必须联动多少地方、理解多少无关逻辑、承担什么回归风险？</li>
+<li><strong>这次整理有多贵、多危险</strong>：涉及几个仓库、多少调用方、有无测试、能否分阶段完成？</li>
+</ol>
+<p>一个粗略的思考模型是：</p>
+<blockquote>
+<p>重构价值 ≈ 未来相关修改所节省的成本与风险 − 本次变更和协作成本。</p>
+</blockquote>
+<p>这是帮助讨论的模型，不是原书给出的可计算公式；不能拿主观打分假装精确 ROI。</p>
+<p>“把某服务改成三层”不是充分理由；“下次新增规则不必再同步修改三套流程，而且能独立测试规则”才接近可验证收益。</p>
+<h3 id="4-4-何时做：围绕正在发生的工作"><a href="#4-4-何时做：围绕正在发生的工作" class="headerlink" title="4.4 何时做：围绕正在发生的工作"></a>4.4 何时做：围绕正在发生的工作</h3><table>
+<thead>
+<tr>
+<th>时机</th>
+<th>目标</th>
+<th>控制边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预备性重构</td>
+<td>为即将实现的功能或修复铺路</td>
+<td>优先清理直接阻碍当前修改的结构</td>
+</tr>
+<tr>
+<td>帮助理解的重构</td>
+<td>把读代码得到的认识写回代码</td>
+<td>从改名、提炼、理顺局部数据流开始</td>
+</tr>
+<tr>
+<td>捡垃圾式重构</td>
+<td>顺手消除明确且局部的问题</td>
+<td>不让小任务演变成没有终点的大翻修</td>
+</tr>
+<tr>
+<td>代码复审时重构</td>
+<td>用具体变换检验设计建议</td>
+<td>讨论能否更清楚，而不是只争论风格</td>
+</tr>
+<tr>
+<td>有计划的重构</td>
+<td>处理已积累的大范围结构阻碍</td>
+<td>明确业务动机、分步路径、反馈与停止条件</td>
+</tr>
+<tr>
+<td>长期重构</td>
+<td>逐步替换库、拆组件、整理复杂依赖</td>
+<td>在多个小改动中推进，让系统持续可用</td>
+</tr>
+</tbody></table>
+<p>原书的“三次法则”提醒人留意重复出现的需求，不是规定“第三个副本出现时无论情况如何都必须抽象”。（§2.4）</p>
+<p><strong>何时暂时不做</strong>：不需要理解或修改的区域；没有清晰改善方向的高风险改动；大规模重构的成本远超眼前小需求收益；或者经认真试探，重写确实更合适。原书承认“重构还是重写”需要经验，没有万能判据。（§2.4—2.5）</p>
+<h3 id="4-5-YAGNI-的前提：将来真的改得动"><a href="#4-5-YAGNI-的前提：将来真的改得动" class="headerlink" title="4.5 YAGNI 的前提：将来真的改得动"></a>4.5 YAGNI 的前提：将来真的改得动</h3><p>原书不是主张“不设计”，而是减少为猜测中的未来变化预付复杂度。若某个灵活性机制增加了复杂度，应该证明它值得；关键问题是：<strong>等需求明确后再改，会不会非常困难？</strong>（§2.6）</p>
+<p>这意味着：</p>
+<ul>
+<li>今天不需要的参数、扩展点、层次，可以等真实差异出现再引入。</li>
+<li>命名良好的小函数等低成本结构，不必因为“现在只用一次”而拒绝。</li>
+<li>数据结构、外部协议等未来很难逆转的选择，仍值得提前思考。</li>
+<li>如果没有测试和重构能力，“以后再说”可能只是把问题拖成不可逆的债务。</li>
+</ul>
+<h3 id="4-6-性能：可理解性与性能优化分开验证"><a href="#4-6-性能：可理解性与性能优化分开验证" class="headerlink" title="4.6 性能：可理解性与性能优化分开验证"></a>4.6 性能：可理解性与性能优化分开验证</h3><p>重构的直接目标不是变快。原书主张先以清晰结构支持开发，再通过测量定位热点、优化、复测，并保留行为测试。（§2.8）</p>
+<p><strong>实践延伸</strong>：拆一个纯内存循环和把一次批量查询变成 N 次远程请求，不是同等性质的性能变化。数据库往返、序列化、锁竞争、网络与大对象分配，应作为依赖和成本显式检查；不要把“避免过早优化”变成拒绝分析成本。</p>
+<h2 id="5-测试：建立敢改代码的基础设施"><a href="#5-测试：建立敢改代码的基础设施" class="headerlink" title="5. 测试：建立敢改代码的基础设施"></a>5. 测试：建立敢改代码的基础设施</h2><h3 id="5-1-自测试的核心不是框架，而是自动判断对错"><a href="#5-1-自测试的核心不是框架，而是自动判断对错" class="headerlink" title="5.1 自测试的核心不是框架，而是自动判断对错"></a>5.1 自测试的核心不是框架，而是自动判断对错</h3><p>原书区分“打印结果，让人看看”与“测试自动比较预期并报告失败”。后者才能高频运行。测试的价值与反馈速度相乘：刚改完就报错，通常只需检查最后一小步；几天后才发现，就要从大量变化中追溯。（§1.3、§4.1）</p>
+<p>因此，一套有用的重构反馈至少应当：</p>
+<ul>
+<li>能自动判断结果，而非要求人肉逐行比较日志；</li>
+<li>运行足够快，使开发者愿意不断运行；</li>
+<li>对即将改变的业务行为有实质覆盖；</li>
+<li>失败时能定位场景和差异，而不是只显示“出错”；</li>
+<li>结果可重复，不因测试顺序或共享夹具污染而漂移。</li>
+</ul>
+<h3 id="5-2-测什么：优先保护容易出错的业务判断"><a href="#5-2-测什么：优先保护容易出错的业务判断" class="headerlink" title="5.2 测什么：优先保护容易出错的业务判断"></a>5.2 测什么：优先保护容易出错的业务判断</h3><p>原书建议将精力放在值得担心的地方，围绕正常路径和边界条件增加测试，而不是机械追求所有方法都有测试。（§4.3—4.7）</p>
+<table>
+<thead>
+<tr>
+<th>行为</th>
+<th>应考虑的测试</th>
+<th>能防住什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分段计费</td>
+<td>阈值之前、恰好阈值、阈值之后</td>
+<td><code>&gt;</code> 与 <code>&gt;=</code>、跨区间计算错误</td>
+</tr>
+<tr>
+<td>集合聚合</td>
+<td>空集合、单元素、多元素</td>
+<td>默认值、初始化、漏算与重复算</td>
+</tr>
+<tr>
+<td>可变对象</td>
+<td>修改前后、连续调用、独立实例</td>
+<td>派生状态未同步、状态泄漏</td>
+</tr>
+<tr>
+<td>规则组合</td>
+<td>各条件独立成立、同时成立、都不成立</td>
+<td>优先级、短路与叠加关系改变</td>
+</tr>
+<tr>
+<td>错误处理</td>
+<td>合法但业务拒绝的输入、可信边界外输入</td>
+<td>错误契约改变、异常被吞掉</td>
+</tr>
+<tr>
+<td>外部副作用</td>
+<td>写入、发事件、调用外部服务的关键场景</td>
+<td>返回值相同但对外行为不同</td>
+</tr>
+</tbody></table>
+<p>最后一行是工程延伸，不是原书第 4 章完整展开的测试方案。</p>
+<h3 id="5-3-预期结果从哪里来，比测试条数更重要"><a href="#5-3-预期结果从哪里来，比测试条数更重要" class="headerlink" title="5.3 预期结果从哪里来，比测试条数更重要"></a>5.3 预期结果从哪里来，比测试条数更重要</h3><p>把生产代码里的公式再抄进测试，只能验证两份实现彼此一致，可能把同一个错误写两遍。</p>
+<p><strong>实践延伸：组合使用不同的判断依据。</strong></p>
+<ul>
+<li>经人工核对的简单样例和业务规则；</li>
+<li>已确认的历史输入输出，用于保护既有表现；</li>
+<li>不变量，例如明细与总额的一致性；</li>
+<li>在输入域内进行新旧实现对照；</li>
+<li>针对已发生缺陷编写可复现用例。</li>
+</ul>
+<p>新旧对照能发现行为漂移，但不能证明旧规则正确。不变量也需要来自明确的业务约束，而不能凭直觉编造。</p>
+<h3 id="5-4-测试夹具、断言与边界"><a href="#5-4-测试夹具、断言与边界" class="headerlink" title="5.4 测试夹具、断言与边界"></a>5.4 测试夹具、断言与边界</h3><p>原书强调每个测试应有干净的起始状态，避免一个测试修改共享数据后影响另一个测试；测试代码本身也要保持可理解、可维护。（§4.4—4.7）</p>
+<p>还要区分两类条件：</p>
+<ul>
+<li><strong>程序内部前提</strong>：若不满足，意味着实现或调用代码有错误，可以用断言表达假设。</li>
+<li><strong>外部不可信输入</strong>：需要正常的校验和错误处理，不能只靠断言。</li>
+</ul>
+<p><strong>Java 实践延伸</strong>：<code>assert</code> 可以不启用，不能用它代替接口参数校验、权限检查或资金约束。原书的“引入断言”表达的是程序员应当知道的假设，不是把所有业务失败都转成断言。（§10.6）</p>
+<h3 id="5-5-覆盖率不是可信度"><a href="#5-5-覆盖率不是可信度" class="headerlink" title="5.5 覆盖率不是可信度"></a>5.5 覆盖率不是可信度</h3><p>某行被执行，并不说明有断言验证其关键结果。原书认为覆盖率适合寻找未覆盖区域，不能单独衡量测试集质量。（§4.7）</p>
+<p>更有用的问题是：<strong>如果有人把一个条件反转、漏掉一次更新、改错一个边界，我的测试会不会失败？</strong></p>
+<p>当只调整内部结构就必须大面积重写测试时，也要检查是否把私有调用顺序和内部组织方式测试得过紧。但不能因此删除保护真正契约的测试。</p>
+<h3 id="5-6-遗留系统没有测试：先获取局部保护，不追求一次补齐"><a href="#5-6-遗留系统没有测试：先获取局部保护，不追求一次补齐" class="headerlink" title="5.6 遗留系统没有测试：先获取局部保护，不追求一次补齐"></a>5.6 遗留系统没有测试：先获取局部保护，不追求一次补齐</h3><p>原书承认一个现实的困难：难测的代码往往需要先改结构才测得了，但没测试又不敢改。其建议是寻找接缝，在接缝建立测试覆盖；必要的无测试结构调整应尽量小，并利用可靠工具。它将更深入的方法指向《修改代码的艺术》。（§2.5，PDF 99—100）</p>
+<p><strong>实践延伸的一条可行顺序</strong>：</p>
+<ol>
+<li>确认本次真正要改变的入口与行为。</li>
+<li>在能稳定调用的较外层建立少量高价值行为测试。</li>
+<li>用尽量小的动作隔离数据库、时间、网络等难控依赖。</li>
+<li>对隔离出的业务规则增加快速测试，再继续提炼。</li>
+<li>每触碰一个区域，就多留下一点保护，不要求先为整座系统补齐覆盖率。</li>
+</ol>
+<p>遇到旧实现的已知错误，应明确安排缺陷修复，不在“行为不变”的步骤中悄悄改正。若用测试记录现状，也要标清它是现有行为记录，不是正确规则的背书。</p>
+<h2 id="6-24-种坏味道：把表面现象翻译成结构问题"><a href="#6-24-种坏味道：把表面现象翻译成结构问题" class="headerlink" title="6. 24 种坏味道：把表面现象翻译成结构问题"></a>6. 24 种坏味道：把表面现象翻译成结构问题</h2><p>来源：第 3 章。右侧的边界提示是结合手法整理的判断提醒，不是每一种现象都必须处理。</p>
+<table>
+<thead>
+<tr>
+<th>坏味道</th>
+<th>真正要调查的问题</th>
+<th>常用方向与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 神秘命名</td>
+<td>读者是否需要追踪实现才能知道名字含义？</td>
+<td>改名、提炼。想不出名字时，可能还没理解概念或职责混杂</td>
+</tr>
+<tr>
+<td>2. 重复代码</td>
+<td>同一规则是否需要在多处同步维护？</td>
+<td>对齐结构、提炼、上移。文字相似但变化原因不同，不宜硬合</td>
+</tr>
+<tr>
+<td>3. 过长函数</td>
+<td>意图是否被实现细节淹没？</td>
+<td>提炼函数、变量、参数对象、分阶段；行数不是唯一判据</td>
+</tr>
+<tr>
+<td>4. 过长参数列表</td>
+<td>调用方是否必须知道过多细节或凑齐成组数据？</td>
+<td>参数对象、保持对象完整、移除冗余参数；别把无关参数塞进万能对象</td>
+</tr>
+<tr>
+<td>5. 全局数据</td>
+<td>谁能修改、何时修改，是否难以追踪？</td>
+<td>封装变量，缩小可访问和可修改范围</td>
+</tr>
+<tr>
+<td>6. 可变数据</td>
+<td>修改是否引发远处变化、别名干扰或状态失配？</td>
+<td>限制写入口、分离查询与修改、消除可推导状态</td>
+</tr>
+<tr>
+<td>7. 发散式变化</td>
+<td>同一模块是否因多种互不相关的原因而修改？</td>
+<td>拆分阶段、提炼类、搬移行为，使变化原因分开</td>
+</tr>
+<tr>
+<td>8. 霰弹式修改</td>
+<td>同一种变化是否迫使许多模块同步修改？</td>
+<td>搬移函数和字段、组合相关逻辑，让同类变化收拢</td>
+</tr>
+<tr>
+<td>9. 依恋情结</td>
+<td>一个函数是否更关注另一个模块的数据？</td>
+<td>将行为移向相关数据；若引入错误依赖方向，则不必照搬</td>
+</tr>
+<tr>
+<td>10. 数据泥团</td>
+<td>几个数据项是否总在参数和对象间成组出现？</td>
+<td>参数对象、提炼类、保持对象完整，使隐藏概念显式化</td>
+</tr>
+<tr>
+<td>11. 基本类型偏执</td>
+<td>金额、区间、电话号码等是否退化为散落的原始值与规则？</td>
+<td>以对象取代基本类型，将校验与行为归拢；不是所有字符串都要包类</td>
+</tr>
+<tr>
+<td>12. 重复的 switch</td>
+<td>同一分类是否在多处重复决定不同业务行为？</td>
+<td>多态、子类或委托；一个简单集中分支通常不值得建体系</td>
+</tr>
+<tr>
+<td>13. 循环语句</td>
+<td>过滤、变换、聚合等意图是否埋在循环控制中？</td>
+<td>可考虑集合管道；存在复杂控制流时，清晰的循环也合理</td>
+</tr>
+<tr>
+<td>14. 冗赘的元素</td>
+<td>一个函数、类、层是否已没有独立价值？</td>
+<td>内联函数、内联类、折叠继承，减少无意义跳转</td>
+</tr>
+<tr>
+<td>15. 夸夸其谈通用性</td>
+<td>是否为未出现的需求承担现实复杂度？</td>
+<td>去掉闲置参数、抽象和层次，待真需求出现再演进</td>
+</tr>
+<tr>
+<td>16. 临时字段</td>
+<td>字段是否只有在部分流程才有效，其他时候意义不明？</td>
+<td>提炼类、特例，将条件性状态集中到有意义的对象中</td>
+</tr>
+<tr>
+<td>17. 过长的消息链</td>
+<td>调用者是否知道太深的对象内部关系？</td>
+<td>隐藏委托、搬移行为；不要仅为缩短点号再造一串转发</td>
+</tr>
+<tr>
+<td>18. 中间人</td>
+<td>一个模块是否只剩下机械转发？</td>
+<td>移除中间人、内联。若承担兼容或隔离职责，转发可能仍有价值</td>
+</tr>
+<tr>
+<td>19. 内幕交易</td>
+<td>模块之间是否互知过多内部细节？</td>
+<td>搬移函数、字段，隐藏内部信息，必要时以委托替换继承</td>
+</tr>
+<tr>
+<td>20. 过大的类</td>
+<td>多个职责、字段群和变化原因是否挤在一起？</td>
+<td>提炼类或超类；依据职责和数据关联拆，不按固定行数切割</td>
+</tr>
+<tr>
+<td>21. 异曲同工的类</td>
+<td>相似功能是否因接口不同难以替换？</td>
+<td>对齐声明、搬移行为，必要时提炼公共抽象</td>
+</tr>
+<tr>
+<td>22. 纯数据类</td>
+<td>对数据的业务操作是否全散在调用者？</td>
+<td>把相关行为移回来；阶段间不可变结果、传输数据并不因此有错</td>
+</tr>
+<tr>
+<td>23. 被拒绝的遗赠</td>
+<td>子类是否不愿支持父类承诺的接口？</td>
+<td>更值得警惕的是替换关系不成立；必要时下移特性或改委托</td>
+</tr>
+<tr>
+<td>24. 注释</td>
+<td>注释是否在代偿难懂的实现与糟糕命名？</td>
+<td>先改善表达；原因、约束、取舍与不确定性仍值得记录</td>
+</tr>
+</tbody></table>
+<h3 id="6-1-最值得理解的一组对照：发散与霰弹"><a href="#6-1-最值得理解的一组对照：发散与霰弹" class="headerlink" title="6.1 最值得理解的一组对照：发散与霰弹"></a>6.1 最值得理解的一组对照：发散与霰弹</h3><ul>
+<li><strong>发散式变化：一个地方承受多类变化。</strong> 例如一个服务同时处理报表排版、计费规则、外部协议，不同需求都要进入这个类。</li>
+<li><strong>霰弹式修改：一类变化扩散到许多地方。</strong> 例如增加一种计费类型，需要修改校验器、计算器、导出器等多个地方的同类判断。</li>
+</ul>
+<p>它们的改进方向相反：前者拆开不同原因，后者聚拢同一原因。（§3.7—3.8）</p>
+<p><strong>实践延伸</strong>：评审设计时，不只画调用关系，还可以回看最近几次需求：哪些文件总是一起改？一个文件又分别因哪些不相关需求而改？变化历史常比静态类图更能暴露边界问题。</p>
+<h3 id="6-2-有三种很容易被误读的“味道”"><a href="#6-2-有三种很容易被误读的“味道”" class="headerlink" title="6.2 有三种很容易被误读的“味道”"></a>6.2 有三种很容易被误读的“味道”</h3><ul>
+<li><strong>循环不是禁令</strong>：将“筛选、映射、求和”写清楚比一律换成 Stream 更重要。</li>
+<li><strong>纯数据不是罪名</strong>：原书明确承认阶段间不可变中间记录的合理性；不能据此要求所有 DTO 都塞业务方法。</li>
+<li><strong>注释不是坏东西</strong>：原书反对用注释掩盖结构问题，不反对记录实现无法直接表达的原因。</li>
+</ul>
+<h2 id="7-高频手法的操作内核：怎样改才不丢语义"><a href="#7-高频手法的操作内核：怎样改才不丢语义" class="headerlink" title="7. 高频手法的操作内核：怎样改才不丢语义"></a>7. 高频手法的操作内核：怎样改才不丢语义</h2><p>这一节不复述完整名录，重点保留执行时最容易出问题的细节。</p>
+<h3 id="7-1-提炼函数：以意图命名，以数据流确定边界"><a href="#7-1-提炼函数：以意图命名，以数据流确定边界" class="headerlink" title="7.1 提炼函数：以意图命名，以数据流确定边界"></a>7.1 提炼函数：以意图命名，以数据流确定边界</h3><p>来源：§6.1，PDF 166 起。</p>
+<ol>
+<li>选一段实现单一意图的代码，用“做什么”命名新函数。</li>
+<li>找出它读取的外部局部变量，明确哪些应作为参数。</li>
+<li>检查它修改了哪些值，这些修改是否还被外部代码依赖。</li>
+<li>先把复杂局部数据流理顺，再提炼；不要为了凑函数签名偷偷改共享状态。</li>
+<li>用调用替换原位置，运行测试，再处理其他重复位置。</li>
+</ol>
+<p>如果提炼后需要返回很多不相关的值，可能说明边界没选好，也可能需要先拆分变量、引入结果数据结构。<strong>一次性代码也可以提炼，只要名字真正降低了理解成本。</strong></p>
+<p>反过来，若函数名与函数体表达同等清楚，而这一层只增加跳转，可以内联；内联也常是重新划分边界前的准备。（§6.2）</p>
+<h3 id="7-2-改变函数声明：简单改动一次做，复杂改动通过迁移完成"><a href="#7-2-改变函数声明：简单改动一次做，复杂改动通过迁移完成" class="headerlink" title="7.2 改变函数声明：简单改动一次做，复杂改动通过迁移完成"></a>7.2 改变函数声明：简单改动一次做，复杂改动通过迁移完成</h3><p>来源：§6.5，PDF 185 起。</p>
+<ul>
+<li>内部调用点少、工具可以可靠识别时，直接修改声明和调用者。</li>
+<li>改动复杂时，先提炼或建立新函数，让旧函数委托给它。</li>
+<li>逐个迁移调用方，每步验证，最后移除旧入口。</li>
+<li>如果旧接口已发布给不可控的使用者，就不能擅自删除；兼容入口需要保留到明确的弃用条件满足。</li>
+</ul>
+<p><strong>机制的价值</strong>：新旧接口暂时共存，避免把所有调用点迁移绑成一次大爆炸。</p>
+<h3 id="7-3-拆分阶段：建立一种能承接两个阶段的数据语言"><a href="#7-3-拆分阶段：建立一种能承接两个阶段的数据语言" class="headerlink" title="7.3 拆分阶段：建立一种能承接两个阶段的数据语言"></a>7.3 拆分阶段：建立一种能承接两个阶段的数据语言</h3><p>来源：§6.11，PDF 219 起。</p>
+<p>适合解析与计算、计算与展示、准备与执行等本应有不同关注点的工作。</p>
+<p>先明确第二阶段需要什么数据，将其提炼为函数，再用中间数据结构替代阶段间零散传参。继续把属于第一阶段的逻辑移回去，使第二阶段不必重新理解原始输入。</p>
+<p><strong>边界提醒</strong>：不是按代码上半段、下半段机械切割。中间数据要表达稳定概念；如果两阶段仍通过共享可变对象互相暗改，只是把耦合藏进了对象。</p>
+<h3 id="7-4-搬移函数与字段：追随主要依赖，而不只是文件美观"><a href="#7-4-搬移函数与字段：追随主要依赖，而不只是文件美观" class="headerlink" title="7.4 搬移函数与字段：追随主要依赖，而不只是文件美观"></a>7.4 搬移函数与字段：追随主要依赖，而不只是文件美观</h3><p>来源：§8.1—8.2。</p>
+<p>先问：这段逻辑主要依赖谁的数据？主要因谁的变化而改变？搬过去是否会引入反向依赖？</p>
+<p>安全路径通常是：检查依赖 → 建立目标位置 → 保留原函数委托 → 迁移调用方 → 验证 → 删除不再需要的旧入口。字段搬移还要检查初始化、读取、写入以及序列化等使用点。</p>
+<p><strong>实践延伸</strong>：不能仅因“一个 Service 读了某 Entity 的三个字段”就把所有逻辑塞入 Entity。涉及数据库、外部系统和流程编排时，应同时考虑依赖方向、生命周期与事务责任。</p>
+<h3 id="7-5-封装变量和集合：控制写入路径比添加-getter-更重要"><a href="#7-5-封装变量和集合：控制写入路径比添加-getter-更重要" class="headerlink" title="7.5 封装变量和集合：控制写入路径比添加 getter 更重要"></a>7.5 封装变量和集合：控制写入路径比添加 getter 更重要</h3><p>来源：§6.6、§7.1—7.2。</p>
+<p>将变量访问集中到明确入口，使将来的校验、改名、搬移更可控。对于集合，若 getter 仍返回可任意修改的内部容器，外部仍可绕过规则。</p>
+<p><strong>Java 实践延伸</strong>：</p>
+<ul>
+<li>如果要防止外部增删内部集合，可以返回合适的只读视图或副本，并通过受控方法修改。</li>
+<li>只读视图与快照不是同一语义：前者可能仍反映内部后续变化，后者固定取得时的集合内容。</li>
+<li>容器不能增删，不代表其中的元素不可变；浅拷贝也不能隔离元素对象的修改。</li>
+<li>在已有调用者依赖“实时视图”时，直接改成快照会改变行为，应先核对契约。</li>
+</ul>
+<h3 id="7-6-引入参数对象与领域值：发现概念，不只是缩短签名"><a href="#7-6-引入参数对象与领域值：发现概念，不只是缩短签名" class="headerlink" title="7.6 引入参数对象与领域值：发现概念，不只是缩短签名"></a>7.6 引入参数对象与领域值：发现概念，不只是缩短签名</h3><p>来源：§6.8、§7.3。</p>
+<p><code>start/end</code>、<code>min/max</code>、金额与币种等成组数据，可能对应区间、范围或金额等概念。用明确对象表达后，可以把相关比较、校验和计算放在一起，避免每个调用方都再理解一遍。</p>
+<p>但把十个无关参数塞进 <code>Context</code>，只是把冗长签名变成隐藏依赖。一个好参数对象应当能解释字段为什么同属一个概念。</p>
+<p><strong>Java 实践延伸</strong>：<code>record</code> 可以表达不可重新赋值的组件引用，但不会自动让组件引用的集合或对象深度不可变，也不会自动完成业务合法性校验。</p>
+<h3 id="7-7-派生变量：减少“必须同步更新”的关系"><a href="#7-7-派生变量：减少“必须同步更新”的关系" class="headerlink" title="7.7 派生变量：减少“必须同步更新”的关系"></a>7.7 派生变量：减少“必须同步更新”的关系</h3><p>来源：§9.3，PDF 320 起。</p>
+<p>如果总额可以由明细随时算出，却在许多路径手动维护，就存在同步遗漏风险。原书的一种安全做法是：先让查询计算出派生值，用断言比较新计算与旧字段，再逐步转为查询，最终移除多余状态。</p>
+<p>并非所有预计算都要删。不可变输入生成不可变结果，没有同样的同步负担；已证明昂贵的计算也可能需要缓存。</p>
+<p><strong>实践延伸</strong>：一旦决定保留缓存，就需要明确失效、更新和一致性语义，不能把“为了性能”当成无人维护的理由。</p>
+<h3 id="7-8-值对象与引用对象：先问“相等”是什么意思"><a href="#7-8-值对象与引用对象：先问“相等”是什么意思" class="headerlink" title="7.8 值对象与引用对象：先问“相等”是什么意思"></a>7.8 值对象与引用对象：先问“相等”是什么意思</h3><p>来源：§9.4—9.5。</p>
+<ul>
+<li><strong>值语义</strong>：关注内容相等，用一个等值的新对象替换旧对象，不应改变业务含义；不可变设计更容易推理。</li>
+<li><strong>引用语义</strong>：多个地方指向同一个业务实体，需要共享其身份和相关更新；常通过统一入口取得同一身份对应的对象。</li>
+</ul>
+<p>金额、坐标通常容易适用值语义；客户、账户等往往需要考虑身份。但同一概念在不同上下文也可能只是快照，例如订单里的历史收件地址。</p>
+<p><strong>实践延伸</strong>：将多个副本集中成一个共享对象，会增加共享可变状态；将共享对象改成多个值副本，可能打断原有的共同更新语义。不能只按“对象少了”判断好坏。</p>
+<h3 id="7-9-条件逻辑：先给分支含义命名，再判断是否需要多态"><a href="#7-9-条件逻辑：先给分支含义命名，再判断是否需要多态" class="headerlink" title="7.9 条件逻辑：先给分支含义命名，再判断是否需要多态"></a>7.9 条件逻辑：先给分支含义命名，再判断是否需要多态</h3><p>来源：§10.1—10.5。</p>
+<p>推荐的思考顺序是：</p>
+<ol>
+<li>条件复杂但业务概念简单：提炼有意义的条件与分支函数。</li>
+<li>多个条件执行相同结果：考虑合并，保留原有短路和求值语义。</li>
+<li>特殊情况包着正常路径：用卫语句提前返回，突出主流程。</li>
+<li>同一分类对应成组变化的行为：考虑多态，将每类行为集中。</li>
+<li>特殊值在各处都触发同一种兜底行为：考虑特例对象或特例记录。</li>
+</ol>
+<p><strong>关键限制</strong>：卫语句不能改变必要清理和副作用顺序；合并条件不能假定所有函数都是纯查询；特例对象不能把真实的“数据缺失”静默伪装成正常业务成功。</p>
+<h3 id="7-10-查询与修改分离：调用者应当能预测副作用"><a href="#7-10-查询与修改分离：调用者应当能预测副作用" class="headerlink" title="7.10 查询与修改分离：调用者应当能预测副作用"></a>7.10 查询与修改分离：调用者应当能预测副作用</h3><p>来源：§11.1。</p>
+<p>查询返回信息，修改改变状态。二者混在一个函数中时，调用方为了获取结果，可能无意触发更新；重试查询也可能导致重复操作。</p>
+<p>通常可先提炼无副作用的查询，再让修改函数复用必要逻辑，迁移调用方。但遇到操作本身必须原子完成的情况，不能为了形式上的分离拆坏并发语义。</p>
+<p><strong>实践延伸</strong>：库存扣减、领取任务、队列出队等操作可能需要“修改并返回结果”的原子接口。单机重构规则不能替代事务与并发设计。这里也不是要求上完整 CQRS 架构。</p>
+<h3 id="7-11-参数与查询的取舍：依赖应该由谁负责"><a href="#7-11-参数与查询的取舍：依赖应该由谁负责" class="headerlink" title="7.11 参数与查询的取舍：依赖应该由谁负责"></a>7.11 参数与查询的取舍：依赖应该由谁负责</h3><p>来源：§11.4—11.6。</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>收益</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保持对象完整</td>
+<td>调用者不用拆出一串关联字段，函数也有更多演进空间</td>
+<td>被调函数可能依赖更大的对象或更上层的类型</td>
+</tr>
+<tr>
+<td>以查询取代参数</td>
+<td>函数自行取得已经容易获得的值，简化调用方</td>
+<td>新增内部依赖，可能更难测试或重复读取</td>
+</tr>
+<tr>
+<td>以参数取代查询</td>
+<td>将全局、时间等依赖显式化，提高可控性</td>
+<td>参数增多，获取值的责任转给调用者</td>
+</tr>
+</tbody></table>
+<p>这三种手法不能靠“参数越少越好”统一判断。要比较的是依赖方向、调用复杂度、可重复性以及数据获取的时间点。</p>
+<h3 id="7-12-移除标记参数：让调用者表达选择，而不是记住布尔含义"><a href="#7-12-移除标记参数：让调用者表达选择，而不是记住布尔含义" class="headerlink" title="7.12 移除标记参数：让调用者表达选择，而不是记住布尔含义"></a>7.12 移除标记参数：让调用者表达选择，而不是记住布尔含义</h3><p>来源：§11.3。</p>
+<p><code>book(customer, true)</code> 要求读者回到定义处才能知道 <code>true</code> 的意思；<code>bookPremium(customer)</code> 可以直接说明调用意图。原书也允许将共享实现保留在内部，公共入口负责表达不同操作。</p>
+<p>不是所有布尔值都属于坏味道。作为业务事实传入的 <code>isMember</code>，与用来选择两种不同操作的 <code>isPremiumBooking</code>，需要具体分析。重点是调用语义是否隐晦、是否把不同操作强绑在一起。</p>
+<h3 id="7-13-函数与命令对象：只有需要生命周期时才承担复杂度"><a href="#7-13-函数与命令对象：只有需要生命周期时才承担复杂度" class="headerlink" title="7.13 函数与命令对象：只有需要生命周期时才承担复杂度"></a>7.13 函数与命令对象：只有需要生命周期时才承担复杂度</h3><p>来源：§11.9—11.10。</p>
+<p>复杂函数可能因为共享中间状态而难以提炼，此时可以把一次计算包装成命令对象，用字段承接中间值，再拆成小方法。命令也可以支持更丰富的执行控制。</p>
+<p>但不应给每个小操作都创建 <code>XXXCommand</code>。如果只是一次直接计算，普通函数往往更清楚。<strong>把函数变成对象是增加能力的手段，不是默认的“高级写法”。</strong></p>
+<h3 id="7-14-继承与委托：共享实现不等于承诺可替换"><a href="#7-14-继承与委托：共享实现不等于承诺可替换" class="headerlink" title="7.14 继承与委托：共享实现不等于承诺可替换"></a>7.14 继承与委托：共享实现不等于承诺可替换</h3><p>来源：第 12 章，尤其 §12.6、§12.10—12.11。</p>
+<p>继承适合一组类型沿同一主要维度呈现行为差异；但多维变化容易形成子类组合膨胀，也难在运行时切换。委托可以把可变行为移到独立对象，用组合表达。</p>
+<p>如果一个子类只想借父类实现，却不能履行父类接口承诺，委托往往更合适。原书以栈继承列表等情形说明“复用方便”不代表关系合理。</p>
+<p>迁移时应当先建立委托入口，再逐项搬移行为，并检查对象身份、构造、内部调用和外部可见接口，而不是直接删除 <code>extends</code> 后凭编译错误补齐。</p>
+<h2 id="8-自拟-Java-示例：把价格计算与展示拆成两个阶段"><a href="#8-自拟-Java-示例：把价格计算与展示拆成两个阶段" class="headerlink" title="8. 自拟 Java 示例：把价格计算与展示拆成两个阶段"></a>8. 自拟 Java 示例：把价格计算与展示拆成两个阶段</h2><p>这个例子借用原书第 1 章的演进思路，但业务规则和代码均为自拟，不是原书翻译。使用 Java 17；为了聚焦结构，约定单价和数量非负、乘法不溢出。金额单位都是分，字符串不是国际化货币格式。</p>
+<p><strong>既有规则</strong>：商品金额达到 10000 分且为会员，优惠商品金额的十分之一，整数除法向下截断；优惠后商品金额达到 5000 分免运费，否则运费 600 分。零件数也按既有规则产生运费，先保留这一行为，不在重构里顺手修改。</p>
+<h3 id="8-1-重构前：计算与输出纠缠"><a href="#8-1-重构前：计算与输出纠缠" class="headerlink" title="8.1 重构前：计算与输出纠缠"></a>8.1 重构前：计算与输出纠缠</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">PricingBefore</span> &#123;</span><br><span class="line">    <span class="keyword">static</span> <span class="type">String</span> <span class="title function_">summary</span><span class="params">(<span class="type">long</span> unitPriceCents, <span class="type">int</span> quantity, <span class="type">boolean</span> member)</span> &#123;</span><br><span class="line">        <span class="type">long</span> <span class="variable">subtotal</span> <span class="operator">=</span> unitPriceCents * quantity;</span><br><span class="line">        <span class="type">long</span> <span class="variable">discount</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">if</span> (member &amp;&amp; subtotal &gt;= <span class="number">10000</span>) &#123;</span><br><span class="line">            discount = subtotal / <span class="number">10</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">long</span> <span class="variable">discountedSubtotal</span> <span class="operator">=</span> subtotal - discount;</span><br><span class="line">        <span class="type">long</span> <span class="variable">shipping</span> <span class="operator">=</span> discountedSubtotal &gt;= <span class="number">5000</span> ? <span class="number">0</span> : <span class="number">600</span>;</span><br><span class="line">        <span class="type">long</span> <span class="variable">total</span> <span class="operator">=</span> discountedSubtotal + shipping;</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;商品=&quot;</span> + subtotal + <span class="string">&quot;;优惠=&quot;</span> + discount</span><br><span class="line">                + <span class="string">&quot;;运费=&quot;</span> + shipping + <span class="string">&quot;;应付=&quot;</span> + total;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>假如还要 JSON、网页或消息通知，复制这个函数会连同计价规则一起复制。</p>
+<h3 id="8-2-重构后：计算产生结果，展示消费结果"><a href="#8-2-重构后：计算产生结果，展示消费结果" class="headerlink" title="8.2 重构后：计算产生结果，展示消费结果"></a>8.2 重构后：计算产生结果，展示消费结果</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">PricingAfter</span> &#123;</span><br><span class="line">    <span class="keyword">record</span> <span class="title class_">OrderInput</span><span class="params">(<span class="type">long</span> unitPriceCents, <span class="type">int</span> quantity, <span class="type">boolean</span> member)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">record</span> <span class="title class_">PriceBreakdown</span><span class="params">(<span class="type">long</span> subtotalCents, <span class="type">long</span> discountCents,</span></span><br><span class="line"><span class="params">                          <span class="type">long</span> shippingCents, <span class="type">long</span> totalCents)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="type">String</span> <span class="title function_">summary</span><span class="params">(<span class="type">long</span> unitPriceCents, <span class="type">int</span> quantity, <span class="type">boolean</span> member)</span> &#123;</span><br><span class="line">        <span class="type">OrderInput</span> <span class="variable">order</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">OrderInput</span>(unitPriceCents, quantity, member);</span><br><span class="line">        <span class="keyword">return</span> render(calculate(order));</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="type">PriceBreakdown</span> <span class="title function_">calculate</span><span class="params">(OrderInput order)</span> &#123;</span><br><span class="line">        <span class="type">long</span> <span class="variable">subtotal</span> <span class="operator">=</span> order.unitPriceCents() * order.quantity();</span><br><span class="line">        <span class="type">long</span> <span class="variable">discount</span> <span class="operator">=</span> discountFor(subtotal, order.member());</span><br><span class="line">        <span class="type">long</span> <span class="variable">discountedSubtotal</span> <span class="operator">=</span> subtotal - discount;</span><br><span class="line">        <span class="type">long</span> <span class="variable">shipping</span> <span class="operator">=</span> shippingFor(discountedSubtotal);</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">PriceBreakdown</span>(subtotal, discount, shipping,</span><br><span class="line">                discountedSubtotal + shipping);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="type">long</span> <span class="title function_">discountFor</span><span class="params">(<span class="type">long</span> subtotal, <span class="type">boolean</span> member)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> member &amp;&amp; subtotal &gt;= <span class="number">10000</span> ? subtotal / <span class="number">10</span> : <span class="number">0</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="type">long</span> <span class="title function_">shippingFor</span><span class="params">(<span class="type">long</span> discountedSubtotal)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> discountedSubtotal &gt;= <span class="number">5000</span> ? <span class="number">0</span> : <span class="number">600</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> <span class="type">String</span> <span class="title function_">render</span><span class="params">(PriceBreakdown price)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;商品=&quot;</span> + price.subtotalCents()</span><br><span class="line">                + <span class="string">&quot;;优惠=&quot;</span> + price.discountCents()</span><br><span class="line">                + <span class="string">&quot;;运费=&quot;</span> + price.shippingCents()</span><br><span class="line">                + <span class="string">&quot;;应付=&quot;</span> + price.totalCents();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里发生了四件事：</p>
+<ul>
+<li>原来的 <code>summary</code> 入口仍保留，调用者不必同时迁移。</li>
+<li>参数对象表达本例计价输入，而不是引入整个订单实体依赖。</li>
+<li>计算结果是阶段间的数据协议，新展示方式可消费同一份结果。</li>
+<li>业务公式、阈值、整数截断、运费计算依据和输出字符串保持不变。</li>
+</ul>
+<p><code>member</code> 在这里是参与计算的业务事实，不是让调用者隐晦选择“执行哪一个操作”的开关，因此没有机械套用“删除所有布尔参数”。</p>
+<h3 id="8-3-怎样一步步得到它"><a href="#8-3-怎样一步步得到它" class="headerlink" title="8.3 怎样一步步得到它"></a>8.3 怎样一步步得到它</h3><ol>
+<li>先固定输出与阈值测试，确保旧实现通过。</li>
+<li>提炼优惠和运费函数，每提炼一个就测试一次。</li>
+<li>提炼格式化函数，此时仍可传原有局部变量。</li>
+<li>引入价格结果，将计算提炼成独立阶段，再运行测试。</li>
+<li>如有实际收益，再引入输入对象；不是为凑模式而必须做。</li>
+<li>另加展示需求时，再切换到功能开发，新增相应测试。</li>
+</ol>
+<p><strong>不要同时改动</strong>：优惠资格、先优惠后运费的顺序、零件数规则、四舍五入方式或价格格式。它们可能值得改，但属于业务变化。</p>
+<h3 id="8-4-最低限度的验证矩阵"><a href="#8-4-最低限度的验证矩阵" class="headerlink" title="8.4 最低限度的验证矩阵"></a>8.4 最低限度的验证矩阵</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>单价 × 数量</th>
+<th>会员</th>
+<th>商品金额 &#x2F; 优惠 &#x2F; 运费 &#x2F; 应付</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>零件数的既有行为</td>
+<td>100 × 0</td>
+<td>否</td>
+<td>0 &#x2F; 0 &#x2F; 600 &#x2F; 600</td>
+</tr>
+<tr>
+<td>运费阈值前</td>
+<td>4999 × 1</td>
+<td>否</td>
+<td>4999 &#x2F; 0 &#x2F; 600 &#x2F; 5599</td>
+</tr>
+<tr>
+<td>运费阈值上</td>
+<td>5000 × 1</td>
+<td>否</td>
+<td>5000 &#x2F; 0 &#x2F; 0 &#x2F; 5000</td>
+</tr>
+<tr>
+<td>优惠阈值前</td>
+<td>9999 × 1</td>
+<td>是</td>
+<td>9999 &#x2F; 0 &#x2F; 0 &#x2F; 9999</td>
+</tr>
+<tr>
+<td>优惠阈值上</td>
+<td>10000 × 1</td>
+<td>是</td>
+<td>10000 &#x2F; 1000 &#x2F; 0 &#x2F; 9000</td>
+</tr>
+<tr>
+<td>同价非会员</td>
+<td>10000 × 1</td>
+<td>否</td>
+<td>10000 &#x2F; 0 &#x2F; 0 &#x2F; 10000</td>
+</tr>
+<tr>
+<td>整数截断</td>
+<td>10009 × 1</td>
+<td>是</td>
+<td>10009 &#x2F; 1000 &#x2F; 0 &#x2F; 9009</td>
+</tr>
+<tr>
+<td>多件商品</td>
+<td>2500 × 4</td>
+<td>是</td>
+<td>10000 &#x2F; 1000 &#x2F; 0 &#x2F; 9000</td>
+</tr>
+</tbody></table>
+<p>既要对照新旧输出，也要用这些独立核算的结果检查业务行为。前者证明所选输入上的一致，后者降低“两个实现一起错”的风险。</p>
+<h2 id="9-选择手法的决策树：别从“我要用哪个模式”开始"><a href="#9-选择手法的决策树：别从“我要用哪个模式”开始" class="headerlink" title="9. 选择手法的决策树：别从“我要用哪个模式”开始"></a>9. 选择手法的决策树：别从“我要用哪个模式”开始</h2><p><strong>实践整理，依据第 3、6—12 章。</strong></p>
+<ol>
+<li><strong>只是看不懂在做什么？</strong><ul>
+<li>优先改名、提炼变量、提炼函数。</li>
+<li>如果提炼后只是多一层无意义跳转，就内联或重新选择边界。</li>
+</ul>
+</li>
+<li><strong>局部意图已懂，但一段流程混了多个关注点？</strong><ul>
+<li>拆分阶段、拆分循环，再按职责提炼。</li>
+</ul>
+</li>
+<li><strong>同一变化散落多处？</strong><ul>
+<li>搬移函数和字段、聚合同类规则，必要时再多态化。</li>
+</ul>
+</li>
+<li><strong>同一个模块因许多无关需求而变化？</strong><ul>
+<li>提炼类或拆分阶段，把不同变化原因分开。</li>
+</ul>
+</li>
+<li><strong>错误来自状态同步或共享修改？</strong><ul>
+<li>封装写入口、区分查询与修改、减少派生变量、考虑值对象。</li>
+</ul>
+</li>
+<li><strong>调用者必须知道太多内部细节？</strong><ul>
+<li>参数对象、保持对象完整、隐藏委托、设计意图明确的 API。</li>
+</ul>
+</li>
+<li><strong>系统已经层层转发、概念过多？</strong><ul>
+<li>内联、移除中间人、折叠继承、移除无用抽象。</li>
+</ul>
+</li>
+</ol>
+<p>每次只回答一个具体问题：<strong>我希望哪一种未来修改变得更容易？</strong> 如果回答不出来，先不要扩大改动范围。</p>
+<h2 id="10-常见误用：看起来像重构，实际在增加风险"><a href="#10-常见误用：看起来像重构，实际在增加风险" class="headerlink" title="10. 常见误用：看起来像重构，实际在增加风险"></a>10. 常见误用：看起来像重构，实际在增加风险</h2><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>问题</th>
+<th>更好的做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把运行正常的系统停掉几天，最后一次性替换</td>
+<td>长时间失去反馈，难以区分结构变化与行为变化</td>
+<td>拆成可验证的小步，必要时以兼容层渐进迁移</td>
+</tr>
+<tr>
+<td>借重构统一“修正”业务默认值与历史怪行为</td>
+<td>测试失败时不知道是预期改动还是回归</td>
+<td>先明确现状，再单独安排行为修复</td>
+</tr>
+<tr>
+<td>根据行数机械拆函数、拆类</td>
+<td>可能制造大量跨层跳转，而没有减少理解成本</td>
+<td>根据意图、数据流和变化原因划分</td>
+</tr>
+<tr>
+<td>看到两个代码片段相似就抽公共框架</td>
+<td>相似表象可能掩盖不同变化方向</td>
+<td>先确认它们是否表达同一规则、是否应同步演化</td>
+</tr>
+<tr>
+<td>把所有条件都换成继承或策略</td>
+<td>类数量、装配与导航复杂度可能大于收益</td>
+<td>先命名、分解和集中，真正存在成组变化时再多态</td>
+</tr>
+<tr>
+<td>将每个 for 都改成复杂 Stream 链</td>
+<td>可能隐藏副作用、异常处理和执行顺序</td>
+<td>选择最清晰的集合表达方式</td>
+</tr>
+<tr>
+<td>返回不可修改集合，就声称整个对象不可变</td>
+<td>元素或共享引用仍可能被修改</td>
+<td>明确容器、元素、快照、视图的不同保证</td>
+</tr>
+<tr>
+<td>单测全绿，就断言线上一定兼容</td>
+<td>测试可能没有覆盖协议、反射、持久化和副作用</td>
+<td>根据变更边界补充契约、集成和运行验证</td>
+</tr>
+<tr>
+<td>凭感觉把“不优雅”说成性能瓶颈</td>
+<td>重构方向和性能问题没有证据关联</td>
+<td>先测量，再优化，并保留行为回归验证</td>
+</tr>
+<tr>
+<td>将重构量、类数量或删除行数作为绩效目标</td>
+<td>指标可增长，系统却未必更容易修改</td>
+<td>看代表性修改是否更局部、更易测试、更少回归</td>
+</tr>
+</tbody></table>
+<h2 id="11-工程应用：从个人动作到可交付的变更"><a href="#11-工程应用：从个人动作到可交付的变更" class="headerlink" title="11. 工程应用：从个人动作到可交付的变更"></a>11. 工程应用：从个人动作到可交付的变更</h2><h3 id="11-1-长期重构：用抽象过渡，而不是拉一个长期分支"><a href="#11-1-长期重构：用抽象过渡，而不是拉一个长期分支" class="headerlink" title="11.1 长期重构：用抽象过渡，而不是拉一个长期分支"></a>11.1 长期重构：用抽象过渡，而不是拉一个长期分支</h3><p>原书介绍通过抽象分支（Branch by Abstraction）：要替换库或实现，先引入兼容新旧实现的抽象，逐步让调用者依赖它，再替换内部实现。（§2.4，PDF 92）</p>
+<p>这里的“分支”不是要求建立一个长期 Git 分支。它的核心是让新旧方案在同一个持续工作的系统内渐进替换。</p>
+<p><strong>实践延伸的迁移路径</strong>：</p>
+<blockquote>
+<p>建立行为基线 → 引入稳定适配入口 → 迁移调用方 → 接入新实现 → 在可控条件下比较和切换 → 验证与观察 → 删除过渡实现。</p>
+</blockquote>
+<p>外部有副作用时，不能为了“新旧比较”同时执行两次真实扣款或发消息；需要隔离副作用、只比较纯计算部分，或采取其他安全验证方式。</p>
+<h3 id="11-2-数据库与公开-API：为什么必须分发布完成"><a href="#11-2-数据库与公开-API：为什么必须分发布完成" class="headerlink" title="11.2 数据库与公开 API：为什么必须分发布完成"></a>11.2 数据库与公开 API：为什么必须分发布完成</h3><p>原书对数据库改名给出扩展—收缩（expand-contract）的思路：先新增字段，再让写入覆盖新旧字段，逐步迁移读取，观察稳定后，最后删除旧字段。迁移脚本应版本化。（§2.5，PDF 100—101）</p>
+<p><strong>工程延伸：不能漏掉的现实问题。</strong></p>
+<ol>
+<li>存量数据如何回填，新写入和回填是否可能互相覆盖？</li>
+<li>新旧版本应用同时运行时，是否都会维护必要字段？</li>
+<li>双写发生部分失败时，如何保证或恢复一致性？</li>
+<li>消费者、报表、批任务和外部调用者是否已迁移？</li>
+<li>回滚到旧版本时，旧字段和旧语义是否仍可用？</li>
+<li>什么时候能确认不再存在旧调用，而不只是“我搜不到了”？</li>
+</ol>
+<p>这些不是原书提供的一套完整数据库迁移方案，而是应用该思路时需要另行设计的约束。<strong>能编译、单测通过与能安全跨版本发布，是不同层次的保证。</strong></p>
+<h3 id="11-3-持续集成防的不只是文本冲突"><a href="#11-3-持续集成防的不只是文本冲突" class="headerlink" title="11.3 持续集成防的不只是文本冲突"></a>11.3 持续集成防的不只是文本冲突</h3><p>原书指出：版本控制可以合并文本，却不理解代码语义。甲重命名函数，乙在另一个分支新增旧函数调用，即使没有文本冲突，集成后也可能出问题。频繁从主干拉取，并不等于把自己的变化及时共享回主干。（§2.5，PDF 97—99）</p>
+<p>因此，频繁集成、自动测试和小变更一起工作，才更容易降低共享结构变化的协调风险。“有 CI 服务”不自动等于真正执行了持续集成。</p>
+<h3 id="11-4-Java-后端还要检查工具视野之外的使用点"><a href="#11-4-Java-后端还要检查工具视野之外的使用点" class="headerlink" title="11.4 Java 后端还要检查工具视野之外的使用点"></a>11.4 Java 后端还要检查工具视野之外的使用点</h3><p>原书强调 IDE 基于语法树的重构比文本替换可靠，也提醒反射等调用可能超出工具判断范围，仍要运行测试。（§2.10）</p>
+<p><strong>Java 实践延伸：改名、搬移、改构造方式时额外检查。</strong></p>
+<ul>
+<li>JSON、数据库列映射、ORM 属性与序列化字段名；</li>
+<li>反射字符串、配置里的类名和方法名、脚本调用；</li>
+<li>Spring 等框架约定、代理边界、注解和扫描范围；</li>
+<li>跨仓库接口、消息格式、定时任务与历史数据；</li>
+<li><code>equals/hashCode</code>、对象身份、集合键和可变性语义。</li>
+</ul>
+<p>例如把一个带事务的方法搬成同类内部调用，不能仅因 Java 编译通过就认为事务行为没变；需要按项目实际代理方式验证。这里只提示检查点，不把某种框架配置假定为所有项目的事实。</p>
+<h3 id="11-5-评审重构，问这些问题比争论风格更有用"><a href="#11-5-评审重构，问这些问题比争论风格更有用" class="headerlink" title="11.5 评审重构，问这些问题比争论风格更有用"></a>11.5 评审重构，问这些问题比争论风格更有用</h3><ul>
+<li>这次具体降低了哪一类修改成本？有无真实需求或缺陷作为背景？</li>
+<li>哪些行为必须不变？由什么测试或契约验证？</li>
+<li>数据和副作用有无改变顺序、次数、身份或可见范围？</li>
+<li>新抽象是否减少了需要同时理解的信息，而不仅是移动代码？</li>
+<li>调用者是否真的可以独立迁移？兼容层何时删除？</li>
+<li>停在当前步骤，系统是否仍能工作？若失败，能否定位到最近一步？</li>
+</ul>
+<h2 id="12-AI-辅助重构：把能力用在受约束的小变换上"><a href="#12-AI-辅助重构：把能力用在受约束的小变换上" class="headerlink" title="12. AI 辅助重构：把能力用在受约束的小变换上"></a>12. AI 辅助重构：把能力用在受约束的小变换上</h2><p><strong>本节完全是实践延伸，不是原书讨论的主题，也不表示依据任何特定工具的最新能力。</strong></p>
+<p>AI 能快速生成不同结构，但“生成了一份更像样的代码”不能代替行为等价的证据。一个尤其危险的模式是：它同时改实现、改测试预期、改错误处理，最终得到一套自洽但业务已经漂移的结果。</p>
+<p>更适合交给 AI 的任务是：</p>
+<ul>
+<li>找出某条规则的所有实现位置，列出相同点与差异；</li>
+<li>梳理一个函数的数据流、修改点和外部副作用；</li>
+<li>为已确认的行为补充具体测试，先在旧实现上跑通；</li>
+<li>执行一次局部提炼或迁移，再展示测试与 diff；</li>
+<li>找出反射、配置、序列化等潜在的隐式调用点，交由人核对。</li>
+</ul>
+<p>不适合直接放权的表述是“把这个模块优化一下”“按最佳实践重构”“把测试改到能通过”。它们没有明确边界与完成条件。</p>
+<h3 id="12-1-可直接使用的受约束提示词"><a href="#12-1-可直接使用的受约束提示词" class="headerlink" title="12.1 可直接使用的受约束提示词"></a>12.1 可直接使用的受约束提示词</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">目标：让某条已明确的需求更容易实现，而不是全面美化模块。</span><br><span class="line">范围：只调整指定函数及必要的直接调用方。</span><br><span class="line">不变项：返回值、错误契约、状态变化、外部调用次数与顺序。</span><br><span class="line">第一步：先说明现有数据流、依赖和风险，不改代码。</span><br><span class="line">第二步：补充针对当前行为的测试，并在旧实现上确认通过。</span><br><span class="line">第三步：每次只执行一种局部结构变换，运行相关测试后继续。</span><br><span class="line">禁止：新增业务规则、升级依赖、修改预期结果来掩盖差异。</span><br><span class="line">输出：修改动机、最小 diff、验证结果、剩余不确定性。</span><br><span class="line">停止：目标结构已足够支持当前需求，或缺少关键行为依据。</span><br></pre></td></tr></table></figure>
+
+<h3 id="12-2-人需要保留的责任"><a href="#12-2-人需要保留的责任" class="headerlink" title="12.2 人需要保留的责任"></a>12.2 人需要保留的责任</h3><p>决定哪些行为是契约、历史缺陷是否应修复、哪种变化值得支持、什么抽象代价可以接受。这些都不是靠生成更多类或测试数量就能解决的问题。</p>
+<h2 id="13-把理解变成实践：三次练习和一份记录"><a href="#13-把理解变成实践：三次练习和一份记录" class="headerlink" title="13. 把理解变成实践：三次练习和一份记录"></a>13. 把理解变成实践：三次练习和一份记录</h2><p><strong>实践延伸。目的不是再背一轮名录，而是建立能观察的改进。</strong></p>
+<h3 id="练习一：只整理一个读不懂的函数"><a href="#练习一：只整理一个读不懂的函数" class="headerlink" title="练习一：只整理一个读不懂的函数"></a>练习一：只整理一个读不懂的函数</h3><p>选一个下次确实需要修改的函数，先写出输入、输出和副作用。只做改名、提炼变量、提炼函数。让别人用一句话解释整理后的主流程，检查他是否还需要钻进所有细节。</p>
+<p>完成标准不是“函数小于多少行”，而是主流程意图清楚，测试仍能捕捉关键错误。</p>
+<h3 id="练习二：消除一种真实的联动修改"><a href="#练习二：消除一种真实的联动修改" class="headerlink" title="练习二：消除一种真实的联动修改"></a>练习二：消除一种真实的联动修改</h3><p>选一个最近改过多处的业务规则，列出所有同步修改点。判断它是同一知识的复制，还是不同责任恰好相似。若是前者，逐步收拢规则，并通过一个小需求验证是否真的减少了修改点。</p>
+<p>完成标准不是“建好了策略模式”，而是新增或调整该规则时，不再需要凭记忆寻找副本。</p>
+<h3 id="练习三：拆开一段纯计算与副作用"><a href="#练习三：拆开一段纯计算与副作用" class="headerlink" title="练习三：拆开一段纯计算与副作用"></a>练习三：拆开一段纯计算与副作用</h3><p>找一个既算结果又查数据库、拼输出或写状态的流程。先选择边界明确的一部分纯计算，在不改变读取次数、写入顺序和事务语义的前提下提炼出来，为它建立快速测试。</p>
+<p>完成标准是核心规则能被稳定验证，而不是为了追求“纯函数”把原子操作拆坏。</p>
+<h3 id="一页重构记录模板"><a href="#一页重构记录模板" class="headerlink" title="一页重构记录模板"></a>一页重构记录模板</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">背景：哪条需求或缺陷暴露了什么结构阻碍？</span><br><span class="line">现状：理解和修改它要同时关注哪些地方？</span><br><span class="line">目标：希望哪类修改变得更局部、更容易验证？</span><br><span class="line">行为契约：哪些结果、状态、错误与副作用必须不变？</span><br><span class="line">证据：旧实现上已通过哪些具体测试？</span><br><span class="line">步骤：按什么顺序做小变换，在哪些节点验证？</span><br><span class="line">兼容：有哪些未知调用者、持久化数据和混合版本？</span><br><span class="line">停止条件：完成当前目标后，哪些东西明确不继续改？</span><br><span class="line">结果：代表性修改减少了什么工作，遗留什么风险？</span><br></pre></td></tr></table></figure>
+
+<h2 id="14-全部-61-项手法速查：问题、动作与警惕事项"><a href="#14-全部-61-项手法速查：问题、动作与警惕事项" class="headerlink" title="14. 全部 61 项手法速查：问题、动作与警惕事项"></a>14. 全部 61 项手法速查：问题、动作与警惕事项</h2><p>以下按原书章节排列，名称和小节编号用于回查；说明为笔记整理。每项都是可选工具，不是必须逐一应用的检查清单。</p>
+<h3 id="14-1-第-6-章：第一组重构（11-项）"><a href="#14-1-第-6-章：第一组重构（11-项）" class="headerlink" title="14.1 第 6 章：第一组重构（11 项）"></a>14.1 第 6 章：第一组重构（11 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6.1 &#x2F; 166</td>
+<td>提炼函数</td>
+<td>将意图与实现分开；先理清读取、修改与返回的数据流</td>
+</tr>
+<tr>
+<td>6.2 &#x2F; 175</td>
+<td>内联函数</td>
+<td>去掉无收益的间接层，或先合并再重新提炼；注意动态派发</td>
+</tr>
+<tr>
+<td>6.3 &#x2F; 179</td>
+<td>提炼变量</td>
+<td>为复杂表达式的局部概念命名；不能改变副作用和求值次数</td>
+</tr>
+<tr>
+<td>6.4 &#x2F; 183</td>
+<td>内联变量</td>
+<td>删除不增进表达的别名，或为附近重构清路；保证替代表达式语义安全</td>
+</tr>
+<tr>
+<td>6.5 &#x2F; 185</td>
+<td>改变函数声明</td>
+<td>调整名称和参数以改进接口；复杂变更用委托和逐调用点迁移</td>
+</tr>
+<tr>
+<td>6.6 &#x2F; 194</td>
+<td>封装变量</td>
+<td>集中访问与修改入口，为将来迁移和约束留空间</td>
+</tr>
+<tr>
+<td>6.7 &#x2F; 199</td>
+<td>变量改名</td>
+<td>将新的理解反映到名字，尤其重视作用范围广的变量</td>
+</tr>
+<tr>
+<td>6.8 &#x2F; 202</td>
+<td>引入参数对象</td>
+<td>表达总是一起出现的数据概念，并为相关行为找到归属</td>
+</tr>
+<tr>
+<td>6.9 &#x2F; 207</td>
+<td>函数组合成类</td>
+<td>将围绕同组数据的函数组合，控制共享数据及其行为</td>
+</tr>
+<tr>
+<td>6.10 &#x2F; 213</td>
+<td>函数组合成变换</td>
+<td>将派生信息集中计算为增强后的数据；数据继续可变时注意同步风险</td>
+</tr>
+<tr>
+<td>6.11 &#x2F; 219</td>
+<td>拆分阶段</td>
+<td>用中间数据结构隔离不同关注点，如解析、计算、展示</td>
+</tr>
+</tbody></table>
+<h3 id="14-2-第-7-章：封装（9-项）"><a href="#14-2-第-7-章：封装（9-项）" class="headerlink" title="14.2 第 7 章：封装（9 项）"></a>14.2 第 7 章：封装（9 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>7.1 &#x2F; 225</td>
+<td>封装记录</td>
+<td>将可变记录藏在对象接口后；不可变的简单结果未必需要同等封装</td>
+</tr>
+<tr>
+<td>7.2 &#x2F; 235</td>
+<td>封装集合</td>
+<td>让增删经过受控入口；区分只读容器、快照与不可变元素</td>
+</tr>
+<tr>
+<td>7.3 &#x2F; 240</td>
+<td>以对象取代基本类型</td>
+<td>将有业务意义的值与规则绑定；避免无收益的包装</td>
+</tr>
+<tr>
+<td>7.4 &#x2F; 245</td>
+<td>以查询取代临时变量</td>
+<td>让可重复计算的中间含义可复用，也便于提炼函数；检查纯度与成本</td>
+</tr>
+<tr>
+<td>7.5 &#x2F; 249</td>
+<td>提炼类</td>
+<td>将职责和数据群从过载的类中拆出；按概念而非行数决定边界</td>
+</tr>
+<tr>
+<td>7.6 &#x2F; 254</td>
+<td>内联类</td>
+<td>合并失去独立价值的类，减少不必要的导航和装配</td>
+</tr>
+<tr>
+<td>7.7 &#x2F; 258</td>
+<td>隐藏委托关系</td>
+<td>使调用者不必知道内部对象链，降低内部变动传播</td>
+</tr>
+<tr>
+<td>7.8 &#x2F; 261</td>
+<td>移除中间人</td>
+<td>消除过量机械转发；同时考虑隔离和兼容价值是否仍在</td>
+</tr>
+<tr>
+<td>7.9 &#x2F; 264</td>
+<td>替换算法</td>
+<td>用更清楚的算法实现相同行为；先准备辨别算法差异的测试</td>
+</tr>
+</tbody></table>
+<h3 id="14-3-第-8-章：搬移特性（9-项）"><a href="#14-3-第-8-章：搬移特性（9-项）" class="headerlink" title="14.3 第 8 章：搬移特性（9 项）"></a>14.3 第 8 章：搬移特性（9 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8.1 &#x2F; 267</td>
+<td>搬移函数</td>
+<td>将行为放到更合适的数据和变化上下文附近；可保留转发入口</td>
+</tr>
+<tr>
+<td>8.2 &#x2F; 276</td>
+<td>搬移字段</td>
+<td>让数据归属与使用方式一致；检查所有读写和初始化点</td>
+</tr>
+<tr>
+<td>8.3 &#x2F; 283</td>
+<td>搬移语句到函数</td>
+<td>把每个调用者都应执行的共同行为收进函数，减少同步维护</td>
+</tr>
+<tr>
+<td>8.4 &#x2F; 287</td>
+<td>搬移语句到调用者</td>
+<td>把已不再适用于所有调用者的行为移回相应上下文</td>
+</tr>
+<tr>
+<td>8.5 &#x2F; 292</td>
+<td>以函数调用取代内联代码</td>
+<td>用既有函数替换表达同一行为的片段；先确认语义完全一致</td>
+</tr>
+<tr>
+<td>8.6 &#x2F; 294</td>
+<td>移动语句</td>
+<td>聚拢相关操作，为提炼创造连续结构；保留依赖和副作用顺序</td>
+</tr>
+<tr>
+<td>8.7 &#x2F; 299</td>
+<td>拆分循环</td>
+<td>将一次循环中的不同职责分开，便于理解和提炼；测量真实成本</td>
+</tr>
+<tr>
+<td>8.8 &#x2F; 303</td>
+<td>以管道取代循环</td>
+<td>用过滤、映射、聚合表达集合意图；不强迫复杂控制流管道化</td>
+</tr>
+<tr>
+<td>8.9 &#x2F; 309</td>
+<td>移除死代码</td>
+<td>去掉不再使用的逻辑，版本控制保留历史；先检查外部和隐式使用</td>
+</tr>
+</tbody></table>
+<h3 id="14-4-第-9-章：重新组织数据（5-项）"><a href="#14-4-第-9-章：重新组织数据（5-项）" class="headerlink" title="14.4 第 9 章：重新组织数据（5 项）"></a>14.4 第 9 章：重新组织数据（5 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>9.1 &#x2F; 312</td>
+<td>拆分变量</td>
+<td>分开被复用来表达不同概念的变量；累加器和循环变量另当别论</td>
+</tr>
+<tr>
+<td>9.2 &#x2F; 316</td>
+<td>字段改名</td>
+<td>让数据结构表达准确含义；公开字段和持久化映射要考虑迁移</td>
+</tr>
+<tr>
+<td>9.3 &#x2F; 320</td>
+<td>以查询取代派生变量</td>
+<td>删除能可靠重算的同步状态，降低源数据与缓存失配风险</td>
+</tr>
+<tr>
+<td>9.4 &#x2F; 324</td>
+<td>将引用对象改为值对象</td>
+<td>用不可变值和整体替换简化推理；先确认没有必须保留的共享身份</td>
+</tr>
+<tr>
+<td>9.5 &#x2F; 328</td>
+<td>将值对象改为引用对象</td>
+<td>让同一身份对应共享对象与更新；需要可靠的身份获取入口</td>
+</tr>
+</tbody></table>
+<h3 id="14-5-第-10-章：简化条件逻辑（6-项）"><a href="#14-5-第-10-章：简化条件逻辑（6-项）" class="headerlink" title="14.5 第 10 章：简化条件逻辑（6 项）"></a>14.5 第 10 章：简化条件逻辑（6 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10.1 &#x2F; 333</td>
+<td>分解条件表达式</td>
+<td>分别给条件、真分支、假分支命名，显露判断意图</td>
+</tr>
+<tr>
+<td>10.2 &#x2F; 336</td>
+<td>合并条件表达式</td>
+<td>合并结果相同的判断，提炼整体业务含义；保留求值与短路语义</td>
+</tr>
+<tr>
+<td>10.3 &#x2F; 339</td>
+<td>以卫语句取代嵌套条件表达式</td>
+<td>让特殊情况提前退出，正常路径平铺；不要跳过必要副作用</td>
+</tr>
+<tr>
+<td>10.4 &#x2F; 344</td>
+<td>以多态取代条件表达式</td>
+<td>将按类型或场景成组变化的行为集中到各自实现</td>
+</tr>
+<tr>
+<td>10.5 &#x2F; 359</td>
+<td>引入特例</td>
+<td>集中重复的特殊值处理，减少调用者分支；特例须有明确业务语义</td>
+</tr>
+<tr>
+<td>10.6 &#x2F; 375</td>
+<td>引入断言</td>
+<td>将程序正确性所依赖的内部假设写出来；不替代外部校验</td>
+</tr>
+</tbody></table>
+<h3 id="14-6-第-11-章：重构-API（10-项）"><a href="#14-6-第-11-章：重构-API（10-项）" class="headerlink" title="14.6 第 11 章：重构 API（10 项）"></a>14.6 第 11 章：重构 API（10 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>11.1 &#x2F; 379</td>
+<td>将查询函数和修改函数分离</td>
+<td>使查询尽量不触发可观察修改；原子性要求需要单独分析</td>
+</tr>
+<tr>
+<td>11.2 &#x2F; 383</td>
+<td>函数参数化</td>
+<td>将仅少量数值不同的同类逻辑统一；别把本质不同操作硬合并</td>
+</tr>
+<tr>
+<td>11.3 &#x2F; 387</td>
+<td>移除标记参数</td>
+<td>用意图明确的操作入口代替难懂的模式开关</td>
+</tr>
+<tr>
+<td>11.4 &#x2F; 392</td>
+<td>保持对象完整</td>
+<td>传入有意义的整体，而非拆出的关联字段；权衡对象依赖</td>
+</tr>
+<tr>
+<td>11.5 &#x2F; 398</td>
+<td>以查询取代参数</td>
+<td>由函数取得容易获得的值，减轻调用者负担；不要引入不合理依赖</td>
+</tr>
+<tr>
+<td>11.6 &#x2F; 402</td>
+<td>以参数取代查询</td>
+<td>把难控依赖转为显式输入，提高隔离性；防止参数无限膨胀</td>
+</tr>
+<tr>
+<td>11.7 &#x2F; 407</td>
+<td>移除设值函数</td>
+<td>表明某字段不应在构造后任意改变；检查持久化和框架需求</td>
+</tr>
+<tr>
+<td>11.8 &#x2F; 410</td>
+<td>以工厂函数取代构造函数</td>
+<td>为创建过程提供更清楚的命名和控制，而非默认增加工厂层</td>
+</tr>
+<tr>
+<td>11.9 &#x2F; 413</td>
+<td>以命令取代函数</td>
+<td>用对象管理复杂计算的中间状态或执行生命周期</td>
+</tr>
+<tr>
+<td>11.10 &#x2F; 420</td>
+<td>以函数取代命令</td>
+<td>在命令对象无实质收益时恢复简单函数</td>
+</tr>
+</tbody></table>
+<h3 id="14-7-第-12-章：处理继承关系（11-项）"><a href="#14-7-第-12-章：处理继承关系（11-项）" class="headerlink" title="14.7 第 12 章：处理继承关系（11 项）"></a>14.7 第 12 章：处理继承关系（11 项）</h3><table>
+<thead>
+<tr>
+<th>小节 &#x2F; PDF 起页</th>
+<th>手法</th>
+<th>使用价值与注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>12.1 &#x2F; 426</td>
+<td>函数上移</td>
+<td>将语义相同的子类行为移到共同父类；不仅比较文本相似</td>
+</tr>
+<tr>
+<td>12.2 &#x2F; 430</td>
+<td>字段上移</td>
+<td>将具有相同意义与用法的字段归到父类</td>
+</tr>
+<tr>
+<td>12.3 &#x2F; 432</td>
+<td>构造函数本体上移</td>
+<td>收拢共同初始化，同时满足构造顺序与父类约束</td>
+</tr>
+<tr>
+<td>12.4 &#x2F; 436</td>
+<td>函数下移</td>
+<td>将只属于少数子类的能力放回真正需要它们的类</td>
+</tr>
+<tr>
+<td>12.5 &#x2F; 438</td>
+<td>字段下移</td>
+<td>避免父类持有仅个别子类使用的数据</td>
+</tr>
+<tr>
+<td>12.6 &#x2F; 440</td>
+<td>以子类取代类型码</td>
+<td>在类型驱动行为差异时引入多态；简单分类字段未必需要</td>
+</tr>
+<tr>
+<td>12.7 &#x2F; 447</td>
+<td>移除子类</td>
+<td>在子类不再支持有意义的差异时移除它</td>
+</tr>
+<tr>
+<td>12.8 &#x2F; 453</td>
+<td>提炼超类</td>
+<td>提取稳定的共同行为和数据；真实世界分类不自动等于合适继承</td>
+</tr>
+<tr>
+<td>12.9 &#x2F; 459</td>
+<td>折叠继承体系</td>
+<td>合并已没有充分差异的父子类，减少结构负担</td>
+</tr>
+<tr>
+<td>12.10 &#x2F; 461</td>
+<td>以委托取代子类</td>
+<td>将一类变化从继承移到组合，减少单一继承维度的限制</td>
+</tr>
+<tr>
+<td>12.11 &#x2F; 481</td>
+<td>以委托取代超类</td>
+<td>保留实现复用，解除不合适的父类接口承诺</td>
+</tr>
+</tbody></table>
+<h3 id="14-8-比名称更重要的六组权衡"><a href="#14-8-比名称更重要的六组权衡" class="headerlink" title="14.8 比名称更重要的六组权衡"></a>14.8 比名称更重要的六组权衡</h3><table>
+<thead>
+<tr>
+<th>两端</th>
+<th>真正的选择问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提炼 ↔ 内联</td>
+<td>新边界是否带来了值得承担的命名与理解收益？</td>
+</tr>
+<tr>
+<td>隐藏委托 ↔ 移除中间人</td>
+<td>隔离内部结构的价值，是否大于机械转发和接口膨胀的成本？</td>
+</tr>
+<tr>
+<td>搬入函数 ↔ 搬回调用者</td>
+<td>行为仍对所有调用者成立，还是已成为不同场景的差异？</td>
+</tr>
+<tr>
+<td>查询替参数 ↔ 参数替查询</td>
+<td>哪一侧承担获取数据的责任，依赖和可测试性更合理？</td>
+</tr>
+<tr>
+<td>值 ↔ 引用</td>
+<td>业务关心内容还是身份，是否需要共享更新？</td>
+</tr>
+<tr>
+<td>函数 ↔ 命令</td>
+<td>是否真的需要状态、多个步骤或更复杂的执行控制？</td>
+</tr>
+</tbody></table>
+<h2 id="15-最后复习：如何判断自己真的学会了"><a href="#15-最后复习：如何判断自己真的学会了" class="headerlink" title="15. 最后复习：如何判断自己真的学会了"></a>15. 最后复习：如何判断自己真的学会了</h2><p>不以能否背出 61 个名字为标准，而用这些问题检查：</p>
+<ol>
+<li>能否明确区分结构变化、业务变化和性能优化？</li>
+<li>能否在动手前写出本次必须保留的行为，而不只说“功能不变”？</li>
+<li>能否解释一个模块的问题是发散、霰弹、错误的数据归属，还是多余间接层？</li>
+<li>能否把大改拆成多个仍可运行、可验证的中间状态？</li>
+<li>能否根据同一条原则，合理说明什么时候提炼、什么时候反而应当内联？</li>
+<li>能否用独立预期和边界用例，证明所选场景没有因整理而改变？</li>
+<li>能否在达到当前需求所需的结构后停止，而不顺手翻修整个项目？</li>
+</ol>
+<p><strong>全书最有价值的结论</strong>：好设计不是一次性猜中未来，而是通过清楚的表达、可信的反馈和低风险的小步变化，使软件在获得新认识时仍然改得动。</p>
+<hr>
+<h2 id="来源回查与材料边界"><a href="#来源回查与材料边界" class="headerlink" title="来源回查与材料边界"></a>来源回查与材料边界</h2><ul>
+<li>主要示例与演进路径：第 1 章，PDF 34—80。</li>
+<li>定义、两顶帽子与经济动机：§2.1—2.5，PDF 82—101。</li>
+<li>YAGNI、开发过程与性能：§2.6—2.8，PDF 102—108。</li>
+<li>自动化重构及工具边界：§2.10，PDF 111—112。</li>
+<li>全部 24 种坏味道：第 3 章，PDF 114—139。</li>
+<li>自测试、夹具、边界与测试充分性：第 4 章，PDF 140—160。</li>
+<li>全部 61 项重构手法：第 6—12 章，PDF 165—486；第 14 节列出小节与起页。</li>
+<li>本笔记覆盖上述章节的主要原则、问题识别与手法动机；不逐项复刻原书每一个中间代码版本，也不替代需要动手时对相应“做法”和范例的回查。</li>
+<li>Java 示例、后端检查点、数据库迁移补充、AI 工作方式、练习和模板为实践延伸，不属于原书现成结论；未使用网络材料补写版本、页码或作者观点。</li>
+</ul>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-02</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/'>
+                            软件工程
+                        </a>
+                    
+                        <a href='/tags/Java/'>
+                            Java
+                        </a>
+                    
+                        <a href='/tags/%E9%87%8D%E6%9E%84/'>
+                            重构
+                        </a>
+                    
+                        <a href='/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/'>
+                            自动化测试
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/12/02/reading/think-stats/'>阅读笔记——《统计思维：程序员数学之概率统计》</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/12/02/reading/influence/">阅读笔记——《影响力》（经典版）：识别顺从机制，守住判断与选择</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

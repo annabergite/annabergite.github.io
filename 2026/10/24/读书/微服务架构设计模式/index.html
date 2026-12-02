@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="微服务架构设计模式（Microservices Patterns）读书笔记" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    微服务架构设计模式（Microservices Patterns）读书笔记
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：28.8k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：102分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%EF%BC%88Microservices-Patterns%EF%BC%89%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">微服务架构设计模式（Microservices Patterns）读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%A8%E4%B9%A6%E6%A0%B8%E5%BF%83%E6%96%B9%E6%B3%95%E8%AE%BA"><span class="post-toc-text">全书核心方法论</span></a></li></ol></li><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E5%9F%BA%E7%A1%80"><span class="post-toc-text">第一部分　微服务架构基础</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-1-%E7%AB%A0-%E9%80%83%E7%A6%BB%E5%8D%95%E4%BD%93%E5%9C%B0%E7%8B%B1"><span class="post-toc-text">第 1 章　逃离单体地狱</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%8D%95%E4%BD%93%E6%9E%B6%E6%9E%84%E7%9A%84%E2%80%9D%E5%A5%BD%E5%A4%84%E2%80%9D%E4%B8%8E%E2%80%9D%E5%8D%95%E4%BD%93%E5%9C%B0%E7%8B%B1%E2%80%9D"><span class="post-toc-text">1. 单体架构的”好处”与”单体地狱”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%89%A9%E5%B1%95%E7%AB%8B%E6%96%B9%E4%BD%93%EF%BC%88Scale-Cube%EF%BC%89%EF%BC%9A%E5%BE%AE%E6%9C%8D%E5%8A%A1-Y-%E8%BD%B4%E6%89%A9%E5%B1%95"><span class="post-toc-text">2. 扩展立方体（Scale Cube）：微服务 &#x3D; Y 轴扩展</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E7%9A%84%E4%B8%89%E4%B8%AA%E6%A0%B8%E5%BF%83%E7%89%B9%E5%BE%81"><span class="post-toc-text">3. 微服务架构的三个核心特征</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%BE%AE%E6%9C%8D%E5%8A%A1-vs-SOA%EF%BC%88%E4%B9%A6%E4%B8%AD%E6%AF%94%E8%BE%83%E7%9A%84%E5%85%B8%E5%9E%8B%E5%AE%9E%E8%B7%B5%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%A5%E6%A0%BC%E5%88%86%E7%B1%BB%EF%BC%89"><span class="post-toc-text">4. 微服务 vs SOA（书中比较的典型实践，不是严格分类）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E7%9A%84%E5%A5%BD%E5%A4%84%E4%B8%8E%E5%BC%8A%E7%AB%AF"><span class="post-toc-text">5. 微服务的好处与弊端</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E6%A8%A1%E5%BC%8F%E8%AF%AD%E8%A8%80%EF%BC%88Pattern-Language%EF%BC%89"><span class="post-toc-text">6. 模式语言（Pattern Language）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E4%B9%8B%E4%B8%8A%EF%BC%9A%E6%B5%81%E7%A8%8B%E4%B8%8E%E7%BB%84%E7%BB%87"><span class="post-toc-text">7. 微服务之上：流程与组织</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-2-%E7%AB%A0-%E6%9C%8D%E5%8A%A1%E7%9A%84%E6%8B%86%E5%88%86%E7%AD%96%E7%95%A5"><span class="post-toc-text">第 2 章　服务的拆分策略</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E-4-1-%E8%A7%86%E5%9B%BE%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">1. 软件架构的定义与 4+1 视图模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%AE%9A%E4%B9%89%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E7%9A%84%E4%B8%89%E6%AD%A5%E5%BC%8F%E6%B5%81%E7%A8%8B"><span class="post-toc-text">2. 定义微服务架构的三步式流程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%8B%86%E5%88%86%E5%8D%95%E4%BD%93%E4%B8%BA%E6%9C%8D%E5%8A%A1%E7%9A%84%E9%9A%BE%E7%82%B9%EF%BC%884-%E4%B8%AA%E9%9A%9C%E7%A2%8D%EF%BC%89"><span class="post-toc-text">3. 拆分单体为服务的难点（4 个障碍）</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-3-%E7%AB%A0-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E4%B8%AD%E7%9A%84%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1"><span class="post-toc-text">第 3 章　微服务架构中的进程间通信</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BA%A4%E4%BA%92%E6%96%B9%E5%BC%8F%EF%BC%88%E4%B8%A4%E4%B8%AA%E7%BB%B4%E5%BA%A6%EF%BC%89"><span class="post-toc-text">1. 交互方式（两个维度）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-API-%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E6%BC%94%E5%8C%96"><span class="post-toc-text">2. API 的定义与演化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%9F%BA%E4%BA%8E%E5%90%8C%E6%AD%A5-RPC-%E7%9A%84%E9%80%9A%E4%BF%A1%EF%BC%88REST-gRPC%EF%BC%89"><span class="post-toc-text">3. 基于同步 RPC 的通信（REST &#x2F; gRPC）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%96%AD%E8%B7%AF%E5%99%A8%E6%A8%A1%E5%BC%8F%EF%BC%88%E5%A4%84%E7%90%86%E5%B1%80%E9%83%A8%E6%95%85%E9%9A%9C%EF%BC%89"><span class="post-toc-text">4. 断路器模式（处理局部故障）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E6%9C%8D%E5%8A%A1%E5%8F%91%E7%8E%B0%EF%BC%88%E4%B8%A4%E7%A7%8D%E6%A8%A1%E5%BC%8F%E7%BB%84%E5%90%88%EF%BC%89"><span class="post-toc-text">5. 服务发现（两种模式组合）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E5%9F%BA%E4%BA%8E%E5%BC%82%E6%AD%A5%E6%B6%88%E6%81%AF%E7%9A%84%E9%80%9A%E4%BF%A1"><span class="post-toc-text">6. 基于异步消息的通信</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-%E4%BD%BF%E7%94%A8%E5%BC%82%E6%AD%A5%E6%B6%88%E6%81%AF%E6%8F%90%E9%AB%98%E5%8F%AF%E7%94%A8%E6%80%A7"><span class="post-toc-text">7. 使用异步消息提高可用性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-4-%E7%AB%A0-%E4%BD%BF%E7%94%A8-Saga-%E7%AE%A1%E7%90%86%E4%BA%8B%E5%8A%A1"><span class="post-toc-text">第 4 章　使用 Saga 管理事务</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%94%A8%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%EF%BC%882PC-XA%EF%BC%89"><span class="post-toc-text">1. 为什么不用分布式事务（2PC&#x2F;XA）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Saga-%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">2. Saga 模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-Saga-%E5%8D%8F%E8%B0%83%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%8D%8F%E5%90%8C%E5%BC%8F-vs-%E7%BC%96%E6%8E%92%E5%BC%8F"><span class="post-toc-text">3. Saga 协调模式：协同式 vs 编排式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E8%A7%A3%E5%86%B3%E9%9A%94%E7%A6%BB%E9%97%AE%E9%A2%98%EF%BC%88ACD-%E7%BC%BA-I-%E7%9A%84%E5%AF%B9%E7%AD%96%EF%BC%89"><span class="post-toc-text">4. 解决隔离问题（ACD 缺 I 的对策）</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-5-%E7%AB%A0-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E4%B8%AD%E7%9A%84%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">第 5 章　微服务架构中的业务逻辑设计</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E7%BB%84%E7%BB%87%EF%BC%9A%E4%BA%8B%E5%8A%A1%E8%84%9A%E6%9C%AC-vs-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">1. 业务逻辑组织：事务脚本 vs 领域模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-DDD-%E6%88%98%E6%9C%AF%E6%A8%A1%E5%BC%8F%EF%BC%88%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E7%9A%84%E6%9E%84%E5%BB%BA%E5%9D%97%EF%BC%89"><span class="post-toc-text">2. DDD 战术模式（领域模型的构建块）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%81%9A%E5%90%88%E6%A8%A1%E5%BC%8F%EF%BC%9A%E4%B8%89%E6%9D%A1%E8%A7%84%E5%88%99"><span class="post-toc-text">3. 聚合模式：三条规则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E9%A2%86%E5%9F%9F%E4%BA%8B%E4%BB%B6%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">4. 领域事件模式</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-6-%E7%AB%A0-%E4%BD%BF%E7%94%A8%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90%E5%BC%80%E5%8F%91%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91"><span class="post-toc-text">第 6 章　使用事件溯源开发业务逻辑</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BC%A0%E7%BB%9F%E6%8C%81%E4%B9%85%E5%8C%96%E7%9A%84%E5%9B%9B%E5%A4%A7%E9%97%AE%E9%A2%98"><span class="post-toc-text">1. 传统持久化的四大问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%BB%80%E4%B9%88%E6%98%AF%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90"><span class="post-toc-text">2. 什么是事件溯源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90%E7%9A%84%E5%A5%BD%E5%A4%84%E4%B8%8E%E5%BC%8A%E7%AB%AF"><span class="post-toc-text">3. 事件溯源的好处与弊端</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%BA%8B%E4%BB%B6%E5%AD%98%E5%82%A8%E5%BA%93%E4%B8%8E-Saga-%E9%9B%86%E6%88%90"><span class="post-toc-text">4. 事件存储库与 Saga 集成</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-7-%E7%AB%A0-%E5%9C%A8%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E4%B8%AD%E5%AE%9E%E7%8E%B0%E6%9F%A5%E8%AF%A2"><span class="post-toc-text">第 7 章　在微服务架构中实现查询</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%9F%A5%E8%AF%A2%E7%9A%84%E6%8C%91%E6%88%98"><span class="post-toc-text">1. 查询的挑战</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-API-%E7%BB%84%E5%90%88%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">2. API 组合模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-CQRS-%E6%A8%A1%E5%BC%8F%EF%BC%88%E5%91%BD%E4%BB%A4%E6%9F%A5%E8%AF%A2%E8%81%8C%E8%B4%A3%E9%9A%94%E7%A6%BB%EF%BC%89"><span class="post-toc-text">3. CQRS 模式（命令查询职责隔离）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E8%AE%BE%E8%AE%A1-CQRS-%E8%A7%86%E5%9B%BE"><span class="post-toc-text">4. 设计 CQRS 视图</span></a></li></ol></li></ol></li><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="post-toc-text">第二部分　微服务架构的实现</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-8-%E7%AB%A0-%E5%A4%96%E9%83%A8-API-%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">第 8 章　外部 API 模式</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9B%B4%E6%8E%A5%E8%B0%83%E7%94%A8%E6%9C%8D%E5%8A%A1%E7%9A%84%E4%B8%89%E5%A4%A7%E9%97%AE%E9%A2%98"><span class="post-toc-text">1. 客户端直接调用服务的三大问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-API-Gateway-%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">2. API Gateway 模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-API-Gateway-%E8%AE%BE%E8%AE%A1%E9%9A%BE%E9%A2%98"><span class="post-toc-text">3. API Gateway 设计难题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%AE%9E%E7%8E%B0-API-Gateway"><span class="post-toc-text">4. 实现 API Gateway</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-9-%E7%AB%A0-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E4%B8%AD%E7%9A%84%E6%B5%8B%E8%AF%95%E7%AD%96%E7%95%A5%EF%BC%88%E4%B8%8A%EF%BC%89"><span class="post-toc-text">第 9 章　微服务架构中的测试策略（上）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%B5%8B%E8%AF%95%E5%9F%BA%E7%A1%80"><span class="post-toc-text">1. 测试基础</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%B5%8B%E8%AF%95%E7%9A%84%E6%8C%91%E6%88%98%EF%BC%9A%E6%B6%88%E8%B4%B9%E8%80%85%E9%A9%B1%E5%8A%A8%E7%9A%84%E5%A5%91%E7%BA%A6%E6%B5%8B%E8%AF%95"><span class="post-toc-text">2. 微服务测试的挑战：消费者驱动的契约测试</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%83%A8%E7%BD%B2%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="post-toc-text">3. 部署流水线</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%B8%BA%E6%9C%8D%E5%8A%A1%E7%BC%96%E5%86%99%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95"><span class="post-toc-text">4. 为服务编写单元测试</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-10-%E7%AB%A0-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E4%B8%AD%E7%9A%84%E6%B5%8B%E8%AF%95%E7%AD%96%E7%95%A5%EF%BC%88%E4%B8%8B%EF%BC%89"><span class="post-toc-text">第 10 章　微服务架构中的测试策略（下）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%9B%86%E6%88%90%E6%B5%8B%E8%AF%95%EF%BC%88%E9%AA%8C%E8%AF%81%E6%9C%8D%E5%8A%A1%E8%83%BD%E4%B8%8E%E5%85%B6%E4%BB%96%E7%BB%84%E4%BB%B6%E6%AD%A3%E7%A1%AE%E4%BA%A4%E4%BA%92%EF%BC%8C%E4%BD%86%E4%B8%8D%E5%90%AF%E5%8A%A8%E6%95%B4%E4%B8%AA%E6%9C%8D%E5%8A%A1%EF%BC%89"><span class="post-toc-text">1. 集成测试（验证服务能与其他组件正确交互，但不启动整个服务）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%BB%84%E4%BB%B6%E6%B5%8B%E8%AF%95%EF%BC%88%E5%8D%95%E4%B8%AA%E6%9C%8D%E5%8A%A1%E7%9A%84%E9%AA%8C%E6%94%B6%E6%B5%8B%E8%AF%95%EF%BC%8C%E5%8D%95%E7%8B%AC%E6%B5%8B%E8%AF%95%E6%9C%8D%E5%8A%A1%EF%BC%89"><span class="post-toc-text">2. 组件测试（单个服务的验收测试，单独测试服务）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%B5%8B%E8%AF%95%EF%BC%88%E9%87%91%E5%AD%97%E5%A1%94%E9%A1%B6%E7%AB%AF%EF%BC%8C%E5%B0%BD%E9%87%8F%E5%B0%91%EF%BC%89"><span class="post-toc-text">3. 端到端测试（金字塔顶端，尽量少）</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-11-%E7%AB%A0-%E5%BC%80%E5%8F%91%E9%9D%A2%E5%90%91%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E7%9A%84%E5%BE%AE%E6%9C%8D%E5%8A%A1%E5%BA%94%E7%94%A8"><span class="post-toc-text">第 11 章　开发面向生产环境的微服务应用</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%BC%80%E5%8F%91%E5%AE%89%E5%85%A8%E7%9A%84%E6%9C%8D%E5%8A%A1"><span class="post-toc-text">1. 开发安全的服务</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E8%AE%BE%E8%AE%A1%E5%8F%AF%E9%85%8D%E7%BD%AE%E7%9A%84%E6%9C%8D%E5%8A%A1%EF%BC%88%E5%A4%96%E9%83%A8%E5%8C%96%E9%85%8D%E7%BD%AE%E6%A8%A1%E5%BC%8F%EF%BC%89"><span class="post-toc-text">2. 设计可配置的服务（外部化配置模式）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%AE%BE%E8%AE%A1%E5%8F%AF%E8%A7%82%E6%B5%8B%E7%9A%84%E6%9C%8D%E5%8A%A1%EF%BC%886-%E4%B8%AA%E6%A8%A1%E5%BC%8F%EF%BC%89"><span class="post-toc-text">3. 设计可观测的服务（6 个模式）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E5%9F%BA%E5%BA%95%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%9C%8D%E5%8A%A1%E7%BD%91%E6%A0%BC"><span class="post-toc-text">4. 微服务基底模式与服务网格</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-12-%E7%AB%A0-%E9%83%A8%E7%BD%B2%E5%BE%AE%E6%9C%8D%E5%8A%A1%E5%BA%94%E7%94%A8"><span class="post-toc-text">第 12 章　部署微服务应用</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E7%9A%84%E5%9B%9B%E4%B8%AA%E5%85%B3%E9%94%AE%E5%8A%9F%E8%83%BD"><span class="post-toc-text">1. 生产环境的四个关键功能</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%9B%9B%E7%A7%8D%E9%83%A8%E7%BD%B2%E6%A8%A1%E5%BC%8F%EF%BC%88%E4%B9%A6%E4%B8%AD%E7%9A%84%E6%AF%94%E8%BE%83%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%99%AE%E9%80%82%E4%BC%98%E5%85%88%E7%BA%A7%EF%BC%89"><span class="post-toc-text">2. 四种部署模式（书中的比较，不是普适优先级）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%9C%8D%E5%8A%A1%E7%BD%91%E6%A0%BC%E5%88%86%E9%9A%94%E2%80%9D%E9%83%A8%E7%BD%B2%E2%80%9D%E4%B8%8E%E2%80%9D%E5%8F%91%E5%B8%83%E2%80%9D"><span class="post-toc-text">3. 服务网格分隔”部署”与”发布”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AC%AC-13-%E7%AB%A0-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84%E7%9A%84%E9%87%8D%E6%9E%84%E7%AD%96%E7%95%A5"><span class="post-toc-text">第 13 章　微服务架构的重构策略</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%87%8D%E6%9E%84-%E7%BB%9E%E6%9D%80%E8%80%85%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">1. 为什么重构 + 绞杀者模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%B8%89%E7%A7%8D%E9%87%8D%E6%9E%84%E7%AD%96%E7%95%A5"><span class="post-toc-text">2. 三种重构策略</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%AE%BE%E8%AE%A1%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%8D%95%E4%BD%93%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%96%B9%E5%BC%8F%EF%BC%88%E9%9B%86%E6%88%90%E8%83%B6%E6%B0%B4-%E5%8F%8D%E8%85%90%E5%B1%82%EF%BC%89"><span class="post-toc-text">3. 设计服务与单体的协作方式（集成胶水 + 反腐层）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%92%8C%E5%8D%95%E4%BD%93%E4%B9%8B%E9%97%B4%E7%BB%B4%E6%8C%81%E6%95%B0%E6%8D%AE%E4%B8%80%E8%87%B4%E6%80%A7%EF%BC%88Saga-%E6%8F%90%E5%8F%96%E9%A1%BA%E5%BA%8F%EF%BC%89"><span class="post-toc-text">4. 在服务和单体之间维持数据一致性（Saga + 提取顺序）</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E4%B8%A4%E4%B8%AA%E5%AE%9E%E4%BE%8B"><span class="post-toc-text">5. 两个实例</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%A8%E4%B9%A6%E6%80%BB%E7%BB%93%EF%BC%9A%E6%9C%80%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84-10-%E4%B8%AA%E7%9F%A5%E8%AF%86%E7%82%B9"><span class="post-toc-text">全书总结：最有价值的 10 个知识点</span></a></li></ol></li><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%89%E9%83%A8%E5%88%86-%E4%BB%8E%E6%A8%A1%E5%BC%8F%E6%B8%85%E5%8D%95%E5%88%B0%E6%9E%B6%E6%9E%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">第三部分　从模式清单到架构判断</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#14-%E6%9C%80%E5%80%BC%E5%BE%97%E5%B8%A6%E8%B5%B0%E7%9A%84%E4%B8%8D%E6%98%AF%E6%A8%A1%E5%BC%8F%E6%95%B0%E9%87%8F%EF%BC%8C%E8%80%8C%E6%98%AF%E5%9B%A0%E6%9E%9C%E9%93%BE"><span class="post-toc-text">14. 最值得带走的不是模式数量，而是因果链</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E6%95%B4%E6%9C%AC%E4%B9%A6%E5%85%B6%E5%AE%9E%E5%9C%A8%E5%A4%84%E7%90%86%E5%90%8C%E4%B8%80%E4%B8%AA%E7%9F%9B%E7%9B%BE"><span class="post-toc-text">14.1 整本书其实在处理同一个矛盾</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E6%8A%8A%E6%9E%B6%E6%9E%84%E6%94%B6%E7%9B%8A%E5%86%99%E6%88%90%E5%8F%AF%E4%BB%A5%E6%A3%80%E6%9F%A5%E7%9A%84%E5%91%BD%E9%A2%98"><span class="post-toc-text">14.2 把架构收益写成可以检查的命题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%85%88%E4%BF%9D%E7%95%99%E6%A8%A1%E5%9D%97%E5%8C%96%E5%8D%95%E4%BD%93"><span class="post-toc-text">14.3 什么时候先保留模块化单体</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#15-%E6%9C%8D%E5%8A%A1%E8%BE%B9%E7%95%8C%EF%BC%9A%E5%85%88%E6%89%BE%E5%BF%85%E9%A1%BB%E4%B8%80%E8%B5%B7%E6%88%90%E7%AB%8B%E7%9A%84%E8%A7%84%E5%88%99"><span class="post-toc-text">15. 服务边界：先找必须一起成立的规则</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E5%9B%9B%E7%A7%8D%E8%BE%B9%E7%95%8C%E8%A6%81%E5%88%86%E5%88%AB%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">15.1 四种边界要分别设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E7%94%A8%E4%B8%9A%E5%8A%A1%E4%B8%8D%E5%8F%98%E9%87%8F%E5%88%A4%E6%96%AD%E6%8B%86%E5%88%86%E6%98%AF%E5%90%A6%E5%90%88%E7%90%86"><span class="post-toc-text">15.2 用业务不变量判断拆分是否合理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E4%B8%80%E4%BB%BD%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E6%9C%8D%E5%8A%A1%E8%AF%86%E5%88%AB%E6%AD%A5%E9%AA%A4"><span class="post-toc-text">15.3 一份可执行的服务识别步骤</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-4-%E5%A4%9A%E4%B8%AA%E6%A8%A1%E5%9E%8B%E4%B8%8D%E6%98%AF%E5%BF%85%E9%A1%BB%E6%B6%88%E9%99%A4%E7%9A%84%E9%87%8D%E5%A4%8D"><span class="post-toc-text">15.4 多个模型不是必须消除的重复</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#16-%E9%80%9A%E4%BF%A1%E8%AE%BE%E8%AE%A1%EF%BC%9A%E6%9C%80%E5%8D%B1%E9%99%A9%E7%9A%84%E7%8A%B6%E6%80%81%E6%98%AF%E2%80%9C%E7%BB%93%E6%9E%9C%E6%9C%AA%E7%9F%A5%E2%80%9D"><span class="post-toc-text">16. 通信设计：最危险的状态是“结果未知”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E4%B8%80%E6%AC%A1%E8%B0%83%E7%94%A8%E8%87%B3%E5%B0%91%E6%9C%89%E5%9B%9B%E7%A7%8D%E5%8F%AF%E8%A7%82%E5%AF%9F%E7%BB%93%E6%9E%9C"><span class="post-toc-text">16.1 一次调用至少有四种可观察结果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-%E5%B9%82%E7%AD%89%E4%B8%8D%E6%98%AF%E5%8A%A0%E4%B8%80%E4%B8%AA-Redis-%E9%94%81"><span class="post-toc-text">16.2 幂等不是加一个 Redis 锁</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E9%87%8D%E8%AF%95%E4%BC%9A%E6%94%BE%E5%A4%A7%E8%AF%B7%E6%B1%82%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%88%9B%E9%80%A0%E5%AE%B9%E9%87%8F"><span class="post-toc-text">16.3 重试会放大请求，而不创造容量</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-4-%E5%BC%82%E6%AD%A5%E4%B8%8D%E6%98%AF%E2%80%9C%E5%85%8D%E8%B4%B9%E8%A7%A3%E8%80%A6%E2%80%9D"><span class="post-toc-text">16.4 异步不是“免费解耦”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#17-%E4%BA%8B%E5%8A%A1%E6%80%A7%E5%8F%91%E4%BB%B6%E7%AE%B1%EF%BC%9A%E6%B2%BF%E6%AF%8F%E4%B8%80%E4%B8%AA%E5%B4%A9%E6%BA%83%E7%82%B9%E6%A3%80%E6%9F%A5"><span class="post-toc-text">17. 事务性发件箱：沿每一个崩溃点检查</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E5%AE%83%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%EF%BC%8C%E4%B8%8D%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="post-toc-text">17.1 它解决什么，不解决什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E5%B4%A9%E6%BA%83%E7%AA%97%E5%8F%A3%E8%A1%A8"><span class="post-toc-text">17.2 崩溃窗口表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E9%A1%BA%E5%BA%8F%E4%BF%9D%E8%AF%81%E8%A6%81%E8%AF%B4%E6%B8%85%E8%8C%83%E5%9B%B4"><span class="post-toc-text">17.3 顺序保证要说清范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-4-%E4%B8%80%E4%BB%BD%E7%9C%9F%E6%AD%A3%E6%9C%89%E7%94%A8%E7%9A%84%E4%BA%8B%E4%BB%B6%E5%A5%91%E7%BA%A6"><span class="post-toc-text">17.4 一份真正有用的事件契约</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#18-Saga-%E7%9C%9F%E6%AD%A3%E5%9B%B0%E9%9A%BE%E7%9A%84%E5%9C%B0%E6%96%B9%EF%BC%9A%E5%B9%B6%E5%8F%91%E3%80%81%E6%9C%AA%E7%9F%A5%E7%BB%93%E6%9E%9C%E5%92%8C%E6%81%A2%E5%A4%8D"><span class="post-toc-text">18. Saga 真正困难的地方：并发、未知结果和恢复</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-1-%E7%94%A8%E5%8E%9F%E4%B9%A6%E4%B8%8B%E5%8D%95%E6%B5%81%E7%A8%8B%E8%B5%B0%E5%AE%8C%E6%95%B4%E6%9D%A1%E8%B7%AF%E5%BE%84"><span class="post-toc-text">18.1 用原书下单流程走完整条路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-2-%E8%A1%A5%E5%81%BF%E4%B8%8D%E6%98%AF%E4%BF%9D%E5%AD%98%E6%97%A7%E5%80%BC%E5%86%8D%E8%A6%86%E7%9B%96%E5%9B%9E%E5%8E%BB"><span class="post-toc-text">18.2 补偿不是保存旧值再覆盖回去</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-3-%E8%B6%85%E6%97%B6%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E8%A7%A6%E5%8F%91%E5%8F%8D%E5%90%91%E5%8A%A8%E4%BD%9C"><span class="post-toc-text">18.3 超时不能直接触发反向动作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-4-%E5%B9%B6%E5%8F%91%E4%B8%8B%EF%BC%8C%E8%AF%AD%E4%B9%89%E9%94%81%E8%A6%81%E8%90%BD%E5%AE%9E%E4%B8%BA%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">18.4 并发下，语义锁要落实为条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-5-%E7%BC%96%E6%8E%92%E5%99%A8%E9%9C%80%E8%A6%81%E6%8C%81%E4%B9%85%E5%8C%96%E5%93%AA%E4%BA%9B%E4%BA%8B%E5%AE%9E"><span class="post-toc-text">18.5 编排器需要持久化哪些事实</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#19-%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%8A%8A%E5%A4%8D%E6%9D%82%E6%80%A7%E7%95%99%E5%9C%A8%E6%AD%A3%E7%A1%AE%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">19. 领域模型：把复杂性留在正确的位置</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E4%BA%8B%E5%8A%A1%E8%84%9A%E6%9C%AC%E5%B9%B6%E4%B8%8D%E6%98%AF%E4%BD%8E%E7%BA%A7%E5%AE%9E%E7%8E%B0"><span class="post-toc-text">19.1 事务脚本并不是低级实现</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E4%B8%89%E5%B1%82%E8%81%8C%E8%B4%A3%E5%88%86%E5%BC%80"><span class="post-toc-text">19.2 三层职责分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E8%81%9A%E5%90%88%E5%A4%A7%E5%B0%8F%E6%98%AF%E4%B8%80%E8%87%B4%E6%80%A7%E4%B8%8E%E7%AB%9E%E4%BA%89%E7%9A%84%E6%9D%83%E8%A1%A1"><span class="post-toc-text">19.3 聚合大小是一致性与竞争的权衡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#20-%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90%E3%80%81%E9%A2%86%E5%9F%9F%E4%BA%8B%E4%BB%B6%E3%80%81CQRS%EF%BC%9A%E4%B8%89%E4%B8%AA%E9%80%89%E6%8B%A9%E5%88%86%E5%88%AB%E5%81%9A"><span class="post-toc-text">20. 事件溯源、领域事件、CQRS：三个选择分别做</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-1-%E5%AE%83%E4%BB%AC%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="post-toc-text">20.1 它们的区别</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-2-%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E5%8C%BA%E5%88%86%E2%80%9C%E5%A4%84%E7%90%86%E5%91%BD%E4%BB%A4%E2%80%9D%E5%92%8C%E2%80%9C%E5%BA%94%E7%94%A8%E4%BA%8B%E4%BB%B6%E2%80%9D"><span class="post-toc-text">20.2 事件溯源为什么要区分“处理命令”和“应用事件”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-3-%E4%B8%8D%E8%A6%81%E5%8F%AA%E7%9C%8B%E5%88%B0%E2%80%9C%E6%9C%89%E5%AE%8C%E6%95%B4%E5%8E%86%E5%8F%B2%E2%80%9D"><span class="post-toc-text">20.3 不要只看到“有完整历史”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#21-%E6%9F%A5%E8%AF%A2%E8%AE%BE%E8%AE%A1%EF%BC%9A%E5%85%88%E7%A1%AE%E5%AE%9A%E9%9C%80%E8%A6%81%E4%BB%80%E4%B9%88%E7%AD%94%E6%A1%88"><span class="post-toc-text">21. 查询设计：先确定需要什么答案</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-1-API-%E7%BB%84%E5%90%88%E9%80%82%E5%90%88%E2%80%9C%E6%9F%A5%E5%87%A0%E4%B8%AA%E5%B7%B2%E7%9F%A5%E5%AF%B9%E8%B1%A1%E2%80%9D"><span class="post-toc-text">21.1 API 组合适合“查几个已知对象”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-2-CQRS-%E7%9A%84%E6%9C%80%E7%BB%88%E4%B8%80%E8%87%B4%E6%80%A7%E5%BF%85%E9%A1%BB%E4%BA%A7%E5%93%81%E5%8C%96"><span class="post-toc-text">21.2 CQRS 的最终一致性必须产品化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-3-%E4%B9%B1%E5%BA%8F%E4%B8%8E%E5%8E%BB%E9%87%8D%E8%A6%81%E5%88%86%E5%BC%80%E5%A4%84%E7%90%86"><span class="post-toc-text">21.3 乱序与去重要分开处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-4-%E9%87%8D%E5%BB%BA%E8%AF%BB%E6%A8%A1%E5%9E%8B%E6%98%AF%E4%B8%80%E9%A1%B9%E8%BF%90%E8%A1%8C%E8%83%BD%E5%8A%9B"><span class="post-toc-text">21.4 重建读模型是一项运行能力</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#22-%E5%A4%96%E9%83%A8-API%EF%BC%9A%E9%9A%90%E8%97%8F%E5%86%85%E9%83%A8%E7%BB%93%E6%9E%84%EF%BC%8C%E4%B8%8D%E9%9A%90%E8%97%8F%E5%A4%B1%E8%B4%A5%E8%AF%AD%E4%B9%89"><span class="post-toc-text">22. 外部 API：隐藏内部结构，不隐藏失败语义</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#23-%E6%B5%8B%E8%AF%95%E7%AD%96%E7%95%A5%EF%BC%9A%E8%AF%81%E6%98%8E%E8%BF%99%E4%B8%AA%E7%89%88%E6%9C%AC%E5%8F%AF%E4%BB%A5%E7%8B%AC%E7%AB%8B%E4%BA%A4%E4%BB%98"><span class="post-toc-text">23. 测试策略：证明这个版本可以独立交付</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-1-%E4%B8%8D%E5%90%8C%E6%B5%8B%E8%AF%95%E5%9B%9E%E7%AD%94%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">23.1 不同测试回答不同问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-2-%E5%A5%91%E7%BA%A6%E6%B5%8B%E8%AF%95%E4%B8%8D%E6%98%AF%E5%8F%AA%E6%A3%80%E6%9F%A5-JSON-%E5%BD%A2%E7%8A%B6"><span class="post-toc-text">23.2 契约测试不是只检查 JSON 形状</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-3-%E4%B8%80%E4%BB%BD%E9%AB%98%E4%BB%B7%E5%80%BC%E5%A4%B1%E8%B4%A5%E7%94%A8%E4%BE%8B%E6%B8%85%E5%8D%95"><span class="post-toc-text">23.3 一份高价值失败用例清单</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#24-%E7%94%9F%E4%BA%A7%E5%B0%B1%E7%BB%AA%EF%BC%9A%E8%83%BD%E5%8F%91%E7%8E%B0%E3%80%81%E8%83%BD%E8%A7%A3%E9%87%8A%E3%80%81%E8%83%BD%E6%81%A2%E5%A4%8D"><span class="post-toc-text">24. 生产就绪：能发现、能解释、能恢复</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-1-%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E8%A6%81%E8%A6%86%E7%9B%96%E4%B8%9A%E5%8A%A1%E8%BF%9B%E5%BA%A6"><span class="post-toc-text">24.1 可观测性要覆盖业务进度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-2-%E5%81%A5%E5%BA%B7%E4%B8%8E%E4%B8%9A%E5%8A%A1%E6%AD%A3%E7%A1%AE%E6%80%A7%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">24.2 健康与业务正确性不是一回事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-3-%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C%E4%B8%8D%E8%83%BD%E5%8F%AA%E5%89%A9%E4%B8%80%E4%B8%AA%E7%99%BB%E5%BD%95%E6%8E%A5%E5%8F%A3"><span class="post-toc-text">24.3 安全边界不能只剩一个登录接口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-4-%E5%B9%B3%E5%8F%B0%E8%83%BD%E6%9B%BF%E4%BD%A0%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%8C%E4%B8%8D%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="post-toc-text">24.4 平台能替你做什么，不能做什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#25-%E6%B8%90%E8%BF%9B%E8%BF%81%E7%A7%BB%EF%BC%9A%E5%85%88%E8%AE%BE%E8%AE%A1%E6%95%B0%E6%8D%AE%E5%A6%82%E4%BD%95%E5%9B%9E%E9%80%80%EF%BC%8C%E5%86%8D%E5%88%87%E6%B5%81%E9%87%8F"><span class="post-toc-text">25. 渐进迁移：先设计数据如何回退，再切流量</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-1-%E7%AC%AC-13-%E7%AB%A0%E6%9C%80%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E7%9C%8B%E7%9A%84%E6%B4%9E%E5%AF%9F"><span class="post-toc-text">25.1 第 13 章最值得反复看的洞察</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-2-%E4%B8%80%E4%BB%BD%E8%BF%81%E7%A7%BB%E8%AE%A1%E5%88%92%E5%BA%94%E6%9C%89%E4%B8%89%E4%B8%AA%E5%B9%B3%E9%9D%A2"><span class="post-toc-text">25.2 一份迁移计划应有三个平面</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-3-%E6%8C%89%E9%A3%8E%E9%99%A9%E6%8E%A8%E8%BF%9B%E7%9A%84%E4%B8%80%E6%9D%A1%E8%B7%AF%E5%BE%84"><span class="post-toc-text">25.3 按风险推进的一条路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-4-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%8C%E5%86%99%E5%BE%88%E5%AE%B9%E6%98%93%E5%8F%98%E6%88%90%E6%B0%B8%E4%B9%85%E5%80%BA%E5%8A%A1"><span class="post-toc-text">25.4 为什么双写很容易变成永久债务</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#26-%E6%8A%8A%E6%A8%A1%E5%BC%8F%E8%A3%85%E8%BF%9B%E4%B8%80%E4%B8%AA%E5%AE%8C%E6%95%B4%E6%A1%88%E4%BE%8B"><span class="post-toc-text">26. 把模式装进一个完整案例</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-1-%E9%9C%80%E6%B1%82%E4%B8%8E%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="post-toc-text">26.1 需求与不变量</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-2-%E6%95%B0%E6%8D%AE%E6%89%80%E6%9C%89%E6%9D%83"><span class="post-toc-text">26.2 数据所有权</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-3-%E4%B8%BB%E6%B5%81%E7%A8%8B"><span class="post-toc-text">26.3 主流程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-4-%E5%BF%85%E9%A1%BB%E5%90%8C%E6%97%B6%E8%AE%BE%E8%AE%A1%E7%9A%84%E6%97%81%E8%B7%AF"><span class="post-toc-text">26.4 必须同时设计的旁路</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#27-%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E4%BA%94%E4%BB%BD%E5%B7%A5%E4%BD%9C%E6%A8%A1%E6%9D%BF"><span class="post-toc-text">27. 可复用的五份工作模板</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A8%A1%E6%9D%BF%E4%B8%80%EF%BC%9A%E6%9C%8D%E5%8A%A1%E8%BE%B9%E7%95%8C%E5%86%B3%E7%AD%96"><span class="post-toc-text">模板一：服务边界决策</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A8%A1%E6%9D%BF%E4%BA%8C%EF%BC%9ASaga-%E6%AD%A5%E9%AA%A4%E8%A1%A8"><span class="post-toc-text">模板二：Saga 步骤表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A8%A1%E6%9D%BF%E4%B8%89%EF%BC%9A%E6%9F%A5%E8%AF%A2%E8%AE%BE%E8%AE%A1%E5%8D%95"><span class="post-toc-text">模板三：查询设计单</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A8%A1%E6%9D%BF%E5%9B%9B%EF%BC%9A%E5%8D%95%E6%9C%8D%E5%8A%A1%E7%94%9F%E4%BA%A7%E9%AA%8C%E6%94%B6"><span class="post-toc-text">模板四：单服务生产验收</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A8%A1%E6%9D%BF%E4%BA%94%EF%BC%9A%E8%BF%81%E7%A7%BB%E6%89%B9%E6%AC%A1%E5%8D%A1"><span class="post-toc-text">模板五：迁移批次卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#28-%E5%B8%B8%E8%A7%81%E8%AF%AF%E7%94%A8%EF%BC%9A%E6%8A%8A%E4%B8%80%E5%8F%A5%E5%8F%A3%E5%8F%B7%E8%BF%98%E5%8E%9F%E6%88%90%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">28. 常见误用：把一句口号还原成条件</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#29-%E6%80%8E%E6%A0%B7%E6%8A%8A%E8%BF%99%E6%9C%AC%E4%B9%A6%E8%AF%BB%E6%88%90%E8%87%AA%E5%B7%B1%E7%9A%84%E8%83%BD%E5%8A%9B"><span class="post-toc-text">29. 怎样把这本书读成自己的能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#29-1-%E5%9B%9B%E4%B8%AA%E4%BA%A4%E4%BB%98%E7%BB%83%E4%B9%A0"><span class="post-toc-text">29.1 四个交付练习</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#29-2-%E8%83%BD%E7%94%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E8%AF%9D%E5%9B%9E%E7%AD%94%E8%BF%99%E4%BA%9B%E9%97%AE%E9%A2%98%EF%BC%8C%E6%89%8D%E7%AE%97%E7%9C%9F%E6%AD%A3%E7%90%86%E8%A7%A3"><span class="post-toc-text">29.2 能用自己的话回答这些问题，才算真正理解</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#30-%E5%9B%9E%E4%B9%A6%E6%A0%B8%E6%9F%A5%E7%B4%A2%E5%BC%95%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">30. 回书核查索引与使用边界</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#30-1-%E7%AB%A0%E8%8A%82%E4%B8%8E%E5%85%B3%E9%94%AE%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">30.1 章节与关键位置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#30-2-%E5%93%AA%E4%BA%9B%E4%B8%9C%E8%A5%BF%E5%80%BC%E5%BE%97%E9%95%BF%E6%9C%9F%E4%BF%9D%E7%95%99"><span class="post-toc-text">30.2 哪些东西值得长期保留</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#30-3-%E5%93%AA%E4%BA%9B%E4%B8%9C%E8%A5%BF%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E6%8B%BF%E6%9D%A5%E5%BD%93%E4%BB%8A%E5%A4%A9%E7%9A%84%E9%85%8D%E6%96%B9"><span class="post-toc-text">30.3 哪些东西不能直接拿来当今天的配方</span></a></li></ol></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="微服务架构设计模式（Microservices-Patterns）读书笔记"><a href="#微服务架构设计模式（Microservices-Patterns）读书笔记" class="headerlink" title="微服务架构设计模式（Microservices Patterns）读书笔记"></a>微服务架构设计模式（Microservices Patterns）读书笔记</h1><blockquote>
+<p><strong>整理说明（2026-12-02）</strong>：在已有逐章笔记上，根据本地中文 PDF（484 页，含前置页与封底）重新提取文本，核读关键论述、表格与示例后扩充。不是逐页精读记录，也不是原书替代品。前半部分是章节地图；后半部分把原书模式串成设计决策、失败推演和可复用模板。标为“实践延伸”的内容是整理者推演，不冒充作者原话。页码索引使用 <strong>PDF 文件页序，从 1 开始</strong>，不是书内印刷页码。历史工具名称只用于说明书中实现，不代表今天的选型建议。</p>
+</blockquote>
+<blockquote>
+<p>本书是 Chris Richardson（克里斯·理查森）所著《Microservices Patterns: With Examples in Java》的中译本，由喻勇翻译，机械工业出版社 2019 年出版（ISBN 978-7-111-62412-7）。Chris Richardson 是 microservices.io 网站的创建者、eventuate.io 平台的创始人、早期 cloudfoundry.com 的创始人，是微服务领域公认的思想领袖。</p>
+<p>全书共 <strong>13 章、覆盖 44 个架构设计模式</strong>，围绕一个贯穿始终的示例应用 <strong>FTGO（Food to Go，在线餐饮速递）</strong> 展开。全书分两大部分：<strong>第一部分（1～7 章）微服务架构基础</strong>——单体地狱、服务拆分、进程间通信、Saga 事务、业务逻辑设计、事件溯源、查询；<strong>第二部分（8～13 章）微服务架构的实现</strong>——外部 API、测试策略（上&#x2F;下）、生产环境就绪、部署、单体重构。</p>
+<p>一句话概括本书主线：<strong>微服务架构 &#x3D; 把应用按业务能力（而非技术）功能分解为一组松耦合、可独立部署、各有私有数据库的服务；它带来的所有新问题（通信、事务、查询、测试、部署、重构）都有一一对应的模式可循，但微服务不是”银弹”。</strong> 下面按章节梳理最有价值的知识点。</p>
+</blockquote>
+<h2 id="全书核心方法论"><a href="#全书核心方法论" class="headerlink" title="全书核心方法论"></a>全书核心方法论</h2><p>全书贯穿一条主线：<strong>微服务架构的核心是”功能性分解”（Y 轴扩展），而非简单地把代码拆小</strong>。它强调”服务的数据是私有的”（每个服务拥有自己的数据库），并据此推演出整套模式语言——先决定”是否用微服务”（单体架构 vs 微服务架构），再用一组相互关联的模式解决随之而来的通信、事务、查询、部署、可观测性、测试等问题。</p>
+<pre class="mermaid">flowchart TD
+    A["微服务架构模式语言"] --&gt; B["应用架构模式组"]
+    B --&gt; B1["单体架构模式"]
+    B --&gt; B2["微服务架构模式&lt;br/&gt;(Y轴功能分解)"]
+    B2 --&gt; C["基础设施相关模式组"]
+    B2 --&gt; D["应用基础设施相关模式组"]
+    B2 --&gt; E["应用相关模式组"]
+
+    C --&gt; C1["部署模式"]
+    C --&gt; C2["通信风格/服务发现"]
+    C --&gt; C3["可观测性模式"]
+    C --&gt; C4["外部化配置"]
+
+    D --&gt; D1["断路器/可靠性"]
+    D --&gt; D2["事务性消息"]
+    D --&gt; D3["微服务基底"]
+
+    E --&gt; E1["服务拆分: 业务能力/子域"]
+    E --&gt; E2["数据一致性: Saga"]
+    E --&gt; E3["查询: API组合/CQRS"]
+    E --&gt; E4["外部API: API Gateway"]
+    E --&gt; E5["测试: 消费者契约"]
+    E --&gt; E6["重构: 绞杀者模式"]</pre>
+
+<p>模式的价值在于它<strong>强制描述”上下文 + 需求(Forces) + 结果上下文(好处&#x2F;弊端&#x2F;新问题) + 相关模式”</strong>，而相关模式之间存在 5 种关系：前导、后续、替代、泛化、特化。</p>
+<hr>
+<h1 id="第一部分-微服务架构基础"><a href="#第一部分-微服务架构基础" class="headerlink" title="第一部分　微服务架构基础"></a>第一部分　微服务架构基础</h1><h2 id="第-1-章-逃离单体地狱"><a href="#第-1-章-逃离单体地狱" class="headerlink" title="第 1 章　逃离单体地狱"></a>第 1 章　逃离单体地狱</h2><h3 id="1-单体架构的”好处”与”单体地狱”"><a href="#1-单体架构的”好处”与”单体地狱”" class="headerlink" title="1. 单体架构的”好处”与”单体地狱”"></a>1. 单体架构的”好处”与”单体地狱”</h3><p>单体架构（单一可部署单元，如一个 WAR&#x2F;可执行文件）在应用早期是<strong>正确的选择</strong>：开发简单、改动容易、端到端测试直观、部署只需复制文件、横向扩展只需负载均衡多个实例。但随着业务增长和团队扩大，会逐渐陷入<strong>单体地狱</strong>，其典型症状：</p>
+<ul>
+<li><strong>过度复杂性</strong>：代码库庞大到任何开发者都难以理解全貌，且形成”越难懂越容易改错、越改越乱”的恶性循环（大泥球模式 Big Ball of Mud）。</li>
+<li><strong>开发速度缓慢</strong>：IDE 变慢、构建和启动耗时、编辑-构建-测试周期越来越长。</li>
+<li><strong>从提交到部署周期长且易出问题</strong>：多人往同一代码库提交导致构建不可交付，功能分支带来痛苦的合并；任何小改动都要跑全量测试。</li>
+<li><strong>难以扩展</strong>：不同模块资源需求冲突（有的要内存、有的要 CPU），却必须部署在同一硬件上。</li>
+<li><strong>交付可靠性差</strong>：体积太大无法全面测试，且所有模块同进程运行、缺乏故障隔离，一个内存泄漏会拖垮全部实例。</li>
+<li><strong>长期绑定过时技术栈</strong>：无法局部采用新语言&#x2F;新框架（GoLang、Node.js 等），重写成本极高。</li>
+</ul>
+<h3 id="2-扩展立方体（Scale-Cube）：微服务-Y-轴扩展"><a href="#2-扩展立方体（Scale-Cube）：微服务-Y-轴扩展" class="headerlink" title="2. 扩展立方体（Scale Cube）：微服务 &#x3D; Y 轴扩展"></a>2. 扩展立方体（Scale Cube）：微服务 &#x3D; Y 轴扩展</h3><p>微服务架构的定义来自《The Art of Scalability》的<strong>扩展立方体</strong>，三种扩展维度：</p>
+<pre class="mermaid">flowchart TD
+    subgraph X["X 轴：水平复制（克隆实例）"]
+        X1["负载均衡器后运行 N 个相同实例"]
+        X2["提高吞吐量和可用性，但不解决复杂性"]
+    end
+    subgraph Z["Z 轴：数据分区（按请求属性路由）"]
+        Z1["路由器按 userid 等属性把请求路由到对应实例"]
+        Z2["每个实例负责一部分数据子集"]
+    end
+    subgraph Y["Y 轴：功能性分解"]
+        Y1["把单体拆分为一组服务，每个服务负责特定功能"]
+        Y2["服务内部可再借助 X 轴 / Z 轴扩展"]
+    end
+    X --&gt; Y
+    Z --&gt; Y
+    Y --&gt; M["微服务架构 = Y 轴扩展&lt;br/&gt;按业务能力分解"]</pre>
+
+<p>关键定义：<strong>微服务架构 &#x3D; 把应用程序功能性分解为一组服务的架构风格</strong>。注意定义中<strong>没有”规模”要求</strong>——“微”不暗示服务必须很小（作者专门强调”There is no such thing as a microservice!”）。</p>
+<h3 id="3-微服务架构的三个核心特征"><a href="#3-微服务架构的三个核心特征" class="headerlink" title="3. 微服务架构的三个核心特征"></a>3. 微服务架构的三个核心特征</h3><ol>
+<li><strong>模块化以”服务”为单元</strong>：服务的 API 是”不可逾越的边界”，无法绕过 API 访问服务内部类（这比 Java 包&#x2F;JAR 的模块化更强，因为模块边界可被运行时强制）。</li>
+<li><strong>每个服务拥有自己的数据库</strong>：关键是数据所有权和访问边界，而非每个服务一台数据库服务器。私有表或 schema 可避免跨服务直接操作同一批业务记录；若共享物理实例，仍会共享 CPU、I&#x2F;O、连接和故障域，不能据此宣称完全没有资源干扰。</li>
+<li><strong>服务的 API 由命令、查询、事件组成</strong>：命令（如 createOrder）更新数据，查询（如 findOrderById）检索数据，事件（如 OrderCreated）由服务对外发布。</li>
+</ol>
+<h3 id="4-微服务-vs-SOA（书中比较的典型实践，不是严格分类）"><a href="#4-微服务-vs-SOA（书中比较的典型实践，不是严格分类）" class="headerlink" title="4. 微服务 vs SOA（书中比较的典型实践，不是严格分类）"></a>4. 微服务 vs SOA（书中比较的典型实践，不是严格分类）</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>SOA</th>
+<th>微服务</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务间通信</td>
+<td>智能管道（ESB），重量级协议 SOAP&#x2F;WS-*</td>
+<td>哑管道（消息代理），轻量级协议 REST&#x2F;gRPC</td>
+</tr>
+<tr>
+<td>数据管理</td>
+<td>全局数据模型 + 共享数据库</td>
+<td>每个服务有自己的数据模型和数据库</td>
+</tr>
+<tr>
+<td>服务边界</td>
+<td>常以企业集成中的较大能力为单位</td>
+<td>强调可独立交付的业务能力，不以数量或代码行数定义</td>
+</tr>
+</tbody></table>
+<h3 id="5-微服务的好处与弊端"><a href="#5-微服务的好处与弊端" class="headerlink" title="5. 微服务的好处与弊端"></a>5. 微服务的好处与弊端</h3><p><strong>好处</strong>（7 点）：①使大型复杂应用可<strong>持续交付&#x2F;持续部署</strong>（通过可测试性、可部署性、自治团队三点）；②每个服务小而易于维护；③服务可<strong>独立部署</strong>；④服务可<strong>独立扩展</strong>（X&#x2F;Z 轴 + 适配硬件）；⑤团队自治；⑥更容易实验和采纳新技术（失败可局部丢弃）；⑦更好的容错性（故障隔离）。</p>
+<p><strong>弊端</strong>（4 点，也是本书其余章节要解决的问题）：①服务拆分和定义是挑战（没有机械化算法，拆错会得到”分布式单体”——把单体与微服务的弊端集于一身）；②分布式系统带来的复杂性（IPC、局部故障、跨服务事务&#x2F;查询）；③跨越多个服务的功能需要协调更多团队；④要思考在应用生命周期的<strong>哪个阶段</strong>采用微服务（初创公司 MVP 应从单体开始）。</p>
+<h3 id="6-模式语言（Pattern-Language）"><a href="#6-模式语言（Pattern-Language）" class="headerlink" title="6. 模式语言（Pattern Language）"></a>6. 模式语言（Pattern Language）</h3><p>模式 &#x3D; <strong>特定上下文中问题（需求&#x2F;Forces）的可重用解决方案</strong>，源自建筑学家 Christopher Alexander。一个模式必须描述：<strong>需求、结果上下文（好处&#x2F;弊端&#x2F;引入的新问题）、相关模式（前导&#x2F;后续&#x2F;替代&#x2F;泛化&#x2F;特化）</strong>。微服务架构模式语言分三组：<strong>基础设施相关模式组、应用基础设施相关模式组、应用相关模式组</strong>。</p>
+<h3 id="7-微服务之上：流程与组织"><a href="#7-微服务之上：流程与组织" class="headerlink" title="7. 微服务之上：流程与组织"></a>7. 微服务之上：流程与组织</h3><pre class="mermaid">flowchart LR
+    A["微服务架构"] --&gt; D["快速/频繁/可靠交付软件"]
+    B["小而自治的跨职能团队&lt;br/&gt;(8~12人)"] --&gt; D
+    C["DevOps 持续交付/部署"] --&gt; D</pre>
+
+<ul>
+<li><strong>康威定律</strong>：系统设计是组织沟通结构的副本。<strong>逆向应用康威定律</strong>——让组织结构和微服务架构一一对应，确保团队与服务一样松耦合。</li>
+<li><strong>书中采用的四个评估指标</strong>：部署频率、交付时间（lead time）、平均恢复时间（MTTR）、变更失败率。前言引用亚马逊平均每 11.6 秒部署一次的历史案例，用于说明交付能力，不把这一数字当作当前事实或所有团队的目标。</li>
+<li><strong>转型的人为因素</strong>（《Managing Transitions》三阶段）：①结束、失落和放弃；②中立区（无所适从）；③新的开始。忽略情绪会导致迁移失败。</li>
+</ul>
+<hr>
+<h2 id="第-2-章-服务的拆分策略"><a href="#第-2-章-服务的拆分策略" class="headerlink" title="第 2 章　服务的拆分策略"></a>第 2 章　服务的拆分策略</h2><h3 id="1-软件架构的定义与-4-1-视图模型"><a href="#1-软件架构的定义与-4-1-视图模型" class="headerlink" title="1. 软件架构的定义与 4+1 视图模型"></a>1. 软件架构的定义与 4+1 视图模型</h3><p>架构定义（Len Bass）：<strong>构建系统所需的一组结构，包括软件元素、它们之间的关系以及两者的属性</strong>。架构对功能性需求影响不大，它决定的是<strong>质量属性（非功能性需求）</strong>——可维护性、可测试性、可扩展性、可部署性，这些直接决定开发速度。</p>
+<pre class="mermaid">flowchart TD
+    subgraph V["4+1 视图模型"]
+        V1["逻辑视图&lt;br/&gt;元素:类和包 | 关系:继承/关联/依赖"]
+        V2["实现视图&lt;br/&gt;元素:模块(JAR)/组件(WAR) | 关系:依赖"]
+        V3["进程视图&lt;br/&gt;元素:进程 | 关系:进程间通信"]
+        V4["部署视图&lt;br/&gt;元素:机器和进程 | 关系:网络"]
+    end
+    V1 --&gt; S["+1 场景&lt;br/&gt;串联各视图元素如何协作完成一个请求"]
+    V2 --&gt; S
+    V3 --&gt; S
+    V4 --&gt; S</pre>
+
+<p><strong>六边形架构</strong>（分层架构的替代品，描述服务的逻辑视图）：以业务逻辑为中心，外围是入站&#x2F;出站适配器；业务逻辑通过**端口（port，即 Java 接口）**与外部交互，<strong>业务逻辑不依赖适配器，而是适配器依赖业务逻辑</strong>（依赖倒置）。好处：业务逻辑可独立测试，更准确反映现代应用（多个入站&#x2F;出站适配器）。</p>
+<h3 id="2-定义微服务架构的三步式流程"><a href="#2-定义微服务架构的三步式流程" class="headerlink" title="2. 定义微服务架构的三步式流程"></a>2. 定义微服务架构的三步式流程</h3><pre class="mermaid">flowchart LR
+    A["需求&lt;br/&gt;(用户故事/场景)"] --&gt; B["第一步&lt;br/&gt;识别系统操作&lt;br/&gt;(抽象领域模型)"] --&gt; C["第二步&lt;br/&gt;分解服务&lt;br/&gt;(业务能力/子域)"] --&gt; D["第三步&lt;br/&gt;定义服务API和协作方式"]</pre>
+
+<p><strong>第一步：识别系统操作</strong>（受 Larman《Applying UML and Patterns》启发，两步式）：①从用户故事中的<strong>名词</strong>创建抽象领域模型（Consumer、Order、Restaurant、Courier、MenuItem 等）；②从用户故事中的<strong>动词</strong>识别<strong>系统操作</strong>（命令型：createOrder()、acceptOrder()；查询型：findAvailableRestaurants()、findRestaurantMenu()）。每个命令用**前置条件（Given）和后置条件（Then）**描述行为。事件风暴（Event Storming）可用来定义领域模型。</p>
+<p><strong>第二步：分解服务</strong>——两种模式：</p>
+<ul>
+<li><strong>根据业务能力分解</strong>（业务架构学派）：业务能力 &#x3D; 能为组织产生价值的商业活动，是<strong>稳定的</strong>（如”兑现支票”这个能力不变，实现方式从柜台到 ATM 到手机拍照一直在变）。按业务能力&#x2F;子能力映射到服务。</li>
+<li><strong>根据子域分解</strong>（DDD 学派）：DDD 为每个<strong>子域</strong>定义单独的领域模型，子域边界即<strong>限界上下文（Bounded Context）</strong>，每个限界上下文对应一个或一组服务。避免全局单一领域模型带来的术语混乱和过度复杂。</li>
+</ul>
+<p><strong>拆分指导原则</strong>（Bob Martin 的 OO 设计原则迁移到微服务）：</p>
+<ul>
+<li><strong>单一职责原则（SRP）</strong>：”改变一个类应该只有一个理由” → 设计小的、内聚的、单一职责的服务。</li>
+<li><strong>闭包原则（CCP）</strong>：”因同类变化而需一起修改的类应放在同一个包内” → 把因同样原因变化的东西放在一个组件（服务）内，理想情况<strong>一个变更只影响一个团队和一个服务</strong>。CCP 是解决”分布式单体”反模式的法宝。</li>
+</ul>
+<p><strong>第三步：定义服务 API</strong>——把系统操作分配给服务（初始入口点），再确定服务间协作所需的 API（如 createOrder() 需要 Order Service 调用 Consumer&#x2F;Restaurant&#x2F;Kitchen&#x2F;Accounting Service 的 verify 类操作）。</p>
+<h3 id="3-拆分单体为服务的难点（4-个障碍）"><a href="#3-拆分单体为服务的难点（4-个障碍）" class="headerlink" title="3. 拆分单体为服务的难点（4 个障碍）"></a>3. 拆分单体为服务的难点（4 个障碍）</h3><ol>
+<li><strong>网络延迟</strong>：服务间往返过多。对策：批处理 API 一次取多对象，或合并相关服务。</li>
+<li><strong>同步 IPC 降低可用性</strong>：一个服务同步调用其他服务，任一被调方不可用则整个操作失败。对策：异步消息、自包含服务。</li>
+<li><strong>服务间数据一致性</strong>：2PC 分布式事务对现代应用不适用（详见第 4 章），需用 Saga。Saga 是最终一致的，需要原子更新的数据必须留在单个服务内——这本身就是分解障碍。</li>
+<li><strong>上帝类（God Class）</strong>：贯穿全应用的全局类（如 Order 类同时承载订单处理&#x2F;餐馆管理&#x2F;送餐&#x2F;付款的状态和行为），是拆分的最大障碍。对策：<strong>应用 DDD，为每个服务定义自己的领域模型和对应的 Order 类版本</strong>（Delivery Service 看到的是 Delivery，Kitchen Service 看到的是 Ticket，Order Service 看到最完整的 Order）。</li>
+</ol>
+<hr>
+<h2 id="第-3-章-微服务架构中的进程间通信"><a href="#第-3-章-微服务架构中的进程间通信" class="headerlink" title="第 3 章　微服务架构中的进程间通信"></a>第 3 章　微服务架构中的进程间通信</h2><h3 id="1-交互方式（两个维度）"><a href="#1-交互方式（两个维度）" class="headerlink" title="1. 交互方式（两个维度）"></a>1. 交互方式（两个维度）</h3><pre class="mermaid">flowchart TB
+    subgraph D1["第一个维度: 一对一 vs 一对多"]
+        A1["一对一: 请求/响应、异步请求/响应、单向通知"]
+        A2["一对多: 发布/订阅、发布/异步响应"]
+    end
+    subgraph D2["第二个维度: 同步 vs 异步"]
+        B1["同步: 客户端等待响应,可能阻塞"]
+        B2["异步: 不阻塞,响应非实时"]
+    end
+    D1 --&gt; N["注意: 交互方式与IPC技术无关&lt;br/&gt;用消息代理也仍可能是'请求/响应'式紧耦合"]
+    D2 --&gt; N</pre>
+
+<h3 id="2-API-的定义与演化"><a href="#2-API-的定义与演化" class="headerlink" title="2. API 的定义与演化"></a>2. API 的定义与演化</h3><ul>
+<li><strong>API 优先设计</strong>：先写接口定义（IDL），与客户端反复评审后再实现。</li>
+<li><strong>语义化版本控制（Semver）</strong>：MAJOR（不兼容变更）、MINOR（向后兼容增强）、PATCH（向后兼容修复）。</li>
+<li><strong>向后兼容的变更</strong>（首选）：添加可选属性、向响应添加属性、添加新操作。依赖<strong>健壮性原则</strong>（”严以律己，宽以待人”）：服务为缺失的请求属性提供默认值，客户端忽略额外的响应属性。</li>
+<li><strong>不向后兼容的变更</strong>：必须<strong>新旧版本并存</strong>一段时间。REST 可在 URL 中嵌主版本号（&#x2F;v1&#x2F;、&#x2F;v2&#x2F;）或用内容协商（MIME 类型带 version 参数）。</li>
+<li><strong>消息格式</strong>：文本格式（JSON&#x2F;XML）便于人工检查；Protocol Buffers、Avro 等提供模式化的二进制编码。演进能力取决于字段规则、读写双方模式和实际消费者行为，不能笼统判定某一种格式总比另一种更兼容。</li>
+</ul>
+<h3 id="3-基于同步-RPC-的通信（REST-gRPC）"><a href="#3-基于同步-RPC-的通信（REST-gRPC）" class="headerlink" title="3. 基于同步 RPC 的通信（REST &#x2F; gRPC）"></a>3. 基于同步 RPC 的通信（REST &#x2F; gRPC）</h3><ul>
+<li><strong>REST 成熟度模型</strong>（Richardson 模型，4 级）：Level 0（全部 POST 调用）；Level 1（引入资源概念）；Level 2（用 HTTP 动词 GET&#x2F;POST&#x2F;PUT）；Level 3（HATEOAS，响应中含可执行操作的链接）。</li>
+<li><strong>REST 的两个难题</strong>：①单个请求获取多个相关资源（可用 ?expand&#x3D; 参数，复杂场景催生了 GraphQL&#x2F;Falcor）；②把操作映射到 HTTP 动词（更新可能有取消&#x2F;修改多种语义，可用子资源 POST &#x2F;orders&#x2F;{id}&#x2F;cancel 或查询参数，但都不够 RESTful）。</li>
+<li><strong>gRPC</strong>：基于 Protocol Buffers 的二进制协议，用 IDL 定义强类型 API，支持流式 RPC，双向流。优点：复杂更新 API 简单、高效紧凑、跨语言；缺点：JS 客户端工作量大、旧防火墙可能不支持 HTTP&#x2F;2。</li>
+</ul>
+<h3 id="4-断路器模式（处理局部故障）"><a href="#4-断路器模式（处理局部故障）" class="headerlink" title="4. 断路器模式（处理局部故障）"></a>4. 断路器模式（处理局部故障）</h3><p>分布式系统中同步调用永远面临局部故障风险。可靠 RPC 代理需组合三种机制：</p>
+<pre class="mermaid">flowchart LR
+    A["网络超时&lt;br/&gt;不无限阻塞"] --&gt; D["可靠RPC代理"]
+    B["限制未完成请求数&lt;br/&gt;达到上限立即失败"] --&gt; D
+    C["断路器模式&lt;br/&gt;失败比例超阈值→立即拒绝&lt;br/&gt;一段时间后重试,成功则解除"] --&gt; D
+    D --&gt; E["从故障恢复: 返回错误 / 返回备用值(缓存) / 省略可选数据"]</pre>
+
+<ul>
+<li>实现库：Netflix Hystrix（JVM）、Polly（.NET）。</li>
+<li>服务发现（见下）也是同步 RPC 的必备配套。</li>
+</ul>
+<h3 id="5-服务发现（两种模式组合）"><a href="#5-服务发现（两种模式组合）" class="headerlink" title="5. 服务发现（两种模式组合）"></a>5. 服务发现（两种模式组合）</h3><p>服务实例网络位置是<strong>动态</strong>的（自动扩展、故障、升级）。服务注册表是关键组件（保存实例网络位置的数据库）。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>应用层服务发现</th>
+<th>平台层服务发现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组合模式</td>
+<td><strong>自注册</strong> + <strong>客户端发现</strong></td>
+<td><strong>第三方注册</strong> + <strong>服务端发现</strong></td>
+</tr>
+<tr>
+<td>原理</td>
+<td>服务向注册表注册自己；客户端查注册表并负载均衡</td>
+<td>平台为服务提供 DNS&#x2F;VIP，路由器查注册表并负载均衡</td>
+</tr>
+<tr>
+<td>代表</td>
+<td>Netflix Eureka + Ribbon、Spring Cloud</td>
+<td>Kubernetes 内置、AWS ELB</td>
+</tr>
+<tr>
+<td>优点</td>
+<td>与部署平台无关，可跨多平台</td>
+<td>服务&#x2F;客户端零代码，全语言通用</td>
+</tr>
+<tr>
+<td>缺点</td>
+<td>每种语言都要发现库，开发者要管注册表</td>
+<td>仅限本平台部署的服务</td>
+</tr>
+</tbody></table>
+<p><strong>建议</strong>：尽可能用平台提供的服务发现。</p>
+<h3 id="6-基于异步消息的通信"><a href="#6-基于异步消息的通信" class="headerlink" title="6. 基于异步消息的通信"></a>6. 基于异步消息的通信</h3><ul>
+<li><strong>消息 &#x3D; 头部（元数据、消息 ID、返回地址）+ 正文</strong>；三种消息类型：<strong>文档、命令、事件</strong>。</li>
+<li><strong>消息通道</strong>：<strong>点对点通道</strong>（一对一，用于命令）与<strong>发布-订阅通道</strong>（一对多，用于事件）。</li>
+<li><strong>实现各种交互方式</strong>：异步请求&#x2F;响应 &#x3D; 命令消息带<strong>回复通道</strong>头部 + <strong>相关性 ID（correlation id）</strong> 匹配请求与回复；单向通知 &#x3D; 发命令不期待回复；发布&#x2F;订阅 &#x3D; 消息代理原生支持。</li>
+<li><strong>消息代理 vs 无代理</strong>：无代理（ZeroMQ）延迟低、无单点，但需服务发现、双方同时在线、投递保证难实现——<strong>企业应用几乎都用基于代理的架构</strong>（ActiveMQ&#x2F;RabbitMQ&#x2F;Kafka）。选型考虑：语言支持、消息标准、排序、投递保证、持久性、耐久性、可扩展性、延迟、竞争性接收方。</li>
+<li><strong>处理并发和消息顺序</strong>：多实例并发消费会乱序。对策——<strong>分片（分区）通道</strong>：发送方指定<strong>分片键（如 orderId）</strong>，代理按分片键哈希路由到固定分片，同一分片固定由一个接收实例处理，从而保证同一聚合的事件按序处理。</li>
+<li><strong>处理重复消息</strong>：代理通常只保证”至少一次投递”。对策①<strong>幂等消息处理器</strong>（重复调用无额外效果）；②<strong>跟踪消息 ID 并丢弃重复</strong>（把 messageId 插入 PROCESSED_MESSAGES 表，作为本地事务的一部分，重复则 INSERT 失败）。</li>
+<li><strong>事务性消息（可靠发布的核心）</strong>：要避免“数据库提交了，消息却丢了”。不能把消息代理自身的事务能力等同于它能和任意业务数据库共同完成 XA 原子提交。书中采用以下机制：<ul>
+<li><strong>事务性发件箱（Transactional Outbox）模式</strong>：把消息作为本地 ACID 事务的一部分插入 OUTBOX 表，再由 Message Relay 发布到代理。</li>
+<li><strong>轮询发布者（Polling Publisher）模式</strong>：定期 SELECT OUTBOX 未发布消息→发到代理→DELETE。</li>
+<li><strong>事务日志拖尾（Transaction Log Tailing）模式</strong>：挖掘数据库事务日志（binlog&#x2F;WAL），把 OUTBOX 插入发布出去（如 Debezium、DynamoDB Streams、Eventuate Tram）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="7-使用异步消息提高可用性"><a href="#7-使用异步消息提高可用性" class="headerlink" title="7. 使用异步消息提高可用性"></a>7. 使用异步消息提高可用性</h3><ul>
+<li><strong>同步依赖会扩大失败面</strong>：若一次请求必须等待所有依赖成功，且各故障近似独立，可用性可近似按乘积估算（两个 99.5% 的依赖约为 99.00%）。共同故障、超时、降级与重试会改变实际结果；异步接收成功也不等于业务完成成功。</li>
+<li><strong>消除同步交互的三种方法</strong>：①<strong>使用异步交互模式</strong>（消息代理缓存消息直到接收方可用）；②<strong>复制数据</strong>（服务维护所需数据的副本，通过订阅源服务事件保持最新，成为”自包含服务”）；③<strong>先返回响应，再完成处理</strong>（服务先用本地数据验证→更新数据库+OUTBOX→立即返回，之后异步与其他服务交换消息验证，如 Create Order 用 PENDING 状态异步验证）。</li>
+</ul>
+<hr>
+<h2 id="第-4-章-使用-Saga-管理事务"><a href="#第-4-章-使用-Saga-管理事务" class="headerlink" title="第 4 章　使用 Saga 管理事务"></a>第 4 章　使用 Saga 管理事务</h2><h3 id="1-为什么不用分布式事务（2PC-XA）"><a href="#1-为什么不用分布式事务（2PC-XA）" class="headerlink" title="1. 为什么不用分布式事务（2PC&#x2F;XA）"></a>1. 为什么不用分布式事务（2PC&#x2F;XA）</h3><ul>
+<li>私有数据库本身不意味着 2PC 在技术上绝对不可用；是否可用取决于参与资源与协调机制。书中不以分布式事务作为微服务的常规前提，是为了保留技术选择与运行时自治。</li>
+<li><strong>主要代价</strong>：资源需支持相应协议，参与方与协调器形成运行时耦合，故障时可能出现等待、锁持有和恢复负担。CAP 讨论的是网络分区时一致性与可用性的取舍，不是随时“任意三选二”，也不能推出所有业务都应放弃强一致。</li>
+</ul>
+<h3 id="2-Saga-模式"><a href="#2-Saga-模式" class="headerlink" title="2. Saga 模式"></a>2. Saga 模式</h3><pre class="mermaid">flowchart LR
+    subgraph Saga["Saga = 一连串本地事务"]
+        T1["T1: Order Service&lt;br/&gt;创建 APPROVAL_PENDING 订单"] --&gt; T2["T2: Consumer Service&lt;br/&gt;验证消费者"]
+        T2 --&gt; T3["T3: Kitchen Service&lt;br/&gt;创建 CREATE_PENDING 工单"]
+        T3 --&gt; T4["T4: Accounting Service&lt;br/&gt;信用卡授权(关键性事务)"]
+        T4 --&gt; T5["T5: Kitchen Service&lt;br/&gt;工单改为 AWAITING_ACCEPTANCE"]
+        T5 --&gt; T6["T6: Order Service&lt;br/&gt;订单改为 APPROVED"]
+    end
+    T4 -.授权被明确拒绝.-&gt; C["补偿已完成的可补偿步骤&lt;br/&gt;C3 rejectTicket, C1 rejectOrder"]</pre>
+
+<ul>
+<li><strong>Saga 通过异步消息协调一连串本地事务</strong>，每个本地事务更新单个服务的数据库（ACID），消息代理缓存消息保证即使参与方暂时不可用也最终执行。</li>
+<li><strong>Saga 不具备跨服务 ACID 隔离，也不是全局数据库事务</strong>。书中用 ACD 对比 ACID，强调通过补偿实现业务层面的撤销；但中间状态已提交、可见，历史和外部副作用不会像数据库 ROLLBACK 那样消失。最终收敛依赖协调器、参与者、消息和恢复机制持续工作。</li>
+<li><strong>补偿事务</strong>：第 n+1 步失败时，按相反顺序执行补偿事务 Cn,…,C1 撤销前 n 步。只读步骤（verifyConsumerDetails）不需补偿；授权之后总是成功的步骤不需补偿。</li>
+<li><strong>三种事务类型</strong>：<strong>可补偿性事务</strong>（后续可能因业务拒绝而撤销）、<strong>关键性事务（pivot，决定走向的提交点）</strong>、<strong>可重复性事务</strong>（关键点后，设计为不再发生业务拒绝，通过重试走向完成）。可重复性事务仍会遇到网络、进程或存储故障，“保证成功”不是说每次调用都会成功。</li>
+</ul>
+<h3 id="3-Saga-协调模式：协同式-vs-编排式"><a href="#3-Saga-协调模式：协同式-vs-编排式" class="headerlink" title="3. Saga 协调模式：协同式 vs 编排式"></a>3. Saga 协调模式：协同式 vs 编排式</h3><table>
+<thead>
+<tr>
+<th></th>
+<th>协同式（Choreography）</th>
+<th>编排式（Orchestration）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>协调逻辑</td>
+<td>分布在每个参与方，通过交换<strong>事件</strong>沟通</td>
+<td>集中在<strong>Saga 编排器类</strong>，发<strong>命令消息</strong>指示参与方</td>
+</tr>
+<tr>
+<td>好处</td>
+<td>简单、松耦合</td>
+<td>无循环依赖、耦合少、关注点隔离（业务对象不感知 Saga，状态机更简单）</td>
+</tr>
+<tr>
+<td>弊端</td>
+<td>逻辑难理解、循环依赖、紧耦合风险（订阅方需同步所有影响它的事件）</td>
+<td>编排器可能集中过多业务逻辑（应设计为只负责排序）</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>简单 Saga</td>
+<td>除最简单情况外，<strong>建议用编排式</strong></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>编排式 Saga 应建模为状态机</strong>（状态 + 事件触发的转换 + 动作），便于设计、实现和测试。</li>
+<li>可靠通信关键：Saga 编排器和参与方都要用<strong>事务性消息</strong>（更新数据库与发消息原子），并把 Saga 编排器状态持久化。</li>
+</ul>
+<h3 id="4-解决隔离问题（ACD-缺-I-的对策）"><a href="#4-解决隔离问题（ACD-缺-I-的对策）" class="headerlink" title="4. 解决隔离问题（ACD 缺 I 的对策）"></a>4. 解决隔离问题（ACD 缺 I 的对策）</h3><p>Saga 每个本地事务提交后立即对其他 Saga 可见，导致三类并发异常：</p>
+<ul>
+<li><strong>丢失更新</strong>：一个 Saga 覆盖另一个 Saga 的更新。</li>
+<li><strong>脏读</strong>：一个 Saga 读到另一个未完成 Saga 的更新。</li>
+<li><strong>模糊&#x2F;不可重复读</strong>：同一 Saga 两个步骤读到不同结果。</li>
+</ul>
+<p>六种<strong>对策（countermeasure）</strong>（源自 Frank &amp; Zable 1998 论文《Semantic ACID properties》）：</p>
+<pre class="mermaid">flowchart TD
+    A["缺隔离的对策"] --&gt; B["语义锁&lt;br/&gt;(应用级锁,*_PENDING状态)"]
+    A --&gt; C["交换式更新&lt;br/&gt;(操作可任意顺序执行)"]
+    A --&gt; D["悲观视图&lt;br/&gt;(重排Saga步骤降低业务风险)"]
+    A --&gt; E["重读值&lt;br/&gt;(乐观离线锁,更新前验证未变)"]
+    A --&gt; F["版本文件&lt;br/&gt;(记录操作以便重排序)"]
+    A --&gt; G["业务风险评级&lt;br/&gt;(低风险用Saga,高风险用分布式事务)"]</pre>
+
+<ul>
+<li><strong>语义锁</strong>：用 <code>APPROVAL_PENDING</code> 等业务状态限制冲突操作，并通过条件更新或版本校验落地。可以选择拒绝并提示稍后重试，也可以持久化等待。只有选择跨步骤等待、形成锁依赖时，才需要进一步处理等待环与死锁；一个状态字段不会自动恢复完整的数据库隔离。</li>
+</ul>
+<hr>
+<h2 id="第-5-章-微服务架构中的业务逻辑设计"><a href="#第-5-章-微服务架构中的业务逻辑设计" class="headerlink" title="第 5 章　微服务架构中的业务逻辑设计"></a>第 5 章　微服务架构中的业务逻辑设计</h2><h3 id="1-业务逻辑组织：事务脚本-vs-领域模型"><a href="#1-业务逻辑组织：事务脚本-vs-领域模型" class="headerlink" title="1. 业务逻辑组织：事务脚本 vs 领域模型"></a>1. 业务逻辑组织：事务脚本 vs 领域模型</h3><ul>
+<li><strong>事务脚本模式</strong>：面向过程，实现行为的类与存储状态的类分离（OrderService + OrderDao + 纯数据 Order）。<strong>适用于简单业务逻辑</strong>，复杂业务逻辑用它会得到噩梦般的难维护代码。</li>
+<li><strong>领域模型模式</strong>：面向对象，由具有状态和行为的类网络组成（Order 状态私有、有 revise()&#x2F;cancel() 等方法），服务方法很薄、大量逻辑在领域对象内。好处：易理解、易测试（每个类可独立测）、易扩展（策略模式&#x2F;模板方法模式）。</li>
+</ul>
+<h3 id="2-DDD-战术模式（领域模型的构建块）"><a href="#2-DDD-战术模式（领域模型的构建块）" class="headerlink" title="2. DDD 战术模式（领域模型的构建块）"></a>2. DDD 战术模式（领域模型的构建块）</h3><p><strong>实体</strong>（有持久化 ID）、<strong>值对象</strong>（如 Money，按值相等）、<strong>工厂</strong>（封装复杂创建）、<strong>存储库</strong>（封装持久化访问）、<strong>服务</strong>（不属于实体&#x2F;值对象的业务逻辑）。**聚合（Aggregate）**是最常被忽略但微服务中最重要的模式。</p>
+<h3 id="3-聚合模式：三条规则"><a href="#3-聚合模式：三条规则" class="headerlink" title="3. 聚合模式：三条规则"></a>3. 聚合模式：三条规则</h3><p>聚合 &#x3D; 边界内一组对象的集群，作为单元处理（由<strong>根实体</strong> + 其他实体和值对象组成）。它解决”模糊边界导致不变量约束被破坏”的问题（如两个消费者同时改订单项导致最低订单金额约束失效）。</p>
+<pre class="mermaid">flowchart TD
+    subgraph Agg["Order 聚合"]
+        R["聚合根 Order&lt;br/&gt;state, consumerId, restaurantId"]
+        R --- LI["OrderLineItem (值对象)"]
+        R --- DI["DeliveryInfo (值对象)"]
+        R --- PI["PaymentInfo (值对象)"]
+    end
+    Agg --&gt;|"主键 consumerId"| C["Consumer 聚合"]
+    Agg --&gt;|"主键 restaurantId"| RT["Restaurant 聚合"]</pre>
+
+<p>三条规则：</p>
+<ol>
+<li><strong>只引用聚合根</strong>：客户端只能通过聚合根上的方法更新聚合（消除直接更新 OrderLineItems 导致的约束失效）。</li>
+<li><strong>聚合间引用必须用主键</strong>（而非对象引用）：松耦合、边界清晰、避免跨服务对象引用、易存 NoSQL、易分片。</li>
+<li><strong>书中倡导一个事务创建或更新一个聚合</strong>：这是缩小一致性边界的建模规则，不是数据库的能力限制。同一服务内部能否跨聚合做本地事务，应依据不变量和实际约束决定；跨服务不能依赖跨库本地事务，才需要 Saga 等协调机制。</li>
+</ol>
+<p><strong>聚合颗粒度</strong>：理想上越小越好（更新序列化减少、冲突降低、可扩展性提高），但聚合是事务范围，有时需更大的聚合以满足原子性（如把 Order 纳入 Consumer 聚合）。权衡后<strong>应尽可能细化</strong>。</p>
+<h3 id="4-领域事件模式"><a href="#4-领域事件模式" class="headerlink" title="4. 领域事件模式"></a>4. 领域事件模式</h3><p>领域事件 &#x3D; 聚合中”发生的事”（状态变化），命名用<strong>动词过去分词</strong>（OrderCreated、OrderCancelled）。</p>
+<ul>
+<li><strong>发布变更事件的价值</strong>：编排式 Saga 维护一致性、CQRS 更新副本、Webhook 通知外部、WebSocket 推浏览器、发短信&#x2F;邮件、监控、用户行为分析。</li>
+<li><strong>事件增强</strong>：事件直接包含接收方所需数据（如 OrderCreated 包含订单详情），简化接收方，但会降低事件稳定性（接收方需求变化→事件类要变）。</li>
+<li><strong>识别领域事件</strong>：①需求中”当 X 发生时做 Y”的语言；②<strong>事件风暴（Event Storming）</strong>：头脑风暴领域事件（橙色便笺）→识别事件触发器（命令&#x3D;蓝色、外部系统&#x3D;紫色、其他事件、时间流逝）→识别聚合（黄色便笺），沿时间轴排列。</li>
+<li><strong>生成与发布</strong>：聚合方法<strong>返回事件列表</strong>给服务，由服务（可依赖注入消息 API）发布；不要由聚合直接调消息 API（基础设施与业务逻辑交织）。</li>
+<li><strong>可靠发布</strong>：用事务性消息（Eventuate Tram 把事件插入 OUTBOX 表作为 ACID 事务一部分）。</li>
+<li><strong>消费领域事件</strong>：用 DomainEventDispatcher 把事件路由到处理程序方法。</li>
+</ul>
+<hr>
+<h2 id="第-6-章-使用事件溯源开发业务逻辑"><a href="#第-6-章-使用事件溯源开发业务逻辑" class="headerlink" title="第 6 章　使用事件溯源开发业务逻辑"></a>第 6 章　使用事件溯源开发业务逻辑</h2><h3 id="1-传统持久化的四大问题"><a href="#1-传统持久化的四大问题" class="headerlink" title="1. 传统持久化的四大问题"></a>1. 传统持久化的四大问题</h3><p><strong>对象-关系阻抗失调</strong>（图状领域模型 vs 表状关系模式的根本不匹配）、<strong>缺乏聚合历史</strong>（只存当前状态）、<strong>审计功能烦琐易错</strong>、<strong>事件发布凌驾于业务逻辑之上</strong>（开发者可能忘写发布代码而业务逻辑照常执行）。事件溯源就是为根治这些问题而生。</p>
+<h3 id="2-什么是事件溯源"><a href="#2-什么是事件溯源" class="headerlink" title="2. 什么是事件溯源"></a>2. 什么是事件溯源</h3><pre class="mermaid">flowchart TB
+    subgraph Trad["传统持久化"]
+        T1["Order → ORDER 表的一行&lt;br/&gt;字段映射到列"] 
+    end
+    subgraph ES["事件溯源"]
+        E1["Order 聚合 → EVENTS 表一行或多行&lt;br/&gt;每行是一个领域事件"]
+        E2["OrderCreated / OrderApproved / OrderShipped ..."]
+        E3["加载聚合 = 加载事件 + 默认构造 + 逐个 apply()"]
+    end
+    Trad --&gt;|对比| ES</pre>
+
+<ul>
+<li><strong>事件不再是可有可无的</strong>：每个状态变化都必须发出事件，且事件必须包含 <code>apply()</code> 恢复状态所需的数据。</li>
+<li><strong>命令方法拆分为 process() 和 apply()</strong>：<code>process(命令)</code> 验证规则、返回事件列表（可以业务拒绝）；<code>apply(事件)</code> 把已发生的事实应用到状态，不应再次执行业务准入判断。代码缺陷、旧格式不兼容和损坏数据仍可能让重放失败，需要验证和修复机制。</li>
+<li><strong>创建聚合</strong>：默认构造 → process() 生成新事件 → 遍历 apply() → 保存事件。<strong>更新聚合</strong>：加载事件重建 → process() → apply() → 保存新事件。</li>
+<li><strong>乐观锁处理并发更新</strong>：事件存储为每个聚合维护版本号（或事件数），INSERT 事件时验证版本未变。</li>
+<li><strong>快照提升性能</strong>：长生命周期聚合事件太多时，定期持久化快照，恢复 &#x3D; 加载快照 + 重放快照后的事件（Memento 模式）。</li>
+<li><strong>幂等消息处理</strong>：关系型事件存储 → 消息 ID 插入 PROCESSED_MESSAGES 表；NoSQL 事件存储 → 把消息 ID 存进处理它时生成的事件中，验证聚合事件中是否含该 ID（处理无事件的场景用”伪事件”）。</li>
+<li><strong>领域事件的演化</strong>：事件结构三层（聚合结构&#x2F;事件类型&#x2F;事件字段）都会演化。非向后兼容的变更用<strong>向上转换（Upcasting）</strong>——在从事件存储加载事件时把旧版本升级到最新版本，应用代码只处理当前结构。</li>
+</ul>
+<h3 id="3-事件溯源的好处与弊端"><a href="#3-事件溯源的好处与弊端" class="headerlink" title="3. 事件溯源的好处与弊端"></a>3. 事件溯源的好处与弊端</h3><p><strong>好处</strong>：①<strong>可靠发布领域事件</strong>（状态变化必发事件，提供准确审计日志）；②保留聚合完整历史（可查任意历史时点状态）；③最大程度避免对象-关系阻抗失调；④为开发者提供”<strong>时光机</strong>“（可对过去发生过的行为立即做促销，无需等新功能上线后再积累数据）。</p>
+<p><strong>弊端</strong>：①编程模式有学习曲线；②仍需处理消息重复与可靠交付；③历史事件演化有难度；④不可变历史与数据删除存在张力，书中讨论加密与假名化等思路，但不应视作完整合规结论；⑤按聚合事件流恢复状态的存储模型通常不适合复杂跨实体查询，可另建查询视图，并非所有事件存储在技术上都只能主键查询。</p>
+<h3 id="4-事件存储库与-Saga-集成"><a href="#4-事件存储库与-Saga-集成" class="headerlink" title="4. 事件存储库与 Saga 集成"></a>4. 事件存储库与 Saga 集成</h3><ul>
+<li>事件存储库 &#x3D; 数据库 + 消息代理的混合（按主键插入&#x2F;检索聚合事件 + 订阅事件的 API）。实现：自研（轮询 EVENTS 表）、专用（Event Store、Lagom、Axon、Eventuate）。</li>
+<li><strong>Eventuate Local</strong>：events &#x2F; entities（乐观锁版本）&#x2F; snapshots 三表 + 事务日志拖尾（MySQL binlog 读取）发布到 Kafka + 事件中继。</li>
+<li><strong>事件溯源天然适合协同式 Saga</strong>（事件驱动、消息去重、原子更新+发送）。但事件有”双重目的”问题：错误场景也要发事件，无聚合可发错误事件。</li>
+<li><strong>事件溯源 + 编排式 Saga</strong>：关系型事件存储可”作弊”在同一 ACID 事务里更新事件存储和 Saga 编排器；NoSQL 事件存储则用<strong>事件处理器响应聚合事件创建 Saga</strong>（从事件唯一属性派生 Saga ID 保证只创建一次）；Saga 参与方用 <strong>SagaReplyRequested 伪事件</strong> + 事件处理器两步法原子发送回复；编排器用 SagaCommandEvent 持久化待发命令。</li>
+</ul>
+<hr>
+<h2 id="第-7-章-在微服务架构中实现查询"><a href="#第-7-章-在微服务架构中实现查询" class="headerlink" title="第 7 章　在微服务架构中实现查询"></a>第 7 章　在微服务架构中实现查询</h2><h3 id="1-查询的挑战"><a href="#1-查询的挑战" class="headerlink" title="1. 查询的挑战"></a>1. 查询的挑战</h3><p>每个服务有私有数据库，无法跨服务做 SQL JOIN 分布式查询。实现跨服务查询有两种模式：<strong>API 组合</strong>和 <strong>CQRS</strong>。</p>
+<h3 id="2-API-组合模式"><a href="#2-API-组合模式" class="headerlink" title="2. API 组合模式"></a>2. API 组合模式</h3><ul>
+<li><strong>结构</strong>：API 组合器（composer）通过查询<strong>数据提供方服务</strong>并组合结果实现查询。</li>
+<li><strong>由谁担任组合器</strong>（三选一）：①服务的客户端（Web 应用，局域网内可行）；②<strong>API Gateway</strong>（查询是外部 API 一部分时最合适）；③独立的服务（多个客户端&#x2F;服务复用，或聚合逻辑太复杂）。</li>
+<li><strong>设计要点</strong>：组合器应<strong>并行调用</strong>提供方服务（用 CompletableFuture &#x2F; RxJava &#x2F; Reactor 响应式编程），降低延迟。</li>
+<li><strong>弊端</strong>：①额外请求与查询开销；②多个必需依赖扩大失败面（假设四个依赖各有 99.5% 可用性且故障独立，乘积约为 <strong>98.01%</strong>，不是 97.5%）；③缺乏跨服务统一事务快照，如 Order 已取消而 Ticket 尚未完成取消。缓存或省略可选数据是否可用，取决于业务允许的语义。</li>
+</ul>
+<h3 id="3-CQRS-模式（命令查询职责隔离）"><a href="#3-CQRS-模式（命令查询职责隔离）" class="headerlink" title="3. CQRS 模式（命令查询职责隔离）"></a>3. CQRS 模式（命令查询职责隔离）</h3><p><strong>适用场景</strong>（API 组合搞不定的）：①跨多服务查询需要<strong>大规模内存连接</strong>（如 findOrderHistory 要按关键字过滤、按时间排序，但 Delivery&#x2F;Accounting Service 不存这些属性）；②<strong>单一服务查询也难实现</strong>（服务数据库&#x2F;数据模型不支持高效查询，如地理空间查询）；③<strong>隔离问题的必要性</strong>（拥有数据的服务不适合&#x2F;不想实现高吞吐关键查询，如 Restaurant Service 团队不愿承担 findAvailableRestaurants 的部署风险）。</p>
+<pre class="mermaid">flowchart LR
+    subgraph NonCQRS["非 CQRS"]
+        N1["领域模型"] --&gt; N2["单一数据库&lt;br/&gt;同时支持命令和查询"]
+    end
+    subgraph CQRS["CQRS"]
+        C1["命令端&lt;br/&gt;领域模型 + 命令端数据库"] --&gt;|"发布领域事件"| C3["查询端&lt;br/&gt;视图数据库"]
+        C3 --&gt; C4["查询端订阅事件,更新视图"]
+    end
+    NonCQRS --&gt; CQRS</pre>
+
+<ul>
+<li><strong>命令端</strong>处理 CRUD（CUD）和简单主键查询，数据变化时发布领域事件；<strong>查询端</strong>（可独立为<strong>查询专用服务</strong>，如 Order History Service、Available Restaurants Service）订阅事件维护只读视图。</li>
+<li><strong>好处</strong>：高效实现跨服务查询、支持多种查询类型（一个视图一个库）、克服事件溯源只能主键查询的限制、进一步隔离问题。</li>
+<li><strong>弊端</strong>：架构更复杂（多一个数据存储要管理运维）、<strong>数据复制延迟</strong>（最终一致，客户端可能看到旧版本；对策：命令端返回事件 ID，客户端据此判断视图是否过时；或 UI 在命令成功后本地更新领域模型）。</li>
+</ul>
+<h3 id="4-设计-CQRS-视图"><a href="#4-设计-CQRS-视图" class="headerlink" title="4. 设计 CQRS 视图"></a>4. 设计 CQRS 视图</h3><ul>
+<li><strong>选择视图存储库</strong>：查询特征决定库选型。SQL vs NoSQL（NoSQL 更灵活&#x2F;性能好&#x2F;可扩展，CQRS 恰好只用简单事务+固定查询，可忽略 NoSQL 弱点；但现代关系库性能也好，且有地理空间扩展、团队更熟悉）。要支持基于外键的更新（需索引或维护外键→主键映射）。</li>
+<li><strong>数据访问模块（DAO）</strong>：处理并发更新和幂等事件处理。不能对任意 UUID 直接取 <code>max(eventId)</code>，也不能用一个全局最大编号跳过所有来源的旧事件；高水位去重依赖明确的单调序号及有序处理前提。乱序增量事件还需缓冲、补齐或重建，详见后文。</li>
+<li><strong>视图构建</strong>：消息代理不无限期存消息 → 需读<strong>归档事件</strong>（S3 + 大数据技术如 Spark）；用<strong>两步增量算法</strong>（先定期算聚合快照，再用快照+后续事件建视图）避免全量重放。</li>
+</ul>
+<hr>
+<h1 id="第二部分-微服务架构的实现"><a href="#第二部分-微服务架构的实现" class="headerlink" title="第二部分　微服务架构的实现"></a>第二部分　微服务架构的实现</h1><h2 id="第-8-章-外部-API-模式"><a href="#第-8-章-外部-API-模式" class="headerlink" title="第 8 章　外部 API 模式"></a>第 8 章　外部 API 模式</h2><h3 id="1-客户端直接调用服务的三大问题"><a href="#1-客户端直接调用服务的三大问题" class="headerlink" title="1. 客户端直接调用服务的三大问题"></a>1. 客户端直接调用服务的三大问题</h3><p>①<strong>细粒度 API 导致多次请求</strong>（移动网络延迟是局域网的 100 倍，且耗电、体验差）；②<strong>缺乏封装</strong>（客户端耦合服务细节，移动 App 升级需商店审批、无法强制，服务 API 变更成重大障碍）；③<strong>服务可能用客户端不友好的协议</strong>（gRPC&#x2F;AMQP 难穿透防火墙）。</p>
+<h3 id="2-API-Gateway-模式"><a href="#2-API-Gateway-模式" class="headerlink" title="2. API Gateway 模式"></a>2. API Gateway 模式</h3><pre class="mermaid">flowchart TD
+    A["外部客户端&lt;br/&gt;(移动/浏览器JS/第三方)"] --&gt;|"单个粗粒度请求"| G["API Gateway"]
+    G --&gt;|"请求路由"| S1["Order Service"]
+    G --&gt;|"API组合"| S2["Kitchen Service"]
+    G --&gt;|"协议转换"| S3["Delivery Service"]
+    G --&gt;|"边缘功能: 认证/限流/缓存"| S4["Accounting Service"]</pre>
+
+<ul>
+<li><strong>四大职责</strong>：<strong>请求路由</strong>（路由映射）、<strong>API 组合</strong>、<strong>协议转换</strong>（外部 REST ↔ 内部 gRPC）、<strong>边缘功能</strong>（身份验证、访问授权、速率限制、缓存、指标收集、请求日志）。</li>
+<li><strong>为每个客户端提供专属 API</strong>：单一万能 API（OSFA）无法满足不同客户端需求；更好的是<strong>每类客户端一个 API 模块</strong>（移动 API &#x2F; 浏览器 API &#x2F; 公共 API）。<strong>API Gateway 分层模块化架构</strong>：API 层（各客户端 API 模块）+ 公共层（共享边缘功能）。</li>
+<li><strong>所有者模式</strong>：避免集中式 API Gateway 团队成为瓶颈（类似 ESB 团队），应由<strong>客户端团队拥有自己的 API 模块</strong>（Netflix 模式），API Gateway 团队只负责公共模块和运维。</li>
+<li><strong>后端前置模式（BFF，Backends for Frontends）</strong>：为每种客户端定义<strong>独立的 API Gateway</strong>，由对应客户端团队开发运维。好处：职责清晰（”谁构建谁拥有”）、模块隔离提高可靠性和可观测性、可独立扩展、启动更快。</li>
+<li><strong>Netflix 案例</strong>：从万能 API → 每个设备专属 API（Groovy 脚本）→ 演进为 Node.js API 模块 + Falcor 的第二层 API Gateway，每天处理数十亿请求。</li>
+</ul>
+<h3 id="3-API-Gateway-设计难题"><a href="#3-API-Gateway-设计难题" class="headerlink" title="3. API Gateway 设计难题"></a>3. API Gateway 设计难题</h3><p>①<strong>性能可扩展性</strong>：同步 I&#x2F;O（每连接一线程，简单但有上限）vs 异步非阻塞 I&#x2F;O（Netty&#x2F;Vertx&#x2F;Node.js，可扩展但回调复杂；Netflix Zuul 2 改 NIO 后 I&#x2F;O 密集集群吞吐 +25%、CPU -25%，但 CPU 密集集群无改善）；②<strong>用响应式编程抽象</strong>（CompletableFuture&#x2F;Reactor Mono&#x2F;RxJava Observable&#x2F;Promise）写可维护的并发代码，避免”回调地狱”；③<strong>处理局部故障</strong>（多实例 + 断路器）；④<strong>成为架构好公民</strong>（实现服务发现、可观测性模式）。</p>
+<h3 id="4-实现-API-Gateway"><a href="#4-实现-API-Gateway" class="headerlink" title="4. 实现 API Gateway"></a>4. 实现 API Gateway</h3><ul>
+<li><strong>现成产品&#x2F;服务</strong>：AWS API Gateway（托管但<strong>不支持 API 组合</strong>、仅 HTTP(S)）、AWS Application Load Balancer（仅基本路由）、Kong&#x2F;Traefik（灵活路由 + 边缘插件，但不支持 API 组合）。<strong>需要 API 组合就必须自研</strong>。</li>
+<li><strong>自研</strong>：Netflix Zuul（基于过滤器，但只支持路径路由，不支持按 HTTP 方法路由）；<strong>Spring Cloud Gateway</strong>（基于 Spring 5&#x2F;WebFlux&#x2F;Project Reactor，支持按方法+路径路由到后端或自定义处理器，可写 API 组合）。</li>
+<li><strong>GraphQL 实现 API Gateway</strong>：服务器 API 由<strong>基于图形的模式（schema）<strong>组成（节点&#x2F;类型 + 属性&#x2F;字段 + 关系）；客户端用查询文档</strong>精确指定要返回的数据</strong>（含别名、嵌套字段）。**解析器函数（resolver）**把模式字段映射到后端服务，GraphQL 引擎递归执行解析器实现 API 组合。用 <strong>DataLoader 做批处理 + 缓存</strong>（N 次调用合并为一次批量加载，缓存去重）减少后端往返。好处：客户端控制返回数据、灵活单一 API 支持多种客户端、显著减少开发量。</li>
+</ul>
+<hr>
+<h2 id="第-9-章-微服务架构中的测试策略（上）"><a href="#第-9-章-微服务架构中的测试策略（上）" class="headerlink" title="第 9 章　微服务架构中的测试策略（上）"></a>第 9 章　微服务架构中的测试策略（上）</h2><h3 id="1-测试基础"><a href="#1-测试基础" class="headerlink" title="1. 测试基础"></a>1. 测试基础</h3><ul>
+<li><strong>测试 &#x3D; 验证被测系统（SUT）的行为</strong>，SUT 可小到类、大到整个应用。</li>
+<li><strong>自动化测试四阶段</strong>：设置 → 执行 → 验证 → 清理。</li>
+<li><strong>测试替身（Test Double）</strong>：**桩（stub）**向 SUT 返回值；**模拟（mock）**验证 SUT 是否正确调用依赖（通常也扮演桩）。</li>
+<li><strong>四种测试类型</strong>（按范围）：单元测试 → 集成测试 → 组件测试 → 端到端测试。</li>
+<li><strong>测试象限</strong>（Brian Marick，两个维度：面向业务 vs 面向技术；协助开发 vs 寻找缺陷）：Q1 单元&#x2F;集成、Q2 组件&#x2F;端到端、Q3 探索性&#x2F;易用性、Q4 性能等非功能验收。</li>
+<li><strong>测试金字塔</strong>：从下到上<strong>数量递减</strong>——大量单元测试（快、可靠、低成本），少量端到端测试（慢、脆弱、高成本）。重点写范围小的测试。</li>
+</ul>
+<h3 id="2-微服务测试的挑战：消费者驱动的契约测试"><a href="#2-微服务测试的挑战：消费者驱动的契约测试" class="headerlink" title="2. 微服务测试的挑战：消费者驱动的契约测试"></a>2. 微服务测试的挑战：消费者驱动的契约测试</h3><p>微服务中 IPC 是核心，服务间交互是<strong>消费者-提供者</strong>契约关系。每次验证接口都要求启动双方，会增加环境依赖与反馈成本，应尽可能用契约测试获得局部反馈；涉及两个真实服务的测试不必都归为完整端到端测试，也不是一概禁止。</p>
+<pre class="mermaid">flowchart LR
+    subgraph Consumer["消费者 (如 API Gateway)"]
+        C1["OrderServiceProxy"]
+    end
+    subgraph Provider["提供者 (如 Order Service)"]
+        P1["OrderController"]
+    end
+    C1 --&gt;|"GET /orders/{id}"| P1
+    Contract["契约&lt;br/&gt;(HTTP请求+响应样例)"] --&gt;|"消费者端测试"| C1
+    Contract --&gt;|"提供者端契约测试"| P1</pre>
+
+<ul>
+<li><strong>消费者契约测试</strong>：针对提供者的集成测试，验证其 API 符合消费者预期（方法&#x2F;路径&#x2F;头部&#x2F;请求体&#x2F;响应）。</li>
+<li><strong>消费者端契约测试</strong>：用契约配置桩（如 WireMock）验证消费者正确调用。</li>
+<li>契约由<strong>消费者团队编写</strong>，提交到提供者代码库，由<strong>提供者部署流水线执行</strong>（失败说明 API 变更影响了消费者）。</li>
+<li><strong>书中的 Spring Cloud Contract 示例</strong>：用 Groovy DSL 写 HTTP 或消息契约，生成提供者测试和消费者桩；Pact 是另一种契约工具，不能把前者的具体 DSL 和生成机制直接套过去。</li>
+</ul>
+<h3 id="3-部署流水线"><a href="#3-部署流水线" class="headerlink" title="3. 部署流水线"></a>3. 部署流水线</h3><p>每个服务有部署流水线（Jenkins 等 CI 实现），阶段：<strong>提交前测试（单元测试）→ 提交测试（编译+单元+静态分析）→ 集成测试 → 组件测试 → 部署</strong>。越往后越像生产环境、越慢，目标是尽快获得失败反馈。</p>
+<h3 id="4-为服务编写单元测试"><a href="#4-为服务编写单元测试" class="headerlink" title="4. 为服务编写单元测试"></a>4. 为服务编写单元测试</h3><p>按类的职责选测试类型：</p>
+<table>
+<thead>
+<tr>
+<th>类</th>
+<th>单元测试类型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实体（Order）</td>
+<td>协作型</td>
+</tr>
+<tr>
+<td>值对象（Money）</td>
+<td>独立型</td>
+</tr>
+<tr>
+<td>Saga（CreateOrderSaga）</td>
+<td>协作型（用 Eventuate Tram Saga 测试框架 DSL）</td>
+</tr>
+<tr>
+<td>领域服务（OrderService）</td>
+<td>独立型（Mockito 模拟依赖）</td>
+</tr>
+<tr>
+<td>控制器（OrderController）</td>
+<td>独立型（Spring MockMvc &#x2F; REST Assured MockMvc）</td>
+</tr>
+<tr>
+<td>事件&#x2F;消息处理器（OrderEventConsumer）</td>
+<td>独立型（Eventuate Tram Mock Messaging）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="第-10-章-微服务架构中的测试策略（下）"><a href="#第-10-章-微服务架构中的测试策略（下）" class="headerlink" title="第 10 章　微服务架构中的测试策略（下）"></a>第 10 章　微服务架构中的测试策略（下）</h2><h3 id="1-集成测试（验证服务能与其他组件正确交互，但不启动整个服务）"><a href="#1-集成测试（验证服务能与其他组件正确交互，但不启动整个服务）" class="headerlink" title="1. 集成测试（验证服务能与其他组件正确交互，但不启动整个服务）"></a>1. 集成测试（验证服务能与其他组件正确交互，但不启动整个服务）</h3><p><strong>两个策略</strong>：①只测试<strong>适配器类</strong>（而非整个服务），如测 JPA 存储库、领域事件发布器；②用<strong>契约</strong>验证服务间交互。</p>
+<ul>
+<li><strong>持久化集成测试</strong>：验证数据库访问逻辑（JPA 仓库），用 Docker 运行数据库实例（如 MySQL）。</li>
+<li><strong>REST 交互</strong>：契约（HTTP 请求+响应）→ 消费者端测试（WireMock 模拟 Order Service，验证 OrderServiceProxy）+ 提供者端契约测试（REST Assured MockMvc 测试 OrderController）。</li>
+<li><strong>发布&#x2F;订阅交互</strong>：契约（一个领域事件）→ 提供者端测试（触发事件发布并验证与契约匹配）+ 消费者端测试（发布契约事件，验证事件处理器调用 DAO）。</li>
+<li><strong>异步请求&#x2F;响应交互</strong>：契约（输入命令消息 + 输出回复消息）→ 消费者端测试（验证命令代理发正确命令、处理回复）+ 提供者端测试（发送输入消息，验证回复匹配）。</li>
+</ul>
+<h3 id="2-组件测试（单个服务的验收测试，单独测试服务）"><a href="#2-组件测试（单个服务的验收测试，单独测试服务）" class="headerlink" title="2. 组件测试（单个服务的验收测试，单独测试服务）"></a>2. 组件测试（单个服务的验收测试，单独测试服务）</h3><ul>
+<li>用桩代替服务依赖（如用桩模拟 Kitchen Service 等 Saga 参与方，SagaParticipantStubManager 配置成功&#x2F;失败回复），可能用内存版基础设施。</li>
+<li><strong>进程内组件测试</strong>（@SpringBootTest，同 JVM 运行，用 H2 内存库 + 消息桩，简单快速但<strong>不测可部署性</strong>）vs <strong>进程外组件测试</strong>（打包成 Docker 容器作为独立进程运行，用真实基础设施 + 桩服务，更接近生产但复杂脆弱）。</li>
+<li><strong>Gherkin DSL + Cucumber</strong> 写可执行验收测试（Feature&#x2F;Scenario&#x2F;Given-When-Then；@Given&#x2F;@When&#x2F;@Then 步骤定义类）。</li>
+<li>运行：Gradle Docker Compose 插件在测试前启动容器、测试后停止（<code>./gradlew componentTest</code>）。</li>
+</ul>
+<h3 id="3-端到端测试（金字塔顶端，尽量少）"><a href="#3-端到端测试（金字塔顶端，尽量少）" class="headerlink" title="3. 端到端测试（金字塔顶端，尽量少）"></a>3. 端到端测试（金字塔顶端，尽量少）</h3><ul>
+<li>写<strong>用户旅程（user journey）测试</strong>：一个测试覆盖”下单→修改→取消”整个流程（而非三个独立测试），减少测试数量和执行时间。</li>
+<li>用 Gherkin + Cucumber 编写，Docker Compose 启动<strong>所有</strong>服务。上百容器时耗时极长，应聚焦金字塔下方测试。</li>
+</ul>
+<hr>
+<h2 id="第-11-章-开发面向生产环境的微服务应用"><a href="#第-11-章-开发面向生产环境的微服务应用" class="headerlink" title="第 11 章　开发面向生产环境的微服务应用"></a>第 11 章　开发面向生产环境的微服务应用</h2><p>生产就绪服务的三个质量属性：<strong>安全性、可配置性、可观测性</strong>。</p>
+<h3 id="1-开发安全的服务"><a href="#1-开发安全的服务" class="headerlink" title="1. 开发安全的服务"></a>1. 开发安全的服务</h3><p>应用安全的四个方面：<strong>身份验证（authN）、访问授权（authZ）、审计、安全 IPC（TLS）</strong>。</p>
+<ul>
+<li><strong>单体安全不能照搬的原因</strong>：内存中的安全上下文（ThreadLocal）和内存会话在跨进程的微服务中失效。</li>
+<li><strong>API Gateway 处理身份验证</strong>（集中验证，减少漏洞面，服务只需处理一种令牌机制），服务负责<strong>访问授权</strong>（URL&#x2F;方法基于角色的授权 + ACL 管理对聚合的访问）。</li>
+<li><strong>访问令牌模式</strong>：书中以可独立验证的 JWT 传递身份。签名不等于内容加密；自包含令牌若不增加在线检查，通常不能即时获知撤销。短有效期、撤销策略和验证边界需另外设计。</li>
+<li><strong>OAuth 2.0 示例</strong>：书中使用授权服务器、资源服务器、访问令牌和刷新令牌，并演示 Password Grant。这里是历史实现记录，不作为新系统授权流程的推荐；OAuth 2.0 不要求访问令牌一定是 JWT。真正采用前需另行核对安全规范与所用平台的正式文档。</li>
+</ul>
+<h3 id="2-设计可配置的服务（外部化配置模式）"><a href="#2-设计可配置的服务（外部化配置模式）" class="headerlink" title="2. 设计可配置的服务（外部化配置模式）"></a>2. 设计可配置的服务（外部化配置模式）</h3><p>配置值随环境变化（开发&#x2F;生产环境数据库、消息代理、凭据不同），不能硬编码。两种方式：</p>
+<pre class="mermaid">flowchart LR
+    subgraph Push["推送模型"]
+        P1["部署基础设施创建服务实例时&lt;br/&gt;通过环境变量/配置文件传递配置"]
+    end
+    subgraph Pull["拉取模型"]
+        P2["服务实例启动时&lt;br/&gt;从配置服务器读取配置"]
+    end
+    Push --&gt; C["外部化配置模式"]
+    Pull --&gt; C</pre>
+
+<ul>
+<li><strong>推送模型</strong>：部署环境设环境变量（如 Spring Boot 的优先级：命令行 &gt; SPRING_APPLICATION_JSON &gt; JVM 系统属性 &gt; OS 环境变量 &gt; 配置文件）。限制：难以不重启就改配置、配置散落在众多服务定义中。</li>
+<li><strong>拉取模型</strong>：服务从<strong>配置服务器</strong>（Spring Cloud Config Server &#x2F; Hashicorp Vault &#x2F; AWS Parameter Store）读取。好处：集中配置（可定义全局默认值+按服务覆盖）、敏感数据透明解密、动态更新；缺点：需额外搭建运维。</li>
+<li>敏感数据用<strong>秘密存储机制</strong>（Vault&#x2F;AWS Parameter Store）。</li>
+</ul>
+<h3 id="3-设计可观测的服务（6-个模式）"><a href="#3-设计可观测的服务（6-个模式）" class="headerlink" title="3. 设计可观测的服务（6 个模式）"></a>3. 设计可观测的服务（6 个模式）</h3><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>开发人员职责</th>
+<th>运维人员职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>健康检查 API</strong></td>
+<td>实现 GET &#x2F;health（Spring Boot Actuator &#x2F;actuator&#x2F;health，返回 200&#x2F;503）</td>
+<td>监控系统定期调用</td>
+</tr>
+<tr>
+<td><strong>日志聚合</strong></td>
+<td>生成结构化日志，<strong>输出到 stdout</strong>（容器&#x2F;Serverless 无永久文件系统）</td>
+<td>ELK（Elasticsearch+Logstash+Kibana）聚合存储搜索告警</td>
+</tr>
+<tr>
+<td><strong>分布式追踪</strong></td>
+<td>用拦截器&#x2F;AOP（Spring Cloud Sleuth）自动埋点，日志含 traceId&#x2F;spanId</td>
+<td>Zipkin&#x2F;AWS X-Ray 存储可视化</td>
+</tr>
+<tr>
+<td><strong>应用程序指标</strong></td>
+<td>用 Micrometer Metrics 收集（JVM 指标 + 业务计数器如 placed_orders）</td>
+<td>Prometheus（拉取）&#x2F;CloudWatch（推送）+ Grafana</td>
+</tr>
+<tr>
+<td><strong>异常追踪</strong></td>
+<td>用客户端库报告异常（Servlet 过滤器）</td>
+<td>HoneyBadger&#x2F;Sentry 去重告警跟踪</td>
+</tr>
+<tr>
+<td><strong>审计日志</strong></td>
+<td>记录用户操作</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>分布式追踪核心概念</strong>：<strong>追踪（trace）&#x3D; 外部请求</strong>，由<strong>跨度（span）&#x3D; 操作</strong>（名称&#x2F;开始&#x2F;结束时间戳，可嵌套子跨度）组成。用 <strong>B3 标准</strong>头部（X-B3-TraceId 等）传播。价值：为每个请求分配唯一 ID，结合日志聚合可查该请求的所有日志。</li>
+<li><strong>指标样本三属性</strong>：名称、值、时间戳；维度（如 area&#x3D;”heap”）用于聚合。</li>
+</ul>
+<h3 id="4-微服务基底模式与服务网格"><a href="#4-微服务基底模式与服务网格" class="headerlink" title="4. 微服务基底模式与服务网格"></a>4. 微服务基底模式与服务网格</h3><ul>
+<li><strong>微服务基底（Microservice Chassis）</strong>：处理异常追踪、日志、健康检查、外部化配置、分布式追踪、服务发现、断路器等共性问题的<strong>框架&#x2F;框架集合</strong>（Spring Boot + Spring Cloud &#x2F; Go Kit &#x2F; Micro）。在此之上开发服务，专注业务逻辑。弊端：每种语言都要有对应基底。</li>
+<li><strong>服务网格（Service Mesh）</strong>：把所有进出服务的网络流量通过一个<strong>网络层</strong>路由（如 <strong>Istio、Linkerd、Conduit</strong>），由它实现断路器、分布式追踪、服务发现、负载均衡、基于规则的流量路由、TLS 安全通信。基底只需保留与代码紧密集成的问题（外部化配置、健康检查、传播追踪信息）。</li>
+</ul>
+<hr>
+<h2 id="第-12-章-部署微服务应用"><a href="#第-12-章-部署微服务应用" class="headerlink" title="第 12 章　部署微服务应用"></a>第 12 章　部署微服务应用</h2><h3 id="1-生产环境的四个关键功能"><a href="#1-生产环境的四个关键功能" class="headerlink" title="1. 生产环境的四个关键功能"></a>1. 生产环境的四个关键功能</h3><p><strong>服务管理接口</strong>（REST API 供部署工具调用）、<strong>运行时服务管理</strong>（保持所需实例数，崩溃&#x2F;主机故障自动重启）、<strong>监控</strong>（可观测性）、<strong>请求路由</strong>（把用户请求路由到服务）。</p>
+<h3 id="2-四种部署模式（书中的比较，不是普适优先级）"><a href="#2-四种部署模式（书中的比较，不是普适优先级）" class="headerlink" title="2. 四种部署模式（书中的比较，不是普适优先级）"></a>2. 四种部署模式（书中的比较，不是普适优先级）</h3><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>原理</th>
+<th>好处</th>
+<th>弊端</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>编程语言特定发布包</strong>（JAR&#x2F;WAR）</td>
+<td>复制包到装了运行时的机器启动</td>
+<td>快速部署、资源利用高效</td>
+<td>不封装技术栈、无法约束资源、缺隔离、难自动放置实例</td>
+</tr>
+<tr>
+<td><strong>服务部署为虚拟机</strong>（EC2 AMI）</td>
+<td>打包成虚拟机镜像（Packer&#x2F;Aminator）</td>
+<td>封装技术栈、实例隔离、成熟云基础设施</td>
+<td>资源利用率低、部署慢、要管系统</td>
+</tr>
+<tr>
+<td><strong>服务部署为容器</strong>（Docker）</td>
+<td>容器镜像（Dockerfile 构建→推镜像仓库→docker run）</td>
+<td>封装技术栈、隔离、限资源，且<strong>轻量</strong>（镜像秒级构建、分层传输快、启动快）</td>
+<td>要管镜像&#x2F;OS&#x2F;运行时补丁</td>
+</tr>
+<tr>
+<td><strong>Serverless 部署</strong>（AWS Lambda）</td>
+<td>上传 ZIP&#x2F;JAR，平台按需运行函数实例</td>
+<td>无需系统管理、自动弹性、按使用付费</td>
+<td>长尾延迟（Java 启动慢）、基于事件&#x2F;请求的受限编程模型</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Docker 要点</strong>：Dockerfile（基础镜像 openjdk:jre-alpine + COPY jar + CMD java -jar + <strong>HEALTHCHECK</strong>）；分层文件系统使推送只传应用层；Docker Compose 适合开发&#x2F;测试但限于单机。</li>
+<li><strong>Kubernetes 关键对象</strong>：<strong>Pod</strong>（基本部署单元，可含边车容器）、<strong>Deployment</strong>（声明式规范，滚动升级&#x2F;回滚，保持副本数）、<strong>Service</strong>（稳定的 IP + DNS，负载均衡，服务发现）、<strong>ConfigMap &#x2F; Secret</strong>（外部化配置，Secret 存敏感信息）。健康检查：<strong>readinessProbe</strong>（决定是否路由流量）与 <strong>livenessProbe</strong>（决定是否重启实例）。</li>
+<li><strong>零停机部署</strong>：构建新镜像 → 改 YAML 引新镜像 → <code>kubectl apply</code> 滚动升级（旧 Pod 等到替换就绪才终止）；失败可 <code>kubectl rollout undo</code> 回滚。</li>
+</ul>
+<h3 id="3-服务网格分隔”部署”与”发布”"><a href="#3-服务网格分隔”部署”与”发布”" class="headerlink" title="3. 服务网格分隔”部署”与”发布”"></a>3. 服务网格分隔”部署”与”发布”</h3><p>滚动升级假设”预发布环境通过 &#x3D; 生产没问题”，但预发布与生产总有差异。更可靠的方式是<strong>把部署（运行在生产）与发布（对用户可见）分开</strong>：</p>
+<pre class="mermaid">flowchart LR
+    A["部署新版本到生产&lt;br/&gt;(不路由用户流量)"] --&gt; B["生产环境测试"] --&gt; C["发布给少数用户"] --&gt; D["逐步放量到100%"] --&gt; E["异常则回退旧版本"]</pre>
+
+<p><strong>书中的 Istio 示例</strong>使用当时的控制平面组件和边车代理，通过路由规则与版本子集逐步转移流量。应提炼的是“部署与发布分离、先验证后放量”的机制，而不是直接复制历史组件名与 YAML；服务网格也不是实现灰度发布的唯一方式。</p>
+<hr>
+<h2 id="第-13-章-微服务架构的重构策略"><a href="#第-13-章-微服务架构的重构策略" class="headerlink" title="第 13 章　微服务架构的重构策略"></a>第 13 章　微服务架构的重构策略</h2><h3 id="1-为什么重构-绞杀者模式"><a href="#1-为什么重构-绞杀者模式" class="headerlink" title="1. 为什么重构 + 绞杀者模式"></a>1. 为什么重构 + 绞杀者模式</h3><ul>
+<li><strong>单体地狱造成的业务问题</strong>：交付缓慢、充满故障的软件交付、可扩展性差。但先确认问题是架构导致而非流程不佳（如手动测试），先尝试更简单的方案（自动化测试）。</li>
+<li><strong>拒绝”一步到位推倒重写”（Big Bang Rewrite）</strong>：数月数年复制功能、目标不断变化、重写已不需要的功能。Martin Fowler：”推倒重写的唯一保证，就是彻底搞砸一切”。</li>
+<li><strong>绞杀者应用（Strangler Application）模式</strong>：像绞杀藤蔓围绕树木生长，<strong>逐步</strong>用微服务替换单体，直到单体消失或变成另一个微服务。</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    subgraph S["绞杀者应用(逐渐扩大)"]
+        S1["服务1"] --- S2["服务2"] --- S3["服务3"]
+    end
+    subgraph M["单体(逐渐萎缩)"]
+        M1["功能逐渐迁移到服务"]
+    end
+    M1 --&gt;|"提取功能"| S
+    N["原则: 尽早频繁体现价值 / 尽量少改单体 / 前期少投基础设施"]</pre>
+
+<h3 id="2-三种重构策略"><a href="#2-三种重构策略" class="headerlink" title="2. 三种重构策略"></a>2. 三种重构策略</h3><ol>
+<li><strong>将新功能实现为服务</strong>（”挖坑法则”：已陷困境就别再挖坑）——阻止单体生长、用新技术栈加速开发、快速展示价值。新功能太小或与单体紧耦合时不适用。</li>
+<li><strong>隔离表现层与后端</strong>——沿表现层&#x2F;业务层的自然接缝（门面）切成两个较小单体，独立部署、公开远程 API 供未来服务调用（只是部分解决方案）。</li>
+<li><strong>提取业务能力到服务</strong>——把功能的”垂直切片”（入站适配器 + 领域逻辑 + 出站适配器 + 数据库表）从单体移到服务。<strong>两大挑战</strong>：①<strong>拆解领域模型</strong>（消除跨服务对象引用→用 DDD 聚合主键替代；拆分上帝类）；②<strong>重构数据库</strong>（拆表、移动表；用<strong>复制数据</strong>保留原模式 + 触发器同步过渡期，最小化单体改动）。</li>
+</ol>
+<h3 id="3-设计服务与单体的协作方式（集成胶水-反腐层）"><a href="#3-设计服务与单体的协作方式（集成胶水-反腐层）" class="headerlink" title="3. 设计服务与单体的协作方式（集成胶水 + 反腐层）"></a>3. 设计服务与单体的协作方式（集成胶水 + 反腐层）</h3><ul>
+<li><strong>集成胶水</strong>：由服务和单体中的适配器组成，用 IPC 协作。查询数据用<strong>存储库接口</strong>（REST&#x2F;gRPC 请求-响应）或<strong>维护数据副本</strong>（订阅领域事件，即 CQRS 视图）；更新数据用事务性消息&#x2F;Saga。</li>
+<li><strong>反腐层（Anti-Corruption Layer，ACL）</strong>：在两个领域模型（服务通用语言 vs 单体通用语言）之间转换的软件层，<strong>防止单体的领域模型污染服务</strong>（映射类名&#x2F;属性&#x2F;状态码）。</li>
+<li><strong>单体发布&#x2F;订阅事件</strong>：改代码插桩耗时易错（可能有存储过程）→ 可用<strong>事务日志拖尾&#x2F;轮询在数据库级别发布事件</strong>（不改单体，但只能发低级别变更事件）。</li>
+</ul>
+<h3 id="4-在服务和单体之间维持数据一致性（Saga-提取顺序）"><a href="#4-在服务和单体之间维持数据一致性（Saga-提取顺序）" class="headerlink" title="4. 在服务和单体之间维持数据一致性（Saga + 提取顺序）"></a>4. 在服务和单体之间维持数据一致性（Saga + 提取顺序）</h3><ul>
+<li>Saga 需要补偿事务，但<strong>在单体中实现补偿事务代价大</strong>（改 Order 状态机、加 *_PENDING 语义锁状态，影响面广、难测试）。</li>
+<li><strong>关键洞察</strong>：只有当”单体事务之后的步骤可能失败”时才需要补偿。<strong>若单体的事务是 Saga 的关键性事务或可重复性事务，就永远不需要补偿</strong>。</li>
+<li><strong>通过精心安排服务提取顺序</strong>，避免在单体中实现补偿事务：</li>
+</ul>
+<pre class="mermaid">flowchart LR
+    A["先提取 Order Service&lt;br/&gt;单体事务成为关键性事务"] --&gt; B["再提取 Consumer Service&lt;br/&gt;单体仍是关键性事务"] --&gt; C["再提取 Kitchen Service&lt;br/&gt;单体仍是关键性事务"] --&gt; D["再提取 Accounting Service"]
+    A -.-&gt;|"对比"| E["若先提取 Kitchen Service&lt;br/&gt;则单体的 createOrder 需实现补偿事务&lt;br/&gt;(引入 APPROVAL_PENDING 等大范围改动)"]</pre>
+
+<ul>
+<li><strong>安全机制过渡</strong>：单体用内存会话 + ThreadLocal，服务用 JWT。最小改动方案：<strong>登录处理器额外设置 USERINFO cookie（含 JWT）</strong>，API Gateway 把它映射到 Authorization 头部传给服务，同时保留原有 JSESSIONID 会话。</li>
+</ul>
+<h3 id="5-两个实例"><a href="#5-两个实例" class="headerlink" title="5. 两个实例"></a>5. 两个实例</h3><ul>
+<li><strong>Delayed Delivery Service（新功能实现为服务）</strong>：订阅单体发布的 Order&#x2F;Restaurant 领域事件维护副本，REST 查询客户联系信息。</li>
+<li><strong>Delivery Service（从单体提取）</strong>：定义 DelivearyService 接口（schedule&#x2F;reschedule&#x2F;cancel）→ 单体调用点改为通过接口 → 用**功能开关（feature toggle）**在旧实现和新服务代理间切换，降低上线风险，确认后删除旧代码。</li>
+</ul>
+<hr>
+<h2 id="全书总结：最有价值的-10-个知识点"><a href="#全书总结：最有价值的-10-个知识点" class="headerlink" title="全书总结：最有价值的 10 个知识点"></a>全书总结：最有价值的 10 个知识点</h2><ol>
+<li><strong>微服务 &#x3D; Y 轴功能性分解</strong>，不是”把小服务”；核心特征是<strong>服务私有数据库 + API 作为不可逾越边界</strong>。</li>
+<li><strong>没有银弹</strong>：微服务带来通信、事务、查询、测试、部署五大新复杂性，<strong>初创 MVP 应从单体开始</strong>，架构与组织（康威定律）和流程（DevOps）必须配套。</li>
+<li><strong>拆分按业务能力&#x2F;子域，不按技术</strong>；用 <strong>SRP + CCP</strong> 避免分布式单体；用 <strong>DDD 聚合 + 主键引用 + 每事务单聚合</strong>消除上帝类和对象引用跨服务。</li>
+<li><strong>同步 IPC 降低可用性</strong>（可用性相乘）：优先异步消息；可靠发布靠<strong>事务性发件箱 + 轮询&#x2F;事务日志拖尾</strong>；处理局部故障靠<strong>超时 + 限流 + 断路器</strong>。</li>
+<li><strong>跨服务流程可用 Saga 协调本地事务</strong>：明确业务拒绝、结果未知和临时故障的区别；复杂流程显式建模状态机，补偿是业务动作，不是数据库回滚。</li>
+<li><strong>事件溯源</strong>以事件为中心持久化聚合（process&#x2F;apply），可靠发布事件、保留历史、提供”时光机”，但查询难、删除难（需加密&#x2F;假名化应对 GDPR）。</li>
+<li><strong>跨服务查询</strong>：先用 <strong>API 组合</strong>，搞不定（内存连接&#x2F;单服务查询难&#x2F;隔离需求）再用 <strong>CQRS</strong> 维护只读视图。</li>
+<li><strong>外部 API 用 API Gateway</strong>（路由 + 组合 + 协议转换 + 边缘功能），每类客户端一个 API 或 <strong>BFF</strong>；可用 <strong>GraphQL</strong>（schema + resolver + DataLoader）灵活支持多客户端。</li>
+<li><strong>测试金字塔</strong>：大量单元测试 + 少量端到端测试；服务间用<strong>消费者驱动的契约测试</strong>验证兼容性，组件测试单独测试服务。</li>
+<li><strong>重构单体用绞杀者模式</strong>：新功能实现为服务、逐步提取业务能力，利用 Saga 步骤的位置选择迁移顺序，减少对旧单体的补偿改造。用反腐层保护模型、功能开关控制流量，但数据写入后的回退仍需专门设计。</li>
+</ol>
+<hr>
+<h1 id="第三部分-从模式清单到架构判断"><a href="#第三部分-从模式清单到架构判断" class="headerlink" title="第三部分　从模式清单到架构判断"></a>第三部分　从模式清单到架构判断</h1><h2 id="14-最值得带走的不是模式数量，而是因果链"><a href="#14-最值得带走的不是模式数量，而是因果链" class="headerlink" title="14. 最值得带走的不是模式数量，而是因果链"></a>14. 最值得带走的不是模式数量，而是因果链</h2><h3 id="14-1-整本书其实在处理同一个矛盾"><a href="#14-1-整本书其实在处理同一个矛盾" class="headerlink" title="14.1 整本书其实在处理同一个矛盾"></a>14.1 整本书其实在处理同一个矛盾</h3><p><strong>原书主线</strong>：大型复杂系统需要让不同团队更快、更可靠地交付。单体中的共享代码、共享数据和整体发布会使改动互相牵连；把业务能力变成独立服务，可以强化边界，却把原来由一个进程、一个事务和一个调用栈解决的问题，转移到了网络和多个故障域之间。</p>
+<p>因此，本书不是“先上微服务，再配齐组件”，而是一条约束传播链：</p>
+<pre class="mermaid">flowchart TD
+    A["交付相互阻塞：需要提高自治"] --&gt; B["按业务能力划边界"]
+    B --&gt; C["数据私有，不能跨服务直接改表"]
+    C --&gt; D["原来的全局本地事务被打断"]
+    D --&gt; E["Saga：业务步骤、补偿与并发规则"]
+    C --&gt; F["原来的跨表查询被打断"]
+    F --&gt; G["API 组合或 CQRS"]
+    B --&gt; H["进程内调用变成进程间通信"]
+    H --&gt; I["超时、幂等、消息可靠性与契约"]
+    E --&gt; J["持续验证、可观测性、恢复与渐进迁移"]
+    G --&gt; J
+    I --&gt; J</pre>
+
+<p><strong>实践延伸</strong>：每提出一种架构模式，都追问三件事：它解决了哪一个现有约束？它引入了什么新的运营责任？如果不采用它，有没有更便宜的替代方案？</p>
+<p>例如，订单列表查询慢，并不能直接推出应该建立 CQRS 查询服务。也许只需要索引、合适的分页或者减少 N+1 查询。只有查询本身确实跨越独立的数据所有权边界，或者写模型明显无法承担读负载时，CQRS 的额外成本才有讨论意义。</p>
+<h3 id="14-2-把架构收益写成可以检查的命题"><a href="#14-2-把架构收益写成可以检查的命题" class="headerlink" title="14.2 把架构收益写成可以检查的命题"></a>14.2 把架构收益写成可以检查的命题</h3><p>以下是基于原书质量属性讨论整理的检查方式，不是书中的量化结论：</p>
+<table>
+<thead>
+<tr>
+<th>想获得的收益</th>
+<th>应该观察到的变化</th>
+<th>反证信号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>独立开发</td>
+<td>修改一个业务能力时，大部分工作可在所属团队完成</td>
+<td>一个字段变更要跨多个团队排期</td>
+</tr>
+<tr>
+<td>独立部署</td>
+<td>一个服务可在现有消费者继续运行时发布</td>
+<td>每次发布都要求全系统停机或统一升级</td>
+</tr>
+<tr>
+<td>故障隔离</td>
+<td>可选依赖故障不阻断主业务；必需依赖故障不会耗尽全站资源</td>
+<td>一个慢接口占满所有服务线程</td>
+</tr>
+<tr>
+<td>独立扩展</td>
+<td>只扩大热点能力的资源</td>
+<td>仍需整组服务等比例扩容</td>
+</tr>
+<tr>
+<td>可维护性</td>
+<td>规则、数据与变更入口集中在清晰边界内</td>
+<td>同一业务规则在多处复制且经常不一致</td>
+</tr>
+<tr>
+<td>更快交付</td>
+<td>从需求到可验证上线的整体周期下降</td>
+<td>编码快了，但联调、数据修复和发布等待更久</td>
+</tr>
+</tbody></table>
+<p>不能用“服务多了”“用了 Kubernetes”“消息量很大”替代这些收益。</p>
+<h3 id="14-3-什么时候先保留模块化单体"><a href="#14-3-什么时候先保留模块化单体" class="headerlink" title="14.3 什么时候先保留模块化单体"></a>14.3 什么时候先保留模块化单体</h3><p><strong>原书依据</strong>：服务定义本身很难，早期业务的不确定性和分布式系统开销都是真实成本。</p>
+<p><strong>实践延伸</strong>：当主要困难是规则还没弄清、模块内部已经混乱、团队尚无稳定交付与故障恢复能力时，可以先做模块化单体：</p>
+<ol>
+<li>按业务能力划模块，而不是仅分 controller、service、dao。</li>
+<li>约定数据归属，减少跨模块随意访问表和内部对象。</li>
+<li>把关键业务动作放到明确接口后，补上验收测试。</li>
+<li>记录哪些改动总是共同发生、哪些运行时依赖难以解除。</li>
+<li>只有出现明确的独立交付、扩展或隔离收益时，才抽出合适模块。</li>
+</ol>
+<p>这不是“先把微服务全实现一遍再放回一个进程”。模块内仍可利用本地调用和数据库事务，避免提前支付消息、部署与补偿的全部成本。</p>
+<h2 id="15-服务边界：先找必须一起成立的规则"><a href="#15-服务边界：先找必须一起成立的规则" class="headerlink" title="15. 服务边界：先找必须一起成立的规则"></a>15. 服务边界：先找必须一起成立的规则</h2><h3 id="15-1-四种边界要分别设计"><a href="#15-1-四种边界要分别设计" class="headerlink" title="15.1 四种边界要分别设计"></a>15.1 四种边界要分别设计</h3><table>
+<thead>
+<tr>
+<th>边界</th>
+<th>回答的问题</th>
+<th>常见误会</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域边界</td>
+<td>在什么上下文中，这些概念和规则有同一种含义？</td>
+<td>所有系统都必须共享一个统一的 Order 类</td>
+</tr>
+<tr>
+<td>聚合边界</td>
+<td>哪些规则必须在一次状态变化中保持成立？</td>
+<td>一个聚合就是一张表，或整个对象关系图</td>
+</tr>
+<tr>
+<td>服务边界</td>
+<td>哪些能力、数据和接口可以作为自治单元？</td>
+<td>一个聚合必须部署成一个服务</td>
+</tr>
+<tr>
+<td>团队边界</td>
+<td>谁对实现、上线、运行和恢复负完整责任？</td>
+<td>一个团队对应一个进程就算自治</td>
+</tr>
+</tbody></table>
+<p>原书在拆分策略和聚合设计中分别处理这些问题。<strong>限界上下文、子域、聚合、服务不是同义词，不应机械一对一映射。</strong></p>
+<h3 id="15-2-用业务不变量判断拆分是否合理"><a href="#15-2-用业务不变量判断拆分是否合理" class="headerlink" title="15.2 用业务不变量判断拆分是否合理"></a>15.2 用业务不变量判断拆分是否合理</h3><p><strong>实践延伸示例：优惠券与订单。</strong></p>
+<p>“优惠券只能使用一次”至少可能有三种含义：</p>
+<ul>
+<li>同一张券不能同时归属于两个有效订单。</li>
+<li>可以暂时预占，订单失败后释放。</li>
+<li>一旦扣除，即使订单失败也不返还，而是另行补发权益。</li>
+</ul>
+<p>三者对应的状态模型、补偿动作和用户解释完全不同。只有先确定含义，才有资格讨论优惠券是否独立为服务。</p>
+<p>若业务允许预占，可以设计 <code>AVAILABLE → RESERVED → CONSUMED</code>，失败走 <code>RESERVED → AVAILABLE</code>，并由优惠券所有者保证不能被并发预占两次。若要求订单与扣券在外部始终表现为同一个即时原子动作，就需要保留适当的一致性边界，或者明确采用有额外代价的协调机制，不能只说“最终一致即可”。</p>
+<p><strong>判断技巧</strong>：对准备拆开的两个模块，列出它们之间每一条“不允许出现”的状态组合。禁止组合越多、持续时间要求越短、补偿越难，拆分成本通常越高。</p>
+<h3 id="15-3-一份可执行的服务识别步骤"><a href="#15-3-一份可执行的服务识别步骤" class="headerlink" title="15.3 一份可执行的服务识别步骤"></a>15.3 一份可执行的服务识别步骤</h3><p>下面把第 2 章的系统操作、能力拆分、API 定义整理成工作流程：</p>
+<ol>
+<li><strong>列系统操作</strong>：例如下单、取消订单、接单、取餐、送达。先描述外部可观察效果，不先写微服务清单。</li>
+<li><strong>列决策所需信息</strong>：谁能下单、餐馆是否可接、支付能否授权、谁决定状态可转换。</li>
+<li><strong>分配权威所有者</strong>：每条规则由谁作最终判断，每份数据由谁写。</li>
+<li><strong>画候选边界</strong>：用业务能力或子域形成候选服务，明确各自模型。</li>
+<li><strong>走通场景</strong>：不仅走成功下单，还要走取消与授权并发、通知重复、餐馆拒绝、用户重复提交。</li>
+<li><strong>定义协作契约</strong>：命令、查询、事件、错误、状态与版本规则。</li>
+<li><strong>回看共同变更</strong>：如果每个常见需求都跨越相同几个服务，检查边界是否过碎或共享模型是否过重。</li>
+</ol>
+<p>产物应是“服务职责 + 数据所有权 + 系统操作映射 + 协作图”，而不是只有方框和箭头的漂亮架构图。</p>
+<h3 id="15-4-多个模型不是必须消除的重复"><a href="#15-4-多个模型不是必须消除的重复" class="headerlink" title="15.4 多个模型不是必须消除的重复"></a>15.4 多个模型不是必须消除的重复</h3><p>FTGO 中，订单服务的 Order、后厨的 Ticket、配送的 Delivery 描述同一业务过程的不同侧面。配送不需要把支付授权策略带进自己的领域模型，后厨也不需要理解完整的用户账号结构。</p>
+<p><strong>值得保留的重复</strong>：不同上下文中的局部表示、为自治保留的必要只读副本。</p>
+<p><strong>值得消除的重复</strong>：相同业务规则由多个服务分别作权威判断，或多个地方同时拥有同一状态的写入权。</p>
+<p>一个共享 DTO 包可能减少几行字段定义，却让所有消费者被迫同步升级。共享工具库与共享业务模型的耦合强度不同，不能只按“有没有重复代码”评价设计。</p>
+<h2 id="16-通信设计：最危险的状态是“结果未知”"><a href="#16-通信设计：最危险的状态是“结果未知”" class="headerlink" title="16. 通信设计：最危险的状态是“结果未知”"></a>16. 通信设计：最危险的状态是“结果未知”</h2><h3 id="16-1-一次调用至少有四种可观察结果"><a href="#16-1-一次调用至少有四种可观察结果" class="headerlink" title="16.1 一次调用至少有四种可观察结果"></a>16.1 一次调用至少有四种可观察结果</h3><table>
+<thead>
+<tr>
+<th>调用方观察到的结果</th>
+<th>能推出什么</th>
+<th>不能推出什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明确业务成功</td>
+<td>对方声明操作已按契约完成</td>
+<td>后续所有异步步骤也完成</td>
+</tr>
+<tr>
+<td>明确业务拒绝</td>
+<td>对方没有接受该业务操作，或已按契约拒绝</td>
+<td>所有相关资源都无需清理</td>
+</tr>
+<tr>
+<td>明确未发出或未受理</td>
+<td>这次尝试尚未进入对方业务处理</td>
+<td>换一个请求 ID 重试一定合理</td>
+</tr>
+<tr>
+<td>超时、断连、响应丢失</td>
+<td>调用方没有获得确定结果</td>
+<td>对方一定失败、没有扣款、没有创建订单</td>
+</tr>
+</tbody></table>
+<p><strong>实践延伸重点</strong>：对有副作用的动作，超时应先进入“待确认”，通过相同幂等键重试或查询权威状态。直接把超时当业务失败，会制造“退款了但支付其实没失败”“补单了但原单其实已创建”等问题。</p>
+<h3 id="16-2-幂等不是加一个-Redis-锁"><a href="#16-2-幂等不是加一个-Redis-锁" class="headerlink" title="16.2 幂等不是加一个 Redis 锁"></a>16.2 幂等不是加一个 Redis 锁</h3><p>原书给出按消息 ID 去重的处理器和事务性记录。落地时还需要回答：</p>
+<ul>
+<li>幂等键代表一次网络尝试，还是同一个业务意图？重试换键就会绕过去重。</li>
+<li>相同键携带不同金额、账户或订单内容，拒绝还是复用旧结果？</li>
+<li>首次请求正在执行时，第二次请求返回处理中、等待还是冲突？</li>
+<li>业务写入与幂等记录是否在同一本地事务中提交？</li>
+<li>幂等记录保留多久？超出窗口的旧消息或旧请求怎样处理？</li>
+<li>跨出本地事务的支付、邮件等动作，有没有自己的幂等机制？</li>
+</ul>
+<p><strong>实践延伸</strong>：对创建类 API，可记录“业务幂等键 + 请求内容摘要 + 处理状态 + 原始结果引用”，并设置唯一约束。键相同且内容相同，返回原结果或处理中；内容不同，明确拒绝。具体存储和事务隔离要结合数据库验证，不能把这份字段清单当成可直接复制的完整实现。</p>
+<h3 id="16-3-重试会放大请求，而不创造容量"><a href="#16-3-重试会放大请求，而不创造容量" class="headerlink" title="16.3 重试会放大请求，而不创造容量"></a>16.3 重试会放大请求，而不创造容量</h3><p><strong>实践延伸</strong>：假设一条调用链有三层，每层最多尝试三次，最内层最多可能承受 <code>3 × 3 × 3 = 27</code> 次尝试。不是所有系统都会达到上限，但这说明重试必须跨层统筹。</p>
+<p>一个可靠调用策略要同时定义：</p>
+<ol>
+<li>端到端截止时间，不能每跳重新获得完整时间预算。</li>
+<li>仅对哪些临时故障重试，业务拒绝通常不重试。</li>
+<li>有限次数或总预算，退避与适度抖动。</li>
+<li>副作用操作的幂等前提。</li>
+<li>在哪一层负责重试，避免多层无意识叠加。</li>
+<li>断路、并发隔离、队列容量和恢复后的流量控制。</li>
+</ol>
+<p><strong>超时限制等待，隔离限制占用，断路减少无效尝试，限流限制进入量，幂等控制重复副作用。它们解决不同问题，不能相互替代。</strong></p>
+<h3 id="16-4-异步不是“免费解耦”"><a href="#16-4-异步不是“免费解耦”" class="headerlink" title="16.4 异步不是“免费解耦”"></a>16.4 异步不是“免费解耦”</h3><p>原书指出：使用消息代理不代表交互就没有时间耦合。如果发送命令后仍必须马上等回复才能向用户返回结果，关键依赖仍然存在。</p>
+<p>把流程改成“已受理，稍后完成”后，需要额外拥有：任务状态查询、完成&#x2F;拒绝通知、积压与延迟监控、失败重放、人工处置入口以及明确的完成时限。</p>
+<p>API 应区分“收到请求”“持久化受理”“业务完成”。如果系统只承诺受理，却在页面写“支付成功”，那是契约错误，不是最终一致性的合理代价。</p>
+<h2 id="17-事务性发件箱：沿每一个崩溃点检查"><a href="#17-事务性发件箱：沿每一个崩溃点检查" class="headerlink" title="17. 事务性发件箱：沿每一个崩溃点检查"></a>17. 事务性发件箱：沿每一个崩溃点检查</h2><h3 id="17-1-它解决什么，不解决什么"><a href="#17-1-它解决什么，不解决什么" class="headerlink" title="17.1 它解决什么，不解决什么"></a>17.1 它解决什么，不解决什么</h3><p><strong>原书机制</strong>：业务记录和待发送消息在同一本地事务中提交，再由中继发送消息。事务日志拖尾和轮询是读取待发送消息的两类方式。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">生产者本地事务：修改业务状态 + 写入 outbox</span><br><span class="line">                     ↓</span><br><span class="line">中继：读取已提交 outbox → 发布消息 → 记录发送进度</span><br><span class="line">                     ↓</span><br><span class="line">消费者本地事务：检测重复 + 执行业务更新 + 保存已处理标记</span><br></pre></td></tr></table></figure>
+
+<p>Outbox 保证的是“业务提交时有一份可继续投递的持久化意图”，不是把数据库和消息代理变成了一个全局原子事务，更不是整个系统自动 exactly-once。</p>
+<h3 id="17-2-崩溃窗口表"><a href="#17-2-崩溃窗口表" class="headerlink" title="17.2 崩溃窗口表"></a>17.2 崩溃窗口表</h3><table>
+<thead>
+<tr>
+<th>崩溃点</th>
+<th>持久化状态</th>
+<th>正确恢复方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>生产者本地事务提交前</td>
+<td>业务与 outbox 都不应提交</td>
+<td>按业务幂等策略重试</td>
+</tr>
+<tr>
+<td>本地事务提交后、发布前</td>
+<td>业务已变，outbox 待发</td>
+<td>中继恢复后继续发送</td>
+</tr>
+<tr>
+<td>代理已接收、中继尚未记录进度</td>
+<td>消息可能已投递，outbox 仍像未发</td>
+<td>允许重复发布，消费者去重</td>
+</tr>
+<tr>
+<td>消费者本地事务提交前</td>
+<td>业务更新和去重标记都未提交</td>
+<td>允许重投并重新处理</td>
+</tr>
+<tr>
+<td>消费者事务提交后、确认前</td>
+<td>业务与去重标记已提交</td>
+<td>重投时识别重复，不再次执行业务</td>
+</tr>
+<tr>
+<td>消费者先写库，再调用外部系统</td>
+<td>外部副作用不在本地事务中</td>
+<td>不能靠本地去重解决，需外部幂等或另一层持久化协调</td>
+</tr>
+</tbody></table>
+<p><strong>反向检查</strong>：若消费者先提交“已处理”记录，再另开事务改业务，崩溃会让消息永远被跳过；如果先改业务再独立提交去重记录，崩溃会导致重复执行业务。</p>
+<h3 id="17-3-顺序保证要说清范围"><a href="#17-3-顺序保证要说清范围" class="headerlink" title="17.3 顺序保证要说清范围"></a>17.3 顺序保证要说清范围</h3><p>同一 <code>orderId</code> 路由到同一分区，是常用机制，但还要保证生产端的聚合更新顺序、中继并发顺序、消费端执行顺序和失败重试顺序没有打乱它。</p>
+<p><strong>实践延伸</strong>：一个顺序性声明应写为“对同一聚合，按其已提交版本顺序处理事件”，而不是“消息系统有序”。随后检查：</p>
+<ul>
+<li>多个生产实例同时更新聚合，怎样分配版本并处理冲突？</li>
+<li>多个中继是否会把新版本先发布出去？</li>
+<li>消费者把记录交给线程池后，是否仍可能并发乱序？</li>
+<li>某事件进入重试队列后，后续事件是等待、跳过还是继续？</li>
+<li>重新分配分区或恢复进度后，重复事件怎样识别？</li>
+</ul>
+<h3 id="17-4-一份真正有用的事件契约"><a href="#17-4-一份真正有用的事件契约" class="headerlink" title="17.4 一份真正有用的事件契约"></a>17.4 一份真正有用的事件契约</h3><p>以下字段是实践设计示例，不是原书规定的标准：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">eventId:</span> <span class="string">evt-order-1001-v3</span></span><br><span class="line"><span class="attr">eventType:</span> <span class="string">OrderApproved</span></span><br><span class="line"><span class="attr">schemaVersion:</span> <span class="number">1</span></span><br><span class="line"><span class="attr">aggregateType:</span> <span class="string">Order</span></span><br><span class="line"><span class="attr">aggregateId:</span> <span class="string">order-1001</span></span><br><span class="line"><span class="attr">aggregateVersion:</span> <span class="number">3</span></span><br><span class="line"><span class="attr">occurredAt:</span> <span class="number">2026-12-02T06:00:00Z</span></span><br><span class="line"><span class="attr">correlationId:</span> <span class="string">saga-create-order-1001</span></span><br><span class="line"><span class="attr">causationId:</span> <span class="string">cmd-approve-order-1001</span></span><br><span class="line"><span class="attr">payload:</span></span><br><span class="line">  <span class="attr">orderId:</span> <span class="string">order-1001</span></span><br><span class="line">  <span class="attr">totalAmount:</span> <span class="string">&quot;128.00&quot;</span></span><br><span class="line">  <span class="attr">currency:</span> <span class="string">CNY</span></span><br></pre></td></tr></table></figure>
+
+<p><code>eventId</code> 识别重复，<code>aggregateVersion</code> 表达实体演进顺序，<code>schemaVersion</code> 表达载荷格式版本，<code>correlationId</code> 串联业务过程，<code>causationId</code> 记录直接原因。这些概念不能用同一个“版本号”混在一起。</p>
+<p>还必须说明：金额和时间语义、必填字段、数据脱敏、保留期限、是否可重放、弃用方式以及兼容窗口。增加枚举值也不总是兼容；消费者若穷举后直接抛错，就会被新值击穿。</p>
+<h2 id="18-Saga-真正困难的地方：并发、未知结果和恢复"><a href="#18-Saga-真正困难的地方：并发、未知结果和恢复" class="headerlink" title="18. Saga 真正困难的地方：并发、未知结果和恢复"></a>18. Saga 真正困难的地方：并发、未知结果和恢复</h2><h3 id="18-1-用原书下单流程走完整条路径"><a href="#18-1-用原书下单流程走完整条路径" class="headerlink" title="18.1 用原书下单流程走完整条路径"></a>18.1 用原书下单流程走完整条路径</h3><p>原书表 4-1（PDF 第 139 页）是很好的设计起点：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>操作</th>
+<th>角色</th>
+<th>业务拒绝时如何处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>创建待批准订单</td>
+<td>可补偿</td>
+<td>把订单标为拒绝，不是抹去历史</td>
+</tr>
+<tr>
+<td>2</td>
+<td>验证消费者</td>
+<td>只读验证</td>
+<td>若拒绝，补偿已创建的订单</td>
+</tr>
+<tr>
+<td>3</td>
+<td>创建待确认后厨工单</td>
+<td>可补偿</td>
+<td>后续拒绝时拒绝工单</td>
+</tr>
+<tr>
+<td>4</td>
+<td>信用卡授权</td>
+<td>关键性事务</td>
+<td>明确授权拒绝时，补偿前面的工单和订单</td>
+</tr>
+<tr>
+<td>5</td>
+<td>批准后厨工单</td>
+<td>可重复性事务</td>
+<td>临时故障时持续恢复与重试</td>
+</tr>
+<tr>
+<td>6</td>
+<td>批准订单</td>
+<td>可重复性事务</td>
+<td>临时故障时持续恢复与重试</td>
+</tr>
+</tbody></table>
+<p><strong>不能漏掉的解释</strong>：这里“授权后只剩可重复步骤”，是这个流程的业务设计前提。如果业务还要在授权之后做可能被拒绝的库存检查，这个关键点划法就不成立，需要重排、预留资源，或定义授权撤销等新补偿。</p>
+<h3 id="18-2-补偿不是保存旧值再覆盖回去"><a href="#18-2-补偿不是保存旧值再覆盖回去" class="headerlink" title="18.2 补偿不是保存旧值再覆盖回去"></a>18.2 补偿不是保存旧值再覆盖回去</h3><p><strong>实践延伸</strong>：账户初始余额 100，流程 A 扣 10，流程 B 又加 20。若 A 失败时把余额恢复成“之前的 100”，就抹掉了 B 的合法变更。正确方向是用与原操作关联的反向业务动作，而不是盲目恢复快照。</p>
+<p>补偿还可能不是数学意义的逆操作：</p>
+<ul>
+<li>发送了邮件，不能让收件人“没看见”。</li>
+<li>已完成的真实配送不能靠改数据库状态撤销。</li>
+<li>退款可能有费用、延迟、限额和独立失败。</li>
+<li>预占释放必须确认释放的是本流程的那次预占。</li>
+</ul>
+<p>所以设计每个步骤时，要明确可逆性、补偿代价、幂等标识、允许期限与需要人工处理的边界。</p>
+<h3 id="18-3-超时不能直接触发反向动作"><a href="#18-3-超时不能直接触发反向动作" class="headerlink" title="18.3 超时不能直接触发反向动作"></a>18.3 超时不能直接触发反向动作</h3><p><strong>实践延伸状态示例</strong>：</p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; AUTHORIZING
+    AUTHORIZING --&gt; AUTHORIZED: 明确成功
+    AUTHORIZING --&gt; REJECTED: 明确业务拒绝
+    AUTHORIZING --&gt; AUTHORIZATION_UNKNOWN: 超时或断连
+    AUTHORIZATION_UNKNOWN --&gt; AUTHORIZED: 查询确认成功
+    AUTHORIZATION_UNKNOWN --&gt; REJECTED: 权威查询确认拒绝
+    AUTHORIZATION_UNKNOWN --&gt; AUTHORIZATION_UNKNOWN: 相同幂等键重试或继续查询
+    AUTHORIZATION_UNKNOWN --&gt; MANUAL_REVIEW: 超过自动恢复边界</pre>
+
+<p>真实系统还需覆盖撤销与迟到成功的竞态。这张图只是说明“未知”必须显式建模，并不是可以直接用于支付系统的完整状态机。</p>
+<p>当创建流程已经决定取消，但迟到的成功通知又到达时，系统不能简单把订单批准。需要依据持久化流程状态，选择忽略重复、继续撤销或转入异常处理。外部资源的真实状态仍需对账。</p>
+<h3 id="18-4-并发下，语义锁要落实为条件"><a href="#18-4-并发下，语义锁要落实为条件" class="headerlink" title="18.4 并发下，语义锁要落实为条件"></a>18.4 并发下，语义锁要落实为条件</h3><p><strong>实践延伸</strong>：如果批准与取消并发，光有 <code>PENDING</code> 字段不足以避免覆盖。必须把状态前置条件落实到写入操作，例如只允许当前版本且处于待批准状态的订单变为已批准；更新未命中时重新判断，而不是继续当成功处理。</p>
+<p>同时要定义取消语义：</p>
+<table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>取消请求的一种可选语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>待批准</td>
+<td>记录取消意图；由创建流程协调释放资源</td>
+</tr>
+<tr>
+<td>已批准但未进入不可逆阶段</td>
+<td>启动取消流程并返回处理中</td>
+</tr>
+<tr>
+<td>已完成或已进入不可逆阶段</td>
+<td>拒绝取消，或转入独立售后流程</td>
+</tr>
+<tr>
+<td>已取消</td>
+<td>返回原取消结果，不重复释放</td>
+</tr>
+</tbody></table>
+<p>这是一组示例选择，不是通用状态标准。重点是把“与创建并发的取消”作为一等场景，而不是上线后再补。</p>
+<h3 id="18-5-编排器需要持久化哪些事实"><a href="#18-5-编排器需要持久化哪些事实" class="headerlink" title="18.5 编排器需要持久化哪些事实"></a>18.5 编排器需要持久化哪些事实</h3><p>原书的编排式 Saga 把协调逻辑显式化。实践中至少要能回答：</p>
+<ul>
+<li>流程实例是什么，关联哪个业务实体？</li>
+<li>已经确认哪些步骤成功，哪些只是发出了命令？</li>
+<li>当前等待什么回复，是否正在补偿？</li>
+<li>已发送命令的标识是什么，重启后怎样避免创建新业务意图？</li>
+<li>重试次数、下次尝试时间、最后错误和操作历史是什么？</li>
+<li>如何拒绝重复回复、过期回复和不匹配的状态转换？</li>
+<li>谁监控长时间停留的流程，人工动作是否可审计？</li>
+</ul>
+<p>如果流程状态更新与下一条命令分开发送，编排器本身也会出现双写问题，因此它同样需要可靠消息机制。</p>
+<p><strong>协同式与编排式的选择</strong>：简单、稳定、参与者较少的事件反应链可以用协同式；如果业务需要清楚回答“进行到哪一步、为什么失败、该补偿谁”，显式编排通常更容易看见和控制代价。编排器负责流程，不应把各服务内部所有业务规则都吸进去。</p>
+<h2 id="19-领域模型：把复杂性留在正确的位置"><a href="#19-领域模型：把复杂性留在正确的位置" class="headerlink" title="19. 领域模型：把复杂性留在正确的位置"></a>19. 领域模型：把复杂性留在正确的位置</h2><h3 id="19-1-事务脚本并不是低级实现"><a href="#19-1-事务脚本并不是低级实现" class="headerlink" title="19.1 事务脚本并不是低级实现"></a>19.1 事务脚本并不是低级实现</h3><p>原书把事务脚本和领域模型作为两种选择。简单的查询、登记和配置维护，使用清楚的应用服务与数据访问即可，不需要为了“DDD”创造大量空壳对象。</p>
+<p>当状态转换多、业务规则组合复杂、同一规则会被多个入口触发时，领域对象把行为和状态封在一起才有明显价值。</p>
+<p><strong>实践判断</strong>：如果 controller、定时任务、消息处理器都需要复制同一段“这个状态能否取消”的判断，该规则应该有一个明确的权威实现。若规则只存在于页面上，任何绕过页面的入口都可能破坏约束。</p>
+<h3 id="19-2-三层职责分开"><a href="#19-2-三层职责分开" class="headerlink" title="19.2 三层职责分开"></a>19.2 三层职责分开</h3><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>应负责</th>
+<th>不宜负责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入站适配器</td>
+<td>协议解析、请求映射、身份信息接入</td>
+<td>决定订单能否批准的核心业务规则</td>
+</tr>
+<tr>
+<td>应用服务</td>
+<td>加载聚合、授权协调、事务边界、持久化与事件交付</td>
+<td>成为几千行分支与状态赋值的容器</td>
+</tr>
+<tr>
+<td>聚合&#x2F;领域对象</td>
+<td>状态转换、不变量、产生业务事实</td>
+<td>直接发送消息、调用 HTTP、读取全局容器</td>
+</tr>
+</tbody></table>
+<p><strong>关键收益</strong>：规则可以不启动 Web、数据库或消息代理就接受测试。测试不方便不只是测试框架的问题，也可能暴露业务与基础设施耦合过深。</p>
+<h3 id="19-3-聚合大小是一致性与竞争的权衡"><a href="#19-3-聚合大小是一致性与竞争的权衡" class="headerlink" title="19.3 聚合大小是一致性与竞争的权衡"></a>19.3 聚合大小是一致性与竞争的权衡</h3><p>过大的聚合让无关操作竞争同一版本或锁，加载和保存成本高；过小则把大量本应简单的约束变成异步协调。</p>
+<p>不能把“小聚合”“小服务”理解成越小越好。较好的问题是：<strong>这条规则需要同一时刻成立吗？由谁有权改变它？允许多长时间的不一致？</strong></p>
+<p>如果每新增一条常见业务规则都要增加补偿链，先重新检查聚合与服务边界，不要机械增加更多 Saga。</p>
+<h2 id="20-事件溯源、领域事件、CQRS：三个选择分别做"><a href="#20-事件溯源、领域事件、CQRS：三个选择分别做" class="headerlink" title="20. 事件溯源、领域事件、CQRS：三个选择分别做"></a>20. 事件溯源、领域事件、CQRS：三个选择分别做</h2><h3 id="20-1-它们的区别"><a href="#20-1-它们的区别" class="headerlink" title="20.1 它们的区别"></a>20.1 它们的区别</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>核心意思</th>
+<th>不代表</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>发布领域事件</td>
+<td>把已发生的业务事实通知其他部分</td>
+<td>业务状态一定以事件作为唯一存储</td>
+</tr>
+<tr>
+<td>事件溯源</td>
+<td>持久化事件序列，通过重放得到聚合状态</td>
+<td>自动拥有适合任意查询的数据库</td>
+</tr>
+<tr>
+<td>CQRS</td>
+<td>命令与查询使用不同职责和模型，必要时使用专门读库</td>
+<td>一定采用事件溯源或一定拆成两个服务</td>
+</tr>
+<tr>
+<td>CDC</td>
+<td>从数据库变更中捕获变化</td>
+<td>行级变化天然具有完整业务语义</td>
+</tr>
+</tbody></table>
+<p>因此可以有普通关系库 + Outbox + CQRS，也可以有事件溯源 + 一个简单查询接口。它们经常组合，但不相互等价。</p>
+<h3 id="20-2-事件溯源为什么要区分“处理命令”和“应用事件”"><a href="#20-2-事件溯源为什么要区分“处理命令”和“应用事件”" class="headerlink" title="20.2 事件溯源为什么要区分“处理命令”和“应用事件”"></a>20.2 事件溯源为什么要区分“处理命令”和“应用事件”</h3><p>原书的聚合设计分两件事：</p>
+<ul>
+<li><strong>处理命令</strong>：根据当前状态和规则决定接受还是拒绝，产生新事件。</li>
+<li><strong>应用事件</strong>：把已经发生的事实折叠到状态中，用于正常更新和历史重建。</li>
+</ul>
+<p><strong>实践延伸</strong>：重放历史不能再次向支付平台扣款、再次发邮件，也不应拿今天的新规则否决昨天已经成立的历史事实。历史事件的应用需要确定性；对外副作用由明确的订阅或协调机制处理，并区分正常消费与重建。</p>
+<h3 id="20-3-不要只看到“有完整历史”"><a href="#20-3-不要只看到“有完整历史”" class="headerlink" title="20.3 不要只看到“有完整历史”"></a>20.3 不要只看到“有完整历史”</h3><p>引入事件溯源之前，至少要回答：</p>
+<ol>
+<li>哪些业务问题确实需要完整变更历史，而普通审计表难以满足？</li>
+<li>同一聚合并发追加时怎样检测版本冲突？</li>
+<li>新代码如何理解旧事件？是读取时转换，还是维护兼容处理器？</li>
+<li>快照损坏或版本不兼容时，是否仍可从事件重建？</li>
+<li>是否能控制历史载荷中的个人与敏感信息？</li>
+<li>查询投影损坏时，是否有完整、可验证的重建过程？</li>
+<li>团队能否承担事件语义长期存在、难以随意修改的成本？</li>
+</ol>
+<p>原书讨论了删除数据与事件不可变之间的张力。加密、假名化等技术可作为设计手段，但不能把“销毁密钥”简单写成自动满足所有删除义务；具体要求不在这份笔记中作法律结论。</p>
+<h2 id="21-查询设计：先确定需要什么答案"><a href="#21-查询设计：先确定需要什么答案" class="headerlink" title="21. 查询设计：先确定需要什么答案"></a>21. 查询设计：先确定需要什么答案</h2><h3 id="21-1-API-组合适合“查几个已知对象”"><a href="#21-1-API-组合适合“查几个已知对象”" class="headerlink" title="21.1 API 组合适合“查几个已知对象”"></a>21.1 API 组合适合“查几个已知对象”</h3><p>查看某个订单详情时，已知订单 ID，分别查询订单、配送与付款摘要，组合的成本容易界定。可选字段允许失败时，页面还可以显示部分结果。</p>
+<p>但“查最近一个月付款失败且配送超时的订单，按订单金额排序后取第 3 页”并不是查几个已知对象，而是跨来源筛选、排序和分页。对每个服务先分页，再在内存里连接，通常不能保证得到全局正确结果。</p>
+<p><strong>实践延伸</strong>：先写清过滤条件、排序键、分页稳定性和数据新鲜度，再决定 API 组合还是物化视图。不能只看“跨几个服务”或“数据量大不大”。</p>
+<h3 id="21-2-CQRS-的最终一致性必须产品化"><a href="#21-2-CQRS-的最终一致性必须产品化" class="headerlink" title="21.2 CQRS 的最终一致性必须产品化"></a>21.2 CQRS 的最终一致性必须产品化</h3><p>原书讨论数据复制延迟和客户端看到旧结果的问题。落地不应停在“有一点延迟可以接受”，而应约定：</p>
+<ul>
+<li>一般多久可见，超过多久视为异常？</li>
+<li>命令成功后，用户刷新列表却没看到，界面如何解释？</li>
+<li>哪些页面必须读权威数据，哪些可以读投影？</li>
+<li>读模型中的金额与状态可否用于新业务决策？</li>
+<li>投影落后、丢失或重建时，怎样识别和恢复？</li>
+</ul>
+<p><strong>实践延伸方案</strong>：命令端返回订单 ID 与已提交业务版本。客户端可先展示本次操作的结果，或短时查询命令侧；若等待投影追上某版本，投影端必须真的记录并暴露该来源版本，不能只比较时间戳或任意事件 ID。</p>
+<p>展示层允许短暂旧数据，不代表写入侧可以依据旧余额、旧库存做最终判断。权威不变量仍由数据所有者保护。</p>
+<h3 id="21-3-乱序与去重要分开处理"><a href="#21-3-乱序与去重要分开处理" class="headerlink" title="21.3 乱序与去重要分开处理"></a>21.3 乱序与去重要分开处理</h3><p>假设事件版本 5 比版本 4 先到：</p>
+<ul>
+<li>如果事件携带完整实体状态，且版本顺序明确，某些投影可以只保留更高版本。</li>
+<li>如果版本 4 表示“加 10”，版本 5 表示“减 3”，只应用版本 5 会丢掉一次合法变化。</li>
+<li>如果一个视图合并订单、配送和支付，多来源的版本号互相不可比较。</li>
+</ul>
+<p>因此，原书示例中的事件 ID 高水位需要放在它的顺序前提中理解。<strong>实践延伸</strong>：选择“来源 + 聚合”的序号、事件集合去重、缺口缓冲与补拉等策略，取决于事件是增量还是快照，不能把 <code>max(eventId)</code> 当通用答案。</p>
+<h3 id="21-4-重建读模型是一项运行能力"><a href="#21-4-重建读模型是一项运行能力" class="headerlink" title="21.4 重建读模型是一项运行能力"></a>21.4 重建读模型是一项运行能力</h3><p>原书讨论归档事件、快照与增量重建。实践方案还要清楚描述：</p>
+<ol>
+<li>事件源是否覆盖完整历史，保留策略是否足够？</li>
+<li>以哪个一致的快照位置或日志位置为基线？</li>
+<li>全量构建期间的新事件如何缓存与接续？</li>
+<li>新旧投影怎样按记录数、关键字段和业务汇总核对？</li>
+<li>读流量切换后是否可切回，旧视图何时删除？</li>
+</ol>
+<p>“先全量，再增量”只是两个阶段的名称。没有一致的切分位置，就可能漏掉或重复计算全量期间发生的变更。</p>
+<h2 id="22-外部-API：隐藏内部结构，不隐藏失败语义"><a href="#22-外部-API：隐藏内部结构，不隐藏失败语义" class="headerlink" title="22. 外部 API：隐藏内部结构，不隐藏失败语义"></a>22. 外部 API：隐藏内部结构，不隐藏失败语义</h2><p>原书的 API Gateway 和 BFF 不是简单“多加一层转发”。它们把服务的内部拆分转换成客户端真正需要的 API，降低客户端的调用次数和协议负担。</p>
+<p><strong>实践延伸的边界规则</strong>：</p>
+<ul>
+<li>网关可以路由、鉴别身份、限制流量、组合展示数据；业务不变量仍由所属服务负责。</li>
+<li>BFF 可以适配不同客户端的页面需求，不能复制订单取消、资金授权等权威规则。</li>
+<li>组合接口要区分哪些字段必需，哪些字段失败时可省略。</li>
+<li>必须传递身份、业务关联信息和截止时间，而不只是 trace ID。</li>
+<li>服务不能仅因为请求来自网关，就放弃对象级授权和可信调用边界。</li>
+</ul>
+<p>“接口返回 200”不等于整个组合的业务数据完整。若配送字段缺失，返回契约要能让客户端区分“尚无配送”“配送查询失败”和“用户没有查看权限”。</p>
+<p>GraphQL 解决的是客户端选择数据与 API 表达方式，不能自动消除后端 N+1、授权、成本控制与跨来源一致性问题。原书介绍的解析器与批量加载，应与这些约束一起理解。</p>
+<h2 id="23-测试策略：证明这个版本可以独立交付"><a href="#23-测试策略：证明这个版本可以独立交付" class="headerlink" title="23. 测试策略：证明这个版本可以独立交付"></a>23. 测试策略：证明这个版本可以独立交付</h2><h3 id="23-1-不同测试回答不同问题"><a href="#23-1-不同测试回答不同问题" class="headerlink" title="23.1 不同测试回答不同问题"></a>23.1 不同测试回答不同问题</h3><table>
+<thead>
+<tr>
+<th>测试</th>
+<th>最值得证明的内容</th>
+<th>单靠它证明不了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域单元测试</td>
+<td>状态转换、金额规则、不变量、非法操作</td>
+<td>ORM 映射与真实消息语义</td>
+</tr>
+<tr>
+<td>应用服务单元测试</td>
+<td>加载、调用领域行为、持久化、事件交付的协调</td>
+<td>真实数据库事务是否按预期提交</td>
+</tr>
+<tr>
+<td>适配器集成测试</td>
+<td>SQL、索引、序列化、消息发布与事务边界</td>
+<td>整条业务链在生产条件下成功</td>
+</tr>
+<tr>
+<td>消费者契约测试</td>
+<td>提供者满足已声明的请求、响应和事件假设</td>
+<td>消费者没声明的语义、容量与运行配置</td>
+</tr>
+<tr>
+<td>组件测试</td>
+<td>单个服务通过公开接口完成业务场景</td>
+<td>跨多个真实服务的完整协作</td>
+</tr>
+<tr>
+<td>少量端到端测试</td>
+<td>最关键用户旅程和实际连接</td>
+<td>所有失败组合、全部并发情况</td>
+</tr>
+</tbody></table>
+<p>原书第 9、10 章最重要的价值：把测试从“必须拉起整套环境才放心”，变成可以分层获得反馈。否则服务虽可独立启动，却无法独立验证和交付。</p>
+<h3 id="23-2-契约测试不是只检查-JSON-形状"><a href="#23-2-契约测试不是只检查-JSON-形状" class="headerlink" title="23.2 契约测试不是只检查 JSON 形状"></a>23.2 契约测试不是只检查 JSON 形状</h3><p>原书以 HTTP 和消息契约说明双方如何在不同时启动的情况下验证兼容性。实践中还应声明：</p>
+<ul>
+<li>金额单位、时间与空值含义。</li>
+<li>错误码、是否可重试、处理中状态。</li>
+<li>字段缺失、额外字段、未知枚举值的行为。</li>
+<li>一个事件意味着“已受理”还是“已完成”。</li>
+<li>在仍运行的消费者版本集合中，哪些契约必须继续通过。</li>
+</ul>
+<p>如果提供者只验证最新消费者契约，旧消费者仍可能被新版本破坏。消费者自己写的桩若从未被提供者验证，也只是一个假设。</p>
+<h3 id="23-3-一份高价值失败用例清单"><a href="#23-3-一份高价值失败用例清单" class="headerlink" title="23.3 一份高价值失败用例清单"></a>23.3 一份高价值失败用例清单</h3><p>下面是基于第 3、4、9、10 章机制整理的实践测试清单，<strong>不是本次已执行的系统测试</strong>：</p>
+<ul>
+<li>重复点击提交：同一业务意图最终只有一个订单。</li>
+<li>DB 已提交但响应丢失：重试不创建第二份业务记录。</li>
+<li>发布后中继崩溃：重复事件不重复扣减或通知关键资源。</li>
+<li>消费提交后确认丢失：重投不重复产生业务效果。</li>
+<li>关键消息乱序：不倒退状态、不漏增量，缺口可被识别。</li>
+<li>授权调用超时：进入待确认，不直接断定失败。</li>
+<li>创建与取消并发：只走允许的状态迁移，资源最终有归属。</li>
+<li>Saga 编排器重启：从已持久化步骤继续，而不是重新下单。</li>
+<li>补偿暂时失败：可重试、可观察，不悄悄标记全部结束。</li>
+<li>旧消费者遇到新字段或新枚举：按兼容约定工作。</li>
+<li>投影延迟：用户仍能理解受理与完成状态。</li>
+<li>新旧版本并存：schema、事件与接口在过渡期兼容。</li>
+</ul>
+<p>把这些场景变为能重复执行的检查，比单纯增加成功路径端到端测试更能揭露微服务新增的风险。</p>
+<h2 id="24-生产就绪：能发现、能解释、能恢复"><a href="#24-生产就绪：能发现、能解释、能恢复" class="headerlink" title="24. 生产就绪：能发现、能解释、能恢复"></a>24. 生产就绪：能发现、能解释、能恢复</h2><h3 id="24-1-可观测性要覆盖业务进度"><a href="#24-1-可观测性要覆盖业务进度" class="headerlink" title="24.1 可观测性要覆盖业务进度"></a>24.1 可观测性要覆盖业务进度</h3><p>原书把日志、异常追踪、调用追踪、指标、健康检查和审计作为生产能力。只看 CPU、内存和 HTTP 错误率，会漏掉“所有接口都返回正常，但订单一直卡在处理中”的故障。</p>
+<p><strong>实践延伸指标</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>应关注什么</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Outbox</td>
+<td>最老未发布消息年龄、积压数、发布失败</td>
+<td>发现业务已提交但后续无进展</td>
+</tr>
+<tr>
+<td>消费者</td>
+<td>消费延迟、失败与重投、异常隔离数量</td>
+<td>发现积压、毒消息和重试风暴</td>
+</tr>
+<tr>
+<td>Saga</td>
+<td>各阶段数量、最长停留时间、补偿失败</td>
+<td>识别僵住的流程</td>
+</tr>
+<tr>
+<td>CQRS</td>
+<td>追赶延迟、来源进度、核对差异</td>
+<td>区分正常暂时延迟与投影损坏</td>
+</tr>
+<tr>
+<td>业务</td>
+<td>下单完成比例、批准耗时、撤销完成耗时</td>
+<td>直接观察用户真正得到的结果</td>
+</tr>
+</tbody></table>
+<p>这些指标要有负责人和动作规则。例如最老 Outbox 年龄超过业务时限时，是检查中继、数据库还是代理？恢复后以什么速度追赶，是否会把下游压垮？没有行动的仪表盘只是可视化。</p>
+<h3 id="24-2-健康与业务正确性不是一回事"><a href="#24-2-健康与业务正确性不是一回事" class="headerlink" title="24.2 健康与业务正确性不是一回事"></a>24.2 健康与业务正确性不是一回事</h3><p><strong>实践延伸</strong>：进程存活、可以接流量、关键业务可完成，是不同层次。探针应服务于明确的摘流量或重启策略，避免把共享依赖暂时故障转换成所有实例反复重启。</p>
+<p>同样，滚动发布不是自动零停机：新旧版本接口兼容、数据库迁移顺序、就绪判断、优雅停止和处理中任务交接，都必须成立。</p>
+<h3 id="24-3-安全边界不能只剩一个登录接口"><a href="#24-3-安全边界不能只剩一个登录接口" class="headerlink" title="24.3 安全边界不能只剩一个登录接口"></a>24.3 安全边界不能只剩一个登录接口</h3><p>原书强调跨进程传递身份与在服务内授权。实践设计至少要能回答：</p>
+<ul>
+<li>请求中的用户与租户身份由谁验证，客户端能否伪造内部头部？</li>
+<li>令牌是否面向本服务，是否过期，签名与密钥如何验证和轮换？</li>
+<li>有权调用某个 API，是否也有权访问这个具体订单？</li>
+<li>内部服务调用代表用户还是代表系统，权限是否区分？</li>
+<li>异步命令执行时，沿用已批准的授权决定还是重新判断？</li>
+<li>日志、消息、追踪数据是否泄漏令牌与敏感个人信息？</li>
+</ul>
+<p>这部分是风险检查问题，不是完整的认证实现规范。历史代码示例尤其不能脱离上下文直接用作生产安全方案。</p>
+<h3 id="24-4-平台能替你做什么，不能做什么"><a href="#24-4-平台能替你做什么，不能做什么" class="headerlink" title="24.4 平台能替你做什么，不能做什么"></a>24.4 平台能替你做什么，不能做什么</h3><p>部署平台、基底与服务网格可以承接流量、配置、探针、加密通信和部分观测能力；但不能替业务决定：</p>
+<ul>
+<li>什么叫重复扣款，什么叫合法重试。</li>
+<li>哪个状态可取消，哪一步不能再补偿。</li>
+<li>多旧的查询结果仍可接受。</li>
+<li>发生数据差异时，哪一边是事实来源。</li>
+</ul>
+<p>平台化应减少重复基础设施劳动，而不是让团队误以为业务一致性已经被基础设施解决。</p>
+<h2 id="25-渐进迁移：先设计数据如何回退，再切流量"><a href="#25-渐进迁移：先设计数据如何回退，再切流量" class="headerlink" title="25. 渐进迁移：先设计数据如何回退，再切流量"></a>25. 渐进迁移：先设计数据如何回退，再切流量</h2><h3 id="25-1-第-13-章最值得反复看的洞察"><a href="#25-1-第-13-章最值得反复看的洞察" class="headerlink" title="25.1 第 13 章最值得反复看的洞察"></a>25.1 第 13 章最值得反复看的洞察</h3><p>原书通过 FTGO 演示：提取服务的顺序会改变 Saga 的补偿责任。若把旧单体留在关键性或可重复性事务位置，可以避免在旧系统中加入大量难以测试的补偿逻辑。</p>
+<p>这比“先拆最小的模块”更深入：<strong>迁移顺序本身是一种降低风险的架构设计。</strong> 但原书示例不是普适的 Order → Consumer → Kitchen → Accounting 模板，必须重新按自身流程分析。</p>
+<h3 id="25-2-一份迁移计划应有三个平面"><a href="#25-2-一份迁移计划应有三个平面" class="headerlink" title="25.2 一份迁移计划应有三个平面"></a>25.2 一份迁移计划应有三个平面</h3><table>
+<thead>
+<tr>
+<th>平面</th>
+<th>要确定的内容</th>
+<th>典型遗漏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>行为</td>
+<td>接口、业务规则、权限和错误语义是否一致</td>
+<td>只比较成功返回，漏掉取消与拒绝</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>谁写、怎么复制、何时切换权威来源</td>
+<td>新旧系统同时随意写同一对象</td>
+</tr>
+<tr>
+<td>流量</td>
+<td>哪批请求到新服务，怎样放量与停止</td>
+<td>以为切回旧路由等于恢复旧数据</td>
+</tr>
+</tbody></table>
+<h3 id="25-3-按风险推进的一条路径"><a href="#25-3-按风险推进的一条路径" class="headerlink" title="25.3 按风险推进的一条路径"></a>25.3 按风险推进的一条路径</h3><p>以下是结合绞杀者、反腐层、功能开关与数据同步整理的实践路径：</p>
+<ol>
+<li><strong>定义验收基线</strong>：选一条真实业务链，记录现有输出、错误、性能与数据约束。</li>
+<li><strong>建立抽象接缝</strong>：先用接口包住旧能力，调用方不直接依赖旧实现。</li>
+<li><strong>建立新模型与反腐层</strong>：转换旧状态和字段，不让旧数据库结构成为新领域模型。</li>
+<li><strong>明确数据单一写入权</strong>：同步机制、方向和冲突策略都要写清，尽量避免无协调双写。</li>
+<li><strong>校验历史和增量</strong>：数量相同只是起点，还要比关键业务字段与约束。</li>
+<li><strong>有限范围切换</strong>：按可稳定路由的业务单元分流，并保证同一业务流程不无意跨回两套权威状态。</li>
+<li><strong>演练故障与回退</strong>：停止新写入、处理在途任务、对齐数据后再切回，不只改一个开关。</li>
+<li><strong>删除过渡能力</strong>：确认窗口结束后清理旧写路径、同步任务与临时兼容逻辑。</li>
+</ol>
+<p>复制生产流量做影子验证时，写请求必须隔离副作用。复制一份下单请求到新系统并真实扣款，不是安全的比较测试。</p>
+<h3 id="25-4-为什么双写很容易变成永久债务"><a href="#25-4-为什么双写很容易变成永久债务" class="headerlink" title="25.4 为什么双写很容易变成永久债务"></a>25.4 为什么双写很容易变成永久债务</h3><p><strong>实践延伸</strong>：旧系统成功、新系统失败，或两边成功但顺序不同，都会让权威来源不清晰。应用代码里连续调用两个 DAO 或两个接口，不构成一个可靠迁移机制。</p>
+<p>应优先明确一个事实来源，通过可恢复的日志、Outbox 或其他有明确一致性保障的路径复制；必要的双写也要有失败记录、重放、对账和退出时间，而不是寄希望于“发生概率很低”。</p>
+<h2 id="26-把模式装进一个完整案例"><a href="#26-把模式装进一个完整案例" class="headerlink" title="26. 把模式装进一个完整案例"></a>26. 把模式装进一个完整案例</h2><p>下面是基于原书思想重新组织的设计练习，不是原书代码照搬，也不是已实现系统。</p>
+<h3 id="26-1-需求与不变量"><a href="#26-1-需求与不变量" class="headerlink" title="26.1 需求与不变量"></a>26.1 需求与不变量</h3><p>场景：用户下单，餐馆接单前需要完成用户资格验证、后厨预建工单与支付授权。列表允许短暂落后，但同一业务意图不能创建多个有效订单，支付授权不能重复执行；订单被拒绝后不能遗留无人处理的资源。</p>
+<h3 id="26-2-数据所有权"><a href="#26-2-数据所有权" class="headerlink" title="26.2 数据所有权"></a>26.2 数据所有权</h3><ul>
+<li>订单服务拥有订单生命周期与创建流程状态。</li>
+<li>用户服务拥有用户资格的权威判断。</li>
+<li>后厨服务拥有工单、可接单规则与后厨状态。</li>
+<li>账户服务协调支付授权，对外部支付结果建立可查询记录。</li>
+<li>历史查询服务仅拥有投影，不决定订单能否批准。</li>
+</ul>
+<h3 id="26-3-主流程"><a href="#26-3-主流程" class="headerlink" title="26.3 主流程"></a>26.3 主流程</h3><ol>
+<li>入口校验身份和幂等键，订单服务在本地事务中创建待批准订单、流程实例和首条待发送命令。</li>
+<li>用户验证明确通过后，编排器记录进度并发出创建工单命令。</li>
+<li>后厨本地事务创建待确认工单，并可靠回复结果。</li>
+<li>账户服务以稳定业务标识执行授权；若超时，查证或按同一标识重试，不创建新授权意图。</li>
+<li>明确成功后，编排器驱动批准工单、批准订单；临时失败继续恢复。</li>
+<li>订单事件驱动历史投影更新；客户端区分已受理、已批准与查询暂未追上。</li>
+</ol>
+<h3 id="26-4-必须同时设计的旁路"><a href="#26-4-必须同时设计的旁路" class="headerlink" title="26.4 必须同时设计的旁路"></a>26.4 必须同时设计的旁路</h3><table>
+<thead>
+<tr>
+<th>旁路</th>
+<th>必须有的决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户重复提交</td>
+<td>复用同一创建结果，而不是新建一条流程</td>
+</tr>
+<tr>
+<td>工单拒绝</td>
+<td>拒绝订单并结束已知资源的补偿</td>
+</tr>
+<tr>
+<td>授权明确拒绝</td>
+<td>拒绝工单与订单，记录拒绝原因</td>
+</tr>
+<tr>
+<td>授权结果未知</td>
+<td>保留待确认状态和查询路径</td>
+</tr>
+<tr>
+<td>用户处理中取消</td>
+<td>记录取消意图，与创建流程协调，不直接覆盖状态</td>
+</tr>
+<tr>
+<td>编排器崩溃</td>
+<td>从持久化状态与可靠消息恢复</td>
+</tr>
+<tr>
+<td>消息重复或迟到</td>
+<td>按标识去重，并检查当前步骤是否仍接受该回复</td>
+</tr>
+<tr>
+<td>投影落后</td>
+<td>识别版本差距，不误报订单不存在或下单失败</td>
+</tr>
+<tr>
+<td>自动恢复失败</td>
+<td>告警、查询权威状态、受控人工处理、审计</td>
+</tr>
+</tbody></table>
+<p><strong>这才是组合模式的方式</strong>：不是在架构图上写 Saga、MQ、CQRS，而是明确每种模式在哪个失败窗口承担哪一份责任。</p>
+<h2 id="27-可复用的五份工作模板"><a href="#27-可复用的五份工作模板" class="headerlink" title="27. 可复用的五份工作模板"></a>27. 可复用的五份工作模板</h2><h3 id="模板一：服务边界决策"><a href="#模板一：服务边界决策" class="headerlink" title="模板一：服务边界决策"></a>模板一：服务边界决策</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">候选能力：</span><br><span class="line">要改善的交付/扩展/隔离问题：</span><br><span class="line">系统操作与外部可观察结果：</span><br><span class="line">核心不变量：</span><br><span class="line">权威写入数据与只读副本：</span><br><span class="line">允许短暂不一致的内容、最长业务时限：</span><br><span class="line">命令 / 查询 / 事件：</span><br><span class="line">必须同步依赖的能力及原因：</span><br><span class="line">最常一起变更的模块：</span><br><span class="line">跨服务协作与补偿成本：</span><br><span class="line">保留在单体内的替代方案：</span><br><span class="line">上线、值守、数据修复负责人：</span><br><span class="line">采用与不采用的判断依据：</span><br></pre></td></tr></table></figure>
+
+<h3 id="模板二：Saga-步骤表"><a href="#模板二：Saga-步骤表" class="headerlink" title="模板二：Saga 步骤表"></a>模板二：Saga 步骤表</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">流程名称与业务幂等键：</span><br><span class="line">成功、拒绝、待确认、补偿中与异常终态：</span><br><span class="line">步骤 / 所有者 / 本地事务 / 前置状态：</span><br><span class="line">命令标识、回复契约与重复处理规则：</span><br><span class="line">明确业务拒绝后采取的动作：</span><br><span class="line">网络未知结果的确认方式：</span><br><span class="line">补偿动作、条件、幂等与期限：</span><br><span class="line">关键性事务及其后无业务拒绝的理由：</span><br><span class="line">并发取消与迟到成功如何处理：</span><br><span class="line">流程重启恢复与重试预算：</span><br><span class="line">超时告警、人工接管与审计：</span><br></pre></td></tr></table></figure>
+
+<h3 id="模板三：查询设计单"><a href="#模板三：查询设计单" class="headerlink" title="模板三：查询设计单"></a>模板三：查询设计单</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">用户到底需要得到什么答案：</span><br><span class="line">过滤、连接、排序与分页：</span><br><span class="line">权威来源：</span><br><span class="line">最大可接受延迟与异常阈值：</span><br><span class="line">API 组合是否能正确且有界地完成：</span><br><span class="line">采用读模型的理由：</span><br><span class="line">事件语义、顺序与去重规则：</span><br><span class="line">更新同一投影时的并发控制：</span><br><span class="line">写后读的用户体验：</span><br><span class="line">全量基线、增量接续位置与重建：</span><br><span class="line">数据核对、切换和回退：</span><br></pre></td></tr></table></figure>
+
+<h3 id="模板四：单服务生产验收"><a href="#模板四：单服务生产验收" class="headerlink" title="模板四：单服务生产验收"></a>模板四：单服务生产验收</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">业务成功率、延迟与可用性目标：</span><br><span class="line">必需/可选依赖与降级语义：</span><br><span class="line">截止时间、重试、隔离与限流：</span><br><span class="line">API 和消息契约兼容范围：</span><br><span class="line">业务、消息与幂等记录的事务边界：</span><br><span class="line">身份验证、对象授权与敏感数据保护：</span><br><span class="line">关键日志、业务关联 ID 与审计：</span><br><span class="line">Outbox、消费、Saga、投影的积压与恢复指标：</span><br><span class="line">就绪、存活、优雅停止与在途任务交接：</span><br><span class="line">发布、回退、数据恢复与负责人：</span><br></pre></td></tr></table></figure>
+
+<h3 id="模板五：迁移批次卡"><a href="#模板五：迁移批次卡" class="headerlink" title="模板五：迁移批次卡"></a>模板五：迁移批次卡</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">本次只迁移的能力和不迁移的范围：</span><br><span class="line">业务验收基线和关键失败场景：</span><br><span class="line">旧模型到新模型的映射：</span><br><span class="line">迁移前后各数据的唯一权威写入方：</span><br><span class="line">全量迁移、增量同步与核对方式：</span><br><span class="line">在途流程和旧版本兼容：</span><br><span class="line">分流键、放量步骤与暂停阈值：</span><br><span class="line">切回前的数据处理和对账要求：</span><br><span class="line">补偿与人工处置责任人：</span><br><span class="line">移除旧路径、过渡表与同步任务的条件：</span><br></pre></td></tr></table></figure>
+
+<h2 id="28-常见误用：把一句口号还原成条件"><a href="#28-常见误用：把一句口号还原成条件" class="headerlink" title="28. 常见误用：把一句口号还原成条件"></a>28. 常见误用：把一句口号还原成条件</h2><table>
+<thead>
+<tr>
+<th>口号</th>
+<th>更准确的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>微服务越小越好</td>
+<td>应使业务能力自治，粒度过细会增加协调与网络成本</td>
+</tr>
+<tr>
+<td>每个服务必须一台数据库</td>
+<td>必须有清楚的数据所有权；物理隔离按资源与故障要求选择</td>
+</tr>
+<tr>
+<td>服务私有数据后就互不影响</td>
+<td>仍可能共享基础设施、同步链路和组织排期</td>
+</tr>
+<tr>
+<td>最终一致就是晚一点一致</td>
+<td>必须有到达一致的机制、时限、检测和修复责任</td>
+</tr>
+<tr>
+<td>Saga 就是分布式 ACID</td>
+<td>中间状态可见，补偿有业务成本，也可能需要恢复</td>
+</tr>
+<tr>
+<td>超时就回滚</td>
+<td>超时通常只是结果未知，应先确认权威结果</td>
+</tr>
+<tr>
+<td>消息系统保证 exactly-once</td>
+<td>必须限定保证范围；跨数据库与外部副作用仍需设计</td>
+</tr>
+<tr>
+<td>Outbox 发送过就能删除所有证据</td>
+<td>投递、业务处理、审计和重建有不同保留需求</td>
+</tr>
+<tr>
+<td>有序分区解决所有乱序</td>
+<td>生产、中继、消费并行与重试都可能破坏业务顺序</td>
+</tr>
+<tr>
+<td>CQRS 必须配事件溯源</td>
+<td>两者独立选择，常规数据库也可以构建读模型</td>
+</tr>
+<tr>
+<td>有事件就能重建任何视图</td>
+<td>取决于事件是否完整、是否保留，以及字段语义能否满足新需求</td>
+</tr>
+<tr>
+<td>网关校验过身份，服务就安全</td>
+<td>服务仍须有明确可信边界和对象级权限判断</td>
+</tr>
+<tr>
+<td>契约通过就能放心上线</td>
+<td>契约不覆盖容量、真实配置、权限与全部业务语义</td>
+</tr>
+<tr>
+<td>开关一关就回退</td>
+<td>只能回退流量，不会自动撤销新系统写入的数据</td>
+</tr>
+<tr>
+<td>Kubernetes 自动解决可靠性</td>
+<td>它管理实例与基础设施，不能替业务决定一致性与补偿</td>
+</tr>
+<tr>
+<td>Serverless 总优于容器</td>
+<td>运行模型、延迟、负载、平台约束与团队能力共同决定</td>
+</tr>
+</tbody></table>
+<h2 id="29-怎样把这本书读成自己的能力"><a href="#29-怎样把这本书读成自己的能力" class="headerlink" title="29. 怎样把这本书读成自己的能力"></a>29. 怎样把这本书读成自己的能力</h2><h3 id="29-1-四个交付练习"><a href="#29-1-四个交付练习" class="headerlink" title="29.1 四个交付练习"></a>29.1 四个交付练习</h3><p>这是实践延伸的学习路线，不要求先搭一个庞大的微服务平台。</p>
+<p><strong>练习一：画一个真实系统的所有权图。</strong> 选一个熟悉的订单、审批或文件处理流程，列出系统操作、数据写入方、三条关键不变量和所有同步依赖。交付物是一页图和一张状态表，而不是框架清单。</p>
+<p><strong>练习二：做一次可靠消息故障实验。</strong> 用最少的业务表、Outbox 和消费去重记录实现一个状态变化，主动在提交前后、发布前后、消费确认前后停止进程。交付物是每个崩溃窗口的预期与实际结果，以及仍未覆盖的边界。</p>
+<p><strong>练习三：实现一个有待确认状态的小 Saga。</strong> 至少覆盖成功、业务拒绝、超时未知、重复回复、取消并发和进程重启。交付物是持久化步骤、失败用例和一份人工恢复操作说明。可以先用本地模拟参与方，不必引入真实支付。</p>
+<p><strong>练习四：选择性增加一个查询投影。</strong> 先证明 API 组合为什么无法正确完成目标查询，再设计投影。模拟版本乱序、事件重复和重建切换，给出写后读的用户体验。若 API 组合已经足够，结论可以是不增加 CQRS。</p>
+<h3 id="29-2-能用自己的话回答这些问题，才算真正理解"><a href="#29-2-能用自己的话回答这些问题，才算真正理解" class="headerlink" title="29.2 能用自己的话回答这些问题，才算真正理解"></a>29.2 能用自己的话回答这些问题，才算真正理解</h3><ol>
+<li>为什么一个服务不经过 API 直接读另一个服务的表，会破坏独立演进？只读有没有例外成本？</li>
+<li>一个请求超时后，怎样证明它没成功？若证明不了，系统下一步应该是什么？</li>
+<li>业务数据和 Outbox 原子提交后，中继仍可能重复发布吗？为什么？</li>
+<li>为什么消费去重记录必须与业务处理在同一本地事务中？外部副作用怎么办？</li>
+<li>Saga 的补偿为什么不能简单写成“恢复旧快照”？</li>
+<li>关键点之后的“可重复性”依赖什么前提？哪些实际故障仍可能发生？</li>
+<li>创建和取消并发时，仅有 PENDING 状态为什么不够？</li>
+<li>API 组合为什么难以实现跨多个来源的全局过滤和分页？</li>
+<li>某个事件版本更大，为什么不意味着可以忽略所有更小版本？</li>
+<li>普通数据库、领域事件、事件溯源与 CQRS 分别解决什么问题？</li>
+<li>契约测试通过后，为什么还需要少量端到端测试与生产验证？</li>
+<li>提取服务的顺序为什么会改变旧单体的改造量？</li>
+<li>如果新服务已经写入一批真实数据，为什么不能只切回路由就宣布回退成功？</li>
+<li>增加一个服务之后，谁新增了哪些运行、恢复和协调工作？收益是否足以覆盖它们？</li>
+</ol>
+<h2 id="30-回书核查索引与使用边界"><a href="#30-回书核查索引与使用边界" class="headerlink" title="30. 回书核查索引与使用边界"></a>30. 回书核查索引与使用边界</h2><h3 id="30-1-章节与关键位置"><a href="#30-1-章节与关键位置" class="headerlink" title="30.1 章节与关键位置"></a>30.1 章节与关键位置</h3><p>以下页序由本次提供的 PDF 书签及关键页面核对，换一个版本可能不相同。大部分正文的 PDF 页序比印刷页码大 27，但检索时优先使用 PDF 页序，不对前置页套用这一差值。</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>PDF 页序</th>
+<th>回看重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>版权与版本</td>
+<td>3</td>
+<td>2019 年中译本、作者、译者与 ISBN</td>
+</tr>
+<tr>
+<td>作者给中文读者的话</td>
+<td>4—5</td>
+<td>微服务的目标、边界与组织条件</td>
+</tr>
+<tr>
+<td>第 1 章</td>
+<td>28—60</td>
+<td>为什么拆分、收益与新增成本</td>
+</tr>
+<tr>
+<td>数据私有但不必独立服务器</td>
+<td>39</td>
+<td>逻辑所有权与物理部署的区别</td>
+</tr>
+<tr>
+<td>第 2 章</td>
+<td>61—89</td>
+<td>系统操作 → 能力&#x2F;子域 → API</td>
+</tr>
+<tr>
+<td>Order 的多个局部模型</td>
+<td>85—86</td>
+<td>Order、Ticket、Delivery 的职责</td>
+</tr>
+<tr>
+<td>第 3 章</td>
+<td>90—132</td>
+<td>同步&#x2F;异步、局部故障和可靠消息</td>
+</tr>
+<tr>
+<td>Outbox、轮询与日志拖尾</td>
+<td>120—124</td>
+<td>原子意图、发布和恢复机制</td>
+</tr>
+<tr>
+<td>异步交互与数据复制</td>
+<td>126—131</td>
+<td>降低对同时在线的依赖</td>
+</tr>
+<tr>
+<td>第 4 章</td>
+<td>133—167</td>
+<td>Saga 协调与隔离问题</td>
+</tr>
+<tr>
+<td>下单步骤与补偿表</td>
+<td>138—139</td>
+<td>哪一步补偿、哪一步是关键点</td>
+</tr>
+<tr>
+<td>隔离异常与六种对策</td>
+<td>148—153</td>
+<td>并发比顺序成功流程更难</td>
+</tr>
+<tr>
+<td>第 5 章</td>
+<td>168—202</td>
+<td>事务脚本、聚合与领域事件</td>
+</tr>
+<tr>
+<td>第 6 章</td>
+<td>203—238</td>
+<td>事件溯源、存储与 Saga 集成</td>
+</tr>
+<tr>
+<td>第 7 章</td>
+<td>239—270</td>
+<td>API 组合、CQRS 与读模型维护</td>
+</tr>
+<tr>
+<td>视图设计与构建</td>
+<td>255—259</td>
+<td>更新访问路径、并发、重复与重建</td>
+</tr>
+<tr>
+<td>第 8 章</td>
+<td>271—308</td>
+<td>API Gateway、BFF 与接口组合</td>
+</tr>
+<tr>
+<td>第 9 章</td>
+<td>309—334</td>
+<td>测试分层、契约与领域测试</td>
+</tr>
+<tr>
+<td>契约协作机制</td>
+<td>318—322</td>
+<td>消费者假设如何被提供者验证</td>
+</tr>
+<tr>
+<td>第 10 章</td>
+<td>335—364</td>
+<td>集成、组件与端到端测试</td>
+</tr>
+<tr>
+<td>第 11 章</td>
+<td>365—397</td>
+<td>安全、配置、观测与基底</td>
+</tr>
+<tr>
+<td>第 12 章</td>
+<td>398—441</td>
+<td>部署平台、运行管理与逐步发布</td>
+</tr>
+<tr>
+<td>第 13 章</td>
+<td>442—482</td>
+<td>渐进提取、模型转换与数据一致性</td>
+</tr>
+<tr>
+<td>提取顺序对补偿的影响</td>
+<td>461—465</td>
+<td>如何减少旧单体的侵入式改造</td>
+</tr>
+</tbody></table>
+<h3 id="30-2-哪些东西值得长期保留"><a href="#30-2-哪些东西值得长期保留" class="headerlink" title="30.2 哪些东西值得长期保留"></a>30.2 哪些东西值得长期保留</h3><ul>
+<li>用业务能力、变更原因和数据所有权划边界。</li>
+<li>以本地事务保护局部不变量，跨边界显式设计协作。</li>
+<li>把消息重复、局部失败、未知结果视为正常输入。</li>
+<li>用状态机表达时间与并发，而不是只写顺序调用。</li>
+<li>把查询正确性、新鲜度与体验一起设计。</li>
+<li>用分层验证、生产反馈和可恢复迁移支持独立交付。</li>
+<li>用质量属性和实际交付表现衡量架构，而不是按组件数量评分。</li>
+</ul>
+<h3 id="30-3-哪些东西不能直接拿来当今天的配方"><a href="#30-3-哪些东西不能直接拿来当今天的配方" class="headerlink" title="30.3 哪些东西不能直接拿来当今天的配方"></a>30.3 哪些东西不能直接拿来当今天的配方</h3><p>原书使用的服务发现、断路器、OAuth 示例、Istio 控制平面、云函数运行限制和部署文件，都带有写作时的版本背景。本文没有进行最新产品或安全规范核验，因此不对它们的现行支持状态作结论。真正实施时应另行核对所用产品的官方资料。</p>
+<p><strong>本书最值得留下的一句话式理解</strong>：把一个系统拆成多个自治单元，不是把复杂性消灭了，而是改变了复杂性的位置；好的架构让这种迁移可理解、可验证、可恢复，并且真正减少业务交付中的相互阻塞。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-10-24</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/10/24/%E8%AF%BB%E4%B9%A6/%E5%88%AB%E7%8B%AC%E8%87%AA%E7%94%A8%E9%A4%90/'>别独自用餐（Never Eat Alone）读书笔记</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/10/24/%E8%AF%BB%E4%B9%A6/%E4%B8%8E%E5%A4%A9%E4%B8%BA%E6%95%8C%EF%BC%9A%E9%A3%8E%E9%99%A9%E6%8E%A2%E7%B4%A2%E4%BC%A0%E5%A5%87/">与天为敌：风险探索传奇 读书笔记</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

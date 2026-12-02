@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《Domain-Driven Design: The First 15 Years》：建模是一场持续的共同学习" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《Domain-Driven Design: The First 15 Years》：建模是一场持续的共同学习
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：11k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：38分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8ADomain-Driven-Design-The-First-15-Years%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Domain-Driven Design: The First 15 Years》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E"><span class="post-toc-text">阅读说明</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E7%9C%8B%E6%96%87%E9%9B%86%E7%9C%9F%E6%AD%A3%E5%BD%A2%E6%88%90%E7%9A%84%E6%80%9D%E6%83%B3%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">一、先看文集真正形成的思想地图</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E4%BB%8E%E2%80%9C%E6%8E%A5%E5%8D%95%E5%86%99%E4%BB%A3%E7%A0%81%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E7%90%86%E8%A7%A3%E5%B9%B6%E6%94%B9%E5%96%84%E4%B8%9A%E5%8A%A1%E7%BA%A6%E6%9D%9F%E2%80%9D"><span class="post-toc-text">二、从“接单写代码”转向“理解并改善业务约束”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E7%90%86%E8%A7%A3%E4%B8%9A%E5%8A%A1%EF%BC%8C%E6%AF%94%E5%90%AC%E6%87%82%E4%B8%9A%E5%8A%A1%E6%B5%81%E7%A8%8B%E6%9B%B4%E6%B7%B1"><span class="post-toc-text">2.1 理解业务，比听懂业务流程更深</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E6%AD%A3%E7%A1%AE%E5%AE%9E%E7%8E%B0%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%AD%A3%E7%A1%AE%E9%97%AE%E9%A2%98%EF%BC%8C%E6%98%AF%E4%B8%A4%E6%AC%A1%E9%AA%8C%E8%AF%81"><span class="post-toc-text">2.2 正确实现与解决正确问题，是两次验证</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%A8%A1%E5%9E%8B%E7%9A%84%E7%9B%AE%E7%9A%84%E5%86%B3%E5%AE%9A%E4%BA%86%E8%AF%A5%E4%BF%9D%E7%95%99%E4%BB%80%E4%B9%88%E3%80%81%E8%88%8D%E5%BC%83%E4%BB%80%E4%B9%88"><span class="post-toc-text">三、模型的目的决定了该保留什么、舍弃什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E3%80%8A%E5%A4%9C%E5%B7%A1%E3%80%8B%E7%9A%84%E5%90%AF%E5%8F%91%EF%BC%9A%E4%B8%8D%E5%90%8C%E8%A7%86%E8%A7%92%E4%B8%8D%E8%87%AA%E5%8A%A8%E7%AD%89%E4%BA%8E%E4%B8%8D%E5%90%8C%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">3.1 《夜巡》的启发：不同视角不自动等于不同上下文</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E6%A8%A1%E5%9E%8B%E4%B8%8D%E6%98%AF%E8%B6%8A%E5%AE%8C%E6%95%B4%E8%B6%8A%E5%A5%BD"><span class="post-toc-text">3.2 模型不是越完整越好</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%A4%9A%E4%B8%AA%E8%A7%84%E8%8C%83%E6%A8%A1%E5%9E%8B%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E4%BC%81%E4%B8%9A%E9%9B%86%E6%88%90%E5%A4%B1%E6%8E%A7"><span class="post-toc-text">3.3 多个规范模型，不等于企业集成失控</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BA%8B%E4%BB%B6%E9%A3%8E%E6%9A%B4%E5%A6%82%E4%BD%95%E5%B8%AE%E5%8A%A9%E5%8F%91%E7%8E%B0%E8%BE%B9%E7%95%8C%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%88%B6%E9%80%A0%E6%9E%B6%E6%9E%84%E5%B9%BB%E8%A7%89"><span class="post-toc-text">四、事件风暴如何帮助发现边界，而不是制造架构幻觉</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E5%8F%91%E7%8E%B0%E5%80%99%E9%80%89%E8%BE%B9%E7%95%8C%EF%BC%8C%E6%98%AF%E4%B8%80%E5%9C%BA%E8%B0%83%E6%9F%A5"><span class="post-toc-text">4.1 发现候选边界，是一场调查</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E5%93%AA%E4%BA%9B%E7%BA%BF%E7%B4%A2%E5%80%BC%E5%BE%97%E8%A7%82%E5%AF%9F"><span class="post-toc-text">4.2 哪些线索值得观察</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E4%B8%A4%E4%B8%AA%E4%B8%8A%E4%B8%8B%E6%96%87%E4%BA%A4%E6%B5%81%EF%BC%8C%E9%80%9A%E5%B8%B8%E6%B6%89%E5%8F%8A%E7%AC%AC%E4%B8%89%E7%A7%8D%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">4.3 两个上下文交流，通常涉及第三种模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E7%BB%84%E5%90%88%EF%BC%9A%E4%BA%BA%E4%B8%80%E8%B5%B7%E6%8E%A2%E7%B4%A2%EF%BC%8C%E8%BD%AF%E4%BB%B6%E9%80%82%E5%BD%93%E5%88%86%E5%BC%80"><span class="post-toc-text">4.4 最重要的组合：人一起探索，软件适当分开</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E9%80%9A%E8%BF%87%E7%B2%BE%E5%8C%96%E6%A8%A1%E5%9E%8B%EF%BC%8C%E8%BE%B9%E7%95%8C%E5%8F%AF%E4%BB%A5%E9%80%90%E6%B8%90%E6%B6%8C%E7%8E%B0"><span class="post-toc-text">五、通过精化模型，边界可以逐渐涌现</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-Money%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B6%8A%E7%94%A8%E8%B6%8A%E9%9A%BE%E5%8F%97"><span class="post-toc-text">5.1 Money为什么会越用越难受</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E8%AE%A9%E5%B7%AE%E5%BC%82%E8%BF%9B%E5%85%A5%E7%B1%BB%E5%9E%8B%E4%B8%8E%E6%93%8D%E4%BD%9C"><span class="post-toc-text">5.2 让差异进入类型与操作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E6%A6%82%E5%BF%B5%E7%B2%BE%E5%8C%96%E4%B9%8B%E5%90%8E%EF%BC%8C%E5%86%8D%E7%9C%8B%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">5.3 概念精化之后，再看上下文</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%BB%9F%E4%B8%80%E8%AF%AD%E8%A8%80%E4%B8%8D%E6%98%AF%E4%B8%80%E5%BC%A0%E8%AF%8D%E6%B1%87%E5%AF%B9%E7%85%A7%E8%A1%A8"><span class="post-toc-text">六、统一语言不是一张词汇对照表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E7%9B%B8%E5%90%8C%E8%AF%8D%E6%B1%87%E4%B8%8D%E4%BF%9D%E8%AF%81%E7%9B%B8%E5%90%8C%E7%90%86%E8%A7%A3"><span class="post-toc-text">6.1 相同词汇不保证相同理解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E4%BB%8E%E8%AF%8D%E6%B1%87%E5%8D%87%E7%BA%A7%E4%B8%BA%E5%8F%AF%E6%A3%80%E9%AA%8C%E7%9A%84%E9%99%88%E8%BF%B0"><span class="post-toc-text">6.2 从词汇升级为可检验的陈述</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E5%88%86%E6%AD%A7%E6%97%A2%E5%8F%AF%E8%83%BD%E9%9C%80%E8%A6%81%E6%B6%88%E9%99%A4%EF%BC%8C%E4%B9%9F%E5%8F%AF%E8%83%BD%E9%9C%80%E8%A6%81%E4%BF%9D%E7%95%99"><span class="post-toc-text">6.3 分歧既可能需要消除，也可能需要保留</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E4%BB%A3%E6%95%B0%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%EF%BC%9A%E8%AE%A9%E7%B1%BB%E5%9E%8B%E6%9B%BF%E4%BD%A0%E6%8E%92%E9%99%A4%E4%B8%80%E9%83%A8%E5%88%86%E9%94%99%E8%AF%AF"><span class="post-toc-text">七、代数数据类型：让类型替你排除一部分错误</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E5%BB%BA%E6%A8%A1%E4%B8%8D%E4%BB%85%E8%83%BD%E7%94%A8%E5%AF%B9%E8%B1%A1%E4%B8%8E%E7%BB%A7%E6%89%BF"><span class="post-toc-text">7.1 建模不仅能用对象与继承</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E7%94%A8%E7%8A%B6%E6%80%81%E7%A9%BA%E9%97%B4%E7%9C%8B%E2%80%9C%E5%AD%97%E6%AE%B5%E5%A0%86%E2%80%9D%E6%9C%89%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="post-toc-text">7.2 用状态空间看“字段堆”有什么问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-Java%E4%B8%AD%E7%9A%84%E8%BD%BB%E9%87%8F%E6%98%A0%E5%B0%84"><span class="post-toc-text">7.3 Java中的轻量映射</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E7%B1%BB%E5%9E%8B%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">7.4 类型系统的边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%B9%BA%E5%8D%8A%E7%BE%A4%EF%BC%9A%E4%BB%8E%E4%B8%9A%E5%8A%A1%E7%BB%84%E5%90%88%E8%A7%84%E5%88%99%E9%87%8C%E5%AF%BB%E6%89%BE%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%BB%93%E6%9E%84"><span class="post-toc-text">八、幺半群：从业务组合规则里寻找可复用结构</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E4%B8%8D%E5%BF%85%E5%85%88%E8%BF%B7%E4%BF%A1%E6%95%B0%E5%AD%A6%E5%90%8D%E8%AF%8D"><span class="post-toc-text">8.1 不必先迷信数学名词</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AF%B9%E4%B8%9A%E5%8A%A1%E5%BB%BA%E6%A8%A1%E6%9C%89%E4%BB%B7%E5%80%BC"><span class="post-toc-text">8.2 为什么对业务建模有价值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E6%B3%95%E5%88%99%E5%BF%85%E9%A1%BB%E5%9C%A8%E7%9C%9F%E5%AE%9E%E4%B8%9A%E5%8A%A1%E5%92%8C%E6%95%B0%E5%80%BC%E8%A1%A8%E7%A4%BA%E4%B8%8B%E6%88%90%E7%AB%8B"><span class="post-toc-text">8.3 法则必须在真实业务和数值表示下成立</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E8%AE%BE%E8%AE%A1%E5%90%AF%E5%8F%91%E5%BC%8F%EF%BC%9A%E8%AE%B0%E5%BD%95%E6%9D%A1%E4%BB%B6%EF%BC%8C%E5%88%AB%E5%8F%AA%E8%AE%B0%E5%8F%A3%E5%8F%B7"><span class="post-toc-text">九、设计启发式：记录条件，别只记口号</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%B3%95%E6%9B%B4%E5%83%8F%E8%B7%AF%E5%BE%84%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%87%AA%E5%8A%A8%E5%AF%BC%E8%88%AA"><span class="post-toc-text">9.1 设计方法更像路径，不是自动导航</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E9%81%87%E5%88%B0%E5%8E%9F%E5%88%99%E5%86%B2%E7%AA%81%E6%97%B6%EF%BC%8C%E8%A1%A5%E5%85%85%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">9.2 遇到原则冲突时，补充上下文</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%8A%8A%E4%BA%BA%E5%B7%A5%E5%88%A4%E6%96%AD%E9%80%90%E6%AD%A5%E8%BD%AC%E5%8C%96%E6%88%90%E5%8F%AF%E5%9B%9E%E6%94%BE%E7%9A%84%E5%86%B3%E7%AD%96"><span class="post-toc-text">十、把人工判断逐步转化成可回放的决策</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E4%B8%8D%E5%BF%85%E4%BB%8E%E2%80%9C%E5%85%A8%E8%87%AA%E5%8A%A8%E2%80%9D%E5%BC%80%E5%A7%8B"><span class="post-toc-text">10.1 不必从“全自动”开始</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E4%BF%9D%E5%AD%98%E5%86%B3%E7%AD%96%E6%97%B6%E7%9A%84%E4%BF%A1%E6%81%AF"><span class="post-toc-text">10.2 为什么必须保存决策时的信息</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E8%BF%81%E7%A7%BB%E5%88%B0AI%E5%9C%BA%E6%99%AF%E6%97%B6%EF%BC%8C%E4%BF%9D%E7%95%99%E6%8E%A7%E5%88%B6%E8%BE%B9%E7%95%8C"><span class="post-toc-text">10.3 迁移到AI场景时，保留控制边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%97%B6%E9%97%B4%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E9%9A%8F%E6%89%8B%E5%8A%A0%E4%B8%8A%E7%9A%84-timestamp"><span class="post-toc-text">十一、时间不是一个随手加上的 timestamp</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E6%97%B6%E9%97%B4%E5%8F%98%E5%8C%96%E8%83%8C%E5%90%8E%E6%9C%89%E4%B8%9A%E5%8A%A1%E6%84%8F%E4%B9%89"><span class="post-toc-text">11.1 时间变化背后有业务意义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%BA%94%E7%94%A8%E6%97%B6%E8%87%B3%E5%B0%91%E5%8C%BA%E5%88%86%E4%B8%89%E4%B8%AA%E6%97%B6%E9%97%B4"><span class="post-toc-text">11.2 应用时至少区分三个时间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E8%B6%85%E6%97%B6%E4%B9%9F%E9%9C%80%E8%A6%81%E4%B8%9A%E5%8A%A1%E5%91%BD%E5%90%8D"><span class="post-toc-text">11.3 超时也需要业务命名</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%8A%A8%E6%80%81%E5%AF%B9%E8%B1%A1%E3%80%81%E5%8F%AF%E7%94%A8%E6%80%A7%E4%B8%8E%E6%8C%81%E7%BB%AD%E5%BB%BA%E6%A8%A1"><span class="post-toc-text">十二、动态对象、可用性与持续建模</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-Einar-Landre%EF%BC%9A%E5%88%AB%E5%8F%AA%E5%BB%BA%E9%9D%99%E6%80%81%E5%AF%B9%E8%B1%A1%E5%85%B3%E7%B3%BB"><span class="post-toc-text">12.1 Einar Landre：别只建静态对象关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-Anita-Kvamme%EF%BC%9A%E4%BB%A3%E7%A0%81%E4%B9%9F%E6%9C%89%E2%80%9C%E4%BD%BF%E7%94%A8%E8%80%85%E2%80%9D"><span class="post-toc-text">12.2 Anita Kvamme：代码也有“使用者”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-Kenny-Baas-Schwegler%EF%BC%9A%E5%BB%BA%E6%A8%A1%E4%B8%8D%E6%98%AF%E4%B8%80%E6%AC%A1%E4%BA%A4%E4%BB%98%E7%89%A9"><span class="post-toc-text">12.3 Kenny Baas-Schwegler：建模不是一次交付物</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-Mel-Conway%EF%BC%9A%E7%BC%96%E7%A0%81%E5%BC%80%E5%A7%8B%EF%BC%8C%E4%B8%8D%E5%BA%94%E6%88%90%E4%B8%BA%E5%90%88%E4%BD%9C%E7%BB%93%E6%9D%9F"><span class="post-toc-text">12.4 Mel Conway：编码开始，不应成为合作结束</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%96%87%E9%9B%86%E4%B8%AD%E7%9A%84%E5%BC%82%E8%AE%AE%EF%BC%9A%E9%98%B2%E6%AD%A2%E6%8A%8ADDD%E5%8F%98%E6%88%90%E4%BF%A1%E4%BB%B0"><span class="post-toc-text">十三、文集中的异议：防止把DDD变成信仰</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-Weronika-Labaj%EF%BC%9A%E5%88%AB%E5%8F%AA%E9%97%AE%E9%A2%86%E5%9F%9F%E5%A4%9F%E4%B8%8D%E5%A4%9F%E2%80%9C%E6%9C%89%E8%B6%A3%E2%80%9D"><span class="post-toc-text">13.1 Weronika Łabaj：别只问领域够不够“有趣”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-Paul-Rayner%EF%BC%9A%E9%9D%A2%E5%90%91%E4%B8%AD%E5%BF%83%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%AE%A1%E6%9F%A5%E8%B5%84%E6%A0%BC"><span class="post-toc-text">13.2 Paul Rayner：面向中心，而不是审查资格</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-James-O-Coplien%EF%BC%9A%E5%88%AB%E8%AE%A9%E7%BB%93%E6%9E%84%E5%8F%96%E4%BB%A3%E9%97%AE%E9%A2%98%E4%B8%8E%E4%BA%A4%E4%BA%92"><span class="post-toc-text">13.3 James O. Coplien：别让结构取代问题与交互</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-4-David-West%EF%BC%9A%E6%A8%A1%E5%9E%8B%E6%98%AF%E5%90%A6%E5%8F%AA%E5%AF%B9%E7%A8%8B%E5%BA%8F%E5%91%98%E6%9C%89%E7%94%A8"><span class="post-toc-text">13.4 David West：模型是否只对程序员有用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E4%B8%83%E5%B9%B4%E5%AE%9E%E8%B7%B5%EF%BC%9A%E6%A8%A1%E5%BC%8F%E3%80%81%E8%BE%B9%E7%95%8C%E4%B8%8E%E5%AD%90%E5%9F%9F%E9%83%BD%E8%A6%81%E5%85%81%E8%AE%B8%E5%8F%98%E5%8C%96"><span class="post-toc-text">十四、七年实践：模式、边界与子域都要允许变化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E6%9C%80%E5%80%BC%E5%BE%97%E8%AF%BB%E7%9A%84%E4%B8%8D%E6%98%AF%E6%88%90%E5%8A%9F%E6%A0%87%E7%AD%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E4%BF%AE%E6%AD%A3%E8%BF%87%E7%A8%8B"><span class="post-toc-text">14.1 最值得读的不是成功标签，而是修正过程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E5%9B%9B%E7%A7%8D%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F%EF%BC%8C%E4%B8%8D%E5%BF%85%E5%8F%AA%E8%AE%B8%E4%B8%80%E7%A7%8D"><span class="post-toc-text">14.2 四种业务逻辑实现方式，不必只许一种</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E5%AD%90%E5%9F%9F%E7%B1%BB%E5%88%AB%E4%BC%9A%E5%8F%98"><span class="post-toc-text">14.3 子域类别会变</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-4-CQRS%E4%B8%8D%E5%BF%85%E6%8B%98%E6%B3%A5%E4%BA%8E%E5%91%BD%E4%BB%A4%E4%B8%80%E5%BE%8B%E4%B8%8D%E8%BF%94%E5%9B%9E%E6%95%B0%E6%8D%AE"><span class="post-toc-text">14.4 CQRS不必拘泥于命令一律不返回数据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-5-%E4%B8%8D%E8%A6%81%E8%BF%87%E6%97%A9%E5%88%87%E5%BE%97%E8%BF%87%E7%BB%86"><span class="post-toc-text">14.5 不要过早切得过细</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81ERP%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%94%B6%E7%9B%8A%E4%B8%8E%E4%BB%A3%E4%BB%B7%E8%A6%81%E6%94%BE%E5%9C%A8%E5%90%8C%E4%B8%80%E5%BC%A0%E7%BA%B8%E4%B8%8A"><span class="post-toc-text">十五、ERP案例：收益与代价要放在同一张纸上</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81Julie-Lerman%E7%9A%84%E7%BB%93%E8%AF%AD%EF%BC%9A%E8%BE%B9%E7%95%8C%E6%98%AF%E6%B4%BB%E7%9A%84"><span class="post-toc-text">十六、Julie Lerman的结语：边界是活的</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E6%94%BE%E8%BF%9B%E4%B8%80%E6%AC%A1%E7%9C%9F%E5%AE%9E%E7%9A%84%E8%AE%BE%E8%AE%A1%E8%BF%87%E7%A8%8B"><span class="post-toc-text">十七、把全书放进一次真实的设计过程</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%9C%BA%E6%99%AF%EF%BC%9A%E5%AE%A2%E6%88%B7%E8%AF%B4%E2%80%9C%E6%88%91%E8%A6%81%E4%B8%80%E4%B8%AA%E7%BB%9F%E4%B8%80%E4%BB%BB%E5%8A%A1%E5%B9%B3%E5%8F%B0%E2%80%9D"><span class="post-toc-text">场景：客户说“我要一个统一任务平台”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E5%85%AD%E5%BC%A0%E4%BD%8E%E8%B4%9F%E6%8B%85%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">十八、六张低负担工作卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87A%EF%BC%9A%E5%8D%81%E5%88%86%E9%92%9F%E6%A8%A1%E5%9E%8B%E6%8C%91%E6%88%98"><span class="post-toc-text">卡片A：十分钟模型挑战</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87B%EF%BC%9A%E8%BE%B9%E7%95%8C%E5%80%99%E9%80%89%E7%9A%84%E5%9B%9B%E7%BB%84%E8%AF%81%E6%8D%AE"><span class="post-toc-text">卡片B：边界候选的四组证据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87C%EF%BC%9A%E5%85%B1%E5%90%8C%E8%AF%AD%E8%A8%80%E6%9C%80%E5%B0%8F%E8%AE%B0%E5%BD%95"><span class="post-toc-text">卡片C：共同语言最小记录</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87D%EF%BC%9A%E7%B1%BB%E5%9E%8B%E7%B2%BE%E5%8C%96%E5%80%99%E9%80%89"><span class="post-toc-text">卡片D：类型精化候选</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87E%EF%BC%9A%E8%87%AA%E5%8A%A8%E5%8C%96%E5%8D%87%E7%BA%A7%E9%97%A8%E6%A7%9B"><span class="post-toc-text">卡片E：自动化升级门槛</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87F%EF%BC%9A%E8%AE%BE%E8%AE%A1%E8%AF%84%E5%AE%A1%E6%9C%80%E5%90%8E%E4%BA%94%E9%97%AE"><span class="post-toc-text">卡片F：设计评审最后五问</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%8123%E7%AF%87%E6%96%87%E7%AB%A0%E5%9B%9E%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">十九、23篇文章回查表</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E8%87%AA%E6%B5%8B%E4%B8%8E%E6%9C%80%E7%BB%88%E5%8F%96%E8%88%8D"><span class="post-toc-text">二十、自测与最终取舍</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Domain-Driven-Design-The-First-15-Years》读书笔记"><a href="#《Domain-Driven-Design-The-First-15-Years》读书笔记" class="headerlink" title="《Domain-Driven Design: The First 15 Years》读书笔记"></a>《Domain-Driven Design: The First 15 Years》读书笔记</h1><blockquote>
+<p>**全书最重要的转向：不是“怎样把系统写得更像 DDD”，而是“怎样让开发者与业务参与者持续共同理解问题，并把新理解转化成更合适的模型”。**聚合、事件、函数式类型、上下文地图和原型，都是服务这个目标的工具，不是资格认证清单。</p>
+</blockquote>
+<h2 id="阅读说明"><a href="#阅读说明" class="headerlink" title="阅读说明"></a>阅读说明</h2><ul>
+<li><strong>书籍性质</strong>：副标题为 <em>Essays from the DDD Community</em>，是多位社区作者的文章合集，不是 Eric Evans 的蓝皮书，也不是一本观点完全统一的教材。前言署名 Mathias Verraes，说明这是为 DDD Europe 2019 筹备的纪念文集。</li>
+<li><strong>依据与范围</strong>：依据用户提供的295页 PDF，提取约58万字符，核对目录中23篇正文及作者，逐篇浏览结构与开篇、重点核读核心段落与案例。不是逐页逐图精读，也没有运行文中所有代码。</li>
+<li><strong>定位方式</strong>：下文的页数均为<strong>PDF阅读器从封面开始计数的物理页码</strong>。例如 PDF第9页的正文页码是3；两者不要混用。本文以篇名和作者为主要定位。</li>
+<li><strong>整理边界</strong>：“文章中”是原作观点的转述；Java映射、金融与数据任务示例、工作卡、AI应用和批判性补充是本笔记推演。文中历史统计、人物类比和成功案例不作为普遍因果证据。</li>
+</ul>
+<h2 id="一、先看文集真正形成的思想地图"><a href="#一、先看文集真正形成的思想地图" class="headerlink" title="一、先看文集真正形成的思想地图"></a>一、先看文集真正形成的思想地图</h2><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>值得回答的问题</th>
+<th>对应文章</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>价值与问题</td>
+<td>我们到底在改善什么，而不是在实现什么？</td>
+<td>Scott Millett、Alexey Zimarev、David West</td>
+</tr>
+<tr>
+<td>边界与多模型</td>
+<td>为什么同一事物需要多种模型，怎样发现边界？</td>
+<td>Alberto Brandolini、Mathias Verraes、Indu Alagarsamy、Martin Fowler</td>
+</tr>
+<tr>
+<td>表达与类型</td>
+<td>如何让语言、类型和规则互相校验？</td>
+<td>Avraham Poupko、Scott Wlaschin、Cyrille Martraire</td>
+</tr>
+<tr>
+<td>时间与决策</td>
+<td>如何把变化、因果和人的判断显式化？</td>
+<td>Jef Claes、Jérémie Chassaing、Einar Landre</td>
+</tr>
+<tr>
+<td>共同学习</td>
+<td>如何避免业务协作在开始编码后结束？</td>
+<td>Rebecca Wirfs-Brock、Anita Kvamme、Kenny Baas-Schwegler、Mel Conway</td>
+</tr>
+<tr>
+<td>适用边界</td>
+<td>DDD到底是工具箱、身份标签，还是可被质疑的方法？</td>
+<td>Weronika Łabaj、Paul Rayner、James O. Coplien</td>
+</tr>
+<tr>
+<td>长期实践</td>
+<td>模型如何随业务变化，真实收益与代价是什么？</td>
+<td>Vladik Khononov、Machiel de Graaf与Michiel Overeem、Julie Lerman</td>
+</tr>
+</tbody></table>
+<p>最值得记住的十个判断：</p>
+<ol>
+<li><strong>开发者需要理解业务目标、预算、瓶颈和限制，不只理解需求字段。</strong></li>
+<li><strong>模型是有目的的工具，不是现实世界的无损复制。</strong></li>
+<li><strong>边界不能只靠名词分类，必须考虑意义、规则、节奏和责任。</strong></li>
+<li><strong>不同模型之间的合理重复，可能比强行统一更便宜。</strong></li>
+<li><strong>统一语言包含完整陈述、动作和规则，不只是中英术语表。</strong></li>
+<li><strong>类型可以消除一部分非法状态，但不能替代并发控制与外部事实验证。</strong></li>
+<li><strong>设计原则是有条件的启发式，不是可以脱离场景套用的定律。</strong></li>
+<li><strong>共同学习不能在需求交接后终止，要穿过编码、测试和运行反馈。</strong></li>
+<li><strong>子域类型、上下文边界和建模方式都可能随时间改变。</strong></li>
+<li><strong>判断方法是否有效，最终看业务结果、理解成本和变化成本，而不是模式的数量。</strong></li>
+</ol>
+<span id="more"></span>
+
+<h2 id="二、从“接单写代码”转向“理解并改善业务约束”"><a href="#二、从“接单写代码”转向“理解并改善业务约束”" class="headerlink" title="二、从“接单写代码”转向“理解并改善业务约束”"></a>二、从“接单写代码”转向“理解并改善业务约束”</h2><p><strong>来源：Scott Millett，PDF第9—37页；Alexey Zimarev，第187—204页。</strong></p>
+<h3 id="2-1-理解业务，比听懂业务流程更深"><a href="#2-1-理解业务，比听懂业务流程更深" class="headerlink" title="2.1 理解业务，比听懂业务流程更深"></a>2.1 理解业务，比听懂业务流程更深</h3><p>Millett开篇就强调：不只理解领域，还应与业务目标、战略和限制保持同步。开发者应该能够关心并讨论预算、市场进入、履约瓶颈等问题。</p>
+<p>这不是要求每个程序员代替老板制定战略，而是避免一种常见断裂：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">业务：我们需要减少流失或缩短处理时间</span><br><span class="line">技术：我们可以拆服务、换框架、增加一个接口</span><br></pre></td></tr></table></figure>
+
+<p>中间缺失的是：当前约束在哪里？什么变化会对业务结果产生影响？为什么这个方案值得做？</p>
+<p>应用到日常需求，可以把“要做一个批量导出”追问为：</p>
+<ul>
+<li>谁在什么工作中需要这些信息？</li>
+<li>当前的等待发生在哪一步？</li>
+<li>需要完整文件，还是只需要一个汇总结果？</li>
+<li>每天耗时多少？错误最常出在哪里？</li>
+<li>把现有流程照搬进系统，是否只会更快地产生无用材料？</li>
+</ul>
+<h3 id="2-2-正确实现与解决正确问题，是两次验证"><a href="#2-2-正确实现与解决正确问题，是两次验证" class="headerlink" title="2.2 正确实现与解决正确问题，是两次验证"></a>2.2 正确实现与解决正确问题，是两次验证</h3><p>Zimarev强调问题理解、用户需求与产品结果。可以归纳为两个不同问题：</p>
+<ul>
+<li><strong>实现验证</strong>：规则有没有写对，系统有没有按约定工作？</li>
+<li><strong>价值验证</strong>：这个约定本身是否解决真实问题？</li>
+</ul>
+<p>通过测试，只能为前者提供部分证据。系统按要求导出了十万行数据，不意味着用户真的更容易完成判断。</p>
+<p><strong>实践推演</strong>：每个复杂需求保留两条验收线：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">系统验收：输入、状态、错误、权限、并发与恢复是否符合约定。</span><br><span class="line">业务验收：目标角色能否完成工作，关键成本或风险是否下降。</span><br></pre></td></tr></table></figure>
+
+<p>文章中的项目成功率等历史数字不应未经核验就当作今天的软件行业统计。笔记保留其问题意识，不借数字制造普遍结论。</p>
+<h2 id="三、模型的目的决定了该保留什么、舍弃什么"><a href="#三、模型的目的决定了该保留什么、舍弃什么" class="headerlink" title="三、模型的目的决定了该保留什么、舍弃什么"></a>三、模型的目的决定了该保留什么、舍弃什么</h2><p><strong>来源：Indu Alagarsamy，PDF第80—85页；Martin Fowler，第205—208页。</strong></p>
+<h3 id="3-1-《夜巡》的启发：不同视角不自动等于不同上下文"><a href="#3-1-《夜巡》的启发：不同视角不自动等于不同上下文" class="headerlink" title="3.1 《夜巡》的启发：不同视角不自动等于不同上下文"></a>3.1 《夜巡》的启发：不同视角不自动等于不同上下文</h3><p>Alagarsamy从伦勃朗的《夜巡》绘画与雕塑谈建模。雕塑的正面和背面只是同一个模型的不同视角；而绘画与雕塑有不同目标、材料和约束，要处理的细节不同，适合类比不同上下文。</p>
+<p>重要区别：</p>
+<ul>
+<li>同一模型的多个界面，不一定需要拆成多个上下文；</li>
+<li>同一现实对象在不同业务目的下，可能需要不同模型；</li>
+<li>“看起来不一样”不是充分依据，“需要不同规则和意义”才更有判断力。</li>
+</ul>
+<p>例如商品详情页与商品列表页可能只是不同读模型；但销售中的商品、库存中的资源、运输中的货物，可能有真正不同的业务约束。</p>
+<h3 id="3-2-模型不是越完整越好"><a href="#3-2-模型不是越完整越好" class="headerlink" title="3.2 模型不是越完整越好"></a>3.2 模型不是越完整越好</h3><p>用于销售报价的商品模型，不一定需要仓库货位；用于运输的货物模型，不一定需要促销规则。把所有字段统一进去，往往使每个使用者都要理解与自己无关的部分。</p>
+<p>判断字段是否进入模型时，可以问：</p>
+<blockquote>
+<p>如果这个信息变化，我们在这个上下文中的哪个判断或行为必须变化？</p>
+</blockquote>
+<p>若答不出来，它可能只是查询展示需要，也可能属于另一模型。</p>
+<h3 id="3-3-多个规范模型，不等于企业集成失控"><a href="#3-3-多个规范模型，不等于企业集成失控" class="headerlink" title="3.3 多个规范模型，不等于企业集成失控"></a>3.3 多个规范模型，不等于企业集成失控</h3><p>Fowler指出，企业可能需要多个规范模型，而不是一个覆盖所有应用的宏大模型：</p>
+<ul>
+<li>模型可以相互重叠；</li>
+<li>重叠部分可以结构不同，但要可翻译；</li>
+<li>集成模型只需覆盖真正需要交换的信息；</li>
+<li>可以从已经发生的通信中逐步提炼，而不是预先设计完企业宇宙。</li>
+</ul>
+<p>代价也要承认：多模型需要转换、兼容性管理与清晰的数据责任。但单一全局模型同样要付出理解、协调和版本升级成本。</p>
+<p><strong>实践判断</strong>：不要用“消灭重复”作为唯一目标，而应比较：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">分开模型的翻译与维护成本</span><br><span class="line">    对比</span><br><span class="line">共享模型的协作、变更、认知与发布成本</span><br></pre></td></tr></table></figure>
+
+<h2 id="四、事件风暴如何帮助发现边界，而不是制造架构幻觉"><a href="#四、事件风暴如何帮助发现边界，而不是制造架构幻觉" class="headerlink" title="四、事件风暴如何帮助发现边界，而不是制造架构幻觉"></a>四、事件风暴如何帮助发现边界，而不是制造架构幻觉</h2><p><strong>来源：Alberto Brandolini，PDF第43—63页。</strong></p>
+<h3 id="4-1-发现候选边界，是一场调查"><a href="#4-1-发现候选边界，是一场调查" class="headerlink" title="4.1 发现候选边界，是一场调查"></a>4.1 发现候选边界，是一场调查</h3><p>文章认为边界选择会影响代码之外的安全、协作、风险偏好和业务演化。一个被所有能力共享的“订单”，可能逐渐变成所有变更都必须绕行的中心。</p>
+<p>但不能直接问业务专家“你们有哪些有界上下文”就相信答案。业务参与者能提供目标、流程、规则、例外与冲突；边界仍需开发者结合模型和系统反馈检验。</p>
+<h3 id="4-2-哪些线索值得观察"><a href="#4-2-哪些线索值得观察" class="headerlink" title="4.2 哪些线索值得观察"></a>4.2 哪些线索值得观察</h3><table>
+<thead>
+<tr>
+<th>线索</th>
+<th>可能说明什么</th>
+<th>不能直接推出什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>关键转折事件</td>
+<td>前后阶段的目的或规则发生变化</td>
+<td>每个阶段都是独立服务</td>
+</tr>
+<tr>
+<td>独立泳道、不同时间线</td>
+<td>存在并行流程或不同模型</td>
+<td>每条泳道都是上下文</td>
+</tr>
+<tr>
+<td>同一事件的不同叫法</td>
+<td>不同角色看到不同意义</td>
+<td>应立即强行统一名称</td>
+</tr>
+<tr>
+<td>相同名词的不同行为</td>
+<td>可能存在语义断层</td>
+<td>名字一样就必须合并</td>
+</tr>
+<tr>
+<td>参与者聚集的位置</td>
+<td>专业知识和责任集中在不同区域</td>
+<td>现有部门边界必然正确</td>
+</tr>
+<tr>
+<td>身体语言与未说出的异议</td>
+<td>权力、责任或理解存在分歧</td>
+<td>某个反对者一定没有理解</td>
+</tr>
+<tr>
+<td>对外部系统的黑盒态度</td>
+<td>对方只关心结果，不关心内部实现</td>
+<td>两方完全没有业务耦合</td>
+</tr>
+</tbody></table>
+<p>作者特别提醒，发现“重复事件”时，别急着去重。有人说“日程已准备”，有人说“日程已发布”，差异可能对应准备完毕与对外承诺两个不同事实。</p>
+<h3 id="4-3-两个上下文交流，通常涉及第三种模型"><a href="#4-3-两个上下文交流，通常涉及第三种模型" class="headerlink" title="4.3 两个上下文交流，通常涉及第三种模型"></a>4.3 两个上下文交流，通常涉及第三种模型</h3><p>不仅有A的内部语言和B的内部语言，还存在双方交换信息的契约语言。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A内部模型 → 集成契约 → B内部模型</span><br></pre></td></tr></table></figure>
+
+<p>因此，不必让B直接依赖A的领域类，也不必为了消息格式统一而让两边共享整个模型。</p>
+<p><strong>应用推演</strong>：一个“付款已确认”的集成消息，应说明确认依据、业务关联及金额等必要事实，而不是把支付系统几十个内部状态与字段全部暴露出去。</p>
+<h3 id="4-4-最重要的组合：人一起探索，软件适当分开"><a href="#4-4-最重要的组合：人一起探索，软件适当分开" class="headerlink" title="4.4 最重要的组合：人一起探索，软件适当分开"></a>4.4 最重要的组合：人一起探索，软件适当分开</h3><p>边界不是让团队互相不说话，而是让大家在充分共同理解后，避免所有变化都绑在一起。</p>
+<p>如果拆分后会议更多、同步发布更多、状态更难解释，就应重新审视边界及契约，而不是宣布“这就是微服务必然的代价”。</p>
+<h2 id="五、通过精化模型，边界可以逐渐涌现"><a href="#五、通过精化模型，边界可以逐渐涌现" class="headerlink" title="五、通过精化模型，边界可以逐渐涌现"></a>五、通过精化模型，边界可以逐渐涌现</h2><p><strong>来源：Mathias Verraes，PDF第64—79页。</strong></p>
+<h3 id="5-1-Money为什么会越用越难受"><a href="#5-1-Money为什么会越用越难受" class="headerlink" title="5.1 Money为什么会越用越难受"></a>5.1 Money为什么会越用越难受</h3><p>文章从金额精度、舍入、不同币种和报表需求出发。最初只是一个数值的金额，会产生很多隐含假设：</p>
+<ul>
+<li>是否已经舍入？</li>
+<li>当前是什么币种？</li>
+<li>能否拿来继续精确计算？</li>
+<li>展示精度和内部计算精度是否相同？</li>
+<li>报表折算与交易结算是否使用同一语义？</li>
+</ul>
+<p>如果这些差异只靠程序员记忆，就会在代码里反复丢失。</p>
+<h3 id="5-2-让差异进入类型与操作"><a href="#5-2-让差异进入类型与操作" class="headerlink" title="5.2 让差异进入类型与操作"></a>5.2 让差异进入类型与操作</h3><p>文章通过精化金额模型，让高精度金额、已舍入金额等区别显式化，并讨论如何处理舍入后的剩余部分。</p>
+<p>它不只是“增加两个类”，而是让某些以前可以随便组合的操作，必须先回答业务问题。例如，精确计算转成展示值时，舍入成为明确动作，而不是藏在任意格式化代码里。</p>
+<p>如果需要保留舍入余数，还可以让一次转换产生：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">已舍入金额 + 剩余的精确差额</span><br></pre></td></tr></table></figure>
+
+<p>是否需要余数台账，要由交易规模和领域要求决定，不能把文章的具体精度规定推广到所有系统。</p>
+<h3 id="5-3-概念精化之后，再看上下文"><a href="#5-3-概念精化之后，再看上下文" class="headerlink" title="5.3 概念精化之后，再看上下文"></a>5.3 概念精化之后，再看上下文</h3><p>目录展示可能只关心简单价格；销售计算需要高精度；内部报表可能采用另一表达；合规报告有自己的要求。</p>
+<p>当这些差异变得明确，边界不再靠“我感觉这里应该拆”，而是有具体证据：<strong>不同能力需要不同规则与表示。</strong></p>
+<p>这给旧系统重构一个很实用的方向：先从最容易误用的局部概念入手，用类型与操作揭露知识，再逐步调整模块边界；不必等“大领域模型设计完毕”才开始改善。</p>
+<h2 id="六、统一语言不是一张词汇对照表"><a href="#六、统一语言不是一张词汇对照表" class="headerlink" title="六、统一语言不是一张词汇对照表"></a>六、统一语言不是一张词汇对照表</h2><p><strong>来源：Avraham Poupko，PDF第114—118页。</strong></p>
+<h3 id="6-1-相同词汇不保证相同理解"><a href="#6-1-相同词汇不保证相同理解" class="headerlink" title="6.1 相同词汇不保证相同理解"></a>6.1 相同词汇不保证相同理解</h3><p>文章区分词与概念，并强调语法、语境、联想等在理解中的作用。</p>
+<p>一张术语表可以写：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">申请 = Application</span><br><span class="line">审批 = Approval</span><br></pre></td></tr></table></figure>
+
+<p>但这没有说明：</p>
+<ul>
+<li>谁审批谁的申请？</li>
+<li>审批通过意味着有资格，还是意味着实际获得资源？</li>
+<li>能否撤销？何时生效？</li>
+<li>系统中的“通过”，与运营口中的“通过”是否是同一件事？</li>
+</ul>
+<p><strong>只有能说出共同认可的完整句子，才开始接近共同语言。</strong></p>
+<h3 id="6-2-从词汇升级为可检验的陈述"><a href="#6-2-从词汇升级为可检验的陈述" class="headerlink" title="6.2 从词汇升级为可检验的陈述"></a>6.2 从词汇升级为可检验的陈述</h3><p>一个轻量的语言记录，应包含：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>自拟例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>概念</td>
+<td>授权</td>
+</tr>
+<tr>
+<td>合法动作</td>
+<td>发放、撤销、续期</td>
+</tr>
+<tr>
+<td>重要句子</td>
+<td>授权只能覆盖约定的数据范围与用途</td>
+</tr>
+<tr>
+<td>反例</td>
+<td>账号能登录，不代表对所有数据有授权</td>
+</tr>
+<tr>
+<td>时间语义</td>
+<td>到期时间与撤销生效时间分别是什么</td>
+</tr>
+<tr>
+<td>所属上下文</td>
+<td>数据授权上下文，不等于身份认证模型</td>
+</tr>
+</tbody></table>
+<p>这些句子应该出现在讨论、验收、方法命名和测试中。不能需求里叫“撤销”、接口里叫“删除”、数据里叫“禁用”，又默认三者完全等价。</p>
+<h3 id="6-3-分歧既可能需要消除，也可能需要保留"><a href="#6-3-分歧既可能需要消除，也可能需要保留" class="headerlink" title="6.3 分歧既可能需要消除，也可能需要保留"></a>6.3 分歧既可能需要消除，也可能需要保留</h3><p>同一上下文中对同一动作的两种矛盾理解，需要澄清；不同上下文中针对不同目标的合理差异，则可能应当保留并建立映射。</p>
+<p>因此“统一语言”与“多模型”并不矛盾：前者要求在适用范围内清晰一致，后者承认不同范围有不同需要。</p>
+<h2 id="七、代数数据类型：让类型替你排除一部分错误"><a href="#七、代数数据类型：让类型替你排除一部分错误" class="headerlink" title="七、代数数据类型：让类型替你排除一部分错误"></a>七、代数数据类型：让类型替你排除一部分错误</h2><p><strong>来源：Scott Wlaschin，PDF第119—140页。</strong></p>
+<h3 id="7-1-建模不仅能用对象与继承"><a href="#7-1-建模不仅能用对象与继承" class="headerlink" title="7.1 建模不仅能用对象与继承"></a>7.1 建模不仅能用对象与继承</h3><p>文章以函数式方式展示：领域概念可以通过组合类型、选择类型、包装类型和函数签名表达，DDD并不依赖面向对象实现。</p>
+<ul>
+<li><strong>组合类型</strong>：一个值同时包含A和B，例如姓名与地址。</li>
+<li><strong>选择类型</strong>：一个值属于A或B之一，例如现金支付或银行卡支付。</li>
+<li><strong>包装类型</strong>：区分底层相同但语义不同的值，例如邮箱与客户标识都是字符串。</li>
+<li><strong>函数类型</strong>：表达一个业务转换从什么状态进入、可能产生什么结果。</li>
+</ul>
+<h3 id="7-2-用状态空间看“字段堆”有什么问题"><a href="#7-2-用状态空间看“字段堆”有什么问题" class="headerlink" title="7.2 用状态空间看“字段堆”有什么问题"></a>7.2 用状态空间看“字段堆”有什么问题</h3><p>自拟例子：两个独立布尔值 <code>isPaid</code>、<code>isCancelled</code>，形成四种组合。如果业务不允许“已付款且已取消”这一直接终态，通用字段结构仍允许它出现，程序员必须在每个入口记得禁止。</p>
+<p>可以改为显式选择：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">OrderState =</span><br><span class="line">    Draft</span><br><span class="line">  | AwaitingPayment</span><br><span class="line">  | Paid(PaymentReceipt)</span><br><span class="line">  | Cancelled(CancellationReason)</span><br></pre></td></tr></table></figure>
+
+<p>这能排除部分无意义组合，也能让只有在付款后才存在的数据归属于付款状态。</p>
+<p>但真实业务如果允许付款后取消并退款，就不能为追求“漂亮类型”把该过程删掉。应该补充退款中、已退款等实际状态。</p>
+<h3 id="7-3-Java中的轻量映射"><a href="#7-3-Java中的轻量映射" class="headerlink" title="7.3 Java中的轻量映射"></a>7.3 Java中的轻量映射</h3><p>以下是本笔记的伪代码，不是原书代码，也不是已编译的完整实现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">CustomerId 与 OrderId：不同类型，而不是两个随便互换的 String</span><br><span class="line">UnvalidatedOrder → ValidatedOrder：验证成功后才获得后者</span><br><span class="line">ValidatedOrder → AcceptedOrder 或 Rejection：结果显式表达成功与失败</span><br><span class="line">PaidOrder：包含 PaymentReceipt，而不是付款凭证永远可空</span><br></pre></td></tr></table></figure>
+
+<p>在支持的Java版本中，可以考虑值类型包装、受控构建、密封类型和记录等机制；具体写法应服从项目版本与惯例。</p>
+<h3 id="7-4-类型系统的边界"><a href="#7-4-类型系统的边界" class="headerlink" title="7.4 类型系统的边界"></a>7.4 类型系统的边界</h3><p>类型能防止把客户ID误传成订单ID，却不能证明这个客户此刻仍有权限；<code>ValidatedOrder</code> 也不能保证在存储前库存没有被其他请求占用。</p>
+<p>因此需要区分：</p>
+<ul>
+<li>类型表达的静态或局部不变量；</li>
+<li>依赖当前状态的业务判断；</li>
+<li>提交时必须保护的并发约束；</li>
+<li>来自外部系统的事实可信度。</li>
+</ul>
+<p>“让非法状态不可表示”是强有力的设计方向，不是对所有运行时错误的消灭承诺。</p>
+<h2 id="八、幺半群：从业务组合规则里寻找可复用结构"><a href="#八、幺半群：从业务组合规则里寻找可复用结构" class="headerlink" title="八、幺半群：从业务组合规则里寻找可复用结构"></a>八、幺半群：从业务组合规则里寻找可复用结构</h2><p><strong>来源：Cyrille Martraire，PDF第141—177页。</strong></p>
+<h3 id="8-1-不必先迷信数学名词"><a href="#8-1-不必先迷信数学名词" class="headerlink" title="8.1 不必先迷信数学名词"></a>8.1 不必先迷信数学名词</h3><p>幺半群可以先理解成：同一类值能通过一个运算继续合成同一类值；存在不改变结果的单位元；组合满足结合律。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">combine(a, combine(b, c)) = combine(combine(a, b), c)</span><br><span class="line">combine(identity, a) = a</span><br><span class="line">combine(a, identity) = a</span><br></pre></td></tr></table></figure>
+
+<p>它<strong>不要求交换律</strong>。序列拼接具有结合性，但改变顺序可能改变结果。</p>
+<h3 id="8-2-为什么对业务建模有价值"><a href="#8-2-为什么对业务建模有价值" class="headerlink" title="8.2 为什么对业务建模有价值"></a>8.2 为什么对业务建模有价值</h3><p>文章展示多种可组合值，并以供应链环境影响等案例讨论聚合计算。</p>
+<p>如果每个局部结果都能以可靠规则组合，就有机会：</p>
+<ul>
+<li>分批计算后合并；</li>
+<li>用已有结果增量扩展；</li>
+<li>在合适条件下并行计算；</li>
+<li>将组合规则封装在领域值内部，而不是散落于报表脚本。</li>
+</ul>
+<p>例如自拟的质量指标：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">SampleSummary = (合格数, 总样本数)</span><br><span class="line">combine：两项分别相加</span><br><span class="line">identity：(0, 0)</span><br><span class="line">最终合格率：合格数 / 总样本数</span><br></pre></td></tr></table></figure>
+
+<p>这比直接平均多个批次的合格率更可靠，因为批次大小可能不同；先保存足够信息，最后才计算派生值。</p>
+<h3 id="8-3-法则必须在真实业务和数值表示下成立"><a href="#8-3-法则必须在真实业务和数值表示下成立" class="headerlink" title="8.3 法则必须在真实业务和数值表示下成立"></a>8.3 法则必须在真实业务和数值表示下成立</h3><p>不能看到“总计”就宣布可任意合并：</p>
+<ul>
+<li>金额有币种和舍入位置；</li>
+<li>百分比需要权重或分子分母；</li>
+<li>供应商可能在多个路径出现，需要明确是按贡献重复计入，还是按独立实体去重；</li>
+<li>浮点运算在机器精度下可能不严格满足结合律；</li>
+<li>顺序敏感的事件不能随意交换。</li>
+</ul>
+<p>最有价值的不是到处创建 <code>Monoid</code> 接口，而是用这些法则问：**我的业务组合究竟允许什么，不允许什么？**并为这些性质建立测试。</p>
+<h2 id="九、设计启发式：记录条件，别只记口号"><a href="#九、设计启发式：记录条件，别只记口号" class="headerlink" title="九、设计启发式：记录条件，别只记口号"></a>九、设计启发式：记录条件，别只记口号</h2><p><strong>来源：Rebecca Wirfs-Brock，PDF第86—113页。</strong></p>
+<h3 id="9-1-设计方法更像路径，不是自动导航"><a href="#9-1-设计方法更像路径，不是自动导航" class="headerlink" title="9.1 设计方法更像路径，不是自动导航"></a>9.1 设计方法更像路径，不是自动导航</h3><p>文章从不同设计路径、习惯与启发式谈起，指出同一问题可能有多个可行判断；从别人的方法中学习，需要理解其概念体系与前提，不能只摘下一句规则。</p>
+<p>例如，“校验放在领域对象”与“尽早验证输入”都可能有价值，但它们谈的不是完全同一类约束。</p>
+<p>可以区分：</p>
+<ul>
+<li>格式、长度、缺失字段等输入结构问题；</li>
+<li>多个属性之间的关系；</li>
+<li>当前生命周期是否允许某项动作；</li>
+<li>需要查询其他事实才能判断的约束。</li>
+</ul>
+<p>“把所有验证都放在同一层”反而可能丢失这些区别。</p>
+<h3 id="9-2-遇到原则冲突时，补充上下文"><a href="#9-2-遇到原则冲突时，补充上下文" class="headerlink" title="9.2 遇到原则冲突时，补充上下文"></a>9.2 遇到原则冲突时，补充上下文</h3><p>自拟例子：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">原则A：避免重复。</span><br><span class="line">原则B：隔离不同变化原因。</span><br><span class="line">问题：两个上下文各自维护地址模型，要不要合并？</span><br></pre></td></tr></table></figure>
+
+<p>不能数哪一方引用的名人更多。需要列出：两种地址是否同一语义、未来谁会修改、改动要谁协调、映射要多少钱、历史是否必须保持。</p>
+<p>一张最小决策记录可以是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">场景：当前发生了什么问题。</span><br><span class="line">备选：至少两种可行做法。</span><br><span class="line">依据：约束、目标和具体证据。</span><br><span class="line">取舍：改善什么，接受什么代价。</span><br><span class="line">复查：什么变化出现时重新判断。</span><br></pre></td></tr></table></figure>
+
+<p>启发式的价值在缩短思考，不在终止思考。</p>
+<h2 id="十、把人工判断逐步转化成可回放的决策"><a href="#十、把人工判断逐步转化成可回放的决策" class="headerlink" title="十、把人工判断逐步转化成可回放的决策"></a>十、把人工判断逐步转化成可回放的决策</h2><p><strong>来源：Jef Claes，PDF第209—215页。</strong></p>
+<h3 id="10-1-不必从“全自动”开始"><a href="#10-1-不必从“全自动”开始" class="headerlink" title="10.1 不必从“全自动”开始"></a>10.1 不必从“全自动”开始</h3><p>文章用魔术商店的售后决策故事展示一条渐进路径：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">人查看信息并决定</span><br><span class="line">  → 系统保留当时的信息快照和选择</span><br><span class="line">  → 系统给出建议，由人决定</span><br><span class="line">  → 比较建议与实际决策</span><br><span class="line">  → 对足够明确的情况自动执行</span><br><span class="line">  → 保留检查、调整与例外处理</span><br></pre></td></tr></table></figure>
+
+<p>重点是把过去只在人脑中的判断过程，变成可观察、可比较、可改进的对象。</p>
+<h3 id="10-2-为什么必须保存决策时的信息"><a href="#10-2-为什么必须保存决策时的信息" class="headerlink" title="10.2 为什么必须保存决策时的信息"></a>10.2 为什么必须保存决策时的信息</h3><p>如果今天重新读取客户状态，再判断三个月前是否该退款，得到的不是当时决策的复现，而是用新事实重做旧决定。</p>
+<p>文章的建议对象关联信息快照。应用到自己的系统，可保留：</p>
+<ul>
+<li>作决定时知道哪些事实；</li>
+<li>可选动作有哪些；</li>
+<li>规则或建议器的版本；</li>
+<li>建议结果与人工最终选择；</li>
+<li>实际执行是否成功；</li>
+<li>后续是否发现异常。</li>
+</ul>
+<p>这份记录对规则调优、审计和回归评估都更有用。故事中的建议分数不应直接当作统计上已校准的概率。</p>
+<h3 id="10-3-迁移到AI场景时，保留控制边界"><a href="#10-3-迁移到AI场景时，保留控制边界" class="headerlink" title="10.3 迁移到AI场景时，保留控制边界"></a>10.3 迁移到AI场景时，保留控制边界</h3><p>以下是本笔记推演，文章本身不是大语言模型Agent教程：</p>
+<ol>
+<li>先让AI提供建议，不直接获得高风险操作权限；</li>
+<li>保留输入快照、建议、人工覆盖与执行结果；</li>
+<li>用历史案例及反例评估，避免只看演示效果；</li>
+<li>对低风险、可逆、规则清楚的子集逐步自动化；</li>
+<li>对越权、未知输入和异常保留拒绝、回退与人工介入。</li>
+</ol>
+<p>历史人工选择也未必正确，不能简单把“与人一致”当作最终质量标准。还要评估合法性、业务损失与后续结果。</p>
+<h2 id="十一、时间不是一个随手加上的-timestamp"><a href="#十一、时间不是一个随手加上的-timestamp" class="headerlink" title="十一、时间不是一个随手加上的 timestamp"></a>十一、时间不是一个随手加上的 timestamp</h2><p><strong>来源：Jérémie Chassaing，PDF第216—218页。</strong></p>
+<h3 id="11-1-时间变化背后有业务意义"><a href="#11-1-时间变化背后有业务意义" class="headerlink" title="11.1 时间变化背后有业务意义"></a>11.1 时间变化背后有业务意义</h3><p>文章强调，系统状态变化总有原因；有时真正重要的不是“到了16点”，而是“市场收盘了”。如果只把规则写在定时器里，遇到提前休市等例外时，就会发现时间与业务含义混在一起。</p>
+<p>因此，应寻找“什么业务事件发生了”，而不只是“哪个线程在什么时候跑”。</p>
+<h3 id="11-2-应用时至少区分三个时间"><a href="#11-2-应用时至少区分三个时间" class="headerlink" title="11.2 应用时至少区分三个时间"></a>11.2 应用时至少区分三个时间</h3><p>以下为工程推演：</p>
+<ul>
+<li><strong>事实发生时间</strong>：现实中什么时候发生；</li>
+<li><strong>系统获知时间</strong>：我们什么时候收到并记录；</li>
+<li><strong>业务生效时间</strong>：规则认为它从什么时候开始影响判断。</li>
+</ul>
+<p>一笔迟到的付款回调，可能今天收到、昨天发生；一项新规则今天发布，下周生效。只保留一个 <code>createTime</code> 往往不足以解释这些场景。</p>
+<h3 id="11-3-超时也需要业务命名"><a href="#11-3-超时也需要业务命名" class="headerlink" title="11.3 超时也需要业务命名"></a>11.3 超时也需要业务命名</h3><p>“定时器触发了”是技术事实；“付款等待期已结束”才可能是业务概念。</p>
+<p>一旦命名清楚，就能继续问：等待期从哪次事件开始？能延长吗？消息延迟导致已经付款但尚未获知时如何处理？</p>
+<p>时间建模的收益在于明确因果和规则，不意味着所有系统都要引入事件溯源。</p>
+<h2 id="十二、动态对象、可用性与持续建模"><a href="#十二、动态对象、可用性与持续建模" class="headerlink" title="十二、动态对象、可用性与持续建模"></a>十二、动态对象、可用性与持续建模</h2><h3 id="12-1-Einar-Landre：别只建静态对象关系"><a href="#12-1-Einar-Landre：别只建静态对象关系" class="headerlink" title="12.1 Einar Landre：别只建静态对象关系"></a>12.1 Einar Landre：别只建静态对象关系</h3><p><strong>来源：PDF第219—223页。</strong></p>
+<p>文章区分结构性复杂度与动态连接带来的复杂度，并讨论以Agent等方式理解有行为、交互和适应能力的领域对象。</p>
+<p>值得吸收的提醒：一个静态类图即使漂亮，也可能解释不了参与者如何通信、如何并发、如何因环境变化而作决定。</p>
+<p>实践中补上：时序、触发条件、协作协议、失败路径和责任归属。<strong>这里的Agent不是今天大语言模型工具调用Agent的同义词</strong>，不能把文章包装成对现代产品的预言。</p>
+<h3 id="12-2-Anita-Kvamme：代码也有“使用者”"><a href="#12-2-Anita-Kvamme：代码也有“使用者”" class="headerlink" title="12.2 Anita Kvamme：代码也有“使用者”"></a>12.2 Anita Kvamme：代码也有“使用者”</h3><p><strong>来源：PDF第224—227页。</strong></p>
+<p>作者从用户心智模型与设计模型的匹配，谈到模型对开发者的可用性。开发者也是代码的使用者：如果概念符合其对业务的理解，就更容易预测行为、找到修改位置。</p>
+<p>文章还讲到一个概念在用户模型中没有意义，最终连技术实现中也被去掉的经历。它提醒我们，不是技术结构里出现了一个东西，就必须让业务接受它。</p>
+<p>应用推演：请没参与设计的同事，根据一个业务场景找修改入口并讲出预期行为。若只能靠设计者口头导航，说明代码的“可用性”仍有缺口。</p>
+<h3 id="12-3-Kenny-Baas-Schwegler：建模不是一次交付物"><a href="#12-3-Kenny-Baas-Schwegler：建模不是一次交付物" class="headerlink" title="12.3 Kenny Baas-Schwegler：建模不是一次交付物"></a>12.3 Kenny Baas-Schwegler：建模不是一次交付物</h3><p><strong>来源：PDF第228—233页。</strong></p>
+<p>文章把模型探索漩涡与事件风暴、Example Mapping结合，用具体场景持续挑战模型。</p>
+<p>可以转化成一个工作循环：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">收集参考场景与已有知识</span><br><span class="line">  → 探索候选模型</span><br><span class="line">  → 用具体规则、例子和反例检查</span><br><span class="line">  → 编码或原型试验</span><br><span class="line">  → 根据新发现再精化</span><br></pre></td></tr></table></figure>
+
+<p>这不是要求每次都开大型研讨会。一个需求卡，也可以补三条规则、两组例子、一个没弄清的问题；问题太多则说明尚不适合直接估时实现。</p>
+<h3 id="12-4-Mel-Conway：编码开始，不应成为合作结束"><a href="#12-4-Mel-Conway：编码开始，不应成为合作结束" class="headerlink" title="12.4 Mel Conway：编码开始，不应成为合作结束"></a>12.4 Mel Conway：编码开始，不应成为合作结束</h3><p><strong>来源：PDF第252—264页。</strong></p>
+<p>文章关注“协作屏障”：早期业务与技术共同讨论，但正式编码后，最终产品的决定权逐渐移到程序员一侧。作者讨论通过原型、可视化API和可组合的领域能力延长协作。</p>
+<p>不能只把这篇缩成一句“架构反映组织”。更具体的问题是：领域参与者在什么时刻失去继续影响实现的能力？如何让他们在成本仍可接受时提供反馈？</p>
+<p>现代团队可以用可执行示例、快速演示、规则表和低风险原型降低屏障；并不要求所有业务专家亲自写代码。原型也不是生产可用性的证明。</p>
+<h2 id="十三、文集中的异议：防止把DDD变成信仰"><a href="#十三、文集中的异议：防止把DDD变成信仰" class="headerlink" title="十三、文集中的异议：防止把DDD变成信仰"></a>十三、文集中的异议：防止把DDD变成信仰</h2><h3 id="13-1-Weronika-Labaj：别只问领域够不够“有趣”"><a href="#13-1-Weronika-Labaj：别只问领域够不够“有趣”" class="headerlink" title="13.1 Weronika Łabaj：别只问领域够不够“有趣”"></a>13.1 Weronika Łabaj：别只问领域够不够“有趣”</h3><p><strong>来源：PDF第38—42页。</strong></p>
+<p>作者质疑“只有复杂有趣的领域才可以使用DDD”的笼统说法，关注团队是否认真建模、关注业务问题、知道何时需要重塑模型。</p>
+<p>应区分两层：</p>
+<ul>
+<li>共同语言、理解问题、模型意识，很多系统都可受益；</li>
+<li>大量战术模式和复杂基础设施，需要实际复杂度与收益支持。</li>
+</ul>
+<p>不能把文章读成“所有CRUD都必须上全套DDD”，也不能用“我们只是后台系统”拒绝理解业务。</p>
+<h3 id="13-2-Paul-Rayner：面向中心，而不是审查资格"><a href="#13-2-Paul-Rayner：面向中心，而不是审查资格" class="headerlink" title="13.2 Paul Rayner：面向中心，而不是审查资格"></a>13.2 Paul Rayner：面向中心，而不是审查资格</h3><p><strong>来源：PDF第234—239页。</strong></p>
+<p>作者用“中心集合”与“有界集合”的类比，讨论DDD社区：与其制定必须满足多少特征才允许加入的标准，不如关注是否朝着共同核心前进。</p>
+<p>在团队中，可以少问：</p>
+<blockquote>
+<p>没用某个模式，这还算不算DDD？</p>
+</blockquote>
+<p>多问：</p>
+<blockquote>
+<p>这次改动有没有增强共同理解、表达核心规则、降低变化代价？</p>
+</blockquote>
+<p>这里的集合类比讨论的是社区与实践身份，不是在否定软件中的有界上下文概念。</p>
+<h3 id="13-3-James-O-Coplien：别让结构取代问题与交互"><a href="#13-3-James-O-Coplien：别让结构取代问题与交互" class="headerlink" title="13.3 James O. Coplien：别让结构取代问题与交互"></a>13.3 James O. Coplien：别让结构取代问题与交互</h3><p><strong>来源：PDF第240—251页。</strong></p>
+<p>这篇具有鲜明的批判立场。作者反对把复杂现实机械塞入对称、层次化结构，强调分析、使用者心智模型、模式与对象之间的交互，并介绍DCI视角。</p>
+<p>最值得保留的质问是：我们画了很多类和层次，是否仍说不清在解决哪个问题？系统的价值是否恰好在对象之间的交互，却被结构图遮住了？</p>
+<p>这不意味着边界无用，也不能把作者对DDD的全部批评视为社区共识。文集有价值，正因为它允许方法内部存在异议。</p>
+<h3 id="13-4-David-West：模型是否只对程序员有用"><a href="#13-4-David-West：模型是否只对程序员有用" class="headerlink" title="13.4 David West：模型是否只对程序员有用"></a>13.4 David West：模型是否只对程序员有用</h3><p><strong>来源：PDF第178—186页。</strong></p>
+<p>作者进一步追问：领域模型能不能帮助领域专家理解和改变业务？是否需要纳入形成问题的力量与限制？软件介入后会如何改变人的工作？</p>
+<p>应用推演：不要只优化系统中的“处理效率”，也要检查是否把人的判断权删掉、把例外甩给用户，或让组织为了适应软件而承担更大成本。</p>
+<p>这不是要求一个模型解释社会的一切，而是在重要设计处追问：<strong>对软件正确，对工作中的人也正确吗？</strong></p>
+<h2 id="十四、七年实践：模式、边界与子域都要允许变化"><a href="#十四、七年实践：模式、边界与子域都要允许变化" class="headerlink" title="十四、七年实践：模式、边界与子域都要允许变化"></a>十四、七年实践：模式、边界与子域都要允许变化</h2><p><strong>来源：Vladik Khononov，PDF第265—288页。</strong></p>
+<h3 id="14-1-最值得读的不是成功标签，而是修正过程"><a href="#14-1-最值得读的不是成功标签，而是修正过程" class="headerlink" title="14.1 最值得读的不是成功标签，而是修正过程"></a>14.1 最值得读的不是成功标签，而是修正过程</h3><p>文章回顾大型营销系统中的建模与架构演变。早期“聚合”命名需要加CRM、Marketing前缀，而业务专家在各自上下文中不需要这些前缀，这成为语义边界的线索。</p>
+<p>另一条重要经验是：按实体名拆分并不天然正确；把一个本应维持一致性的聚合拆到多个上下文，会造成严重问题。</p>
+<p>边界不是画出来就胜利，需要用规则、依赖和实际改动验证。</p>
+<h3 id="14-2-四种业务逻辑实现方式，不必只许一种"><a href="#14-2-四种业务逻辑实现方式，不必只许一种" class="headerlink" title="14.2 四种业务逻辑实现方式，不必只许一种"></a>14.2 四种业务逻辑实现方式，不必只许一种</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适合观察的信号</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事务脚本</td>
+<td>规则简单，用例直观</td>
+<td>规则增加后重复与分散</td>
+</tr>
+<tr>
+<td>Active Record</td>
+<td>业务较简单，数据结构关系较复杂</td>
+<td>持久化与复杂业务纠缠</td>
+</tr>
+<tr>
+<td>领域模型</td>
+<td>有复杂规则、状态与不变量</td>
+<td>为简单问题过度建模</td>
+</tr>
+<tr>
+<td>事件溯源领域模型</td>
+<td>确实需要历史演化与事件状态来源</td>
+<td>版本、重放、投影与运维负担</td>
+</tr>
+</tbody></table>
+<p>文章给出较强的选型启发式。但“涉及钱就应该事件溯源”“领域模型必须六边形架构”等表达，应理解为作者实践中的指导，不是无条件定理。资金正确性首先需要明确账务规则、并发、审计与对账，不是选一个模式就完成。</p>
+<h3 id="14-3-子域类别会变"><a href="#14-3-子域类别会变" class="headerlink" title="14.3 子域类别会变"></a>14.3 子域类别会变</h3><p>文章中，支持性能力可能因发现变现机会而转为核心；已有自研能力也可能被成熟开源产品替代，变为通用能力。</p>
+<p>重要结论：<strong>核心性是某个时期、某个商业模式下的判断，不是模块出生时永久携带的属性。</strong></p>
+<p>因此，架构要允许调整投入：原来简单的部分值得精化时，要能演进；已经通用化的部分，也要愿意停止自研。</p>
+<h3 id="14-4-CQRS不必拘泥于命令一律不返回数据"><a href="#14-4-CQRS不必拘泥于命令一律不返回数据" class="headerlink" title="14.4 CQRS不必拘泥于命令一律不返回数据"></a>14.4 CQRS不必拘泥于命令一律不返回数据</h3><p>文章明确讨论命令响应：用户需要知道成功还是失败、失败原因，也可能需要刚提交的结果。</p>
+<p>更重要的界限是：命令响应中的已确认数据来自写侧裁决，不要用尚未追上的异步投影假装即时权威状态。</p>
+<p>这是一条很实用的反教条经验：分离职责不是剥夺正常反馈。</p>
+<h3 id="14-5-不要过早切得过细"><a href="#14-5-不要过早切得过细" class="headerlink" title="14.5 不要过早切得过细"></a>14.5 不要过早切得过细</h3><p>作者建议从较宽边界开始，在领域理解增加且有理由时再拆分。它尤其适用于还没摸清规则、上下文高度互动的阶段。</p>
+<p>这也不是“单体永远最好”。真正的依据是：边界是否减少变化耦合，是否保留必需的约束，拆分收益是否超过协作与分布式成本。</p>
+<h2 id="十五、ERP案例：收益与代价要放在同一张纸上"><a href="#十五、ERP案例：收益与代价要放在同一张纸上" class="headerlink" title="十五、ERP案例：收益与代价要放在同一张纸上"></a>十五、ERP案例：收益与代价要放在同一张纸上</h2><p><strong>来源：Machiel de Graaf、Michiel Overeem，PDF第289—294页。</strong></p>
+<p>文章讨论ERP中重复逻辑、跨能力关系及模型组织的难题，介绍通过上下文与生成方式应对复杂性的探索。</p>
+<p>关键阅读边界：**作者在文中明确说明，当时新系统尚未投入生产，经验来自模拟环境测试。**因此不能把它写成“已被大规模生产验证的最佳实践”。</p>
+<p>文章没有只讲好处，也承认：</p>
+<ul>
+<li>多个松耦合服务的升级比单体蓝绿发布更复杂；</li>
+<li>找到正确边界需要实质工作；</li>
+<li>转到生成的JSON等形式后，失去了原先编译器提供的部分安全检查；</li>
+<li>需要通过提供与依赖的契约、关系图等手段补充一致性检查。</li>
+</ul>
+<p>可迁移的判断：把复杂度从某处移走，不代表它消失。引入生成器、DSL或微服务后，要问<strong>哪些检查能力丢失了，谁来补上，如何验证</strong>。</p>
+<h2 id="十六、Julie-Lerman的结语：边界是活的"><a href="#十六、Julie-Lerman的结语：边界是活的" class="headerlink" title="十六、Julie Lerman的结语：边界是活的"></a>十六、Julie Lerman的结语：边界是活的</h2><p><strong>来源：PDF第295页。</strong></p>
+<p>作者用细胞与膜类比边界，也强调DDD及其社区需要继续演化。</p>
+<p>可转化成一个朴素判断：把大问题分成能理解、能负责的小问题，不代表永久封死它们；边界需要随着知识、业务与环境变化而调整。</p>
+<p>不要把“保持演化”当作随意重构的借口。变化仍应有具体痛点、证据、取舍和验证。</p>
+<h2 id="十七、把全书放进一次真实的设计过程"><a href="#十七、把全书放进一次真实的设计过程" class="headerlink" title="十七、把全书放进一次真实的设计过程"></a>十七、把全书放进一次真实的设计过程</h2><p>以下是本笔记综合推演，不是文集中的共同案例。</p>
+<h3 id="场景：客户说“我要一个统一任务平台”"><a href="#场景：客户说“我要一个统一任务平台”" class="headerlink" title="场景：客户说“我要一个统一任务平台”"></a>场景：客户说“我要一个统一任务平台”</h3><p>**第一步：不先承诺统一。**问清客户真正想改善的是提交入口、运行资源、结果验收还是计费对账；“统一”可能是界面诉求，不代表所有任务拥有相同生命周期。</p>
+<p>**第二步：用故事和事件暴露差异。**采集数据、训练模型、生成报表、人工复核可能有不同失败含义、等待时间、责任人和重试规则。</p>
+<p>**第三步：先写句子。**例如“执行成功不等于结果验收通过”“重试创建新的执行尝试，而不是覆盖旧事实”。这些句子比 <code>TaskManager</code> 更能约束设计。</p>
+<p>**第四步：精化模型。**区分业务请求、执行尝试、结果验收与资源账单。对标识、金额、时间区间等高风险概念避免无约束原始类型。</p>
+<p>**第五步：只统一真正需要交流的契约。**统一查询入口可以展示多类任务；各类型内部的状态机不必强迫一致。共同契约可只表达已受理、进行中、需关注等汇总信息，并保留类型特有详情。</p>
+<p>**第六步：把人工判断变成证据。**如果AI建议重试或放行，保存输入快照、建议、规则版本和最终动作，先观察再逐步自动化。</p>
+<p>**第七步：用失败场景挑战边界。**重复提交、超时但实际成功、迟到事件、授权撤销、结果不合格时，模型能否解释责任与后续动作？</p>
+<p>**第八步：拿结果评价设计。**看客户能否完成工作、错误能否恢复、修改能否局部进行，而不是只看新架构图是否整齐。</p>
+<h2 id="十八、六张低负担工作卡"><a href="#十八、六张低负担工作卡" class="headerlink" title="十八、六张低负担工作卡"></a>十八、六张低负担工作卡</h2><h3 id="卡片A：十分钟模型挑战"><a href="#卡片A：十分钟模型挑战" class="headerlink" title="卡片A：十分钟模型挑战"></a>卡片A：十分钟模型挑战</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">选一个刚实现的业务动作。</span><br><span class="line">让领域参与者用自己的话讲一次正常与异常场景。</span><br><span class="line">在代码中定位这两条规则。</span><br><span class="line">如果必须跨多个无关服务才能解释，记录原因。</span><br><span class="line">补一个反例；看当前模型是否自然拒绝。</span><br><span class="line">只改善暴露出来的具体问题，不开启全面重构。</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡片B：边界候选的四组证据"><a href="#卡片B：边界候选的四组证据" class="headerlink" title="卡片B：边界候选的四组证据"></a>卡片B：边界候选的四组证据</h3><ul>
+<li><strong>意义</strong>：同一词在两边是否表示不同的东西？</li>
+<li><strong>规则</strong>：两边是否要维护不同甚至冲突的约束？</li>
+<li><strong>节奏</strong>：生命周期、变化频率或处理时间是否显著不同？</li>
+<li><strong>责任</strong>：谁决策、谁解释异常、谁承受失败后果？</li>
+</ul>
+<p>至少写出具体例子，不用“高内聚低耦合”替代证据。</p>
+<h3 id="卡片C：共同语言最小记录"><a href="#卡片C：共同语言最小记录" class="headerlink" title="卡片C：共同语言最小记录"></a>卡片C：共同语言最小记录</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">术语：叫什么。</span><br><span class="line">范围：在哪个上下文成立。</span><br><span class="line">句子：谁能做什么，前提与结果是什么。</span><br><span class="line">反例：什么不属于这个概念。</span><br><span class="line">时间：何时发生、何时知道、何时生效。</span><br><span class="line">验证：哪个场景或测试体现这个意思。</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡片D：类型精化候选"><a href="#卡片D：类型精化候选" class="headerlink" title="卡片D：类型精化候选"></a>卡片D：类型精化候选</h3><p>优先检查：反复混淆的ID、可空字段组合、金额与单位、日期区间、裸状态码、字符串中的复合含义。</p>
+<p>每新增一个类型，说明它排除了哪类错误或集中表达了哪条规则。如果只是给每个字段套壳却没有收益，就停止。</p>
+<h3 id="卡片E：自动化升级门槛"><a href="#卡片E：自动化升级门槛" class="headerlink" title="卡片E：自动化升级门槛"></a>卡片E：自动化升级门槛</h3><ul>
+<li><input disabled="" type="checkbox"> 有可解释的输入快照和决策记录。</li>
+<li><input disabled="" type="checkbox"> 评估集含失败、边界、迟到和重复场景。</li>
+<li><input disabled="" type="checkbox"> 建议与执行权限分离，高风险动作有硬约束。</li>
+<li><input disabled="" type="checkbox"> 能说明何时拒绝自动化、转交人工。</li>
+<li><input disabled="" type="checkbox"> 能监测错误后果，而不只统计采纳率。</li>
+<li><input disabled="" type="checkbox"> 支持停止、回退与必要补偿。</li>
+</ul>
+<h3 id="卡片F：设计评审最后五问"><a href="#卡片F：设计评审最后五问" class="headerlink" title="卡片F：设计评审最后五问"></a>卡片F：设计评审最后五问</h3><ol>
+<li>这个模型解决谁的什么问题？</li>
+<li>为什么这个边界在这里，而不是隔壁？</li>
+<li>哪些规则被结构或类型保护，哪些仍依赖运行时裁决？</li>
+<li>新方案移走了什么复杂度，又增加了什么成本？</li>
+<li>什么证据出现时，我们会承认需要修改设计？</li>
+</ol>
+<h2 id="十九、23篇文章回查表"><a href="#十九、23篇文章回查表" class="headerlink" title="十九、23篇文章回查表"></a>十九、23篇文章回查表</h2><p>页码为所提供PDF的物理页码；含文章正文中的参考资料与作者介绍，不表示每页都属于核心论述。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>篇名与作者</th>
+<th>PDF页码</th>
+<th>最值得回查的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Distilling DDD Into First Principles — Scott Millett</td>
+<td>9—37</td>
+<td>开发者如何与业务目标和约束对齐</td>
+</tr>
+<tr>
+<td>2</td>
+<td>To DDD or not to DDD… What to do if your domain is boring? — Weronika Łabaj</td>
+<td>38—42</td>
+<td>简单领域能否从建模中受益</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Discovering Bounded Contexts with EventStorming — Alberto Brandolini</td>
+<td>43—63</td>
+<td>如何用事件、分歧、泳道与参与者寻找边界</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Emergent Contexts through Refinement — Mathias Verraes</td>
+<td>64—79</td>
+<td>金额模型如何精化并显露上下文差异</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The Captain of the Night Watch — Indu Alagarsamy</td>
+<td>80—85</td>
+<td>同一模型的视角与不同目的的模型有什么区别</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Traces, Tracks, Trails, and Paths: An Exploration of How We Approach Software Design — Rebecca Wirfs-Brock</td>
+<td>86—113</td>
+<td>启发式如何形成、冲突和整合</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Ubiquitous Language - More Than Just Shared Vocabulary — Avraham Poupko</td>
+<td>114—118</td>
+<td>共同语言为什么需要句子、语境与共享理解</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Domain Modeling with Algebraic Data Types — Scott Wlaschin</td>
+<td>119—140</td>
+<td>如何通过类型表达组合、选择、状态与规则</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Domain Modeling with Monoids — Cyrille Martraire</td>
+<td>141—177</td>
+<td>如何发现业务值的组合规律</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Enhancing DDD — David West</td>
+<td>178—186</td>
+<td>模型是否有助于领域专家及整个工作系统</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Are you building the right thing? — Alexey Zimarev</td>
+<td>187—204</td>
+<td>是否理解并解决了正确的问题</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Multiple Canonical Models — Martin Fowler</td>
+<td>205—208</td>
+<td>为什么企业集成不必有唯一全局模型</td>
+</tr>
+<tr>
+<td>13</td>
+<td>From Human Decisions, to Suggestions to Automated Decisions — Jef Claes</td>
+<td>209—215</td>
+<td>如何记录、建议、回放并渐进自动化决策</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Time — Jérémie Chassaing</td>
+<td>216—218</td>
+<td>如何把时间变化背后的业务事件显式化</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Agents aka Domain objects on steroids — Einar Landre</td>
+<td>219—223</td>
+<td>如何面对动态交互带来的复杂度</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Domain-Driven Design as Usability for Coders — Anita Kvamme</td>
+<td>224—227</td>
+<td>代码能否符合开发者的领域心智模型</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Model Exploration Whirlpool — Kenny Baas-Schwegler</td>
+<td>228—233</td>
+<td>如何用事件风暴和Example Mapping持续挑战模型</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Domain-Driven Design as a Centered Set — Paul Rayner</td>
+<td>234—239</td>
+<td>如何关注共同方向而非审查实践资格</td>
+</tr>
+<tr>
+<td>19</td>
+<td>DDD — The Misunderstood Mantra — James O. Coplien</td>
+<td>240—251</td>
+<td>结构化建模遗漏了哪些分析与交互问题</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Free the Collaboration Barrier — Mel Conway</td>
+<td>252—264</td>
+<td>如何让业务协作穿过正式编码阶段</td>
+</tr>
+<tr>
+<td>21</td>
+<td>7 Years of DDD: Tackling Complexity in a Large-Scale Marketing System — Vladik Khononov</td>
+<td>265—288</td>
+<td>子域、模式、CQRS和边界如何长期演变</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Tackling Complexity in ERP Software: a Love Song to Bounded Contexts — Machiel de Graaf、Michiel Overeem</td>
+<td>289—294</td>
+<td>上下文与生成式方案的收益及尚未解决的代价</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Calm Your Spirit with Bounded Contexts — Julie Lerman</td>
+<td>295</td>
+<td>如何把边界理解为持续演化的组织方式</td>
+</tr>
+</tbody></table>
+<h2 id="二十、自测与最终取舍"><a href="#二十、自测与最终取舍" class="headerlink" title="二十、自测与最终取舍"></a>二十、自测与最终取舍</h2><p><strong>1. 同一个对象的不同页面是否都是不同上下文？</strong> 不一定。要看是否需要不同语义、规则和模型，而不是仅仅展示字段不同。</p>
+<p><strong>2. 为什么不要一看到重复词就统一？</strong> 因为可能是在暴露不同角色关注的不同事实；先理解，再决定合并或翻译。</p>
+<p><strong>3. 幺半群为什么不等于“可以随便并行相加”？</strong> 还需要确认封闭性、单位元、结合律、顺序及数值表示等条件；交换律不是默认成立的。</p>
+<p><strong>4. 已验证类型是否保证交易提交时仍合法？</strong> 不保证。外部状态可能改变，提交时仍需要相应裁决与并发保护。</p>
+<p><strong>5. 回放历史决策为什么要保留当时的快照？</strong> 否则拿到的是今天的事实，不是当时的信息条件，无法解释和比较旧判断。</p>
+<p><strong>6. 为什么不应该把子域永久标成核心？</strong> 商业模式、变现方式和外部成熟产品会改变投入回报，子域类别也可能改变。</p>
+<p><strong>7. 为什么ERP案例不能当成生产效果证明？</strong> 作者明确交代当时尚未上线，经验来自模拟测试；应保留这个证据边界。</p>
+<p><strong>8. 怎样判断共同语言真的形成了？</strong> 不只看是否共用名词，而看参与者能否用相同陈述解释正常与异常行为，并与代码、测试相互核对。</p>
+<p>如果只选一件事开始：**拿一个你正在修改的业务动作，让相关人一起讲清楚它的正常条件、拒绝条件、失败后果和完成标准，再回到代码检查这些知识到底在哪里。**这比先重建整套DDD目录，更容易产生真实反馈。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-02</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1/'>
+                            软件设计
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E9%A9%B1%E5%8A%A8%E8%AE%BE%E8%AE%A1/'>
+                            领域驱动设计
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E5%BB%BA%E6%A8%A1/'>
+                            领域建模
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%8B%E4%BB%B6%E9%A3%8E%E6%9A%B4/'>
+                            事件风暴
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/12/02/reading/changying-investment-series/'>《常赢投资系列》读书笔记：企业、纪律、激励与人生的四重校验</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/12/02/reading/huazhang-finance-management-seven/">阅读笔记——华章教材经典七册：从公司理财、投资学到运营、服务与消费者行为</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

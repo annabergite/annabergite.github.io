@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="Netty、Redis、ZooKeeper高并发实战读书笔记" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    Netty、Redis、ZooKeeper高并发实战读书笔记
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：18.7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：66分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#Netty%E3%80%81Redis%E3%80%81ZooKeeper%E9%AB%98%E5%B9%B6%E5%8F%91%E5%AE%9E%E6%88%98%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">Netty、Redis、ZooKeeper高并发实战读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8A%93%E4%BD%8F%E8%BF%99%E6%9C%AC%E4%B9%A6%E7%9C%9F%E6%AD%A3%E5%80%BC%E5%BE%97%E5%B8%A6%E8%B5%B0%E7%9A%84%E4%B8%9C%E8%A5%BF"><span class="post-toc-text">一、先抓住这本书真正值得带走的东西</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E4%B8%89%E4%B8%AA%E7%BB%84%E4%BB%B6%E5%90%84%E7%AE%A1%E4%BB%80%E4%B9%88%EF%BC%8C%E4%B8%8D%E7%AE%A1%E4%BB%80%E4%B9%88"><span class="post-toc-text">1.1 三个组件各管什么，不管什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E2%80%9C%E9%AB%98%E5%B9%B6%E5%8F%91%E2%80%9D%E5%BF%85%E9%A1%BB%E5%85%88%E8%A2%AB%E7%BF%BB%E8%AF%91%E6%88%90%E5%8F%AF%E6%B5%8B%E9%87%8F%E7%9A%84%E9%A2%84%E7%AE%97"><span class="post-toc-text">二、“高并发”必须先被翻译成可测量的预算</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E4%B8%80%E4%B8%AA%E8%87%AA%E6%8B%9F%E5%AE%B9%E9%87%8F%E7%AE%97%E4%BE%8B"><span class="post-toc-text">2.1 一个自拟容量算例</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%B0%83%E5%8F%82%E7%9A%84%E6%AD%A3%E7%A1%AE%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">2.2 操作系统调参的正确位置</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81IO-%E6%A8%A1%E5%9E%8B%EF%BC%9A%E5%8C%BA%E5%88%86%E2%80%9C%E7%AD%89%E5%B0%B1%E7%BB%AA%E2%80%9D%E5%92%8C%E2%80%9C%E5%8F%96%E6%95%B0%E6%8D%AE%E2%80%9D"><span class="post-toc-text">三、IO 模型：区分“等就绪”和“取数据”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E4%B8%89%E4%B8%AA%E5%AE%B9%E6%98%93%E6%B7%B7%E6%B7%86%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="post-toc-text">3.1 三个容易混淆的地方</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E5%8E%9F%E4%B9%A6-IO-%E5%9B%BE%E5%BA%94%E8%AF%A5%E6%80%8E%E6%A0%B7%E4%BD%BF%E7%94%A8"><span class="post-toc-text">3.2 原书 IO 图应该怎样使用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81Buffer%EF%BC%9A%E8%AE%B0%E4%BD%8F%E7%8A%B6%E6%80%81%E4%B8%8D%E5%8F%98%E9%87%8F%EF%BC%8C%E6%AF%94%E8%83%8C%E6%96%B9%E6%B3%95%E5%90%8D%E6%9C%89%E7%94%A8"><span class="post-toc-text">四、Buffer：记住状态不变量，比背方法名有用</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%80%E6%AC%A1%E5%AE%8C%E6%95%B4%E7%9A%84%E7%8A%B6%E6%80%81%E5%8F%98%E5%8C%96"><span class="post-toc-text">4.1 一次完整的状态变化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E5%85%AD%E4%B8%AA%E6%93%8D%E4%BD%9C%E7%9A%84%E7%94%A8%E9%80%94"><span class="post-toc-text">4.2 六个操作的用途</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81Channel-%E4%B8%8E-Selector%EF%BC%9A%E5%BE%AA%E7%8E%AF%E6%AD%A3%E7%A1%AE%E6%AF%94%E8%B7%91%E9%80%9A%E4%B8%80%E6%AC%A1%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">五、Channel 与 Selector：循环正确比跑通一次更重要</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%BA%8B%E4%BB%B6%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">5.1 事件模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E4%B8%80%E6%9D%A1%E6%AD%A3%E7%A1%AE%E7%9A%84%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF%E9%9C%80%E8%A6%81%E5%93%AA%E4%BA%9B%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="post-toc-text">5.2 一条正确的事件循环需要哪些不变量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81Reactor%EF%BC%9A%E5%AE%83%E8%A7%A3%E5%86%B3%E7%AD%89%E5%BE%85%E4%B8%8E%E5%88%86%E6%B4%BE%EF%BC%8C%E4%B8%8D%E5%8C%85%E5%8A%9E%E4%B8%9A%E5%8A%A1%E6%89%A7%E8%A1%8C"><span class="post-toc-text">六、Reactor：它解决等待与分派，不包办业务执行</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E4%B8%89%E7%A7%8D%E7%BB%93%E6%9E%84%E7%9A%84%E6%BC%94%E8%BF%9B%E7%90%86%E7%94%B1"><span class="post-toc-text">6.1 三种结构的演进理由</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-EventLoop-%E9%98%BB%E5%A1%9E%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E2%80%9C%E8%BF%9E%E5%9D%90%E2%80%9D"><span class="post-toc-text">6.2 EventLoop 阻塞为什么会“连坐”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E4%B8%9A%E5%8A%A1%E5%8D%B8%E8%BD%BD%E5%BF%85%E9%A1%BB%E5%90%8C%E6%97%B6%E8%AE%BE%E8%AE%A1%E5%9B%9B%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">6.3 业务卸载必须同时设计四件事</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81Future%EF%BC%9A%E6%8A%8A%E7%AD%89%E5%BE%85%E7%BB%93%E6%9E%9C%E6%94%B9%E6%88%90%E7%BB%84%E7%BB%87%E5%90%8E%E7%BB%AD%E5%8A%A8%E4%BD%9C"><span class="post-toc-text">七、Future：把等待结果改成组织后续动作</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%80%E6%9D%A1%E5%BC%82%E6%AD%A5%E9%93%BE%E5%BF%85%E9%A1%BB%E6%9C%89%E7%9A%84%E5%88%86%E6%94%AF"><span class="post-toc-text">7.1 一条异步链必须有的分支</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-Netty-Future-%E6%9C%80%E5%85%B3%E9%94%AE%E7%9A%84%E9%99%90%E5%88%B6"><span class="post-toc-text">7.2 Netty Future 最关键的限制</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81Netty-%E6%A0%B8%E5%BF%83%E5%AF%B9%E8%B1%A1%EF%BC%9A%E6%8A%8A%E5%85%AD%E4%B8%AA%E6%8A%BD%E8%B1%A1%E6%8E%A5%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">八、Netty 核心对象：把六个抽象接起来</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%90%AF%E5%8A%A8%E8%BF%87%E7%A8%8B%E7%9A%84%E8%81%8C%E8%B4%A3%E5%88%86%E7%A6%BB"><span class="post-toc-text">8.1 启动过程的职责分离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E9%81%BF%E5%85%8D%E4%B8%80%E4%B8%AA%E5%9F%BA%E7%A1%80%E8%AF%AF%E8%A7%A3"><span class="post-toc-text">8.2 避免一个基础误解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E5%85%B3%E9%97%AD"><span class="post-toc-text">8.3 生命周期与关闭</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81Pipeline%EF%BC%9A%E6%96%B9%E5%90%91%E3%80%81%E8%B5%B7%E7%82%B9%E5%92%8C%E6%89%80%E6%9C%89%E6%9D%83%E4%B8%80%E8%B5%B7%E7%9C%8B"><span class="post-toc-text">九、Pipeline：方向、起点和所有权一起看</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E4%B8%8D%E5%8F%AA%E6%98%AF%E2%80%9C%E5%85%A5%E7%AB%99%E6%AD%A3%E5%BA%8F%E3%80%81%E5%87%BA%E7%AB%99%E9%80%86%E5%BA%8F%E2%80%9D"><span class="post-toc-text">9.1 不只是“入站正序、出站逆序”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E6%B6%88%E8%B4%B9%E3%80%81%E4%BC%A0%E9%80%92%E3%80%81%E6%8B%92%E7%BB%9D%E6%98%AF%E4%B8%89%E4%B8%AA%E4%B8%8D%E5%90%8C%E5%8A%A8%E4%BD%9C"><span class="post-toc-text">9.2 消费、传递、拒绝是三个不同动作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-Sharable-%E4%B8%8D%E6%98%AF%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E9%AD%94%E6%B3%95"><span class="post-toc-text">9.3 @Sharable 不是线程安全魔法</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81ByteBuf%EF%BC%9A%E6%9C%80%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E7%BB%83%E4%B9%A0%E7%9A%84%E5%86%85%E5%AD%98%E6%89%80%E6%9C%89%E6%9D%83%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">十、ByteBuf：最值得反复练习的内存所有权模型</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E4%B8%A4%E7%BB%84%E7%BB%B4%E5%BA%A6%E4%B8%8D%E8%83%BD%E6%B7%B7%E6%B7%86"><span class="post-toc-text">10.1 两组维度不能混淆</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E5%BC%95%E7%94%A8%E8%AE%A1%E6%95%B0%E4%B8%8D%E6%98%AF-GC-%E5%8F%AF%E8%BE%BE%E6%80%A7"><span class="post-toc-text">10.2 引用计数不是 GC 可达性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E7%94%A8%E2%80%9C%E8%B4%A3%E4%BB%BB%E8%BD%AC%E7%A7%BB%E2%80%9D%E8%80%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E6%AF%8F%E4%B8%AA%E6%96%B9%E6%B3%95%E9%85%8D%E5%AF%B9%E2%80%9D%E8%AE%B0%E5%BF%86"><span class="post-toc-text">10.3 用“责任转移”而不是“每个方法配对”记忆</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E6%B5%85%E5%A4%8D%E5%88%B6%E4%B8%8E%E6%B7%B1%E5%A4%8D%E5%88%B6"><span class="post-toc-text">10.4 浅复制与深复制</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%BC%96%E8%A7%A3%E7%A0%81%EF%BC%9A%E5%B8%A7%E8%BE%B9%E7%95%8C%E4%B8%8E%E5%AF%B9%E8%B1%A1%E7%BB%93%E6%9E%84%E5%BF%85%E9%A1%BB%E5%88%86%E5%B1%82"><span class="post-toc-text">十一、编解码：帧边界与对象结构必须分层</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E5%9B%9B%E7%B1%BB%E5%B8%B8%E7%94%A8%E5%B8%A7%E6%96%B9%E6%A1%88"><span class="post-toc-text">11.1 四类常用帧方案</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E8%87%AA%E5%AE%9A%E4%B9%89-Decoder-%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%9F%BA%E6%9C%AC%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="post-toc-text">11.2 自定义 Decoder 的两个基本不变量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E9%95%BF%E5%BA%A6%E5%AD%97%E6%AE%B5%E8%A7%A3%E7%A0%81%E5%99%A8%EF%BC%9A%E6%8A%8A%E6%9C%80%E9%9A%BE%E7%9A%84%E5%8F%82%E6%95%B0%E6%8E%A8%E5%AF%BC%E4%B8%80%E6%AC%A1"><span class="post-toc-text">十二、长度字段解码器：把最难的参数推导一次</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E8%87%AA%E6%8B%9F%E5%8D%8F%E8%AE%AE%E5%AE%9E%E4%BE%8B"><span class="post-toc-text">12.1 自拟协议实例</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E8%A7%A3%E7%A0%81%E5%99%A8%E8%87%B3%E5%B0%91%E8%A6%81%E6%B5%8B%E7%9A%84%E8%BE%93%E5%85%A5"><span class="post-toc-text">12.2 解码器至少要测的输入</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E9%9D%99%E6%80%81%E5%AE%A1%E8%A7%86%E4%B9%A6%E4%B8%AD%E8%87%AA%E5%AE%9A%E4%B9%89%E8%A7%A3%E7%A0%81%E5%99%A8%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%85%A7%E6%8A%84%E7%A4%BA%E4%BE%8B"><span class="post-toc-text">十三、静态审视书中自定义解码器：为什么不能照抄示例</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81JSON-%E4%B8%8E-Protobuf%EF%BC%9A%E5%BA%8F%E5%88%97%E5%8C%96%E4%B8%8D%E6%98%AF%E5%8E%8B%E7%BC%A9%EF%BC%8C%E4%B9%9F%E4%B8%8D%E6%98%AF%E4%BC%A0%E8%BE%93%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">十四、JSON 与 Protobuf：序列化不是压缩，也不是传输协议</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E4%B8%A4%E4%BB%B6%E4%B8%8D%E8%83%BD%E8%B7%B3%E8%BF%87%E7%9A%84%E4%BA%8B"><span class="post-toc-text">14.1 两件不能跳过的事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-Schema-%E6%98%AF%E9%95%BF%E6%9C%9F%E5%A5%91%E7%BA%A6"><span class="post-toc-text">14.2 Schema 是长期契约</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E2%80%9CProtobuf-%E8%87%AA%E5%B8%A6%E5%8E%8B%E7%BC%A9%E2%80%9D%E5%BA%94%E8%AF%A5%E6%94%B9%E6%88%90%E4%BB%80%E4%B9%88"><span class="post-toc-text">14.3 “Protobuf 自带压缩”应该改成什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81IM-%E7%99%BB%E5%BD%95%EF%BC%9A%E4%BB%8E%E4%B9%9D%E4%B8%AA%E7%8E%AF%E8%8A%82%E6%8F%90%E7%82%BC%E5%87%BA%E4%B8%80%E6%9D%A1%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="post-toc-text">十五、IM 登录：从九个环节提炼出一条状态机</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E7%94%A8%E7%8A%B6%E6%80%81%E6%9C%BA%E6%94%B6%E4%BD%8F%E6%95%A3%E8%90%BD%E7%9A%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">15.1 用状态机收住散落的判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%E5%B9%B6%E4%B8%8D%E6%98%AF%E5%8F%AA%E5%86%99%E4%B8%80%E4%B8%AA-Map"><span class="post-toc-text">15.2 登录成功并不是只写一个 Map</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81Session%EF%BC%9A%E8%BF%9E%E6%8E%A5%E5%AF%B9%E8%B1%A1%E4%B9%8B%E5%A4%96%EF%BC%8C%E8%BF%98%E8%A6%81%E6%9C%89%E8%BA%AB%E4%BB%BD%E4%B8%8E%E4%BB%A3%E6%AC%A1"><span class="post-toc-text">十六、Session：连接对象之外，还要有身份与代次</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E4%B8%89%E7%A7%8D%E6%A0%87%E8%AF%86%E5%88%86%E5%88%AB%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="post-toc-text">16.1 三种标识分别解决什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-%E6%9C%80%E5%80%BC%E5%BE%97%E4%B8%BB%E5%8A%A8%E6%9E%84%E9%80%A0%E7%9A%84%E9%87%8D%E8%BF%9E%E7%AB%9E%E4%BA%89"><span class="post-toc-text">16.2 最值得主动构造的重连竞争</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E4%B8%80%E4%B8%AA%E5%85%B3%E9%97%AD%E5%8A%A8%E4%BD%9C%E7%9A%84%E6%B8%85%E7%90%86%E6%B8%85%E5%8D%95"><span class="post-toc-text">16.3 一个关闭动作的清理清单</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E5%8D%95%E8%81%8A%E9%93%BE%E8%B7%AF%EF%BC%9A%E5%8F%91%E9%80%81%E6%88%90%E5%8A%9F%E5%BF%85%E9%A1%BB%E5%88%86%E5%B1%82%E5%AE%9A%E4%B9%89"><span class="post-toc-text">十七、单聊链路：发送成功必须分层定义</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E4%BB%8E%E2%80%9C%E8%83%BD%E8%81%8A%E5%A4%A9%E2%80%9D%E5%88%B0%E2%80%9C%E5%8F%AF%E6%81%A2%E5%A4%8D%E8%81%8A%E5%A4%A9%E2%80%9D%E7%9A%84%E6%9C%80%E5%B0%8F%E8%A1%A5%E5%85%85"><span class="post-toc-text">17.1 从“能聊天”到“可恢复聊天”的最小补充</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E5%BF%83%E8%B7%B3%E3%80%81%E8%B6%85%E6%97%B6%E4%B8%8E%E8%83%8C%E5%8E%8B%EF%BC%9A%E4%B8%89%E7%A7%8D%E4%B8%8D%E5%90%8C%E7%9A%84%E6%B4%BB%E6%80%A7%E6%B2%BB%E7%90%86"><span class="post-toc-text">十八、心跳、超时与背压：三种不同的活性治理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-1-%E7%A9%BA%E9%97%B2%E4%BA%8B%E4%BB%B6%E4%B8%8D%E6%98%AF%E2%80%9C%E5%AF%B9%E7%AB%AF%E5%B7%B2%E6%AD%BB%E4%BA%A1%E2%80%9D%E7%9A%84%E8%AF%81%E6%98%8E"><span class="post-toc-text">18.1 空闲事件不是“对端已死亡”的证明</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-2-%E5%BF%83%E8%B7%B3%E3%80%81%E4%B8%9A%E5%8A%A1%E8%B6%85%E6%97%B6%E4%B8%8E-TCP-%E4%BF%9D%E6%B4%BB%E4%B8%8D%E8%83%BD%E4%BA%92%E7%9B%B8%E6%9B%BF%E4%BB%A3"><span class="post-toc-text">18.2 心跳、业务超时与 TCP 保活不能互相替代</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-3-%E6%85%A2%E6%8E%A5%E6%94%B6%E7%AB%AF%E4%B8%8E%E8%83%8C%E5%8E%8B"><span class="post-toc-text">18.3 慢接收端与背压</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81ZooKeeper%EF%BC%9A%E7%94%A8%E5%B0%8F%E7%8A%B6%E6%80%81%E5%81%9A%E5%8D%8F%E8%B0%83%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%89%BF%E8%BD%BD%E4%B8%9A%E5%8A%A1%E6%B5%81%E9%87%8F"><span class="post-toc-text">十九、ZooKeeper：用小状态做协调，而不是承载业务流量</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E5%9B%9B%E7%A7%8D%E7%BB%8F%E5%85%B8%E8%8A%82%E7%82%B9%E8%AF%AD%E4%B9%89"><span class="post-toc-text">19.1 四种经典节点语义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E4%B8%80%E8%87%B4%E6%80%A7%E8%BE%B9%E7%95%8C%E8%A6%81%E8%AF%B4%E5%87%86%E7%A1%AE"><span class="post-toc-text">19.2 一致性边界要说准确</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E5%AD%98%E5%82%A8%E4%B8%8E%E9%83%A8%E7%BD%B2%E8%BE%B9%E7%95%8C"><span class="post-toc-text">19.3 存储与部署边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81Watcher%EF%BC%9A%E9%80%9A%E7%9F%A5%E4%BD%A0%E9%87%8D%E6%96%B0%E7%A1%AE%E8%AE%A4%E4%BA%8B%E5%AE%9E%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%BA%A4%E4%BB%98%E5%AE%8C%E6%95%B4%E5%8E%86%E5%8F%B2"><span class="post-toc-text">二十、Watcher：通知你重新确认事实，不是交付完整历史</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-1-%E6%A0%87%E5%87%86-Watcher-%E7%9A%84%E6%AD%A3%E7%A1%AE%E7%90%86%E8%A7%A3"><span class="post-toc-text">20.1 标准 Watcher 的正确理解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-2-%E4%B8%89%E4%B8%AA%E5%80%BC%E5%BE%97%E8%AE%B0%E4%BD%8F%E7%9A%84%E5%90%8E%E6%9E%9C"><span class="post-toc-text">20.2 三个值得记住的后果</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81%EF%BC%9A%E6%8E%92%E9%98%9F%E8%A7%84%E5%88%99%E4%B9%8B%E5%A4%96%EF%BC%8C%E8%BF%98%E8%A6%81%E5%A4%84%E7%90%86%E5%A4%B1%E5%8E%BB%E8%B5%84%E6%A0%BC"><span class="post-toc-text">二十一、分布式锁：排队规则之外，还要处理失去资格</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AA%E7%9B%91%E5%90%AC%E5%89%8D%E9%A9%B1"><span class="post-toc-text">21.1 为什么只监听前驱</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-2-%E6%9C%80%E5%AE%B9%E6%98%93%E9%81%97%E6%BC%8F%E7%9A%84%E5%8A%A0%E9%94%81%E7%AB%9E%E4%BA%89"><span class="post-toc-text">21.2 最容易遗漏的加锁竞争</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-3-%E5%A4%B1%E5%8E%BB%E9%94%81%E4%B9%8B%E5%90%8E%EF%BC%8C%E6%97%A7%E8%BF%9B%E7%A8%8B%E5%8F%AF%E8%83%BD%E8%BF%98%E5%9C%A8%E8%BF%90%E8%A1%8C"><span class="post-toc-text">21.3 失去锁之后，旧进程可能还在运行</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-4-Curator-%E9%94%81%E4%B9%9F%E8%A6%81%E5%93%8D%E5%BA%94%E8%BF%9E%E6%8E%A5%E7%8A%B6%E6%80%81"><span class="post-toc-text">21.4 Curator 锁也要响应连接状态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-5-Redis-%E9%94%81%E5%92%8C-ZooKeeper-%E9%94%81%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E5%BC%A0%E6%80%A7%E8%83%BD%E9%AB%98%E4%BD%8E%E8%A1%A8"><span class="post-toc-text">21.5 Redis 锁和 ZooKeeper 锁，不是一张性能高低表</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E5%88%86%E5%B8%83%E5%BC%8F-ID%EF%BC%9A%E5%88%86%E9%85%8D%E5%94%AF%E4%B8%80%E8%BA%AB%E4%BB%BD%EF%BC%8C%E6%AF%94%E7%A7%BB%E4%BD%8D%E5%85%AC%E5%BC%8F%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">二十二、分布式 ID：分配唯一身份，比移位公式更重要</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-1-%E4%B8%A4%E5%B1%82%E7%BB%93%E6%9E%84%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="post-toc-text">22.1 两层结构的价值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-2-Snowflake-%E7%9A%84%E4%BD%8D%E9%A2%84%E7%AE%97"><span class="post-toc-text">22.2 Snowflake 的位预算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-3-%E7%9C%9F%E6%AD%A3%E8%A6%81%E9%AA%8C%E8%AF%81%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">22.3 真正要验证的边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%89%E3%80%81Redis-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%EF%BC%9A%E5%85%88%E9%80%89%E4%B8%9A%E5%8A%A1%E6%93%8D%E4%BD%9C%EF%BC%8C%E5%86%8D%E9%80%89%E5%AE%B9%E5%99%A8"><span class="post-toc-text">二十三、Redis 数据结构：先选业务操作，再选容器</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-1-Key-%E8%AE%BE%E8%AE%A1%E5%BA%94%E8%AF%A5%E5%8C%85%E5%90%AB%E4%BB%80%E4%B9%88"><span class="post-toc-text">23.1 Key 设计应该包含什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-2-%E5%8E%9F%E5%AD%90%E5%91%BD%E4%BB%A4%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%95%B4%E4%B8%AA%E4%B8%9A%E5%8A%A1%E5%8E%9F%E5%AD%90"><span class="post-toc-text">23.2 原子命令不等于整个业务原子</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%9B%9B%E3%80%81JedisPool%EF%BC%9A%E6%B1%A0%E5%AD%90%E8%A7%A3%E5%86%B3%E8%BF%9E%E6%8E%A5%E5%A4%8D%E7%94%A8%EF%BC%8C%E4%B9%9F%E5%88%B6%E9%80%A0%E6%8E%92%E9%98%9F"><span class="post-toc-text">二十四、JedisPool：池子解决连接复用，也制造排队</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-1-%E7%94%A8%E5%8D%A0%E7%94%A8%E6%97%B6%E9%97%B4%E4%BC%B0%E7%AE%97%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%87%AD%E6%84%9F%E8%A7%89%E6%94%BE%E5%A4%A7%E6%B1%A0%E5%AD%90"><span class="post-toc-text">24.1 用占用时间估算，而不是凭感觉放大池子</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#24-2-%E4%B8%89%E4%B8%AA%E6%AF%94%E2%80%9C%E6%B1%A0%E8%AE%BE%E5%A4%9A%E5%A4%A7%E2%80%9D%E6%9B%B4%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">24.2 三个比“池设多大”更有价值的问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%94%E3%80%81%E7%BC%93%E5%AD%98%E6%B3%A8%E8%A7%A3%EF%BC%9A%E7%AE%80%E5%8C%96%E8%B0%83%E7%94%A8%EF%BC%8C%E4%B8%8D%E4%BC%9A%E7%94%9F%E6%88%90%E4%B8%80%E8%87%B4%E6%80%A7%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">二十五、缓存注解：简化调用，不会生成一致性协议</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-1-%E4%B8%A4%E5%A4%84%E9%9C%80%E8%A6%81%E4%BF%AE%E6%AD%A3%E7%9A%84%E6%97%A7%E7%90%86%E8%A7%A3"><span class="post-toc-text">25.1 两处需要修正的旧理解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-2-%E6%9B%B4%E6%96%B0%E7%BC%93%E5%AD%98%E6%9C%80%E9%9A%BE%E7%9A%84%E4%B8%8D%E6%98%AF%E6%B3%A8%E8%A7%A3%E6%8B%BC%E5%86%99"><span class="post-toc-text">25.2 更新缓存最难的不是注解拼写</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%85%AD%E3%80%81%E4%BB%8E%E5%8D%95%E4%BD%93%E5%88%B0%E9%9B%86%E7%BE%A4%EF%BC%9A%E8%BA%AB%E4%BB%BD%E3%80%81%E4%BD%8D%E7%BD%AE%E4%B8%8E%E8%BD%AC%E5%8F%91%E5%88%86%E5%BC%80"><span class="post-toc-text">二十六、从单体到集群：身份、位置与转发分开</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-1-%E4%B8%89%E7%A7%8D%E4%BF%A1%E6%81%AF%E4%B8%8D%E8%A6%81%E6%B7%B7%E6%88%90%E4%B8%80%E5%BC%A0%E8%A1%A8"><span class="post-toc-text">26.1 三种信息不要混成一张表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-2-%E4%B8%80%E6%9D%A1%E8%B7%A8%E8%8A%82%E7%82%B9%E6%B6%88%E6%81%AF%E7%9A%84%E5%AE%8C%E6%95%B4%E6%9F%A5%E6%89%BE%E8%B7%AF%E5%BE%84"><span class="post-toc-text">26.2 一条跨节点消息的完整查找路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#26-3-%E8%BF%9E%E6%8E%A5%E6%8B%93%E6%89%91%E4%B9%9F%E6%9C%89%E8%A7%84%E6%A8%A1%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">26.3 连接拓扑也有规模代价</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%83%E3%80%81%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E4%B8%8E%E9%87%8D%E8%BF%9E%EF%BC%9A%E6%9C%80%E4%BD%8E%E8%BF%9E%E6%8E%A5%E6%95%B0%E5%8F%AA%E6%98%AF%E7%AC%AC%E4%B8%80%E7%89%88%E7%AD%96%E7%95%A5"><span class="post-toc-text">二十七、负载均衡与重连：最低连接数只是第一版策略</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#27-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E6%80%BB%E9%80%89%E6%9C%80%E5%B0%8F%E2%80%9D%E4%BC%9A%E5%A4%B1%E7%9C%9F"><span class="post-toc-text">27.1 为什么“总选最小”会失真</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#27-2-%E9%87%8D%E8%BF%9E%E9%A2%84%E7%AE%97%E6%98%AF%E7%8B%AC%E7%AB%8B%E5%AE%B9%E9%87%8F%E9%97%AE%E9%A2%98"><span class="post-toc-text">27.2 重连预算是独立容量问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#27-3-%E8%8A%82%E7%82%B9%E9%80%80%E5%87%BA%E8%A6%81%E5%81%9A%E2%80%9C%E6%8E%92%E7%A9%BA%E2%80%9D"><span class="post-toc-text">27.3 节点退出要做“排空”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%85%AB%E3%80%81Feign%E3%80%81HTTP-%E5%92%8C%E5%9C%A8%E7%BA%BF%E7%BB%9F%E8%AE%A1%EF%BC%9A%E4%B8%A4%E5%A4%84%E7%89%B9%E5%88%AB%E5%AE%B9%E6%98%93%E9%AB%98%E4%BC%B0%E7%9A%84%E8%83%BD%E5%8A%9B"><span class="post-toc-text">二十八、Feign、HTTP 和在线统计：两处特别容易高估的能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#28-1-%E5%A3%B0%E6%98%8E%E5%BC%8F-HTTP-%E5%AE%A2%E6%88%B7%E7%AB%AF%E4%B8%8D%E7%AD%89%E4%BA%8E%E8%87%AA%E5%B8%A6%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1"><span class="post-toc-text">28.1 声明式 HTTP 客户端不等于自带负载均衡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#28-2-%E5%9C%A8%E7%BA%BF%E7%94%A8%E6%88%B7%E8%AE%A1%E6%95%B0%EF%BC%9A%E5%8E%9F%E5%AD%90%E6%80%A7%E4%B8%8D%E4%BF%9D%E8%AF%81%E4%BA%8B%E5%AE%9E%E5%AE%8C%E6%95%B4"><span class="post-toc-text">28.2 在线用户计数：原子性不保证事实完整</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B9%9D%E3%80%81%E4%BB%8E%E5%AD%A6%E4%B9%A0%E9%A1%B9%E7%9B%AE%E5%88%B0%E7%94%9F%E4%BA%A7%E7%B3%BB%E7%BB%9F%EF%BC%8C%E8%BF%98%E7%BC%BA%E5%93%AA%E4%BA%9B%E9%97%AD%E7%8E%AF"><span class="post-toc-text">二十九、从学习项目到生产系统，还缺哪些闭环</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#29-1-%E4%BC%98%E5%85%88%E7%9B%91%E6%8E%A7%E5%93%AA%E4%BA%9B%E4%BF%A1%E5%8F%B7"><span class="post-toc-text">29.1 优先监控哪些信号</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#29-2-%E6%9C%80%E5%80%BC%E5%BE%97%E5%BB%BA%E7%AB%8B%E7%9A%84%E6%95%85%E9%9A%9C%E5%9B%A0%E6%9E%9C%E9%93%BE"><span class="post-toc-text">29.2 最值得建立的故障因果链</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E5%8D%81%E3%80%81%E5%AF%B9%E5%8E%9F%E4%B9%A6%E4%B8%8E%E6%97%A7%E7%AC%94%E8%AE%B0%EF%BC%8C%E5%93%AA%E4%BA%9B%E7%BB%93%E8%AE%BA%E8%A6%81%E5%B8%A6%E7%9D%80%E6%9D%A1%E4%BB%B6%E4%BD%BF%E7%94%A8"><span class="post-toc-text">三十、对原书与旧笔记，哪些结论要带着条件使用</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E5%8D%81%E4%B8%80%E3%80%81%E6%8A%8A%E7%9F%A5%E8%AF%86%E5%8F%98%E6%88%90%E8%83%BD%E5%8A%9B%EF%BC%9A%E5%8D%81%E7%BB%84%E6%9C%89%E9%AA%8C%E6%94%B6%E6%9D%A1%E4%BB%B6%E7%9A%84%E7%BB%83%E4%B9%A0"><span class="post-toc-text">三十一、把知识变成能力：十组有验收条件的练习</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-1%EF%BC%9ANIO-%E6%AE%8B%E7%95%99%E6%95%B0%E6%8D%AE%E4%B8%8E%E9%83%A8%E5%88%86%E5%86%99"><span class="post-toc-text">练习 1：NIO 残留数据与部分写</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-2%EF%BC%9AEventLoop-%E9%98%BB%E5%A1%9E%E7%9A%84%E8%BF%9E%E5%9D%90%E6%95%88%E5%BA%94"><span class="post-toc-text">练习 2：EventLoop 阻塞的连坐效应</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-3%EF%BC%9APipeline-%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">练习 3：Pipeline 顺序</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-4%EF%BC%9AByteBuf-%E6%89%80%E6%9C%89%E6%9D%83"><span class="post-toc-text">练习 4：ByteBuf 所有权</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-5%EF%BC%9A%E5%B8%A7%E5%8D%8F%E8%AE%AE%E4%B8%8E%E6%81%B6%E6%84%8F%E9%95%BF%E5%BA%A6"><span class="post-toc-text">练习 5：帧协议与恶意长度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-6%EF%BC%9A%E7%99%BB%E5%BD%95%E3%80%81%E9%87%8D%E8%BF%9E%E4%B8%8E%E6%97%A7%E8%BF%9E%E6%8E%A5%E6%B8%85%E7%90%86"><span class="post-toc-text">练习 6：登录、重连与旧连接清理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-7%EF%BC%9A%E6%B6%88%E6%81%AF-ACK-%E4%B8%8E%E9%87%8D%E5%A4%8D"><span class="post-toc-text">练习 7：消息 ACK 与重复</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-8%EF%BC%9AZooKeeper-%E4%BC%9A%E8%AF%9D%E4%B8%8E%E9%94%81"><span class="post-toc-text">练习 8：ZooKeeper 会话与锁</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-9%EF%BC%9ARedis-%E6%B1%A0%E4%B8%8E%E7%BC%93%E5%AD%98%E7%AB%9E%E6%80%81"><span class="post-toc-text">练习 9：Redis 池与缓存竞态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0-10%EF%BC%9A%E9%9B%86%E7%BE%A4%E9%80%80%E5%87%BA%E4%B8%8E%E9%87%8D%E8%BF%9E%E9%A3%8E%E6%9A%B4"><span class="post-toc-text">练习 10：集群退出与重连风暴</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E5%8D%81%E4%BA%8C%E3%80%81%E5%85%AD%E5%BC%A0%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E5%A4%8D%E7%94%A8%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%8D%A1"><span class="post-toc-text">三十二、六张可以直接复用的设计卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-1%EF%BC%9A%E5%8D%8F%E8%AE%AE%E8%AF%84%E5%AE%A1"><span class="post-toc-text">卡 1：协议评审</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-2%EF%BC%9A%E5%BC%82%E6%AD%A5%E6%89%A7%E8%A1%8C%E4%B8%8E%E6%89%80%E6%9C%89%E6%9D%83"><span class="post-toc-text">卡 2：异步执行与所有权</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-3%EF%BC%9A%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="post-toc-text">卡 3：会话生命周期</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-4%EF%BC%9A%E5%8D%8F%E8%B0%83%E6%88%96%E9%94%81%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7"><span class="post-toc-text">卡 4：协调或锁的正确性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-5%EF%BC%9A%E7%BC%93%E5%AD%98%E4%B8%8E%E8%BF%9E%E6%8E%A5%E6%B1%A0"><span class="post-toc-text">卡 5：缓存与连接池</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-6%EF%BC%9A%E5%AE%B9%E9%87%8F%E4%B8%8E%E5%8F%91%E5%B8%83%E9%AA%8C%E6%94%B6"><span class="post-toc-text">卡 6：容量与发布验收</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E5%8D%81%E4%B8%89%E3%80%81%E5%8E%9F%E4%B9%A6%E5%8D%81%E4%BA%8C%E7%AB%A0%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">三十三、原书十二章回查索引</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%A4%8D%E4%B9%A0%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">复习顺序</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E5%8D%81%E5%9B%9B%E3%80%81%E5%AE%98%E6%96%B9%E6%A0%B8%E5%AF%B9%E6%9D%A5%E6%BA%90%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">三十四、官方核对来源与使用边界</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="Netty、Redis、ZooKeeper高并发实战读书笔记"><a href="#Netty、Redis、ZooKeeper高并发实战读书笔记" class="headerlink" title="Netty、Redis、ZooKeeper高并发实战读书笔记"></a>Netty、Redis、ZooKeeper高并发实战读书笔记</h1><blockquote>
+<p><strong>版本与整理范围</strong>：尼恩编著，机械工业出版社，2019 年，ISBN 978-7-111-63290-0。依据本地指定 EPUB 整理，核对完整目录，提取 342 个阅读顺序文档，重点核读 IO、Reactor、异步回调、Netty 内存与编解码、IM 会话、ZooKeeper 协调、Redis 连接池及集群案例；不声称逐页逐图精读，未运行原书项目。</p>
+<p><strong>修订说明</strong>：2026-12-02 在已有同名笔记原路径重整，保留原发布日期和博客链接，不另建重复文章。本文不是代码摘抄集，而是把知识组织成“机制 → 解决的问题 → 成立条件 → 失败方式 → 验证方法”。</p>
+<p><strong>阅读标记</strong>：**【书中】<strong>指原书机制与案例的转述；</strong>【推导】<strong>指据此展开的工程分析、自拟算例与练习；</strong>【核对】**指借助官方文档澄清的边界。章节号可回查原书；EPUB 随字号重排，不伪造固定页码。末尾列出官方核对来源。</p>
+</blockquote>
+<span id="more"></span>
+
+<h2 id="一、先抓住这本书真正值得带走的东西"><a href="#一、先抓住这本书真正值得带走的东西" class="headerlink" title="一、先抓住这本书真正值得带走的东西"></a>一、先抓住这本书真正值得带走的东西</h2><p>**【书中】**全书不是三份工具手册的拼接，而是一个通信系统的渐进构建过程：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">IO 数据流与 IO 模型</span><br><span class="line">  → Java NIO：Buffer、Channel、Selector</span><br><span class="line">  → Reactor：就绪事件分派与执行线程</span><br><span class="line">  → Future：异步任务的结果与后续动作</span><br><span class="line">  → Netty：事件循环、流水线、内存和协议</span><br><span class="line">  → 单体 IM：登录、会话、单聊、心跳</span><br><span class="line">  → ZooKeeper：注册发现、命名、协调</span><br><span class="line">  → Redis：热点状态访问与连接复用</span><br><span class="line">  → 集群 IM：选节点、查路由、跨节点转发</span><br></pre></td></tr></table></figure>
+
+<p>最值得掌握的并不是“会配置三个框架”，而是六组关系：</p>
+<ol>
+<li><strong>连接与线程不是一回事</strong>：用少量事件循环管理大量连接，把“等待数据”从“占用工作线程”里拆出去。</li>
+<li><strong>异步与不阻塞不是一回事</strong>：任务提交可以异步，调用 <code>get()</code> 等结果仍可阻塞；回调也可能阻塞事件线程。</li>
+<li><strong>TCP 字节流与业务消息不是一回事</strong>：传输有序并不等于消息边界、业务确认、消息去重都自动成立。</li>
+<li><strong>对象引用与内存所有权不是一回事</strong>：Java 变量仍指向 ByteBuf，不代表其引用计数尚未归零。</li>
+<li><strong>节点存活、会话存活与用户在线不是一回事</strong>：三个事实分别需要定义、观测和清理。</li>
+<li><strong>协调一致与业务正确不是一回事</strong>：锁可以协调排队，却不能自动阻止失去锁的旧进程继续写业务资源。</li>
+</ol>
+<p><strong>【推导】一句话总纲：先定义状态与边界，再分配线程、内存和网络资源；最后证明失败时仍能恢复。</strong></p>
+<h3 id="1-1-三个组件各管什么，不管什么"><a href="#1-1-三个组件各管什么，不管什么" class="headerlink" title="1.1 三个组件各管什么，不管什么"></a>1.1 三个组件各管什么，不管什么</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>本书中的主要职责</th>
+<th>不会自动替你完成的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Netty</td>
+<td>连接、IO 事件、消息编解码、异步发送</td>
+<td>业务幂等、离线存储、业务 ACK、身份授权、无限容量</td>
+</tr>
+<tr>
+<td>ZooKeeper</td>
+<td>工作节点注册、顺序命名、监听、锁与协调</td>
+<td>高吞吐消息传递、跨系统事务、所有客户端随时读到相同最新值</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>用户资料、绑定关系、远程会话等热点数据访问</td>
+<td>数据库与缓存事务一致、完整消息可靠性、进程崩溃后的统计自动修复</td>
+</tr>
+</tbody></table>
+<p>三者是书中的组合，不是所有高并发系统都必须采用的技术栈。应先识别问题，再决定组件。</p>
+<h2 id="二、“高并发”必须先被翻译成可测量的预算"><a href="#二、“高并发”必须先被翻译成可测量的预算" class="headerlink" title="二、“高并发”必须先被翻译成可测量的预算"></a>二、“高并发”必须先被翻译成可测量的预算</h2><p>**【书中，2.3、12.1】**强调文件描述符、操作系统设置、单机连接承载和集群扩展。真正有用的启发是：应用代码之外，操作系统与资源预算也构成容量上限。</p>
+<p><strong>【推导】不要把连接数、消息吞吐和注册用户数混成“亿级”。</strong></p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>回答的问题</th>
+<th>常见混淆</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>注册用户数</td>
+<td>总共有多少账号</td>
+<td>不代表同时在线</td>
+</tr>
+<tr>
+<td>并发连接数</td>
+<td>同时维护多少连接</td>
+<td>空闲连接多不代表消息 QPS 高</td>
+</tr>
+<tr>
+<td>入站消息率</td>
+<td>每秒接收多少业务消息</td>
+<td>不包含扇出后的总投递量</td>
+</tr>
+<tr>
+<td>出站投递率</td>
+<td>每秒实际向多少连接投递</td>
+<td>群聊可能远大于入站率</td>
+</tr>
+<tr>
+<td>延迟分位数</td>
+<td>大多数和尾部请求多久完成</td>
+<td>平均值掩盖排队与超时</td>
+</tr>
+<tr>
+<td>重连率、登录率</td>
+<td>每秒新建或恢复多少会话</td>
+<td>比稳态空闲连接更容易冲击依赖</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-一个自拟容量算例"><a href="#2-1-一个自拟容量算例" class="headerlink" title="2.1 一个自拟容量算例"></a>2.1 一个自拟容量算例</h3><p>假设 10 万在线连接，每人平均每分钟发 2 条消息，每条业务载荷 600 B：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">入站消息率 = 100000 × 2 / 60 ≈ 3333 条/秒</span><br><span class="line">一对一投递的纯载荷带宽 ≈ 3333 × 600 ≈ 2 MB/秒</span><br><span class="line">若每条平均投递给 20 人，出站纯载荷约 40 MB/秒</span><br></pre></td></tr></table></figure>
+
+<p>这些数字<strong>不包含协议头、TLS、重传、ACK、心跳与跨节点中转</strong>，只是计算起点。</p>
+<p>若每连接的综合应用内存暂按 32 KiB 估算，10 万连接约占 3.05 GiB；32 KiB 是自拟假设，不是 Netty 固定消耗，更不是整机内存预算。实际还要计算内核 socket 缓冲、堆外池、线程栈、队列、索引和运行时开销。</p>
+<p><strong>最该带走的能力：把“能撑多少”拆成连接预算、带宽预算、执行预算、内存预算和故障预算。</strong></p>
+<h3 id="2-2-操作系统调参的正确位置"><a href="#2-2-操作系统调参的正确位置" class="headerlink" title="2.2 操作系统调参的正确位置"></a>2.2 操作系统调参的正确位置</h3><ul>
+<li>文件描述符：检查进程软硬限制，以及系统级上限，不能只改一个 <code>ulimit</code>。</li>
+<li>连接队列：理解监听 backlog、新建连接峰值与 accept 处理速度之间的关系。</li>
+<li>端口：本机主动建立大量出站连接时，检查源端口与连接四元组约束，不能照搬到纯入站连接场景。</li>
+<li>内存：区分 Java 堆、直接内存、内核网络内存；堆未满不代表不会内存耗尽。</li>
+<li>验证：分别测空闲长连接、活跃小包、慢读客户端、集中重连，不能只测“连上后什么也不做”。</li>
+</ul>
+<p>书中的参数适合帮助理解资源类别，不应成为不分内核、机器与业务场景的配置处方。</p>
+<h2 id="三、IO-模型：区分“等就绪”和“取数据”"><a href="#三、IO-模型：区分“等就绪”和“取数据”" class="headerlink" title="三、IO 模型：区分“等就绪”和“取数据”"></a>三、IO 模型：区分“等就绪”和“取数据”</h2><p>**【书中，2.1—2.2】**以普通缓冲式 IO 为教学模型，把读取分成两个阶段：等待数据准备好，再把数据送入应用可处理的缓冲区。这个拆分是理解后续 NIO 的关键。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>数据没准备好时</th>
+<th>准备好以后</th>
+<th>核心收益与代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同步阻塞 IO</td>
+<td>调用线程等待</td>
+<td>调用返回后处理</td>
+<td>简单，但以平台线程逐连接等待时资源开销大</td>
+</tr>
+<tr>
+<td>同步非阻塞 IO</td>
+<td>立即返回未就绪结果</td>
+<td>应用再次尝试读写</td>
+<td>避免等待阻塞，但自己忙轮询会浪费 CPU</td>
+</tr>
+<tr>
+<td>IO 多路复用</td>
+<td>一个选择器等待多个连接就绪</td>
+<td>应用对就绪连接读写</td>
+<td>把大量连接的等待集中管理</td>
+</tr>
+<tr>
+<td>异步 IO</td>
+<td>提交操作，完成后获通知</td>
+<td>通知完成结果</td>
+<td>编程围绕完成事件组织，具体支持依赖平台与实现</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-三个容易混淆的地方"><a href="#3-1-三个容易混淆的地方" class="headerlink" title="3.1 三个容易混淆的地方"></a>3.1 三个容易混淆的地方</h3><p><strong>第一，Java NIO 是一组 API，不等于某一个 IO 模型。</strong> <code>SocketChannel</code> 可以设为阻塞或非阻塞；非阻塞 Channel 配合 Selector 才构成书中重点讨论的多路复用用法。</p>
+<p><strong>第二，Selector 能阻塞，不代表整个模型退化为“一个连接一个阻塞线程”。</strong> 被阻塞的是统一等待就绪的线程，等待对象是许多连接；数据来了再按事件处理。</p>
+<p><strong>第三，就绪不是完成。</strong> 可读只说明可以尝试读，不代表已经收到完整业务帧；可写也不代表可以一次写完应用缓冲区，更不代表对端业务已处理。</p>
+<p>**【核对】**Java 非阻塞 Channel 的关键语义是读写不等待数据到达或全部输出而无限挂起；操作仍有执行耗时。不要把“复制需要时间”笼统写成“线程因复制被阻塞挂起”。Java API 的部分读写语义见来源 1。</p>
+<h3 id="3-2-原书-IO-图应该怎样使用"><a href="#3-2-原书-IO-图应该怎样使用" class="headerlink" title="3.2 原书 IO 图应该怎样使用"></a>3.2 原书 IO 图应该怎样使用</h3><p>普通 socket 的内核&#x2F;用户缓冲图很适合建立直觉，但不能从中推出：</p>
+<ul>
+<li>Linux 整个系统只有一个共享的“内核缓冲区”；</li>
+<li>所有文件、网络、内存映射和直接 IO 都走完全相同的复制路径；</li>
+<li>一次 <code>write</code> 成功就等于数据已到对端、更不等于已持久化；</li>
+<li>使用直接内存就不存在任何数据复制。</li>
+</ul>
+<p><strong>【推导】抽象模型的作用是解释某一层，不是抹掉实现差异。</strong></p>
+<h2 id="四、Buffer：记住状态不变量，比背方法名有用"><a href="#四、Buffer：记住状态不变量，比背方法名有用" class="headerlink" title="四、Buffer：记住状态不变量，比背方法名有用"></a>四、Buffer：记住状态不变量，比背方法名有用</h2><p>**【书中，3.2—3.3】**Java NIO Buffer 最重要的四个属性是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0 ≤ mark ≤ position ≤ limit ≤ capacity</span><br></pre></td></tr></table></figure>
+
+<p><code>mark</code> 尚未设置或被失效时不存在有效标记，不能机械套入上式。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>含义</th>
+<th>读写时该怎么想</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>capacity</td>
+<td>容量</td>
+<td>最多能存多少元素</td>
+</tr>
+<tr>
+<td>position</td>
+<td>当前操作位置</td>
+<td>下一次相对读写从哪里开始</td>
+</tr>
+<tr>
+<td>limit</td>
+<td>当前合法边界</td>
+<td>这轮操作不能越过哪里</td>
+</tr>
+<tr>
+<td>mark</td>
+<td>保存的位置</td>
+<td>需要回退时回到哪里</td>
+</tr>
+</tbody></table>
+<h3 id="4-1-一次完整的状态变化"><a href="#4-1-一次完整的状态变化" class="headerlink" title="4.1 一次完整的状态变化"></a>4.1 一次完整的状态变化</h3><p>容量 8，先写 3 字节：</p>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th align="right">position</th>
+<th align="right">limit</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分配</td>
+<td align="right">0</td>
+<td align="right">8</td>
+<td>准备写入</td>
+</tr>
+<tr>
+<td>写 3 字节</td>
+<td align="right">3</td>
+<td align="right">8</td>
+<td>有 3 字节有效内容</td>
+</tr>
+<tr>
+<td><code>flip()</code></td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td>改为读取刚写入的内容</td>
+</tr>
+<tr>
+<td>读 2 字节</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td>还有 1 字节未消费</td>
+</tr>
+<tr>
+<td><code>compact()</code></td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td>把未读的 1 字节移到开头，后面可接着写</td>
+</tr>
+</tbody></table>
+<p><strong><code>flip()</code> 的本质是重设边界，不是把数据倒序。</strong></p>
+<h3 id="4-2-六个操作的用途"><a href="#4-2-六个操作的用途" class="headerlink" title="4.2 六个操作的用途"></a>4.2 六个操作的用途</h3><ul>
+<li><code>put/get</code>：相对操作推进 <code>position</code>；绝对索引访问不自动推进它。</li>
+<li><code>flip</code>：把已写区域设为可读区域。</li>
+<li><code>clear</code>：重置位置与边界供下一轮写入，<strong>不会擦掉底层字节</strong>。</li>
+<li><code>rewind</code>：位置回到起点，可重读当前有效区域，不等于开始写新数据。</li>
+<li><code>mark/reset</code>：保存并恢复位置，适合试探读取后回退。</li>
+<li><code>compact</code>：保留未消费内容，再切回写入状态。</li>
+</ul>
+<p><strong>【推导】为什么 <code>compact()</code> 很重要？</strong> 网络读到“完整一帧 + 下一帧半个头”时，不能 <code>clear()</code> 把残留语义丢掉；必须保留未消费字节，等下一轮补齐。相关 API 语义见来源 2。</p>
+<h2 id="五、Channel-与-Selector：循环正确比跑通一次更重要"><a href="#五、Channel-与-Selector：循环正确比跑通一次更重要" class="headerlink" title="五、Channel 与 Selector：循环正确比跑通一次更重要"></a>五、Channel 与 Selector：循环正确比跑通一次更重要</h2><p><strong>【书中，3.4—3.5】</strong>：</p>
+<ul>
+<li><code>ServerSocketChannel</code> 负责监听与接受连接。</li>
+<li><code>SocketChannel</code> 负责 TCP 数据传输。</li>
+<li><code>DatagramChannel</code> 负责 UDP 数据报通信。</li>
+<li><code>FileChannel</code> 负责文件访问，不是可注册到 Selector 的 <code>SelectableChannel</code>。</li>
+<li><code>SelectionKey</code> 把 Channel、Selector、关注事件和附件关联起来。</li>
+</ul>
+<h3 id="5-1-事件模型"><a href="#5-1-事件模型" class="headerlink" title="5.1 事件模型"></a>5.1 事件模型</h3><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>意义</th>
+<th>处理后还要做的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OP_ACCEPT</code></td>
+<td>可以尝试接受新连接</td>
+<td>新通道切非阻塞并注册</td>
+</tr>
+<tr>
+<td><code>OP_CONNECT</code></td>
+<td>非阻塞连接建立可继续处理</td>
+<td>检查并完成连接</td>
+</tr>
+<tr>
+<td><code>OP_READ</code></td>
+<td>可以尝试读取</td>
+<td>处理 <code>&gt;0</code>、<code>0</code>、<code>-1</code> 三种结果</td>
+</tr>
+<tr>
+<td><code>OP_WRITE</code></td>
+<td>可以尝试向底层输出</td>
+<td>写完待发数据后取消不必要的写关注</td>
+</tr>
+</tbody></table>
+<p>读到 <code>-1</code> 表示流的输入端已到 EOF，通常进入关闭或半关闭策略；<code>0</code> 不是断线，也不表示一个空业务消息。</p>
+<h3 id="5-2-一条正确的事件循环需要哪些不变量"><a href="#5-2-一条正确的事件循环需要哪些不变量" class="headerlink" title="5.2 一条正确的事件循环需要哪些不变量"></a>5.2 一条正确的事件循环需要哪些不变量</h3><p><strong>【推导，结合来源 1、3】</strong>：</p>
+<ol>
+<li>注册前切到非阻塞模式，注册的事件必须属于该 Channel 支持的事件。</li>
+<li>遍历 <code>selectedKeys()</code> 时移除已处理条目，避免重复处理旧选择结果。</li>
+<li>检查 Key 是否有效，处理通道关闭与取消注册的竞争。</li>
+<li>读不到完整帧时保留残留内容，不能因为一次 read 结束就认定消息结束。</li>
+<li>写不完时保留未发送字节，之后继续发送，而不是丢掉或重复发整包。</li>
+<li>只有待发送数据存在且当前无法写完时，才需要持续关注写就绪，防止空转。</li>
+<li>某个连接抛异常时清理它，不让整个服务器事件循环意外退出。</li>
+<li>外部线程提交控制任务时要协调唤醒，避免任务等到下一次网络事件才被处理。</li>
+</ol>
+<p>原书示例用过 <code>while (selector.select() &gt; 0)</code>。作为教学片段可以理解，但不能直接作为长期服务的生命周期条件：选择操作可能因唤醒、超时、中断等返回 0，应该由显式运行状态决定是否退出。</p>
+<h2 id="六、Reactor：它解决等待与分派，不包办业务执行"><a href="#六、Reactor：它解决等待与分派，不包办业务执行" class="headerlink" title="六、Reactor：它解决等待与分派，不包办业务执行"></a>六、Reactor：它解决等待与分派，不包办业务执行</h2><p>**【书中，第4章】**Reactor 的三个角色：</p>
+<ul>
+<li><strong>事件源</strong>：连接、可读、可写等 IO 状态变化。</li>
+<li><strong>反应器&#x2F;分派器</strong>：等待就绪事件，找到处理者。</li>
+<li><strong>Handler</strong>：执行某类事件对应的动作。</li>
+</ul>
+<h3 id="6-1-三种结构的演进理由"><a href="#6-1-三种结构的演进理由" class="headerlink" title="6.1 三种结构的演进理由"></a>6.1 三种结构的演进理由</h3><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>好处</th>
+<th>主要问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单线程 Reactor</td>
+<td>状态集中、实现直观</td>
+<td>一个耗时处理拖慢其他连接</td>
+</tr>
+<tr>
+<td>Reactor + 业务线程池</td>
+<td>业务执行与 IO 等待分离</td>
+<td>队列、拒绝、乱序、共享状态成为新问题</td>
+</tr>
+<tr>
+<td>接入与读写分离的多 Reactor</td>
+<td>接入职责与已连接通道处理分开</td>
+<td>不能消除单个事件循环被阻塞的问题</td>
+</tr>
+</tbody></table>
+<p><strong>【推导】线程拆分不是免费午餐，只是换了一组需要治理的边界。</strong></p>
+<h3 id="6-2-EventLoop-阻塞为什么会“连坐”"><a href="#6-2-EventLoop-阻塞为什么会“连坐”" class="headerlink" title="6.2 EventLoop 阻塞为什么会“连坐”"></a>6.2 EventLoop 阻塞为什么会“连坐”</h3><p>假设某个 EventLoop 管理 5000 条连接。一个 Handler 执行了 800 ms 阻塞调用，这 800 ms 内，该循环不能及时推进自己负责的其他连接事件和任务。</p>
+<p>真正的问题不是“这条请求慢了”，而是<strong>一条慢请求放大成许多连接一起慢</strong>，随后可能触发心跳误判、客户端重试、集中重连，使负载进一步恶化。</p>
+<h3 id="6-3-业务卸载必须同时设计四件事"><a href="#6-3-业务卸载必须同时设计四件事" class="headerlink" title="6.3 业务卸载必须同时设计四件事"></a>6.3 业务卸载必须同时设计四件事</h3><ol>
+<li><strong>有界队列</strong>：满了拒绝、降级或暂停接入，不能无限缓存未来工作。</li>
+<li><strong>超时预算</strong>：排队时间也算在请求总超时里，不能只统计真正执行的耗时。</li>
+<li><strong>顺序边界</strong>：同一会话的业务任务丢给普通线程池后，完成顺序未必等于接收顺序。</li>
+<li><strong>结果回写边界</strong>：检查连接和会话是否仍有效；需要串行修改的状态回到相应执行上下文处理。</li>
+</ol>
+<p>保持网络事件顺序，不等于业务任务完成顺序；“全部交给线程池”不是完整答案。</p>
+<h2 id="七、Future：把等待结果改成组织后续动作"><a href="#七、Future：把等待结果改成组织后续动作" class="headerlink" title="七、Future：把等待结果改成组织后续动作"></a>七、Future：把等待结果改成组织后续动作</h2><p>**【书中，第5章】**用泡茶案例说明任务依赖，再从 <code>join()</code>、<code>FutureTask</code> 过渡到 Guava 和 Netty 的监听式结果通知。</p>
+<table>
+<thead>
+<tr>
+<th>工具&#x2F;方式</th>
+<th>能表达什么</th>
+<th>常见误用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Thread.join()</code></td>
+<td>等待另一线程结束</td>
+<td>把启动并行任务误认为调用方不会等待</td>
+</tr>
+<tr>
+<td><code>Future.get()</code></td>
+<td>获取结果，未完成时等待</td>
+<td>在 IO 线程上等待耗时结果</td>
+</tr>
+<tr>
+<td><code>FutureTask</code></td>
+<td>可运行且有结果状态的任务</td>
+<td>把它本身当成完整回调框架</td>
+</tr>
+<tr>
+<td>Guava <code>ListenableFuture</code></td>
+<td>结果完成后通知监听者</td>
+<td>没想清监听者在哪个线程执行</td>
+</tr>
+<tr>
+<td>Netty <code>ChannelFuture</code></td>
+<td>某次异步通道操作的完成状态</td>
+<td>把本地发送完成当成业务成功</td>
+</tr>
+</tbody></table>
+<h3 id="7-1-一条异步链必须有的分支"><a href="#7-1-一条异步链必须有的分支" class="headerlink" title="7.1 一条异步链必须有的分支"></a>7.1 一条异步链必须有的分支</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">提交操作</span><br><span class="line">  ├─ 提交失败 / 被拒绝</span><br><span class="line">  └─ 已接受</span><br><span class="line">       ├─ 完成成功 → 下一步</span><br><span class="line">       ├─ 完成失败 → 分类与恢复</span><br><span class="line">       ├─ 超过总预算 → 超时响应与清理</span><br><span class="line">       └─ 调用方不再需要 → 取消或丢弃过期结果</span><br></pre></td></tr></table></figure>
+
+<p><strong>【推导】取消一个 Future，不保证远程副作用已经停止。</strong> 调用方收到超时后，远端仍可能完成扣款、写库或消息发送，因此重试要有幂等键，而不只是再调一次。</p>
+<h3 id="7-2-Netty-Future-最关键的限制"><a href="#7-2-Netty-Future-最关键的限制" class="headerlink" title="7.2 Netty Future 最关键的限制"></a>7.2 Netty Future 最关键的限制</h3><p>**【核对，来源 4】**不要在事件处理线程上用 <code>await()</code> 或 <code>sync()</code> 等待需要同一事件循环推进的操作；这会阻塞进度，某些场景形成死锁。监听器中也不能做慢数据库查询或长时间计算。</p>
+<p>给监听器回答四个问题：运行在哪个线程、最长多久、异常由谁处理、对应资源由谁释放。</p>
+<h2 id="八、Netty-核心对象：把六个抽象接起来"><a href="#八、Netty-核心对象：把六个抽象接起来" class="headerlink" title="八、Netty 核心对象：把六个抽象接起来"></a>八、Netty 核心对象：把六个抽象接起来</h2><p><strong>【书中，6.1—6.5】</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>抽象</th>
+<th>职责</th>
+<th>需要理解的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Channel</td>
+<td>一条通信通道</td>
+<td>持有 Pipeline 和通道属性</td>
+</tr>
+<tr>
+<td>EventLoop</td>
+<td>推进注册通道的事件与任务</td>
+<td>同一个循环可服务多个 Channel</td>
+</tr>
+<tr>
+<td>EventLoopGroup</td>
+<td>一组事件循环</td>
+<td>不是每连接一个线程</td>
+</tr>
+<tr>
+<td>ChannelPipeline</td>
+<td>事件处理链</td>
+<td>入站与出站方向相反</td>
+</tr>
+<tr>
+<td>ChannelHandler</td>
+<td>一段处理逻辑</td>
+<td>生命周期与共享条件不同</td>
+</tr>
+<tr>
+<td>ChannelFuture</td>
+<td>一次异步操作结果</td>
+<td>与 Channel 的整个生命周期不同</td>
+</tr>
+</tbody></table>
+<h3 id="8-1-启动过程的职责分离"><a href="#8-1-启动过程的职责分离" class="headerlink" title="8.1 启动过程的职责分离"></a>8.1 启动过程的职责分离</h3><p>服务器启动时，准备线程组、指定通道类型、设置参数、配置父&#x2F;子 Handler、绑定端口。客户端则配置线程组、通道和处理器，再发起连接。</p>
+<ul>
+<li>监听用的 ServerChannel 是<strong>父通道</strong>。</li>
+<li>接受连接后创建的 SocketChannel 是<strong>子通道</strong>。</li>
+<li><code>handler</code> 面向父通道，<code>childHandler</code> 面向接入后的子通道。</li>
+<li><code>option</code> 与 <code>childOption</code> 作用对象也不同，配置必须放在正确层次。</li>
+</ul>
+<p>接入线程组主要处理 accept；工作线程组处理已建立连接。它们是职责划分，不代表一个连接绑定两个线程。</p>
+<h3 id="8-2-避免一个基础误解"><a href="#8-2-避免一个基础误解" class="headerlink" title="8.2 避免一个基础误解"></a>8.2 避免一个基础误解</h3><p>原书部分表述混用了 EventLoop 和 EventLoopGroup。<strong>单个 EventLoop 的事件推进由其事件线程串行执行；线程数量配置属于组的层次。</strong> 不要写成“一个 EventLoop 自带两倍 CPU 核数的线程”。默认数量还受具体实现和配置影响，不能当作性能最优解。</p>
+<h3 id="8-3-生命周期与关闭"><a href="#8-3-生命周期与关闭" class="headerlink" title="8.3 生命周期与关闭"></a>8.3 生命周期与关闭</h3><p>理解 <code>channelRegistered → channelActive → channelInactive → channelUnregistered</code>，但不要把每次回调都理解为某个业务动作必然只发生一次。</p>
+<p>**【推导】**资源清理应幂等：异常处理、主动登出、超时关闭、网络断开可能汇入同一清理路径。关闭服务时还要停止接入、排空或拒绝任务、撤销注册、释放连接与线程组，而非仅关闭监听 socket。</p>
+<h2 id="九、Pipeline：方向、起点和所有权一起看"><a href="#九、Pipeline：方向、起点和所有权一起看" class="headerlink" title="九、Pipeline：方向、起点和所有权一起看"></a>九、Pipeline：方向、起点和所有权一起看</h2><p>**【书中，6.6】**Pipeline 把协议处理拆成多个独立步骤。常见入站顺序是帧切分、解码、鉴权、业务；出站逻辑则将业务对象编码成字节并发送。</p>
+<h3 id="9-1-不只是“入站正序、出站逆序”"><a href="#9-1-不只是“入站正序、出站逆序”" class="headerlink" title="9.1 不只是“入站正序、出站逆序”"></a>9.1 不只是“入站正序、出站逆序”</h3><p>假设物理链顺序为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Head → FrameDecoder → MessageDecoder → MessageEncoder → BusinessHandler → Tail</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>入站事件向后寻找下一个能处理入站的 Handler。</li>
+<li>出站操作向前寻找下一个能处理出站的 Handler。</li>
+<li><code>channel.write(...)</code> 从出站尾部开始寻找。</li>
+<li><code>ctx.write(...)</code> 从当前 Context 向前寻找，<strong>不会再经过当前 Context 后面的编码器</strong>。</li>
+<li><code>ctx.fireChannelRead(...)</code> 将入站事件交给后面的处理器。</li>
+</ul>
+<p>**【核对，来源 5】**因此，编码器放在业务 Handler 哪一侧，要结合调用起点判断，不能只背“编码器先加&#x2F;后加”。</p>
+<h3 id="9-2-消费、传递、拒绝是三个不同动作"><a href="#9-2-消费、传递、拒绝是三个不同动作" class="headerlink" title="9.2 消费、传递、拒绝是三个不同动作"></a>9.2 消费、传递、拒绝是三个不同动作</h3><p>处理入站消息后：</p>
+<table>
+<thead>
+<tr>
+<th>决策</th>
+<th>事件动作</th>
+<th>引用计数资源的责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>继续处理</td>
+<td>传给后继</td>
+<td>移交消费责任，避免自己提前释放</td>
+</tr>
+<tr>
+<td>自己消费</td>
+<td>不再传递</td>
+<td>自己或所用基类负责释放</td>
+</tr>
+<tr>
+<td>拒绝处理</td>
+<td>返回错误或关闭</td>
+<td>仍须处理当前消息资源</td>
+</tr>
+</tbody></table>
+<p>入站不传播可以截断链路；但“没有调用父类”不代表资源自动释放。</p>
+<p>出站也不是绝对不可拒绝。**【推导】**拦截出站消息时，需要妥善释放消息并使对应 Promise 成功或失败完成；直接吞掉消息与 Promise，会让调用方等待、造成泄漏或状态悬挂。</p>
+<h3 id="9-3-Sharable-不是线程安全魔法"><a href="#9-3-Sharable-不是线程安全魔法" class="headerlink" title="9.3 @Sharable 不是线程安全魔法"></a>9.3 <code>@Sharable</code> 不是线程安全魔法</h3><p>书中用无状态 Handler 演示复用。共享同一个 Handler 实例，就要考虑多个连接、多个 EventLoop 并发调用它。</p>
+<ul>
+<li>无状态或状态本身正确同步，才考虑共享。</li>
+<li>每连接的登录状态放在 Channel&#x2F;Session，不能放入共享 Handler 的普通字段。</li>
+<li>包含累计解码状态的处理器不能因为想节约对象就随意共享。</li>
+<li>注解表达的是可共享约定，<strong>不是运行时帮你给字段加锁</strong>。</li>
+</ul>
+<h2 id="十、ByteBuf：最值得反复练习的内存所有权模型"><a href="#十、ByteBuf：最值得反复练习的内存所有权模型" class="headerlink" title="十、ByteBuf：最值得反复练习的内存所有权模型"></a>十、ByteBuf：最值得反复练习的内存所有权模型</h2><p>**【书中，6.7—6.8】**ByteBuf 把读写指针分开：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">0 … readerIndex：已读区域</span><br><span class="line">readerIndex … writerIndex：可读区域</span><br><span class="line">writerIndex … capacity：可写区域</span><br></pre></td></tr></table></figure>
+
+<p><code>readXxx/writeXxx</code> 推进相应指针，<code>getXxx/setXxx</code> 通常只按索引访问；<code>setXxx</code> 不等于自动增加有效数据长度。不要从 ByteBuffer 的 <code>flip()</code> 思维机械迁移过来。</p>
+<h3 id="10-1-两组维度不能混淆"><a href="#10-1-两组维度不能混淆" class="headerlink" title="10.1 两组维度不能混淆"></a>10.1 两组维度不能混淆</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>选项</th>
+<th>实质</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存位置</td>
+<td>Heap &#x2F; Direct</td>
+<td>是否使用堆外内存作为数据区</td>
+</tr>
+<tr>
+<td>分配管理</td>
+<td>Pooled &#x2F; Unpooled</td>
+<td>是否复用分配资源</td>
+</tr>
+</tbody></table>
+<p>“堆外”和“池化”不是同义词。直接内存有助于某些 IO 路径，池化减少频繁分配开销；代价是生命周期管理、容量与可观测性更重要。</p>
+<h3 id="10-2-引用计数不是-GC-可达性"><a href="#10-2-引用计数不是-GC-可达性" class="headerlink" title="10.2 引用计数不是 GC 可达性"></a>10.2 引用计数不是 GC 可达性</h3><p>**【书中 + 核对，来源 6】**普通新建的引用计数缓冲区通常从 1 开始，<code>retain()</code> 增加、<code>release()</code> 减少；归零后不能继续使用。Java 变量还在，并不能阻止底层内存被释放或回收到池。</p>
+<p>原书把 JVM GC 描述为引用计数，不宜沿用。<strong>ByteBuf 的显式引用计数与 JVM 对对象的垃圾回收是不同机制。</strong></p>
+<h3 id="10-3-用“责任转移”而不是“每个方法配对”记忆"><a href="#10-3-用“责任转移”而不是“每个方法配对”记忆" class="headerlink" title="10.3 用“责任转移”而不是“每个方法配对”记忆"></a>10.3 用“责任转移”而不是“每个方法配对”记忆</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>应该建立的责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自定义 Adapter 收到消息，自己消费</td>
+<td>结束时释放</td>
+</tr>
+<tr>
+<td>原样传给下一个 Handler</td>
+<td>交出这份消费责任，不提前释放</td>
+</tr>
+<tr>
+<td><code>SimpleChannelInboundHandler</code> 默认匹配消费</td>
+<td>留意自动释放，不要重复释放</td>
+</tr>
+<tr>
+<td>交给异步任务，原回调随后会释放</td>
+<td>提前取得额外持有权，任务结束释放它</td>
+</tr>
+<tr>
+<td>异步提交被拒绝</td>
+<td>立即回收为异步任务增加的持有权</td>
+</tr>
+<tr>
+<td>出站提交给 Netty</td>
+<td>正常写路径由框架管理，自己不再随意访问或额外释放</td>
+</tr>
+</tbody></table>
+<p><strong>【推导】</strong>“retain&#x2F;release 必须在同一个方法里出现”不是普遍规则。跨异步边界时，它们可能跨方法配对；真正要守的是每一份持有权都有唯一清理路径。</p>
+<h3 id="10-4-浅复制与深复制"><a href="#10-4-浅复制与深复制" class="headerlink" title="10.4 浅复制与深复制"></a>10.4 浅复制与深复制</h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>共享底层内存</th>
+<th>是否自动新增一份独立持有权</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>slice</code>、<code>duplicate</code></td>
+<td>是</td>
+<td>普通派生视图不增加计数</td>
+</tr>
+<tr>
+<td><code>retainedSlice</code>、<code>retainedDuplicate</code></td>
+<td>是</td>
+<td>带保留语义，使用后仍需释放</td>
+</tr>
+<tr>
+<td><code>copy</code></td>
+<td>否</td>
+<td>新数据区有自己的生命周期</td>
+</tr>
+</tbody></table>
+<p>共享内存意味着内容修改可相互影响；读写索引独立，不意味着内容独立。不要把 <code>slice()</code> 当成跨线程安全复制。</p>
+<p><strong>本章最有价值的一句话：优化复制次数之前，先把数据属于谁、谁能修改、谁负责释放说清楚。</strong></p>
+<h2 id="十一、编解码：帧边界与对象结构必须分层"><a href="#十一、编解码：帧边界与对象结构必须分层" class="headerlink" title="十一、编解码：帧边界与对象结构必须分层"></a>十一、编解码：帧边界与对象结构必须分层</h2><p>**【书中，第7—8章】**TCP 提供有序字节流，不保留应用调用 <code>write()</code> 的消息边界。“半包&#x2F;粘包”是应用如何从字节流恢复消息的问题，不是 TCP 出错。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">网络字节流</span><br><span class="line">  → 帧解码：知道一条消息到哪里结束</span><br><span class="line">  → 反序列化：把一条消息的内容还原成对象</span><br><span class="line">  → 业务校验：判断对象在当前会话中是否合法</span><br></pre></td></tr></table></figure>
+
+<h3 id="11-1-四类常用帧方案"><a href="#11-1-四类常用帧方案" class="headerlink" title="11.1 四类常用帧方案"></a>11.1 四类常用帧方案</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>适合什么</th>
+<th>必须处理的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定长度</td>
+<td>长度天然固定的小报文</td>
+<td>浪费与协议演进</td>
+</tr>
+<tr>
+<td>行分隔</td>
+<td>简单文本行</td>
+<td>超长行、换行语义</td>
+</tr>
+<tr>
+<td>分隔符</td>
+<td>有明确结束标记的协议</td>
+<td>内容转义、最大长度</td>
+</tr>
+<tr>
+<td>长度字段</td>
+<td>二进制和变长协议</td>
+<td>长度含义、字节序、上限、异常值</td>
+</tr>
+</tbody></table>
+<p>Netty 对应有 <code>LineBasedFrameDecoder</code>、<code>DelimiterBasedFrameDecoder</code>、<code>LengthFieldBasedFrameDecoder</code> 等。选择内置组件的收益，是减少重复处理累积、残留与边界错误。</p>
+<h3 id="11-2-自定义-Decoder-的两个基本不变量"><a href="#11-2-自定义-Decoder-的两个基本不变量" class="headerlink" title="11.2 自定义 Decoder 的两个基本不变量"></a>11.2 自定义 Decoder 的两个基本不变量</h3><ol>
+<li>不足一帧时不产出完整消息，且保留下一次继续解析所需的字节和位置。</li>
+<li>成功产出消息时推进读取位置，避免同一字节无限重复解码。</li>
+</ol>
+<p><code>ByteToMessageDecoder</code> 适合从字节累计中恢复对象；<code>MessageToMessageDecoder</code> 适合对已经成形的消息再转换。<code>ReplayingDecoder</code> 用较直观的读取表达半包处理，但仍须理解状态、异常与成本，不能把它当成自动解决所有协议问题的工具。</p>
+<h2 id="十二、长度字段解码器：把最难的参数推导一次"><a href="#十二、长度字段解码器：把最难的参数推导一次" class="headerlink" title="十二、长度字段解码器：把最难的参数推导一次"></a>十二、长度字段解码器：把最难的参数推导一次</h2><p><strong>【书中，7.2.3—7.2.4；核对，来源 7】</strong><code>LengthFieldBasedFrameDecoder</code> 五个关键参数：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>maxFrameLength</code></td>
+<td>接受的完整帧长度上限</td>
+</tr>
+<tr>
+<td><code>lengthFieldOffset</code></td>
+<td>长度字段起始偏移</td>
+</tr>
+<tr>
+<td><code>lengthFieldLength</code></td>
+<td>长度字段本身占几个字节</td>
+</tr>
+<tr>
+<td><code>lengthAdjustment</code></td>
+<td>对字段值进行的长度修正</td>
+</tr>
+<tr>
+<td><code>initialBytesToStrip</code></td>
+<td>产出帧前，从帧首剥掉多少字节</td>
+</tr>
+</tbody></table>
+<p>更通用的计算关系是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">lengthFieldEndOffset = lengthFieldOffset + lengthFieldLength</span><br><span class="line">完整帧长度 = 长度字段值 + lengthAdjustment + lengthFieldEndOffset</span><br></pre></td></tr></table></figure>
+
+<p>原书按“长度字段代表内容长度”推导的简化公式，只适用于对应协议；字段如果代表整帧长度，修正值可能为负。</p>
+<h3 id="12-1-自拟协议实例"><a href="#12-1-自拟协议实例" class="headerlink" title="12.1 自拟协议实例"></a>12.1 自拟协议实例</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">magic 2 B | version 1 B | bodyLength 4 B | flags 1 B | body N B</span><br></pre></td></tr></table></figure>
+
+<p>约定 <code>bodyLength</code> 只计算 body，不含 flags，使用大端序。则：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">长度字段起点 = 3</span><br><span class="line">长度字段大小 = 4</span><br><span class="line">长度字段末尾 = 7</span><br><span class="line">完整帧长度 = N + 8</span><br><span class="line">lengthAdjustment = 1</span><br></pre></td></tr></table></figure>
+
+<p>如果下游还要校验 magic、version、flags，就不剥掉头部：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">new</span> <span class="title class_">LengthFieldBasedFrameDecoder</span>(<span class="number">1_048_576</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">1</span>, <span class="number">0</span>)</span><br></pre></td></tr></table></figure>
+
+<p>这里完整帧上限为 1 MiB，对应 body 最大为 <code>1_048_576 - 8</code> 字节；不能把上限误当成纯 body 长度。参数只是示例，不代表所有业务都应接受 1 MiB。</p>
+<p>若长度字段改为记录<strong>整帧长度</strong>，保持其他布局不变，则应令 <code>lengthAdjustment = -7</code>。<code>initialBytesToStrip</code> 只改变产出内容，不改变线上帧实际长度。</p>
+<h3 id="12-2-解码器至少要测的输入"><a href="#12-2-解码器至少要测的输入" class="headerlink" title="12.2 解码器至少要测的输入"></a>12.2 解码器至少要测的输入</h3><ul>
+<li>头部分成多次输入，直到长度字段最后一个字节才到达。</li>
+<li>body 分成多次输入。</li>
+<li>两个完整帧一次到达。</li>
+<li>一个完整帧加下一帧的半个头。</li>
+<li>恰好上限、超过上限、长度值与实际内容不符。</li>
+<li>错魔数、不支持的版本、空 body、异常字节序。</li>
+<li>拒绝超大声明后是否关闭连接或进入明确丢弃策略，不能无限等内存。</li>
+</ul>
+<p><strong>【推导】协议里的长度字段来自不可信输入，它首先是资源边界，其次才是解码便利。</strong></p>
+<h2 id="十三、静态审视书中自定义解码器：为什么不能照抄示例"><a href="#十三、静态审视书中自定义解码器：为什么不能照抄示例" class="headerlink" title="十三、静态审视书中自定义解码器：为什么不能照抄示例"></a>十三、静态审视书中自定义解码器：为什么不能照抄示例</h2><p>**【书中，9.1.2】**示例的核心思路是标记起点、检查头长度、读取长度、不足则回退，再解析 Protobuf。这个思想值得学，但代码需要独立验证。</p>
+<p><strong>【推导，以下为对 EPUB 代码文本的静态分析，未运行复现】</strong>：</p>
+<ol>
+<li>示例用有符号 <code>readShort()</code> 读取长度。如果协议想表达 0—65535，符号语义就不一致；必须明确字段到底是有符号还是无符号，并另设合理上限。</li>
+<li>检测到负长度后调用 <code>ctx.close()</code>，不等于 Java 方法已经返回；必须结束当前解析路径，避免继续拿非法长度做后续操作。</li>
+<li>堆内存分支通过 <code>slice().array()</code> 直接获取数组。<strong>底层数组不等于当前帧字节区间</strong>：还可能涉及 <code>arrayOffset</code>、当前读取位置、帧长度以及同一次到达的后续帧。</li>
+<li>该分支没有显式按 <code>length</code> 消费当前帧，与直接内存分支 <code>readBytes</code> 的推进语义不对称，不能据此认定两条路径等价。</li>
+<li>“省略魔数、版本号读取”会影响长度计算。协议说明、编码器、帧解码器必须使用同一套长度约定，不能靠省略部分自行脑补。</li>
+</ol>
+<p>更稳妥的设计方向是先用严格的帧解码取得完整帧，再按已验证的边界解析对象；若采用复制方式，明确复制范围且推进读取位置。是否零复制，应放在正确性成立之后再优化。</p>
+<h2 id="十四、JSON-与-Protobuf：序列化不是压缩，也不是传输协议"><a href="#十四、JSON-与-Protobuf：序列化不是压缩，也不是传输协议" class="headerlink" title="十四、JSON 与 Protobuf：序列化不是压缩，也不是传输协议"></a>十四、JSON 与 Protobuf：序列化不是压缩，也不是传输协议</h2><p>**【书中，第8章】**JSON 便于观察与调试，Protobuf 通过 schema 和二进制编码表达对象，适合对带宽、结构约束和跨语言有要求的场景。选择依据是消息形态、兼容性和测量结果，不是“到某个 QPS 必须换协议”。</p>
+<h3 id="14-1-两件不能跳过的事"><a href="#14-1-两件不能跳过的事" class="headerlink" title="14.1 两件不能跳过的事"></a>14.1 两件不能跳过的事</h3><ul>
+<li>JSON 字符串仍要做帧切分；字符数不等于 UTF-8 字节数，长度字段应与实际字节一致。</li>
+<li>Protobuf 对象解析并不自动给 TCP 流划分多条消息；仍需外层长度、分隔或明确容器协议。</li>
+</ul>
+<p>Netty 的 Protobuf Varint 长度帧组件可以完成常见分帧，但自定义魔数&#x2F;版本头时要让整套编解码布局一致，不能把不同 framing 方式混着接。</p>
+<h3 id="14-2-Schema-是长期契约"><a href="#14-2-Schema-是长期契约" class="headerlink" title="14.2 Schema 是长期契约"></a>14.2 Schema 是长期契约</h3><p>**【书中 + 核对，来源 8】**值得保留的规则：</p>
+<ol>
+<li>字段编号是线上契约；删除字段后保留编号，不能拿旧编号随意表示新含义。</li>
+<li>字段名改变与字段编号改变，不是同一种兼容性问题。</li>
+<li>新旧客户端并存时，逐项考虑新增字段、未知字段、枚举值、默认值和字段存在性。</li>
+<li>proto3 枚举第一项取 0；最好表示“未指定”，而不是默认一个危险业务动作。</li>
+<li>不要把“所有枚举值必须非负”当成 Protobuf 的普遍语法规则。</li>
+</ol>
+<p>**【推导】**若正文包含 token、设备信息、消息类型和可选业务体，需要交叉校验：类型与 payload 是否匹配、当前会话是否有权发送该类型、长度与嵌套是否受限。</p>
+<h3 id="14-3-“Protobuf-自带压缩”应该改成什么"><a href="#14-3-“Protobuf-自带压缩”应该改成什么" class="headerlink" title="14.3 “Protobuf 自带压缩”应该改成什么"></a>14.3 “Protobuf 自带压缩”应该改成什么</h3><p>Protobuf 使用紧凑编码，某些数据能比文本更省字节，<strong>但紧凑序列化不等于通用压缩算法</strong>，也不保证对任意数据都最小、最快。</p>
+<p>比较序列化时，应测编码&#x2F;解码耗时、消息字节数、分配量、兼容演进、排错成本；还要把压缩和 TLS 的额外开销分别测量。</p>
+<h2 id="十五、IM-登录：从九个环节提炼出一条状态机"><a href="#十五、IM-登录：从九个环节提炼出一条状态机" class="headerlink" title="十五、IM 登录：从九个环节提炼出一条状态机"></a>十五、IM 登录：从九个环节提炼出一条状态机</h2><p>**【书中，9.2—9.4】**登录请求大体经过客户端命令、消息构造、编码与发送、服务端解码、Handler 分派、业务验证、响应、客户端接收以及登录状态更新。</p>
+<p>原书把 Handler 和业务 Processer 分开，最值得保留的是：<strong>网络事件入口只做快速判断和分派，耗时认证工作不占用事件循环。</strong></p>
+<h3 id="15-1-用状态机收住散落的判断"><a href="#15-1-用状态机收住散落的判断" class="headerlink" title="15.1 用状态机收住散落的判断"></a>15.1 用状态机收住散落的判断</h3><p>**【推导】**可以先定义：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CONNECTED → AUTHENTICATING → AUTHENTICATED → CLOSING → CLOSED</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>可以接受什么</th>
+<th>必须防什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CONNECTED</td>
+<td>握手、登录</td>
+<td>未认证发业务消息、长期占连接</td>
+</tr>
+<tr>
+<td>AUTHENTICATING</td>
+<td>受控协议操作</td>
+<td>重复登录、认证请求堆积</td>
+</tr>
+<tr>
+<td>AUTHENTICATED</td>
+<td>权限允许的业务消息</td>
+<td>token 失效、冒充其他用户</td>
+</tr>
+<tr>
+<td>CLOSING&#x2F;CLOSED</td>
+<td>幂等清理</td>
+<td>迟到回调重新注册会话</td>
+</tr>
+</tbody></table>
+<h3 id="15-2-登录成功并不是只写一个-Map"><a href="#15-2-登录成功并不是只写一个-Map" class="headerlink" title="15.2 登录成功并不是只写一个 Map"></a>15.2 登录成功并不是只写一个 Map</h3><p>需要把以下事实的变更顺序设计清楚：</p>
+<ol>
+<li>身份验证通过。</li>
+<li>生成新的会话身份与代次。</li>
+<li>将会话绑定到当前 Channel。</li>
+<li>更新本机用户&#x2F;设备到会话的索引。</li>
+<li>更新跨节点路由或在线信息。</li>
+<li>回复登录结果，启动与会话关联的心跳或任务。</li>
+</ol>
+<p>任何一步失败都可能留下“客户端以为失败，服务器已经上线”或相反的中间态。应设计补偿、超时清理、重复登录规则和客户端重试策略。</p>
+<p><strong>优先守住：认证失败不能留下可用会话，旧连接回调不能覆盖新会话。</strong></p>
+<h2 id="十六、Session：连接对象之外，还要有身份与代次"><a href="#十六、Session：连接对象之外，还要有身份与代次" class="headerlink" title="十六、Session：连接对象之外，还要有身份与代次"></a>十六、Session：连接对象之外，还要有身份与代次</h2><p>**【书中，9.5】**用 Channel 的 <code>AttributeKey</code> 绑定 <code>ServerSession</code>，再用会话管理器保存本地索引。这个结构比在各处传裸 Channel 更清楚：Channel 管通信，Session 组织用户状态。</p>
+<h3 id="16-1-三种标识分别解决什么"><a href="#16-1-三种标识分别解决什么" class="headerlink" title="16.1 三种标识分别解决什么"></a>16.1 三种标识分别解决什么</h3><table>
+<thead>
+<tr>
+<th>标识</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>userId</td>
+<td>是谁</td>
+</tr>
+<tr>
+<td>deviceId</td>
+<td>哪个终端或设备身份</td>
+</tr>
+<tr>
+<td>sessionId &#x2F; sessionEpoch</td>
+<td>本次登录或这代会话是哪一个</td>
+</tr>
+</tbody></table>
+<p>同一个用户可以多设备登录；同一个设备也可以断线重连。不要在没定义产品规则时直接把 <code>userId → Channel</code> 当成完整模型。</p>
+<h3 id="16-2-最值得主动构造的重连竞争"><a href="#16-2-最值得主动构造的重连竞争" class="headerlink" title="16.2 最值得主动构造的重连竞争"></a>16.2 最值得主动构造的重连竞争</h3><p><strong>【推导】</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">1. 旧连接 A 登录，路由为 user → A。</span><br><span class="line">2. 网络抖动，新连接 B 登录，路由改为 user → B。</span><br><span class="line">3. A 的关闭回调迟到，直接删除 user 的路由。</span><br><span class="line">4. B 仍在线，但系统已经查不到它。</span><br></pre></td></tr></table></figure>
+
+<p>解决方向不是“Map 换成并发 Map”就结束，而是<strong>条件清理</strong>：只有存储中的会话身份&#x2F;代次仍等于 A 时，A 才能删除它。业务状态需要版本，不能只靠线程安全容器。</p>
+<h3 id="16-3-一个关闭动作的清理清单"><a href="#16-3-一个关闭动作的清理清单" class="headerlink" title="16.3 一个关闭动作的清理清单"></a>16.3 一个关闭动作的清理清单</h3><ul>
+<li>使该会话不可再接收新业务。</li>
+<li>取消其定时任务与过期等待。</li>
+<li>条件移除 Channel 属性、本机会话索引和远程路由。</li>
+<li>结束或丢弃尚未完成且已失效的业务结果。</li>
+<li>释放待发队列、引用计数资源和相关连接资源。</li>
+<li>以幂等方式更新统计，记录关闭原因。</li>
+</ul>
+<h2 id="十七、单聊链路：发送成功必须分层定义"><a href="#十七、单聊链路：发送成功必须分层定义" class="headerlink" title="十七、单聊链路：发送成功必须分层定义"></a>十七、单聊链路：发送成功必须分层定义</h2><p>**【书中，9.6】**单聊流程是客户端构造聊天消息、服务端识别发送与接收用户、查目标 Session、向目标 Channel 转发、接收端显示。</p>
+<p>**【推导】**从这里走向可靠消息，需要拆开五个不同的“成功”：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>证明了什么</th>
+<th>没证明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>调用 <code>writeAndFlush</code> 返回</td>
+<td>发起了异步操作</td>
+<td>操作已完成</td>
+</tr>
+<tr>
+<td>Future 成功</td>
+<td>本地该写操作完成</td>
+<td>对端应用已处理</td>
+</tr>
+<tr>
+<td>接收端业务 ACK</td>
+<td>接收端按约定确认</td>
+<td>人已阅读</td>
+</tr>
+<tr>
+<td>持久化确认</td>
+<td>约定存储完成</td>
+<td>一定已投递到设备</td>
+</tr>
+<tr>
+<td>已读回执</td>
+<td>客户端上报阅读状态</td>
+<td>天然防伪、精确一次</td>
+</tr>
+</tbody></table>
+<p>因此协议里的 <code>result=true</code> 必须说明：成功的是网关接收、持久化、投递还是客户端确认。否则前后端会把同一个字段理解为不同保证。</p>
+<h3 id="17-1-从“能聊天”到“可恢复聊天”的最小补充"><a href="#17-1-从“能聊天”到“可恢复聊天”的最小补充" class="headerlink" title="17.1 从“能聊天”到“可恢复聊天”的最小补充"></a>17.1 从“能聊天”到“可恢复聊天”的最小补充</h3><ul>
+<li><strong>messageId</strong>：一次业务发送的身份，重试复用，不能每次重新生成。</li>
+<li><strong>去重范围</strong>：按发送方、接收方、设备还是会话去重，窗口多长。</li>
+<li><strong>确认时点</strong>：先持久化再确认，还是先确认再异步落库，要明确丢失窗口。</li>
+<li><strong>顺序范围</strong>：同一发送方、同一会话或同一群？不要笼统承诺全局有序。</li>
+<li><strong>离线策略</strong>：存放位置、保留期、重放游标、过期消息及重复投递处理。</li>
+<li><strong>重试边界</strong>：哪些失败可重试，最多几次，总预算多少。</li>
+</ul>
+<p><strong>Exactly-once 不能靠“TCP 可靠 + 重试”口头得到；先定义可检测的业务效果和幂等约束。</strong></p>
+<h2 id="十八、心跳、超时与背压：三种不同的活性治理"><a href="#十八、心跳、超时与背压：三种不同的活性治理" class="headerlink" title="十八、心跳、超时与背压：三种不同的活性治理"></a>十八、心跳、超时与背压：三种不同的活性治理</h2><p>**【书中，9.7】**服务器用 <code>IdleStateHandler</code> 检测空闲，客户端定时发心跳，缓解网络中断后资源长期不释放的问题。书中建议心跳间隔明显小于服务器空闲阈值，例如取约三分之一，以容忍短暂抖动。</p>
+<h3 id="18-1-空闲事件不是“对端已死亡”的证明"><a href="#18-1-空闲事件不是“对端已死亡”的证明" class="headerlink" title="18.1 空闲事件不是“对端已死亡”的证明"></a>18.1 空闲事件不是“对端已死亡”的证明</h3><p>**【推导】**长时间收不到数据，也可能来自 GC、事件循环阻塞、业务队列拥塞、网络抖动。因此，检测结果应理解为“超过当前服务允许的活性预算”，然后执行预定断连或探测策略。</p>
+<ul>
+<li>区分读空闲、写空闲与全空闲，防止“自己一直写”掩盖对端无响应。</li>
+<li>普通业务流量可以证明某种连接活性，不必在高流量时重复制造无意义心跳。</li>
+<li>若继承并覆写 <code>IdleStateHandler</code> 的读写回调，保留其必要状态更新逻辑。</li>
+<li>每会话的心跳任务需要防止重复创建，并在会话终止时退出。</li>
+</ul>
+<p>10 万连接、50 秒一轮，平均约产生 2000 次心跳请求&#x2F;秒；若服务器逐次回复，还要算相应回复流量。周期一致时可能出现尖峰，应考虑错开初始时刻或加抖动。</p>
+<h3 id="18-2-心跳、业务超时与-TCP-保活不能互相替代"><a href="#18-2-心跳、业务超时与-TCP-保活不能互相替代" class="headerlink" title="18.2 心跳、业务超时与 TCP 保活不能互相替代"></a>18.2 心跳、业务超时与 TCP 保活不能互相替代</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>解决什么</th>
+<th>不解决什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用心跳</td>
+<td>应用层活性探测</td>
+<td>某条业务请求已完成</td>
+</tr>
+<tr>
+<td>请求超时</td>
+<td>限制一次业务等待</td>
+<td>远端副作用已撤销</td>
+</tr>
+<tr>
+<td>TCP 保活</td>
+<td>传输连接层的探测</td>
+<td>应用线程仍健康、业务仍可用</td>
+</tr>
+</tbody></table>
+<h3 id="18-3-慢接收端与背压"><a href="#18-3-慢接收端与背压" class="headerlink" title="18.3 慢接收端与背压"></a>18.3 慢接收端与背压</h3><p>原书主要打通收发链路；**【推导】**生产中还必须问：客户端不读，服务器还能不断发吗？</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">入站 / 业务生产速度 &gt; 目标连接输出速度</span><br><span class="line">  → 待发队列增长</span><br><span class="line">  → 堆与直接内存压力</span><br><span class="line">  → 延迟与超时增长</span><br><span class="line">  → 重试进一步增加压力</span><br></pre></td></tr></table></figure>
+
+<p>治理方向：监控每连接待发字节和可写状态；明确高低水位；对慢消费者暂停生产、合并可替代消息、降级或断开。<strong>不可丢的消息进入可靠存储路径，可丢的状态通知才考虑合并&#x2F;丢弃</strong>，不能统一扔掉。</p>
+<h2 id="十九、ZooKeeper：用小状态做协调，而不是承载业务流量"><a href="#十九、ZooKeeper：用小状态做协调，而不是承载业务流量" class="headerlink" title="十九、ZooKeeper：用小状态做协调，而不是承载业务流量"></a>十九、ZooKeeper：用小状态做协调，而不是承载业务流量</h2><p>**【书中，10.1—10.3】**ZNode 组成树形命名空间，每个节点可以带数据与版本信息。书中的核心用途是注册工作节点、分配身份、监听变化和协调竞争。</p>
+<h3 id="19-1-四种经典节点语义"><a href="#19-1-四种经典节点语义" class="headerlink" title="19.1 四种经典节点语义"></a>19.1 四种经典节点语义</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>生命周期</th>
+<th>适合的用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>持久节点</td>
+<td>显式删除前保留</td>
+<td>配置入口、注册目录、锁目录</td>
+</tr>
+<tr>
+<td>临时节点</td>
+<td>与创建它的会话关联</td>
+<td>活着的参与者、工作节点注册</td>
+</tr>
+<tr>
+<td>持久顺序节点</td>
+<td>持久 + 顺序后缀</td>
+<td>有持久需求的排队&#x2F;命名</td>
+</tr>
+<tr>
+<td>临时顺序节点</td>
+<td>会话关联 + 顺序后缀</td>
+<td>锁竞争队列、工作节点命名</td>
+</tr>
+</tbody></table>
+<p>这是书中主要使用的类型，不是声称 ZooKeeper 各版本只有这四种模式。</p>
+<p>**【核对，来源 9】**临时节点不是“TCP 一断马上删除”，而是在对应会话过期或关闭等条件下删除。断连与过期之间存在检测窗口。</p>
+<h3 id="19-2-一致性边界要说准确"><a href="#19-2-一致性边界要说准确" class="headerlink" title="19.2 一致性边界要说准确"></a>19.2 一致性边界要说准确</h3><p>原书及旧笔记容易把“协调一致性”扩展成“任何时刻所有客户端都看见完全相同的最新数据”。官方文档明确不保证同时一致的跨客户端视图。</p>
+<p>**【推导】**设计发现&#x2F;路由时，应预期本地缓存短暂陈旧，真正连接失败时有重试、刷新或回退，而不是认为 Watcher 一触发，全系统立刻同步切换。</p>
+<h3 id="19-3-存储与部署边界"><a href="#19-3-存储与部署边界" class="headerlink" title="19.3 存储与部署边界"></a>19.3 存储与部署边界</h3><ul>
+<li>节点负载应是小量协调信息，不把大消息、聊天历史塞进 ZooKeeper；上限不是建议的常规对象大小。</li>
+<li>书中的单机多进程“伪集群”适合练习，不提供跨机器、磁盘、电源等故障域隔离。</li>
+<li>集群要有仲裁能力；失去法定数量时，不能期待正常继续提交协调写入。</li>
+<li>ACL、认证与网络隔离属于协调服务的边界，不能因节点只是“小元数据”就公开可写。</li>
+</ul>
+<h2 id="二十、Watcher：通知你重新确认事实，不是交付完整历史"><a href="#二十、Watcher：通知你重新确认事实，不是交付完整历史" class="headerlink" title="二十、Watcher：通知你重新确认事实，不是交付完整历史"></a>二十、Watcher：通知你重新确认事实，不是交付完整历史</h2><p>**【书中，10.5】**介绍标准 Watcher，以及 Curator 的 NodeCache、PathChildrenCache、TreeCache：分别围绕单节点、子节点集合和树形视图组织本地缓存与通知。</p>
+<h3 id="20-1-标准-Watcher-的正确理解"><a href="#20-1-标准-Watcher-的正确理解" class="headerlink" title="20.1 标准 Watcher 的正确理解"></a>20.1 标准 Watcher 的正确理解</h3><p>**【核对，来源 9】**传统标准 watch 是一次性触发；重新注册之间可能发生多次变化，不能把它当作每次修改都不丢的业务事件日志。新版本有其他 watch 能力，因此也不能把“一次性”绝对化到所有版本、所有模式。</p>
+<p>适合的处理方式是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">收到变化提示</span><br><span class="line">  → 重新读取当前状态</span><br><span class="line">  → 比较版本或重建本地视图</span><br><span class="line">  → 幂等应用差异</span><br></pre></td></tr></table></figure>
+
+<h3 id="20-2-三个值得记住的后果"><a href="#20-2-三个值得记住的后果" class="headerlink" title="20.2 三个值得记住的后果"></a>20.2 三个值得记住的后果</h3><ol>
+<li>不要以“我收到了多少次通知”当作“发生了多少次业务事件”。</li>
+<li>断线重连后要校准当前全量状态，不能只继续处理以后增量。</li>
+<li>缓存回调里不要做长耗时任务，避免阻塞状态视图更新。</li>
+</ol>
+<p>**【核对，来源 10】**新项目应根据依赖版本查看 <code>CuratorCache</code> 等 API；官方说明该缓存要求 ZooKeeper 3.6+。书中旧缓存类适合帮助理解机制，但不能直接据 2019 年例子锁定新项目依赖。</p>
+<h2 id="二十一、分布式锁：排队规则之外，还要处理失去资格"><a href="#二十一、分布式锁：排队规则之外，还要处理失去资格" class="headerlink" title="二十一、分布式锁：排队规则之外，还要处理失去资格"></a>二十一、分布式锁：排队规则之外，还要处理失去资格</h2><p>**【书中，10.6】**临时顺序节点锁的核心算法：</p>
+<ol>
+<li>在锁目录下创建临时顺序节点。</li>
+<li>读取竞争者并按顺序排列。</li>
+<li>自己最小则取得资格。</li>
+<li>否则只监听紧邻的前驱节点。</li>
+<li>前驱消失后重新判断，不凭一次通知直接进入临界区。</li>
+<li>业务结束删除自己的节点。</li>
+</ol>
+<h3 id="21-1-为什么只监听前驱"><a href="#21-1-为什么只监听前驱" class="headerlink" title="21.1 为什么只监听前驱"></a>21.1 为什么只监听前驱</h3><p>所有等待者都监听同一个持有者，释放一次会唤醒许多竞争者。前驱链将唤醒范围缩小到相邻等待者，减少羊群效应。</p>
+<p>顺序节点的公平性，是针对其排队语义而言，不应进一步承诺跨网络异常、重试后的业务请求仍严格按最初发起时间服务。</p>
+<h3 id="21-2-最容易遗漏的加锁竞争"><a href="#21-2-最容易遗漏的加锁竞争" class="headerlink" title="21.2 最容易遗漏的加锁竞争"></a>21.2 最容易遗漏的加锁竞争</h3><p>**【推导】**读取子节点列表后，前驱可能在“准备注册监听”时就已被删除。正确实现要检查存在性、设置监听并在竞争情况下重新判断，不能永远等待一个已经过去的事件。</p>
+<p>此外还要处理：创建结果未知时如何确认自己是否已入队、超时退出如何清理、线程中断如何退出、谁有权释放、可重入次数如何计数。正因如此，理解算法后优先使用成熟 recipe，而非把课堂实现直接搬入核心系统。</p>
+<h3 id="21-3-失去锁之后，旧进程可能还在运行"><a href="#21-3-失去锁之后，旧进程可能还在运行" class="headerlink" title="21.3 失去锁之后，旧进程可能还在运行"></a>21.3 失去锁之后，旧进程可能还在运行</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">A 获得锁 → A 长时间暂停</span><br><span class="line">  → A 的会话过期，节点删除</span><br><span class="line">  → B 获得锁，开始处理</span><br><span class="line">  → A 恢复，继续向业务数据库写入</span><br></pre></td></tr></table></figure>
+
+<p>ZooKeeper 可以协调新的合法持有者，却不能替外部数据库撤销 A 的执行权。</p>
+<p>**【推导】**对不能接受旧写入的资源，要设计可被资源端验证的递增 fencing token、业务版本 CAS 或等效约束；token 必须在目标写入处被拒绝检查，光存在日志里没有用。具体选择取决于资源是否支持条件写入，不能当作一行代码就完成。</p>
+<h3 id="21-4-Curator-锁也要响应连接状态"><a href="#21-4-Curator-锁也要响应连接状态" class="headerlink" title="21.4 Curator 锁也要响应连接状态"></a>21.4 Curator 锁也要响应连接状态</h3><p>**【核对，来源 11】**官方对 <code>InterProcessMutex</code> 的提醒是：<code>SUSPENDED</code> 时不能确信仍持锁；<code>LOST</code> 时确定已失去锁。业务要有相应暂停、终止或重新确认策略。</p>
+<p>释放应放在保证执行的清理路径中，并只在成功获得锁后释放。重入与解锁还涉及同一线程语义，不能随意换线程释放。</p>
+<h3 id="21-5-Redis-锁和-ZooKeeper-锁，不是一张性能高低表"><a href="#21-5-Redis-锁和-ZooKeeper-锁，不是一张性能高低表" class="headerlink" title="21.5 Redis 锁和 ZooKeeper 锁，不是一张性能高低表"></a>21.5 Redis 锁和 ZooKeeper 锁，不是一张性能高低表</h3><p>**【核对，来源 12】**Redis 锁要同时考虑原子加锁与过期、唯一所有者标识、比较后删除、持有时间，以及异步复制故障转移的互斥风险。</p>
+<p>**【推导】**二者取舍应围绕：能否容忍重复进入、锁丢失怎样发现、旧持有者如何隔离、资源是否支持幂等或条件更新、需要多少吞吐、可接受多少协调延迟。可靠性要求不能被一句“Redis 快，ZK 稳”替代。</p>
+<h2 id="二十二、分布式-ID：分配唯一身份，比移位公式更重要"><a href="#二十二、分布式-ID：分配唯一身份，比移位公式更重要" class="headerlink" title="二十二、分布式 ID：分配唯一身份，比移位公式更重要"></a>二十二、分布式 ID：分配唯一身份，比移位公式更重要</h2><p>**【书中，10.4】**对比 UUID、Redis 自增、ZooKeeper 顺序节点和 Snowflake，再演示用 ZooKeeper 给工作节点分配身份，由节点本地生成消息 ID。</p>
+<h3 id="22-1-两层结构的价值"><a href="#22-1-两层结构的价值" class="headerlink" title="22.1 两层结构的价值"></a>22.1 两层结构的价值</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">低频：申请并确认唯一 workerId</span><br><span class="line">高频：在本机生成大量 messageId</span><br></pre></td></tr></table></figure>
+
+<p>这种把协调放到低频路径的思路比某段 ID 代码更通用：不要让每条消息都去中心协调服务取号。</p>
+<h3 id="22-2-Snowflake-的位预算"><a href="#22-2-Snowflake-的位预算" class="headerlink" title="22.2 Snowflake 的位预算"></a>22.2 Snowflake 的位预算</h3><p>书中介绍的经典划分为 <code>1 + 41 + 10 + 12 = 64 bit</code>：符号位、毫秒时间差、工作节点号、毫秒内序号。</p>
+<ul>
+<li>41 位毫秒时间跨度约 69.7 年。</li>
+<li>10 位 workerId 可表示 1024 个值。</li>
+<li>12 位序列可表示同一节点同一毫秒 4096 个值。</li>
+</ul>
+<p>这些是<strong>编码空间上限，不是生产吞吐压测结果</strong>。原书还给出位数调整实例，说明要在寿命、节点数和每毫秒容量间取舍。</p>
+<h3 id="22-3-真正要验证的边界"><a href="#22-3-真正要验证的边界" class="headerlink" title="22.3 真正要验证的边界"></a>22.3 真正要验证的边界</h3><ul>
+<li>workerId 是否会重复分配，重启后是否在时间区间上与旧实例重叠。</li>
+<li>顺序节点后缀是否超出可用位宽；不能无脑取模压进 10 位。</li>
+<li>时钟回拨时拒绝、等待还是补偿，失败结果是否被调用方误当合法 ID。</li>
+<li>毫秒内序列耗尽时是否正确等待下一毫秒。</li>
+<li>时间戳使用哪个起始纪元，剩余寿命如何监控。</li>
+<li>JVM 多实例、容器复制、快照恢复时身份能否保持唯一。</li>
+</ul>
+<p>UUID 也不能一概判定为“不适合高并发”；本地生成和索引局部性是不同维度，需按具体版本、存储结构与用途判断。</p>
+<h2 id="二十三、Redis-数据结构：先选业务操作，再选容器"><a href="#二十三、Redis-数据结构：先选业务操作，再选容器" class="headerlink" title="二十三、Redis 数据结构：先选业务操作，再选容器"></a>二十三、Redis 数据结构：先选业务操作，再选容器</h2><p>**【书中，11.1—11.3】**介绍键命名和五种经典类型。这些不是 Redis 所有版本的完整类型清单，而是本书入门重点。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>最适合建立的直觉</th>
+<th>可能的应用</th>
+<th>必须追问的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>String</td>
+<td>一个键一个值，也可原子计数</td>
+<td>token、序列化会话、计数</td>
+<td>过期、值大小、并发覆盖</td>
+</tr>
+<tr>
+<td>Hash</td>
+<td>一组字段</td>
+<td>用户属性、会话元数据</td>
+<td>字段更新与整对象更新冲突</td>
+</tr>
+<tr>
+<td>List</td>
+<td>有顺序的线性集合</td>
+<td>简单队列、有限长度记录</td>
+<td>消费确认、恢复和有界长度</td>
+</tr>
+<tr>
+<td>Set</td>
+<td>无序唯一成员</td>
+<td>去重、标签、在线成员集合</td>
+<td>去重窗口、集合膨胀</td>
+</tr>
+<tr>
+<td>ZSet</td>
+<td>唯一成员 + 排序分值</td>
+<td>排行、按时间排序候选</td>
+<td>同分排序、扫描和原子领取</td>
+</tr>
+</tbody></table>
+<p><strong>【推导】</strong>“可以用 List 存消息”不等于“已经有可靠消息队列”；“ZSet 按时间排好了”也不等于“已经实现可靠延迟任务”。还缺确认、重试、领取竞争、崩溃恢复与监控。</p>
+<h3 id="23-1-Key-设计应该包含什么"><a href="#23-1-Key-设计应该包含什么" class="headerlink" title="23.1 Key 设计应该包含什么"></a>23.1 Key 设计应该包含什么</h3><p>建议在团队约定中明确业务域、实体类型和标识，例如 <code>im:session:&#123;sessionId&#125;</code>；这里的大括号只是示意占位符，不能不加思考地照搬为集群键的 hash tag 设计。</p>
+<p>每类键同时记录：所有者、字段结构、序列化版本、TTL、最大尺寸、读写接口、清理策略。命名只是可读性，生命周期约束才防止缓存失控。</p>
+<h3 id="23-2-原子命令不等于整个业务原子"><a href="#23-2-原子命令不等于整个业务原子" class="headerlink" title="23.2 原子命令不等于整个业务原子"></a>23.2 原子命令不等于整个业务原子</h3><p><code>INCR</code> 能保证一次计数操作的原子性，但“修改用户状态 + 修改计数 + 更新数据库”仍是多个步骤。客户端超时后也可能不知道命令是否已执行，盲目重试会重复影响业务计数。</p>
+<p>把 Redis 当缓存时先定义权威来源；如果决定把某类数据仅存 Redis，就必须按主存储设计持久化、恢复与丢失容忍度，而不是继续称它为“随时可丢的缓存”。</p>
+<h2 id="二十四、JedisPool：池子解决连接复用，也制造排队"><a href="#二十四、JedisPool：池子解决连接复用，也制造排队" class="headerlink" title="二十四、JedisPool：池子解决连接复用，也制造排队"></a>二十四、JedisPool：池子解决连接复用，也制造排队</h2><p>**【书中，11.4】**介绍资源池参数、创建与预热、获取与归还。最重要的实践是：用完池连接必须归还，适合用 <code>try-with-resources</code> 管理借出周期。</p>
+<table>
+<thead>
+<tr>
+<th>参数类别</th>
+<th>书中对应配置</th>
+<th>应回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>总容量</td>
+<td><code>maxTotal</code></td>
+<td>最多允许多少并发占用</td>
+</tr>
+<tr>
+<td>空闲容量</td>
+<td><code>maxIdle</code>、<code>minIdle</code></td>
+<td>保留多少连接，是否造成频繁销毁重建</td>
+</tr>
+<tr>
+<td>耗尽行为</td>
+<td><code>blockWhenExhausted</code>、最大等待</td>
+<td>允许排队多久，何时失败</td>
+</tr>
+<tr>
+<td>连接检测</td>
+<td>借出&#x2F;归还&#x2F;空闲检测</td>
+<td>多一次探测是否值得，检测是否真的启用</td>
+</tr>
+<tr>
+<td>超时</td>
+<td>建连、读写等客户端设置</td>
+<td>网络故障时能否及时退出</td>
+</tr>
+</tbody></table>
+<p>具体属性名、默认值以所用 Jedis 和池实现版本为准，不能照抄旧书默认值。</p>
+<h3 id="24-1-用占用时间估算，而不是凭感觉放大池子"><a href="#24-1-用占用时间估算，而不是凭感觉放大池子" class="headerlink" title="24.1 用占用时间估算，而不是凭感觉放大池子"></a>24.1 用占用时间估算，而不是凭感觉放大池子</h3><p>**【推导】**稳定状态下可用平均关系估算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">平均占用连接数 ≈ 每秒借用次数 × 每次平均持有时间（秒）</span><br></pre></td></tr></table></figure>
+
+<p>例如每秒借用 2 万次，每次持有 2 ms，则平均约 40 条连接被占用。若一次借用期间执行多条命令或夹杂其他工作，要用整个持有时间，不是只用单条命令耗时。</p>
+<p>原书用 5 ms 推出单连接约 200 次&#x2F;秒，结果应由 <code>1000 / 5 = 200</code> 得到，正文出现的 <code>100 / 5 = 200</code> 是算式笔误。</p>
+<p>平均关系不能直接给出最终 <code>maxTotal</code>：还要看突发、尾延迟、服务器承载、其他应用实例的连接总量和故障余量。</p>
+<h3 id="24-2-三个比“池设多大”更有价值的问题"><a href="#24-2-三个比“池设多大”更有价值的问题" class="headerlink" title="24.2 三个比“池设多大”更有价值的问题"></a>24.2 三个比“池设多大”更有价值的问题</h3><ol>
+<li><strong>池满时如何退让？</strong> 不应默认无限等待；等待预算应小于请求剩余总预算。</li>
+<li><strong>下游变慢时是否放大连接数？</strong> 盲目扩大池子可能只让更多命令挤向已经过载的 Redis。</li>
+<li><strong>连接借出后做了什么？</strong> 持连接期间执行其他远程调用，会把资源占用放大。</li>
+</ol>
+<p><code>maxIdle = maxTotal</code> 是书中减少突发后连接销毁的建议，不是所有系统的最优配置。预热也要限速、处理部分失败，并始终归还已经借到的连接。</p>
+<p><strong>监控至少看：活跃数、空闲数、等待者、借用耗时、命令耗时、超时与失败。只看 Redis CPU 会漏掉客户端池排队。</strong></p>
+<h2 id="二十五、缓存注解：简化调用，不会生成一致性协议"><a href="#二十五、缓存注解：简化调用，不会生成一致性协议" class="headerlink" title="二十五、缓存注解：简化调用，不会生成一致性协议"></a>二十五、缓存注解：简化调用，不会生成一致性协议</h2><p>**【书中，11.5—11.7】**用 <code>RedisTemplate</code> 和 Spring Cache 封装 CRUD，并介绍 SpEL。最有价值的是区分各注解的调用语义：</p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>核心行为</th>
+<th>应警惕什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@Cacheable</code></td>
+<td>命中时可跳过方法执行</td>
+<td>不要把必须执行的副作用藏在方法里</td>
+</tr>
+<tr>
+<td><code>@CachePut</code></td>
+<td>执行方法，并按结果更新缓存</td>
+<td>数据库写成功但缓存写失败怎么办</td>
+</tr>
+<tr>
+<td><code>@CacheEvict</code></td>
+<td>删除指定缓存项或区域</td>
+<td>key 是否覆盖所有关联视图</td>
+</tr>
+<tr>
+<td><code>@Caching</code></td>
+<td>组合多个缓存操作</td>
+<td>组合不是跨系统原子事务</td>
+</tr>
+</tbody></table>
+<h3 id="25-1-两处需要修正的旧理解"><a href="#25-1-两处需要修正的旧理解" class="headerlink" title="25.1 两处需要修正的旧理解"></a>25.1 两处需要修正的旧理解</h3><p>**【核对，来源 13】**默认代理模式下，关键是方法调用是否经过缓存代理。同一个 Bean 内部的普通自调用不会因贴了注解就自动命中拦截逻辑。不能说“JDK 代理下只能在接口上加注解才有效”；在具体实现类上声明是官方推荐的做法。</p>
+<p><code>beforeInvocation=true</code> 表示在方法调用前执行删除，因此方法失败也可能已经删缓存；它不是“避免异常导致漏删”的无代价选项。默认后置删除则通常在方法成功返回后进行，具体还要结合事务与拦截器次序。</p>
+<p>**【核对，来源 14】**SpEL 支持 <code>and/or/not</code> 及相应符号形式。XML 中符号可能需要转义，是载体限制，不是 SpEL 不支持。缓存注解里的 <code>key</code> 本身接收表达式，不要机械再套一层 <code>#&#123;...&#125;</code>。</p>
+<h3 id="25-2-更新缓存最难的不是注解拼写"><a href="#25-2-更新缓存最难的不是注解拼写" class="headerlink" title="25.2 更新缓存最难的不是注解拼写"></a>25.2 更新缓存最难的不是注解拼写</h3><p>**【推导】**考虑以下竞态：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">读请求 R：缓存未命中 → 读到数据库旧值</span><br><span class="line">写请求 W：提交新值 → 删除缓存</span><br><span class="line">读请求 R：把刚才的旧值写回缓存</span><br></pre></td></tr></table></figure>
+
+<p>“先更新数据库，再删缓存”是常见起点，但单靠这个动作仍不能消除所有并发窗口。</p>
+<p>先按业务要求选择允许的陈旧程度：</p>
+<ul>
+<li>可短暂陈旧：TTL、失效重试、必要时读修复。</li>
+<li>热点重建昂贵：合并同键回源、限制重建并发，防止击穿。</li>
+<li>不存在数据频繁查询：负缓存或过滤机制，同时控制误判与过期。</li>
+<li>失效后果严重：版本校验、可靠失效事件、补偿对账，或直接走权威源。</li>
+<li>权限&#x2F;租户数据：缓存 key 必须包含正确隔离维度，不能只关心命中率。</li>
+</ul>
+<p>这些是工程延伸，不是原书已完整实现的缓存一致性方案。<strong>缓存一致性是一条业务协议，而不是一个注解。</strong></p>
+<h2 id="二十六、从单体到集群：身份、位置与转发分开"><a href="#二十六、从单体到集群：身份、位置与转发分开" class="headerlink" title="二十六、从单体到集群：身份、位置与转发分开"></a>二十六、从单体到集群：身份、位置与转发分开</h2><p>**【书中，12.1—12.4】**集群 IM 包含：</p>
+<table>
+<thead>
+<tr>
+<th>集群&#x2F;模块</th>
+<th>在本书架构里的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WebGate &#x2F; Web 服务</td>
+<td>登录、认证、返回连接节点及低频 HTTP API</td>
+</tr>
+<tr>
+<td>Netty Worker</td>
+<td>维持客户端长连接、收发及跨节点转发</td>
+</tr>
+<tr>
+<td>ZooKeeper</td>
+<td>工作节点注册、命名、发现和负载相关元数据</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>用户、关系、远程会话等缓存</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>用户、群组、消息等持久状态</td>
+</tr>
+<tr>
+<td>消息队列</td>
+<td>削峰、异步保存离线消息等</td>
+</tr>
+</tbody></table>
+<p>原书明确架构是学习项目核心功能，不是生产系统全部。数据库选型中还涉及非结构化离线消息的讨论；关键是说明职责，不能从图上有多少组件推导吞吐保证。</p>
+<h3 id="26-1-三种信息不要混成一张表"><a href="#26-1-三种信息不要混成一张表" class="headerlink" title="26.1 三种信息不要混成一张表"></a>26.1 三种信息不要混成一张表</h3><p><strong>【推导】</strong>：</p>
+<ol>
+<li><strong>用户身份</strong>：是谁，权限是什么。</li>
+<li><strong>会话位置</strong>：此用户&#x2F;设备这代会话位于哪个 Worker。</li>
+<li><strong>Worker 存活信息</strong>：该 Worker 目前是否被协调系统认为存在。</li>
+</ol>
+<p>ZooKeeper 中存在 Worker，不等于该 Worker 上某个用户一定在线；Redis 中有用户路由，也不等于对应 Channel 仍可写。发送路径要处理证据过期。</p>
+<h3 id="26-2-一条跨节点消息的完整查找路径"><a href="#26-2-一条跨节点消息的完整查找路径" class="headerlink" title="26.2 一条跨节点消息的完整查找路径"></a>26.2 一条跨节点消息的完整查找路径</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">客户端 A</span><br><span class="line">  → Worker X 接收并鉴权</span><br><span class="line">  → 根据目标用户/设备查询会话位置</span><br><span class="line">  → 本地目标：直接交给目标会话</span><br><span class="line">  → 远程目标：经节点转发通道发到 Worker Y</span><br><span class="line">  → Y 校验目标会话代次并投递</span><br><span class="line">  → 按协议返回处理/投递确认</span><br></pre></td></tr></table></figure>
+
+<p>书中的 <code>WorkerRouter</code> 订阅节点变化、维护远程节点信息；<code>WorkerReSender</code> 作为 Netty 客户端持有到其他 Worker 的连接。<strong>发现有哪些节点，与查询某用户在哪个节点，是两个不同问题。</strong></p>
+<h3 id="26-3-连接拓扑也有规模代价"><a href="#26-3-连接拓扑也有规模代价" class="headerlink" title="26.3 连接拓扑也有规模代价"></a>26.3 连接拓扑也有规模代价</h3><p>**【推导】**若每个 Worker 都主动向其他 Worker 建一条连接，N 个节点会有约 <code>N × (N - 1)</code> 条有向连接。若双向复用且每对仅建一条，则约 <code>N × (N - 1) / 2</code> 条。</p>
+<p>1000 个节点时，分别接近 100 万和 50 万条节点间连接。这不是说网状一定不可用，而是要计算转发器对象、事件循环、连接数、重连风暴与发现缓存的成本。还要避免给每个远程节点各新建一套过大的线程组。</p>
+<h2 id="二十七、负载均衡与重连：最低连接数只是第一版策略"><a href="#二十七、负载均衡与重连：最低连接数只是第一版策略" class="headerlink" title="二十七、负载均衡与重连：最低连接数只是第一版策略"></a>二十七、负载均衡与重连：最低连接数只是第一版策略</h2><p>**【书中，12.2—12.3】**Worker 用临时顺序节点注册，把 IP、端口、连接负载等写进元数据；WebGate 取节点列表，按负载排序，返回较空闲节点。</p>
+<h3 id="27-1-为什么“总选最小”会失真"><a href="#27-1-为什么“总选最小”会失真" class="headerlink" title="27.1 为什么“总选最小”会失真"></a>27.1 为什么“总选最小”会失真</h3><p><strong>【推导】</strong>：</p>
+<ul>
+<li>负载元数据有延迟，大量网关可能同时选中同一台“最空”的机器。</li>
+<li>连接数一样，消息活跃度、群聊扇出和发送积压可能完全不同。</li>
+<li>节点短暂失联与真正死亡之间存在窗口。</li>
+<li>迁移或扩容时，新节点可能被瞬时流量打满。</li>
+<li>每次登录逐节点访问 ZooKeeper，会让登录洪峰冲击协调面。</li>
+</ul>
+<p>可作为进一步设计候选的方向包括：维护发现缓存、设置容量权重、从候选节点中采样、随机打散、给新节点渐进放量、建立熔断与失败刷新。选择需要按实际测量，而不是把算法名写进文档就算完成。</p>
+<h3 id="27-2-重连预算是独立容量问题"><a href="#27-2-重连预算是独立容量问题" class="headerlink" title="27.2 重连预算是独立容量问题"></a>27.2 重连预算是独立容量问题</h3><p>服务重启后，几万客户端同时认证和重连，会同时打向网络接入、登录服务、Redis、数据库和协调服务。</p>
+<p>应设计指数退避加抖动、最大并发、总重试期限、凭证过期处理以及服务端限流。不能在连接失败回调里无限立即递归重连。</p>
+<h3 id="27-3-节点退出要做“排空”"><a href="#27-3-节点退出要做“排空”" class="headerlink" title="27.3 节点退出要做“排空”"></a>27.3 节点退出要做“排空”</h3><p>停止给该节点分配新连接，标记其状态；决定现有连接继续服务多久、客户端如何重新分配；撤销路由时使用会话代次保护；最后停止任务并释放资源。发布和滚动重启同样是协议的一部分，不只是部署脚本的工作。</p>
+<h2 id="二十八、Feign、HTTP-和在线统计：两处特别容易高估的能力"><a href="#二十八、Feign、HTTP-和在线统计：两处特别容易高估的能力" class="headerlink" title="二十八、Feign、HTTP 和在线统计：两处特别容易高估的能力"></a>二十八、Feign、HTTP 和在线统计：两处特别容易高估的能力</h2><h3 id="28-1-声明式-HTTP-客户端不等于自带负载均衡"><a href="#28-1-声明式-HTTP-客户端不等于自带负载均衡" class="headerlink" title="28.1 声明式 HTTP 客户端不等于自带负载均衡"></a>28.1 声明式 HTTP 客户端不等于自带负载均衡</h3><p>**【书中，12.5】**Feign 用接口与注解声明远程 API，构建代理后像本地方法一样调用。这减少样板代码，但调用仍是网络操作，仍有超时、重试与部分失败。</p>
+<p>**【推导】**不能从“使用 Feign”推出“已实现服务发现和负载均衡”，这些能力取决于实际集成与配置。HTTP 也不等于每个请求都创建并关闭一条 TCP 连接；本书“短连接”主要是与 IM 长连接区分的应用组织方式。</p>
+<p>原书把账号密码放入 GET 路径的示例不适合照搬到生产：URL 会进入日志和链路记录。应使用受保护的认证流程、TLS、合适的请求体&#x2F;凭证机制，并避免记录敏感字段。</p>
+<h3 id="28-2-在线用户计数：原子性不保证事实完整"><a href="#28-2-在线用户计数：原子性不保证事实完整" class="headerlink" title="28.2 在线用户计数：原子性不保证事实完整"></a>28.2 在线用户计数：原子性不保证事实完整</h3><p>**【书中，12.6】**用 Curator <code>DistributedAtomicLong</code> 加减在线计数，上线加一、下线减一；<code>SharedCount</code> 则是另一种计数 recipe。</p>
+<p>**【推导】**这个演示证明“可协调地修改计数”，没有证明“准确统计真实在线用户”：</p>
+<table>
+<thead>
+<tr>
+<th>失败场景</th>
+<th>为什么计数会偏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Worker 进程崩溃</td>
+<td>原本应执行的下线减一没有执行</td>
+</tr>
+<tr>
+<td>重复触发上线</td>
+<td>同一会话可能加多次</td>
+</tr>
+<tr>
+<td>重复清理</td>
+<td>可能减多次</td>
+</tr>
+<tr>
+<td>一用户多设备</td>
+<td>统计会话数却称为用户数</td>
+</tr>
+<tr>
+<td>加减结果未知</td>
+<td>重试可能再次改变结果</td>
+</tr>
+<tr>
+<td>本地注册与全局计数部分成功</td>
+<td>两份状态不一致</td>
+</tr>
+</tbody></table>
+<p>先定义是<strong>在线连接数、在线会话数、去重用户数，还是某时间窗活跃用户数</strong>。四者不可互换。</p>
+<p>更可恢复的方向是：本机维护可信会话集合，定期上报带 Worker 代次的快照；聚合端处理过期与去重，并能重新计算。精确用户去重还要定义跨设备合并规则。单一全局计数节点还可能成为高频写热点。</p>
+<h2 id="二十九、从学习项目到生产系统，还缺哪些闭环"><a href="#二十九、从学习项目到生产系统，还缺哪些闭环" class="headerlink" title="二十九、从学习项目到生产系统，还缺哪些闭环"></a>二十九、从学习项目到生产系统，还缺哪些闭环</h2><p>**【推导】**以下不是指责教学项目“不够完整”，而是标记学完之后必须自行补齐的边界。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>最低应能回答的问题</th>
+<th>可观测证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>安全</td>
+<td>谁能连、谁能发、能发给谁</td>
+<td>认证失败、越权拒绝、审计</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>长度、版本、类型与字段如何验证</td>
+<td>非法帧计数与关闭原因</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>每连接&#x2F;用户&#x2F;节点最多占多少</td>
+<td>内存、队列、待发字节、连接数</td>
+</tr>
+<tr>
+<td>线程</td>
+<td>哪些代码绝不能阻塞 EventLoop</td>
+<td>事件循环延迟、线程栈</td>
+</tr>
+<tr>
+<td>顺序</td>
+<td>哪个范围内保证有序</td>
+<td>序号、乱序和重复指标</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>哪一层 ACK 后允许丢什么</td>
+<td>未确认、重试、补偿积压</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>哪份是权威状态，陈旧多久可接受</td>
+<td>版本冲突、回源、对账</td>
+</tr>
+<tr>
+<td>故障恢复</td>
+<td>kill、断网、依赖超时如何恢复</td>
+<td>故障演练的时间线</td>
+</tr>
+<tr>
+<td>发布</td>
+<td>如何排空、回滚、兼容新旧协议</td>
+<td>发布期间失败率与重连率</td>
+</tr>
+</tbody></table>
+<h3 id="29-1-优先监控哪些信号"><a href="#29-1-优先监控哪些信号" class="headerlink" title="29.1 优先监控哪些信号"></a>29.1 优先监控哪些信号</h3><ul>
+<li>连接：当前数、新建率、认证率、关闭原因、重连率。</li>
+<li>消息：入站率、投递率、字节数、失败率、ACK 延迟、重复率。</li>
+<li>EventLoop：任务延迟、长时间执行、是否出现阻塞栈。</li>
+<li>资源：堆、直接内存、泄漏检测、池等待、业务队列、每连接待发字节。</li>
+<li>依赖：Redis 调用与借连接耗时、ZooKeeper 状态变化、认证耗时、落库积压。</li>
+</ul>
+<p><strong>数据关联维度</strong>至少考虑 <code>requestId/messageId</code>、用户或脱敏身份、<code>sessionId</code>、Worker 身份及代次。不能把 token、密码、完整聊天内容当作排错便利默认写入日志。</p>
+<h3 id="29-2-最值得建立的故障因果链"><a href="#29-2-最值得建立的故障因果链" class="headerlink" title="29.2 最值得建立的故障因果链"></a>29.2 最值得建立的故障因果链</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">下游变慢</span><br><span class="line"> → 连接持有时间变长</span><br><span class="line"> → 池等待与业务队列增长</span><br><span class="line"> → 请求超时</span><br><span class="line"> → 客户端/服务端重试</span><br><span class="line"> → 新负载超过原负载</span><br><span class="line"> → EventLoop、内存或下游进一步失稳</span><br></pre></td></tr></table></figure>
+
+<p>对策顺序应包含隔离、限制排队、超时、重试预算和降级，而不是只加线程、加连接、加缓存。</p>
+<h2 id="三十、对原书与旧笔记，哪些结论要带着条件使用"><a href="#三十、对原书与旧笔记，哪些结论要带着条件使用" class="headerlink" title="三十、对原书与旧笔记，哪些结论要带着条件使用"></a>三十、对原书与旧笔记，哪些结论要带着条件使用</h2><p>这一节供复习时快速防止“记住了结论，丢掉了边界”。详细原因见前文。</p>
+<table>
+<thead>
+<tr>
+<th>容易被记成的绝对结论</th>
+<th>更可靠的表述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>三个组件一配就能支撑亿级</td>
+<td>必须明确连接、吞吐、扇出、资源和故障条件，再压测证明</td>
+</tr>
+<tr>
+<td>所有 IO 都只是两块缓冲区复制</td>
+<td>这是普通缓冲 IO 的教学模型，不是完整内核实现说明</td>
+</tr>
+<tr>
+<td>Java NIO 就是多路复用</td>
+<td>NIO 是 API 集；多路复用是其重要用法</td>
+</tr>
+<tr>
+<td>Selector 返回 0 就该结束服务</td>
+<td>返回 0 可能正常；服务生命周期另行控制</td>
+</tr>
+<tr>
+<td>EventLoop 会创建两倍核数线程</td>
+<td>EventLoop 和组不能混淆，默认值也不是最优值</td>
+</tr>
+<tr>
+<td>放线程池以后既不阻塞又有序</td>
+<td>还需要有界队列、顺序策略、超时和清理</td>
+</tr>
+<tr>
+<td>出站不能拦截</td>
+<td>可以按契约拒绝；消息与 Promise 都必须正确收尾</td>
+</tr>
+<tr>
+<td>JVM GC 和 ByteBuf 都是引用计数</td>
+<td>两种不同生命周期机制，不能混为一谈</td>
+</tr>
+<tr>
+<td>slice 得到可独立使用的数据副本</td>
+<td>它共享内容和生命周期约束，不是深复制</td>
+</tr>
+<tr>
+<td>Protobuf 是压缩协议，而且永远最高效</td>
+<td>它是结构化序列化；效果依赖数据与测量</td>
+</tr>
+<tr>
+<td>ZooKeeper 客户端任意时刻看到相同最新值</td>
+<td>不保证同时一致的跨客户端视图</td>
+</tr>
+<tr>
+<td>网络断开就立刻删除临时节点</td>
+<td>节点与会话生命周期关联，断连不等于过期</td>
+</tr>
+<tr>
+<td>锁释放后旧持有者不可能再写</td>
+<td>旧进程可能恢复，关键资源需隔离旧写入</td>
+</tr>
+<tr>
+<td>原子加减就能精确在线统计</td>
+<td>缺失事件、重复事件和口径差异仍会偏离事实</td>
+</tr>
+<tr>
+<td>maxIdle 必须等于 maxTotal</td>
+<td>这是特定连接复用策略，不是普遍配置法则</td>
+</tr>
+<tr>
+<td>缓存注解保证数据库缓存一致</td>
+<td>注解封装操作，不提供跨系统一致性协议</td>
+</tr>
+<tr>
+<td>SpEL 不支持 <code>&amp;&amp;</code>、&#96;</td>
+<td></td>
+</tr>
+<tr>
+<td>JDK 代理要求注解只能写接口</td>
+<td>关键是代理拦截边界；具体类声明也可用</td>
+</tr>
+<tr>
+<td>Feign 自动解决服务发现与负载均衡</td>
+<td>取决于实际集成，而非声明接口本身</td>
+</tr>
+<tr>
+<td>HTTP 请求就是一次短 TCP 连接</td>
+<td>HTTP 可复用连接，应用调用与传输连接要分层</td>
+</tr>
+</tbody></table>
+<h2 id="三十一、把知识变成能力：十组有验收条件的练习"><a href="#三十一、把知识变成能力：十组有验收条件的练习" class="headerlink" title="三十一、把知识变成能力：十组有验收条件的练习"></a>三十一、把知识变成能力：十组有验收条件的练习</h2><p>**【推导】**不照搬书中“12 天计划”的完成天数，而把每次练习定义成能观察失败、解释原因并证明修正的实验。以下均为建议实验，本文未运行。</p>
+<h3 id="练习-1：NIO-残留数据与部分写"><a href="#练习-1：NIO-残留数据与部分写" class="headerlink" title="练习 1：NIO 残留数据与部分写"></a>练习 1：NIO 残留数据与部分写</h3><ul>
+<li>让发送端把一帧拆成多次写，再把多帧合并写。</li>
+<li>故意让接收方慢读，观察输出不能一次完成。</li>
+<li><strong>验收</strong>：不丢、不重、能处理 EOF；没有写就绪空转，能主动停止事件循环。</li>
+</ul>
+<h3 id="练习-2：EventLoop-阻塞的连坐效应"><a href="#练习-2：EventLoop-阻塞的连坐效应" class="headerlink" title="练习 2：EventLoop 阻塞的连坐效应"></a>练习 2：EventLoop 阻塞的连坐效应</h3><ul>
+<li>让少量请求执行受控慢操作，同时维持其他活跃连接。</li>
+<li>对比直接在 Handler 阻塞与卸载到有界业务池。</li>
+<li><strong>验收</strong>：解释其他连接的延迟如何变化；业务池满时有明确失败，不转移成无限排队。</li>
+</ul>
+<h3 id="练习-3：Pipeline-顺序"><a href="#练习-3：Pipeline-顺序" class="headerlink" title="练习 3：Pipeline 顺序"></a>练习 3：Pipeline 顺序</h3><ul>
+<li>用 <code>EmbeddedChannel</code> 记录入站与出站经过的处理器。</li>
+<li>对比 <code>channel.write</code> 与不同位置的 <code>ctx.write</code>。</li>
+<li><strong>验收</strong>：预测调用轨迹，并证明编码器没有被绕过；拒绝写入后 Promise 已结束。</li>
+</ul>
+<h3 id="练习-4：ByteBuf-所有权"><a href="#练习-4：ByteBuf-所有权" class="headerlink" title="练习 4：ByteBuf 所有权"></a>练习 4：ByteBuf 所有权</h3><ul>
+<li>覆盖自己消费、继续传递、自动释放、异步持有、任务拒绝、派生视图。</li>
+<li>在测试环境启用适当强度的泄漏检测。</li>
+<li><strong>验收</strong>：测试结束没有未回收资源、重复释放、释放后访问；测试也释放 EmbeddedChannel 残留消息。</li>
+</ul>
+<h3 id="练习-5：帧协议与恶意长度"><a href="#练习-5：帧协议与恶意长度" class="headerlink" title="练习 5：帧协议与恶意长度"></a>练习 5：帧协议与恶意长度</h3><ul>
+<li>为第十二节的 8 字节头协议写帧测试。</li>
+<li>覆盖半头、半体、合帧、错误版本、超上限与不完整超时。</li>
+<li><strong>验收</strong>：每种输入有明确结果；超大声明不会引发无界内存增长。</li>
+</ul>
+<h3 id="练习-6：登录、重连与旧连接清理"><a href="#练习-6：登录、重连与旧连接清理" class="headerlink" title="练习 6：登录、重连与旧连接清理"></a>练习 6：登录、重连与旧连接清理</h3><ul>
+<li>让 A 登录后阻断其网络，再让 B 以相同用户&#x2F;设备登录。</li>
+<li>人为延迟 A 的关闭回调和认证回调。</li>
+<li><strong>验收</strong>：旧回调不能覆盖&#x2F;删除 B 的会话；所有索引最终可对账。</li>
+</ul>
+<h3 id="练习-7：消息-ACK-与重复"><a href="#练习-7：消息-ACK-与重复" class="headerlink" title="练习 7：消息 ACK 与重复"></a>练习 7：消息 ACK 与重复</h3><ul>
+<li>在“已保存但未回复”“已投递但 ACK 丢失”处注入失败。</li>
+<li>用同一个 messageId 重试。</li>
+<li><strong>验收</strong>：能说清最终允许重复什么、不允许重复什么；同一业务效果不被重复执行。</li>
+</ul>
+<h3 id="练习-8：ZooKeeper-会话与锁"><a href="#练习-8：ZooKeeper-会话与锁" class="headerlink" title="练习 8：ZooKeeper 会话与锁"></a>练习 8：ZooKeeper 会话与锁</h3><ul>
+<li>对比短时断连、长时隔离、会话过期与进程暂停。</li>
+<li>模拟旧持有者恢复写入。</li>
+<li><strong>验收</strong>：能观察 <code>SUSPENDED/LOST</code> 后的业务行为；关键资源拒绝旧代次写入，而不只是日志说“锁丢了”。</li>
+</ul>
+<h3 id="练习-9：Redis-池与缓存竞态"><a href="#练习-9：Redis-池与缓存竞态" class="headerlink" title="练习 9：Redis 池与缓存竞态"></a>练习 9：Redis 池与缓存竞态</h3><ul>
+<li>让 Redis 变慢，观察池等待和请求总耗时。</li>
+<li>用可控并发复现“旧读回填覆盖新状态”的时间线。</li>
+<li><strong>验收</strong>：池耗尽会在预算内失败；一致性策略与业务容忍窗口相符。</li>
+</ul>
+<h3 id="练习-10：集群退出与重连风暴"><a href="#练习-10：集群退出与重连风暴" class="headerlink" title="练习 10：集群退出与重连风暴"></a>练习 10：集群退出与重连风暴</h3><ul>
+<li>启动多个 Worker，测试跨节点投递、杀进程、滚动退出及大量重连。</li>
+<li><strong>验收</strong>：路由最终收敛，没有无限立即重连；统计可重建，剩余节点不被瞬时洪峰击穿。</li>
+</ul>
+<h2 id="三十二、六张可以直接复用的设计卡"><a href="#三十二、六张可以直接复用的设计卡" class="headerlink" title="三十二、六张可以直接复用的设计卡"></a>三十二、六张可以直接复用的设计卡</h2><p>以下模板是工程延伸，用于将读书笔记接到实际项目，不是原书已有的生产规范。</p>
+<h3 id="卡-1：协议评审"><a href="#卡-1：协议评审" class="headerlink" title="卡 1：协议评审"></a>卡 1：协议评审</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">协议名称 / 版本：</span><br><span class="line">字节序、字段布局与长度单位：</span><br><span class="line">长度字段包含哪些部分：</span><br><span class="line">完整帧上限 / body 上限 / 不完整帧等待上限：</span><br><span class="line">消息类型与 payload 的匹配规则：</span><br><span class="line">认证前允许的消息：</span><br><span class="line">未知版本 / 类型 / 字段如何处理：</span><br><span class="line">requestId / messageId / sessionEpoch：</span><br><span class="line">ACK 代表哪一层成功：</span><br><span class="line">兼容性与异常输入测试：</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡-2：异步执行与所有权"><a href="#卡-2：异步执行与所有权" class="headerlink" title="卡 2：异步执行与所有权"></a>卡 2：异步执行与所有权</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">入口线程 / 完成回调线程：</span><br><span class="line">允许阻塞吗 / 最大执行时间：</span><br><span class="line">业务池、队列上限与拒绝策略：</span><br><span class="line">顺序约束范围：</span><br><span class="line">提交前谁拥有消息：</span><br><span class="line">提交成功后谁释放 / 提交失败谁释放：</span><br><span class="line">总超时、取消、连接关闭时的清理：</span><br><span class="line">迟到结果是否仍允许改变状态：</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡-3：会话生命周期"><a href="#卡-3：会话生命周期" class="headerlink" title="卡 3：会话生命周期"></a>卡 3：会话生命周期</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">在线定义与多端规则：</span><br><span class="line">用户 / 设备 / 会话 / 代次：</span><br><span class="line">状态及允许的转换：</span><br><span class="line">本机索引 / 远程路由 / 权威来源：</span><br><span class="line">登录部分成功的补偿：</span><br><span class="line">旧会话条件清理规则：</span><br><span class="line">心跳与未认证连接超时：</span><br><span class="line">进程崩溃后的重建与对账：</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡-4：协调或锁的正确性"><a href="#卡-4：协调或锁的正确性" class="headerlink" title="卡 4：协调或锁的正确性"></a>卡 4：协调或锁的正确性</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">受保护的业务不变量：</span><br><span class="line">锁范围、排队、超时与重入：</span><br><span class="line">断连 / SUSPENDED / LOST 时的动作：</span><br><span class="line">创建结果未知时如何确认：</span><br><span class="line">资源端如何拒绝旧持有者：</span><br><span class="line">业务幂等 / CAS / fencing 的具体约束：</span><br><span class="line">释放失败与进程崩溃如何恢复：</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡-5：缓存与连接池"><a href="#卡-5：缓存与连接池" class="headerlink" title="卡 5：缓存与连接池"></a>卡 5：缓存与连接池</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">权威数据源、允许陈旧窗口：</span><br><span class="line">key、租户维度、序列化版本、TTL、最大值：</span><br><span class="line">命中 / 回源 / 热点重建 / 失效失败策略：</span><br><span class="line">每秒借用次数 × 持有时间的估算：</span><br><span class="line">所有应用实例总连接预算：</span><br><span class="line">池等待、命令超时和请求总预算：</span><br><span class="line">慢依赖时的降级与监控：</span><br></pre></td></tr></table></figure>
+
+<h3 id="卡-6：容量与发布验收"><a href="#卡-6：容量与发布验收" class="headerlink" title="卡 6：容量与发布验收"></a>卡 6：容量与发布验收</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">在线连接、消息率、扇出、消息字节数：</span><br><span class="line">单连接内存实测 / 堆 / 堆外 / 内核内存：</span><br><span class="line">延迟目标与超时率：</span><br><span class="line">正常 / 高峰 / 慢消费者 / 重连风暴模型：</span><br><span class="line">节点数、转发拓扑与发现更新成本：</span><br><span class="line">节点失效后剩余容量：</span><br><span class="line">停止接入、排空、迁移与回滚：</span><br><span class="line">压测环境、样本时长与限制：</span><br></pre></td></tr></table></figure>
+
+<h2 id="三十三、原书十二章回查索引"><a href="#三十三、原书十二章回查索引" class="headerlink" title="三十三、原书十二章回查索引"></a>三十三、原书十二章回查索引</h2><table>
+<thead>
+<tr>
+<th>章</th>
+<th>最值得回读的内容</th>
+<th>本文对应主题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 高并发时代的必备技能</td>
+<td>组件分工、IM 综合学习路径</td>
+<td>一、三十一</td>
+</tr>
+<tr>
+<td>2 高并发 IO 的底层原理</td>
+<td>2.1 缓冲模型、2.2 IO 模型、2.3 系统资源</td>
+<td>二、三</td>
+</tr>
+<tr>
+<td>3 Java NIO 通信基础详解</td>
+<td>3.2—3.3 Buffer、3.4 Channel、3.5 Selector</td>
+<td>四、五</td>
+</tr>
+<tr>
+<td>4 Reactor 反应器模式</td>
+<td>4.2 单线程、4.3 多线程及业务隔离</td>
+<td>六</td>
+</tr>
+<tr>
+<td>5 Future 异步回调模式</td>
+<td>5.3 FutureTask、5.4 Guava、5.5 Netty Future</td>
+<td>七</td>
+</tr>
+<tr>
+<td>6 Netty 原理与基础</td>
+<td>6.2 Reactor 映射、6.6 Pipeline、6.7—6.8 ByteBuf</td>
+<td>八—十</td>
+</tr>
+<tr>
+<td>7 Decoder 与 Encoder</td>
+<td>7.1 累积解码、7.2.3—7.2.4 长度字段</td>
+<td>十一、十二</td>
+</tr>
+<tr>
+<td>8 JSON 和 Protobuf</td>
+<td>8.1 半包、8.3—8.5 协议与 schema</td>
+<td>十一、十四</td>
+</tr>
+<tr>
+<td>9 单体 IM 开发实践</td>
+<td>9.1.2 自定义解码、9.4.4 线程隔离、9.5 会话、9.7 心跳</td>
+<td>十三、十五—十八</td>
+</tr>
+<tr>
+<td>10 ZooKeeper 分布式协调</td>
+<td>10.2 模型、10.4 ID、10.5 监听、10.6 锁</td>
+<td>十九—二十二</td>
+</tr>
+<tr>
+<td>11 分布式缓存 Redis</td>
+<td>11.2 类型、11.4 池、11.5—11.7 缓存与表达式</td>
+<td>二十三—二十五</td>
+</tr>
+<tr>
+<td>12 亿级高并发 IM 架构</td>
+<td>12.2—12.4 节点、负载与转发，12.5 Feign，12.6 计数</td>
+<td>二十六—二十九</td>
+</tr>
+</tbody></table>
+<h3 id="复习顺序"><a href="#复习顺序" class="headerlink" title="复习顺序"></a>复习顺序</h3><ul>
+<li><strong>第一轮：形成机制地图</strong>——三、四、五、六、八、九、十、十一。</li>
+<li><strong>第二轮：打通业务链路</strong>——十二、十五、十六、十七、十八、二十六。</li>
+<li><strong>第三轮：检查失败边界</strong>——十九到二十五、二十七到三十。</li>
+<li><strong>第四轮：用实验验收理解</strong>——三十一、三十二，不以“看完多少页”作为完成标准。</li>
+</ul>
+<p>如果只保留三个行动：<strong>写一个不怕半包的协议解码器，证明慢业务不会阻塞事件循环，证明旧会话&#x2F;旧锁持有者不会破坏新状态。</strong> 这三件事比记住大量框架参数更接近实际工程能力。</p>
+<h2 id="三十四、官方核对来源与使用边界"><a href="#三十四、官方核对来源与使用边界" class="headerlink" title="三十四、官方核对来源与使用边界"></a>三十四、官方核对来源与使用边界</h2><p>以下来源于 2026-12-02 核读，用来修正易误导结论；不是对所有组件最新版的全面调研。Java 部分固定参照 Java 21 API，Netty 参照 4.1 API，ZooKeeper 参照 3.9.4 文档；Spring、Curator、Redis 和 Protobuf 的滚动文档仍需与项目实际版本对照。</p>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/SocketChannel.html">Java 21 SocketChannel API</a>：阻塞&#x2F;非阻塞和部分读写。</li>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/ByteBuffer.html">Java 21 ByteBuffer API</a>：flip、clear、compact 与直接缓冲。</li>
+<li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/Selector.html">Java 21 Selector API</a>：选择结果、唤醒和中断。</li>
+<li><a target="_blank" rel="noopener" href="https://netty.io/4.1/api/io/netty/channel/ChannelFuture.html">Netty ChannelFuture</a>：异步完成语义与事件线程等待风险。</li>
+<li><a target="_blank" rel="noopener" href="https://netty.io/4.1/api/io/netty/channel/ChannelPipeline.html">Netty ChannelPipeline</a>：事件方向与传播起点。</li>
+<li><a target="_blank" rel="noopener" href="https://netty.io/wiki/reference-counted-objects.html">Netty 引用计数对象指南</a>：派生缓冲、消息消费与生命周期。</li>
+<li><a target="_blank" rel="noopener" href="https://netty.io/4.1/api/io/netty/handler/codec/LengthFieldBasedFrameDecoder.html">Netty LengthFieldBasedFrameDecoder</a>：长度字段修正和剥头示例。</li>
+<li><a target="_blank" rel="noopener" href="https://protobuf.dev/programming-guides/proto3/">Protobuf proto3 语言指南</a>：字段编号、保留编号、枚举及兼容演进。</li>
+<li><a target="_blank" rel="noopener" href="https://zookeeper.apache.org/doc/r3.9.4/zookeeperProgrammers.html">ZooKeeper 3.9.4 Programmer’s Guide</a>：会话、watch 与一致性保证。</li>
+<li><a target="_blank" rel="noopener" href="https://curator.apache.org/docs/recipes-curator-cache/">CuratorCache recipe</a>：本地缓存与版本要求。</li>
+<li><a target="_blank" rel="noopener" href="https://curator.apache.org/docs/recipes-shared-reentrant-lock/">Curator Shared Reentrant Lock</a>：锁与连接状态变化。</li>
+<li><a target="_blank" rel="noopener" href="https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/">Redis 分布式锁说明</a>：唯一所有者、过期、释放与异步复制风险。</li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html">Spring Cache 注解说明</a>：代理、自调用、注解位置与清除时点。</li>
+<li><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-framework/reference/core/expressions/language-ref/operators.html">Spring SpEL 运算符</a>：逻辑运算符及文本&#x2F;符号形式。</li>
+</ol>
+<hr>
+<p><strong>最后的提炼</strong>：这本书最有长期价值的，是把“字节如何进入系统”一路连接到“用户如何被定位和服务”。把它读薄，是记住 Reactor、Future、Pipeline、Session、协调和缓存的职责；把它读深，是逐一回答：谁等待、谁执行、谁拥有内存、谁确认成功、谁代表当前状态、失败后由谁恢复。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-10-24</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/10/24/%E8%AF%BB%E4%B9%A6/%E8%B4%A7%E5%B8%81%E6%88%98%E4%BA%89%EF%BC%88%E5%A5%97%E8%A3%85%E5%85%B15%E5%86%8C%EF%BC%89/'>货币战争（套装共5册）读书笔记</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/10/24/%E8%AF%BB%E4%B9%A6/10.Effective%20Go%EF%BC%88%E5%AE%9E%E6%95%88Go%E7%BC%96%E7%A8%8B%EF%BC%89/">Effective Go（实效Go编程）读书笔记</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

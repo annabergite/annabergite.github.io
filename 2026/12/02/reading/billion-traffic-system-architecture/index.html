@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《亿级流量系统架构设计与实战》读书笔记：从流量拆解到数据与故障闭环" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《亿级流量系统架构设计与实战》读书笔记：从流量拆解到数据与故障闭环
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-02</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：23.4k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：81分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E4%BA%BF%E7%BA%A7%E6%B5%81%E9%87%8F%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E6%88%98%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《亿级流量系统架构设计与实战》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E5%AF%BC%E8%88%AA"><span class="post-toc-text">阅读依据与导航</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8B%BF%E8%B5%B0%E8%BF%99%E5%8D%81%E4%BA%94%E4%B8%AA%E5%88%A4%E6%96%AD"><span class="post-toc-text">一、先拿走这十五个判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E5%8E%8B%E7%BC%A9%E6%88%90%E4%B8%80%E5%A5%97%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%B3%95"><span class="post-toc-text">二、把全书压缩成一套设计方法</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E4%B8%8D%E4%BB%8E%E7%BB%84%E4%BB%B6%E5%90%8D%E5%BC%80%E5%A7%8B%EF%BC%8C%E4%BB%8E%E4%BA%94%E4%B8%AA%E9%97%AE%E9%A2%98%E5%BC%80%E5%A7%8B"><span class="post-toc-text">2.1 不从组件名开始，从五个问题开始</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E5%85%AD%E7%A7%8D%E6%A0%B8%E5%BF%83%E6%89%8B%E6%AE%B5%E5%8F%8A%E5%85%B6%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">2.2 六种核心手段及其代价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E4%B8%80%E4%B8%AA%E8%B4%AF%E7%A9%BF%E5%A4%9A%E7%AB%A0%E7%9A%84%E5%BA%95%E5%B1%82%E7%BB%93%E6%9E%84"><span class="post-toc-text">2.3 一个贯穿多章的底层结构</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%85%88%E7%AE%97%E8%B4%A6%EF%BC%9A%E6%8A%8A%E2%80%9C%E4%BA%BF%E7%BA%A7%E2%80%9D%E5%8F%98%E6%88%90%E8%83%BD%E9%AA%8C%E8%AF%81%E7%9A%84%E5%AE%B9%E9%87%8F%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">三、先算账：把“亿级”变成能验证的容量模型</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E4%BB%8E%E4%B8%9A%E5%8A%A1%E8%A1%8C%E4%B8%BA%E5%88%B0%E5%86%85%E9%83%A8%E8%B4%9F%E8%BD%BD"><span class="post-toc-text">3.1 从业务行为到内部负载</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E7%BC%93%E5%AD%98%E5%91%BD%E4%B8%AD%E7%8E%87%E8%A6%81%E5%92%8C%E2%80%9C%E6%B2%A1%E5%91%BD%E4%B8%AD%E6%97%B6%E6%80%8E%E4%B9%88%E5%8A%9E%E2%80%9D%E4%B8%80%E8%B5%B7%E7%9C%8B"><span class="post-toc-text">3.2 缓存命中率要和“没命中时怎么办”一起看</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%B9%B6%E5%8F%91%E3%80%81%E5%90%9E%E5%90%90%E3%80%81%E5%BB%B6%E8%BF%9F%E4%B8%8D%E8%83%BD%E6%B7%B7%E7%9D%80%E8%AF%B4"><span class="post-toc-text">3.3 并发、吞吐、延迟不能混着说</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-%E9%98%9F%E5%88%97%E4%B8%8D%E6%98%AF%E6%97%A0%E9%99%90%E5%AE%B9%E9%87%8F"><span class="post-toc-text">3.4 队列不是无限容量</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-5-%E6%89%A9%E5%B1%95%E6%80%A7%E8%A6%81%E5%9C%A8%E5%90%8C%E4%B8%80%E4%B8%9A%E5%8A%A1%E5%88%86%E5%B8%83%E4%B8%8B%E6%B5%8B"><span class="post-toc-text">3.5 扩展性要在同一业务分布下测</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC1%E7%AB%A0%EF%BC%9A%E5%9F%BA%E7%A1%80%E6%9E%B6%E6%9E%84%E7%9A%84%E9%87%8D%E7%82%B9%E6%98%AF%E8%AF%B7%E6%B1%82%E8%B7%AF%E5%BE%84%E5%92%8C%E6%95%85%E9%9A%9C%E5%9F%9F"><span class="post-toc-text">四、第1章：基础架构的重点是请求路径和故障域</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E6%8A%8A%E4%B8%80%E6%9D%A1%E8%AF%B7%E6%B1%82%E8%B5%B0%E5%AE%8C%EF%BC%8C%E6%AF%94%E8%83%8C%E7%BB%84%E4%BB%B6%E5%90%8D%E7%A7%B0%E6%9B%B4%E6%9C%89%E7%94%A8"><span class="post-toc-text">4.1 把一条请求走完，比背组件名称更有用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E6%8E%A7%E5%88%B6%E9%9D%A2%E6%95%85%E9%9A%9C%E4%B8%8D%E5%BA%94%E7%AB%8B%E5%8D%B3%E7%A0%B4%E5%9D%8F%E5%85%A8%E9%83%A8%E6%95%B0%E6%8D%AE%E9%9D%A2"><span class="post-toc-text">4.2 控制面故障不应立即破坏全部数据面</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E5%AD%98%E5%82%A8%E9%80%89%E5%9E%8B%E4%B8%8D%E6%98%AF%E2%80%9C%E5%93%AA%E4%B8%AA%E7%BB%84%E4%BB%B6%E6%9B%B4%E5%85%88%E8%BF%9B%E2%80%9D"><span class="post-toc-text">4.3 存储选型不是“哪个组件更先进”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E4%B8%BB%E4%BB%8E%E3%80%81%E5%93%A8%E5%85%B5%E3%80%81%E9%9B%86%E7%BE%A4%E8%A7%A3%E5%86%B3%E7%9A%84%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">4.4 主从、哨兵、集群解决的不是同一件事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-%E5%A4%9A%E6%9C%BA%E6%88%BF%E5%85%88%E5%9B%9E%E7%AD%94%E2%80%9C%E8%B0%81%E6%9C%89%E5%86%99%E6%9D%83%E9%99%90%E2%80%9D"><span class="post-toc-text">4.5 多机房先回答“谁有写权限”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC2%E7%AB%A0%EF%BC%9A%E9%AB%98%E5%B9%B6%E5%8F%91%E8%AF%BB%E2%80%94%E2%80%94%E5%88%86%E5%B1%82%E7%BC%93%E5%AD%98%E4%B8%8E%E8%AF%BB%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">五、第2章：高并发读——分层缓存与读模型</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E8%AF%BB%E5%86%99%E5%88%86%E7%A6%BB%E6%9C%80%E5%85%88%E6%9A%B4%E9%9C%B2%E7%9A%84%E6%98%AF%E2%80%9C%E5%88%9A%E5%86%99%E5%AE%8C%E5%8D%B4%E8%AF%BB%E4%B8%8D%E5%88%B0%E2%80%9D"><span class="post-toc-text">5.1 读写分离最先暴露的是“刚写完却读不到”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E6%9C%AC%E5%9C%B0%E7%BC%93%E5%AD%98%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E7%BC%93%E5%AD%98%E7%9A%84%E6%A0%B8%E5%BF%83%E5%8C%BA%E5%88%AB%E6%98%AF%E5%85%B1%E4%BA%AB%E8%8C%83%E5%9B%B4"><span class="post-toc-text">5.2 本地缓存与分布式缓存的核心区别是共享范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E4%B8%89%E7%A7%8D%E7%BC%93%E5%AD%98%E9%A3%8E%E9%99%A9%EF%BC%8C%E5%A4%84%E7%90%86%E6%96%B9%E5%BC%8F%E4%B8%8D%E5%90%8C"><span class="post-toc-text">5.3 三种缓存风险，处理方式不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-Cache-Aside%E7%9A%84%E6%AD%A3%E7%A1%AE%E7%90%86%E8%A7%A3%EF%BC%9A%E5%B8%B8%E7%94%A8%EF%BC%8C%E4%BD%86%E4%B8%8D%E5%A4%A9%E7%84%B6%E5%BC%BA%E4%B8%80%E8%87%B4"><span class="post-toc-text">5.4 Cache-Aside的正确理解：常用，但不天然强一致</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-5-CQRS%E7%9A%84%E4%BB%B7%E5%80%BC%E6%98%AF%E2%80%9C%E8%AF%BB%E5%86%99%E9%9C%80%E6%B1%82%E4%B8%8D%E5%90%8C%E2%80%9D%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%BF%85%E9%A1%BB%E5%86%8D%E6%8B%86%E5%BE%AE%E6%9C%8D%E5%8A%A1"><span class="post-toc-text">5.5 CQRS的价值是“读写需求不同”，不是必须再拆微服务</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AC%AC2%E7%AB%A0%EF%BC%9A%E9%AB%98%E5%B9%B6%E5%8F%91%E5%86%99%E2%80%94%E2%80%94%E5%88%86%E7%89%87%E3%80%81%E5%BC%82%E6%AD%A5%E4%B8%8E%E8%81%9A%E5%90%88"><span class="post-toc-text">六、第2章：高并发写——分片、异步与聚合</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%88%86%E7%89%87%E9%94%AE%E9%A6%96%E5%85%88%E6%98%AF%E4%B8%9A%E5%8A%A1%E6%9F%A5%E8%AF%A2%E5%86%B3%E7%AD%96"><span class="post-toc-text">6.1 分片键首先是业务查询决策</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%BC%82%E6%AD%A5%E5%8C%96%E5%BF%85%E9%A1%BB%E9%87%8D%E6%96%B0%E5%AE%9A%E4%B9%89%E6%8E%A5%E5%8F%A3%E6%88%90%E5%8A%9F"><span class="post-toc-text">6.2 异步化必须重新定义接口成功</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E5%86%99%E8%81%9A%E5%90%88%E7%9A%84%E5%89%8D%E6%8F%90%E6%98%AF%E8%AF%AD%E4%B9%89%E5%8F%AF%E5%90%88%E5%B9%B6"><span class="post-toc-text">6.3 写聚合的前提是语义可合并</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%AC%AC3%E7%AB%A0%EF%BC%9A%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E2%80%94%E2%80%94%E5%85%88%E4%BF%9D%E6%8A%A4%E7%B3%BB%E7%BB%9F%EF%BC%8C%E5%86%8D%E8%B0%88%E6%81%A2%E5%A4%8D%E6%88%90%E5%8A%9F%E7%8E%87"><span class="post-toc-text">七、第3章：服务治理——先保护系统，再谈恢复成功率</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E9%87%8D%E8%AF%95%EF%BC%9A%E5%8F%AA%E9%87%8D%E8%AF%95%E5%80%BC%E5%BE%97%E9%87%8D%E8%AF%95%E7%9A%84%E5%A4%B1%E8%B4%A5"><span class="post-toc-text">7.1 重试：只重试值得重试的失败</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%B9%82%E7%AD%89%E4%B8%8D%E6%98%AF%E2%80%9C%E6%9F%A5%E4%B8%80%E4%B8%8B%E6%9C%89%E6%B2%A1%E6%9C%89%E8%BF%99%E4%B8%AA%E8%AF%B7%E6%B1%82ID%E2%80%9D"><span class="post-toc-text">7.2 幂等不是“查一下有没有这个请求ID”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E4%BA%94%E7%A7%8D%E6%B2%BB%E7%90%86%E8%83%BD%E5%8A%9B%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">7.3 五种治理能力的边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E4%B8%89%E7%A7%8D%E9%99%90%E6%B5%81%E7%AE%97%E6%B3%95%E4%B8%8D%E8%A6%81%E5%8F%AA%E8%AE%B0%E5%9B%BE"><span class="post-toc-text">7.4 三种限流算法不要只记图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-%E8%87%AA%E9%80%82%E5%BA%94%E9%99%90%E6%B5%81%EF%BC%9A%E6%A0%B8%E5%BF%83%E6%98%AF%E6%89%BE%E5%87%BA%E6%8E%92%E9%98%9F%E5%BC%80%E5%A7%8B%E5%A4%B1%E6%8E%A7%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">7.5 自适应限流：核心是找出排队开始失控的位置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-6-%E9%99%8D%E7%BA%A7%E8%A6%81%E5%9B%B4%E7%BB%95%E4%B8%9A%E5%8A%A1%E6%89%BF%E8%AF%BA%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E9%9A%8F%E6%84%8F%E8%BF%94%E5%9B%9E%E7%A9%BA%E5%80%BC"><span class="post-toc-text">7.6 降级要围绕业务承诺，而不是随意返回空值</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%AC%AC4%E7%AB%A0%EF%BC%9A%E5%94%AF%E4%B8%80ID%E2%80%94%E2%80%94%E5%85%88%E6%8B%86%E9%9C%80%E6%B1%82%EF%BC%8C%E5%86%8D%E9%80%89%E7%94%9F%E6%88%90%E5%99%A8"><span class="post-toc-text">八、第4章：唯一ID——先拆需求，再选生成器</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%9B%9B%E4%B8%AA%E7%BB%8F%E5%B8%B8%E8%A2%AB%E6%B7%B7%E6%B7%86%E7%9A%84%E8%A6%81%E6%B1%82"><span class="post-toc-text">8.1 四个经常被混淆的要求</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E4%B8%89%E7%B1%BB%E6%96%B9%E6%A1%88%E7%9A%84%E7%9C%9F%E5%AE%9E%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">8.2 三类方案的真实代价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-Snowflake%E6%9C%80%E5%80%BC%E5%BE%97%E9%97%AE%E7%9A%84%E6%98%AF%E8%BE%B9%E7%95%8C"><span class="post-toc-text">8.3 Snowflake最值得问的是边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E4%B8%A4%E4%B8%AA%E4%B8%8D%E8%A6%81%E7%9B%B4%E6%8E%A5%E7%85%A7%E6%8A%84%E7%9A%84%E7%BB%93%E8%AE%BA"><span class="post-toc-text">8.4 两个不要直接照抄的结论</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%AC%AC5%E7%AB%A0%EF%BC%9A%E7%99%BB%E5%BD%95%E6%9C%8D%E5%8A%A1%E2%80%94%E2%80%94%E8%BA%AB%E4%BB%BD%E3%80%81%E5%87%AD%E8%AF%81%E3%80%81%E4%BC%9A%E8%AF%9D%E6%98%AF%E4%B8%89%E4%B8%AA%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">九、第5章：登录服务——身份、凭证、会话是三个对象</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E4%B8%8D%E8%A6%81%E6%8A%8A%E2%80%9C%E5%B7%B2%E7%99%BB%E5%BD%95%E2%80%9D%E5%BD%93%E4%BD%9C%E7%94%A8%E6%88%B7%E8%A1%A8%E7%9A%84%E4%B8%80%E4%B8%AA%E5%B8%83%E5%B0%94%E5%80%BC"><span class="post-toc-text">9.1 不要把“已登录”当作用户表的一个布尔值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E4%B8%89%E7%A7%8D%E7%99%BB%E5%BD%95%E6%80%81%E6%96%B9%E6%A1%88%E7%9A%84%E5%8F%96%E8%88%8D"><span class="post-toc-text">9.2 三种登录态方案的取舍</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E5%AF%86%E7%A0%81%E7%AB%A0%E8%8A%82%E5%BF%85%E9%A1%BB%E5%B8%A6%E7%9D%80%E4%BF%AE%E6%AD%A3%E8%AF%BB"><span class="post-toc-text">9.3 密码章节必须带着修正读</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E9%AA%8C%E8%AF%81%E7%A0%81%E5%92%8C%E7%AC%AC%E4%B8%89%E6%96%B9%E7%99%BB%E5%BD%95%E7%9A%84%E6%A0%B8%E5%BF%83%E6%98%AF%E7%BB%91%E5%AE%9A%E4%B8%8E%E9%98%B2%E9%87%8D%E6%94%BE"><span class="post-toc-text">9.4 验证码和第三方登录的核心是绑定与防重放</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-5-%E6%89%AB%E7%A0%81%E7%99%BB%E5%BD%95%E5%AE%9E%E9%99%85%E4%B8%8A%E6%98%AF%E4%B8%80%E4%B8%AA%E7%9F%AD%E6%9C%9F%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="post-toc-text">9.5 扫码登录实际上是一个短期状态机</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%AC%AC6%E7%AB%A0%EF%BC%9A%E6%B5%B7%E9%87%8F%E6%8E%A8%E9%80%81%E2%80%94%E2%80%94%E8%BF%9E%E6%8E%A5%E5%AE%9A%E4%BD%8D%E6%AF%94%E5%8F%91%E9%80%81%E6%8E%A5%E5%8F%A3%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">十、第6章：海量推送——连接定位比发送接口更重要</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E6%8A%8A%E9%95%BF%E8%BF%9E%E6%8E%A5%E4%B8%8E%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E5%88%86%E7%A6%BB"><span class="post-toc-text">10.1 把长连接与业务逻辑分离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E4%B8%A4%E7%A7%8D%E5%AE%9A%E4%BD%8D%E6%96%B9%E5%BC%8F%EF%BC%8C%E5%90%84%E6%9C%89%E4%B8%80%E8%87%B4%E6%80%A7%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">10.2 两种定位方式，各有一致性代价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E5%8D%95%E7%82%B9%E3%80%81%E5%A4%9A%E7%82%B9%E3%80%81%E5%85%A8%E5%B1%80%E6%8E%A8%E9%80%81%E7%9A%84%E4%BC%98%E5%8C%96%E5%AF%B9%E8%B1%A1%E4%B8%8D%E5%90%8C"><span class="post-toc-text">10.3 单点、多点、全局推送的优化对象不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E8%BF%9E%E6%8E%A5%E5%AE%B9%E9%87%8F%E8%A6%81%E6%8C%89%E8%B5%84%E6%BA%90%E9%A2%84%E7%AE%97%E6%8E%A8%EF%BC%8C%E4%B8%8D%E8%83%8C%E2%80%9C%E5%8D%95%E6%9C%BA%E5%87%A0%E5%8D%81%E4%B8%87%E8%BF%9E%E6%8E%A5%E2%80%9D"><span class="post-toc-text">10.4 连接容量要按资源预算推，不背“单机几十万连接”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-5-%E5%B9%B3%E6%BB%91%E5%8D%87%E7%BA%A7%E7%9A%84%E7%9B%AE%E6%A0%87%E6%98%AF%E9%81%BF%E5%85%8D%E9%9B%86%E4%BD%93%E6%96%AD%E7%BA%BF%E9%87%8D%E8%BF%9E"><span class="post-toc-text">10.5 平滑升级的目标是避免集体断线重连</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-6-%E6%8E%A8%E9%80%81%E6%88%90%E5%8A%9F%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%94%A8%E6%88%B7%E7%9C%8B%E5%88%B0%E4%BA%86"><span class="post-toc-text">10.6 推送成功不等于用户看到了</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%AC%AC7%E7%AB%A0%EF%BC%9A%E5%86%85%E5%AE%B9%E5%8F%91%E5%B8%83%E2%80%94%E2%80%94%E6%9C%80%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E6%98%AF%E7%89%88%E6%9C%AC%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="post-toc-text">十一、第7章：内容发布——最有价值的是版本与生命周期</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E5%85%83%E4%BF%A1%E6%81%AF%E4%B8%8E%E5%86%85%E5%AE%B9%E4%B8%BB%E4%BD%93%E5%88%86%E5%BC%80%EF%BC%8C%E6%98%AF%E5%9B%A0%E4%B8%BA%E5%AE%83%E4%BB%AC%E5%8F%98%E5%8C%96%E5%92%8C%E8%AE%BF%E9%97%AE%E6%96%B9%E5%BC%8F%E4%B8%8D%E5%90%8C"><span class="post-toc-text">11.1 元信息与内容主体分开，是因为它们变化和访问方式不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%AE%A1%E6%A0%B8%E9%9D%A2%E5%AF%B9%E7%9A%84%E6%98%AF%E2%80%9C%E6%9F%90%E4%B8%AA%E7%89%88%E6%9C%AC%E2%80%9D%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%8A%BD%E8%B1%A1%E7%9A%84%E4%B8%80%E6%9D%A1%E5%86%85%E5%AE%B9"><span class="post-toc-text">11.2 审核面对的是“某个版本”，不是抽象的一条内容</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E5%AE%A1%E6%A0%B8%E7%AD%96%E7%95%A5%E6%98%AF%E6%88%90%E6%9C%AC%E4%B8%8E%E4%BC%A0%E6%92%AD%E9%A3%8E%E9%99%A9%E7%9A%84%E6%9D%83%E8%A1%A1"><span class="post-toc-text">11.3 审核策略是成本与传播风险的权衡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E5%8F%91%E5%B8%83%E6%88%90%E5%8A%9F%E4%B9%8B%E5%90%8E%EF%BC%8C%E8%BF%98%E6%9C%89%E4%B8%80%E5%9C%BA%E6%95%B0%E6%8D%AE%E6%89%A9%E6%95%A3"><span class="post-toc-text">11.4 发布成功之后，还有一场数据扩散</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-5-%E5%88%A0%E9%99%A4%E4%BC%A0%E6%92%AD%E6%AF%94%E6%96%B0%E5%A2%9E%E6%9B%B4%E9%9C%80%E8%A6%81%E8%AF%BB%E4%BE%A7%E4%BF%9D%E6%8A%A4"><span class="post-toc-text">11.5 删除传播比新增更需要读侧保护</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AC%AC8%E7%AB%A0%EF%BC%9A%E8%AE%A1%E6%95%B0%E6%9C%8D%E5%8A%A1%E2%80%94%E2%80%94%E7%94%A8%E8%BE%83%E5%BC%B1%E8%AF%AD%E4%B9%89%E6%8D%A2%E5%8F%96%E6%9B%B4%E4%BD%8E%E6%88%90%E6%9C%AC"><span class="post-toc-text">十二、第8章：计数服务——用较弱语义换取更低成本</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%94%A8%E6%AF%8F%E6%AC%A1COUNT%E9%87%8D%E6%96%B0%E7%AE%97"><span class="post-toc-text">12.1 为什么不用每次COUNT重新算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E5%8E%9F%E4%B9%A6%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E8%BE%B9%E7%95%8C%EF%BC%9A%E9%92%B1%E5%8C%85%E4%BD%99%E9%A2%9D%E4%B8%8D%E5%B1%9E%E4%BA%8E%E8%BF%99%E7%B1%BB%E8%AE%A1%E6%95%B0"><span class="post-toc-text">12.2 原书最重要的边界：钱包余额不属于这类计数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96%EF%BC%9A%E4%BB%8E%E9%80%9A%E7%94%A8%E7%BB%93%E6%9E%84%E5%88%B0%E5%9B%BA%E5%AE%9A%E4%B8%9A%E5%8A%A1%E7%BB%93%E6%9E%84"><span class="post-toc-text">12.3 内存优化：从通用结构到固定业务结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E5%86%B7%E7%83%AD%E5%88%86%E7%A6%BB%E9%9A%BE%E5%9C%A8%E8%BF%81%E7%A7%BB%EF%BC%8C%E4%B8%8D%E5%9C%A8%E7%94%BB%E4%B8%A4%E4%B8%AA%E5%AD%98%E5%82%A8%E6%A1%86"><span class="post-toc-text">12.4 冷热分离难在迁移，不在画两个存储框</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-5-%E5%BC%82%E6%AD%A5%E4%B8%8E%E5%86%99%E8%81%9A%E5%90%88%E6%9C%89%E6%95%88%EF%BC%8C%E4%BD%86%E8%A6%81%E7%95%99%E4%B8%8B%E8%AF%AF%E5%B7%AE%E8%BE%B9%E7%95%8C"><span class="post-toc-text">12.5 异步与写聚合有效，但要留下误差边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%AC%AC9%E7%AB%A0%EF%BC%9A%E6%8E%92%E8%A1%8C%E6%A6%9C%E2%80%94%E2%80%94%E7%B2%BE%E7%A1%AE%E5%BA%A6%E6%9C%AC%E8%BA%AB%E5%8F%AF%E4%BB%A5%E5%88%86%E5%B1%82"><span class="post-toc-text">十三、第9章：排行榜——精确度本身可以分层</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%85%88%E9%97%AE%E6%B8%85%E6%A5%9A%E6%8E%92%E5%90%8D%E8%A7%84%E5%88%99"><span class="post-toc-text">13.1 先问清楚排名规则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E5%8E%9F%E4%B9%A6Lua%E7%A4%BA%E4%BE%8B%E5%AD%98%E5%9C%A8%E5%BF%85%E9%A1%BB%E8%AD%A6%E6%83%95%E7%9A%84Key%E9%97%AE%E9%A2%98"><span class="post-toc-text">13.2 原书Lua示例存在必须警惕的Key问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-%E5%90%8C%E5%88%86%E6%8C%89%E6%97%B6%E9%97%B4%E6%8E%92%E5%BA%8F%EF%BC%8C%E4%B8%8D%E8%A6%81%E9%9A%8F%E6%84%8F%E5%A1%9E%E8%BF%9B%E6%B5%AE%E7%82%B9%E5%B0%8F%E6%95%B0"><span class="post-toc-text">13.3 同分按时间排序，不要随意塞进浮点小数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-4-%E5%B0%BE%E9%83%A8%E7%B2%97%E4%BC%B0%EF%BC%9A%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%BB%B4%E6%8A%A4%E7%9A%84%E6%98%AF%E5%88%86%E5%B8%83%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%94%A8%E6%88%B7%E6%98%8E%E7%BB%86"><span class="post-toc-text">13.4 尾部粗估：线段树维护的是分布，不是用户明细</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-5-%E5%A4%B4%E9%83%A8%E7%B2%BE%E7%A1%AE%EF%BC%8B%E5%B0%BE%E9%83%A8%E7%B2%97%E4%BC%B0%EF%BC%8C%E6%98%AF%E6%9C%89%E6%9D%A1%E4%BB%B6%E7%9A%84%E4%BA%A7%E5%93%81%E4%BC%98%E5%8C%96"><span class="post-toc-text">13.5 头部精确＋尾部粗估，是有条件的产品优化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-6-%E4%B9%A6%E4%B8%AD%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%B0%8F%E7%BB%86%E8%8A%82%E4%B9%9F%E5%80%BC%E5%BE%97%E4%B8%BB%E5%8A%A8%E6%A0%B8%E5%AF%B9"><span class="post-toc-text">13.6 书中的两个小细节也值得主动核对</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E7%AC%AC10%E7%AB%A0%EF%BC%9A%E7%94%A8%E6%88%B7%E5%85%B3%E7%B3%BB%E2%80%94%E2%80%94%E7%94%A8%E5%86%97%E4%BD%99%E7%B4%A2%E5%BC%95%E6%B6%88%E9%99%A4%E8%B7%A8%E5%88%86%E7%89%87%E6%89%AB%E6%8F%8F"><span class="post-toc-text">十四、第10章：用户关系——用冗余索引消除跨分片扫描</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E4%B8%80%E6%9D%A1%E5%85%B3%E7%B3%BB%EF%BC%8C%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%90%91%EF%BC%8C%E4%B8%A4%E7%A7%8D%E8%B7%AF%E7%94%B1"><span class="post-toc-text">14.1 一条关系，两种方向，两种路由</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-Following%E4%B8%BA%E4%B8%AD%E5%BF%83%EF%BC%8C%E5%85%B6%E4%BB%96%E7%B3%BB%E7%BB%9F%E6%98%AF%E6%8A%95%E5%BD%B1"><span class="post-toc-text">14.2 Following为中心，其他系统是投影</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E5%A4%A7V%E8%AE%A9%E5%AE%8C%E6%95%B4%E7%BC%93%E5%AD%98%E5%8F%98%E5%BE%97%E4%B8%8D%E5%88%92%E7%AE%97"><span class="post-toc-text">14.3 大V让完整缓存变得不划算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-4-%E5%9B%BE%E6%95%B0%E6%8D%AE%E5%BA%93%E6%98%AF%E5%A4%8D%E6%9D%82%E5%85%B3%E7%B3%BB%E6%9F%A5%E8%AF%A2%E7%9A%84%E9%80%89%E9%A1%B9%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%87%AA%E5%8A%A8%E6%9B%B4%E5%A5%BD%E7%9A%84%E4%B8%BB%E5%BA%93"><span class="post-toc-text">14.4 图数据库是复杂关系查询的选项，不是自动更好的主库</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%AC%AC11%E7%AB%A0%EF%BC%9ATimeline-Feed%E2%80%94%E2%80%94%E6%8E%A8%E6%8B%89%E6%B7%B7%E5%90%88%E6%98%AF%E5%85%A8%E4%B9%A6%E6%9C%80%E5%AE%8C%E6%95%B4%E7%9A%84%E6%9D%83%E8%A1%A1%E6%A1%88%E4%BE%8B%E4%B9%8B%E4%B8%80"><span class="post-toc-text">十五、第11章：Timeline Feed——推拉混合是全书最完整的权衡案例之一</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E6%8B%89%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%86%99%E8%BD%BB%EF%BC%8C%E8%AF%BB%E6%97%B6%E5%BD%92%E5%B9%B6"><span class="post-toc-text">15.1 拉模式：写轻，读时归并</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E6%8E%A8%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%86%99%E6%97%B6%E5%88%86%E5%8F%91%EF%BC%8C%E8%AF%BB%E5%8F%96%E4%BE%BF%E5%AE%9C"><span class="post-toc-text">15.2 推模式：写时分发，读取便宜</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E5%8E%9F%E4%B9%A6%E6%B7%B7%E5%90%88%E6%96%B9%E6%A1%88%E6%AF%94%E2%80%9C%E6%99%AE%E9%80%9A%E4%BA%BA%E6%8E%A8%EF%BC%8C%E5%A4%A7V%E6%8B%89%E2%80%9D%E6%9B%B4%E7%BB%86"><span class="post-toc-text">15.3 原书混合方案比“普通人推，大V拉”更细</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-4-%E6%B7%B7%E5%90%88%E6%A8%A1%E5%BC%8F%E6%9C%80%E5%A4%A7%E7%9A%84%E9%A3%8E%E9%99%A9%E6%98%AF%E8%A6%86%E7%9B%96%E8%8C%83%E5%9B%B4%E5%8F%98%E6%9B%B4"><span class="post-toc-text">15.4 混合模式最大的风险是覆盖范围变更</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-5-%E5%88%86%E9%A1%B5%E5%BF%85%E9%A1%BB%E4%BD%BF%E7%94%A8%E5%AE%8C%E6%95%B4%E6%8E%92%E5%BA%8F%E5%85%83%E7%BB%84"><span class="post-toc-text">15.5 分页必须使用完整排序元组</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-6-ZSET%E5%90%8C%E5%88%86%E6%8E%92%E5%BA%8F%E4%B8%8D%E8%83%BD%E5%BF%BD%E7%95%A5%E5%AD%97%E7%AC%A6%E4%B8%B2%E8%A7%84%E5%88%99"><span class="post-toc-text">15.6 ZSET同分排序不能忽略字符串规则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-7-%E5%A4%9A%E8%B7%AF%E5%BD%92%E5%B9%B6%E4%B9%8B%E5%90%8E%EF%BC%8C%E5%86%8D%E6%89%B9%E9%87%8F%E7%BB%84%E8%A3%85%E8%AF%A6%E6%83%85"><span class="post-toc-text">15.7 多路归并之后，再批量组装详情</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E7%AC%AC12%E7%AB%A0%EF%BC%9A%E8%AF%84%E8%AE%BA%E2%80%94%E2%80%94%E5%B1%95%E7%A4%BA%E5%BD%A2%E6%80%81%E5%86%B3%E5%AE%9A%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">十六、第12章：评论——展示形态决定数据模型</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E4%B8%89%E7%A7%8D%E4%BA%A7%E5%93%81%E5%BD%A2%E6%80%81%EF%BC%8C%E5%AF%B9%E5%BA%94%E4%B8%89%E7%A7%8D%E6%9F%A5%E8%AF%A2%E9%97%AE%E9%A2%98"><span class="post-toc-text">16.1 三种产品形态，对应三种查询问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-%E4%BA%8C%E7%BA%A7%E8%AF%84%E8%AE%BA%E6%8A%8A%E4%BB%BB%E6%84%8F%E6%B7%B1%E5%BA%A6%E5%9B%9E%E5%A4%8D%E5%8E%8B%E6%88%90%E5%8F%AF%E6%9F%A5%E8%AF%A2%E7%9A%84%E4%BA%A7%E5%93%81%E5%B1%82%E7%BA%A7"><span class="post-toc-text">16.2 二级评论把任意深度回复压成可查询的产品层级</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E7%9B%96%E6%A5%BC%E7%9A%84%E7%9C%9F%E5%AE%9E%E6%88%90%E6%9C%AC%E6%98%AF%E8%B7%AF%E5%BE%84%E9%95%BF%E5%BA%A6%E4%B8%8E%E9%87%8D%E5%A4%8D%E7%A5%96%E5%85%88"><span class="post-toc-text">16.3 盖楼的真实成本是路径长度与重复祖先</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-4-%E7%83%AD%E8%AF%84%E4%B8%8E%E6%97%B6%E9%97%B4%E5%BA%8F%E7%9A%84%E6%B7%B7%E6%8E%92%EF%BC%8C%E6%9C%AC%E8%B4%A8%E4%B8%8A%E6%98%AF%E5%88%86%E9%A1%B5%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="post-toc-text">16.4 热评与时间序的混排，本质上是分页状态机</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-5-%E5%8F%AF%E8%A7%81%E6%80%A7%E6%98%AF%E9%9D%A2%E5%90%91%E2%80%9C%E6%9F%A5%E7%9C%8B%E8%80%85%E2%80%9D%E7%9A%84%E5%87%BD%E6%95%B0"><span class="post-toc-text">16.5 可见性是面向“查看者”的函数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-6-%E9%AB%98%E5%B9%B6%E5%8F%91%E8%AF%84%E8%AE%BA%E8%AF%BB%E5%8F%96%E5%8F%AF%E6%8B%86%E4%B8%89%E6%AD%A5"><span class="post-toc-text">16.6 高并发评论读取可拆三步</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E7%AC%AC13%E7%AB%A0%EF%BC%9AIM%E2%80%94%E2%80%94%E5%8F%AF%E9%9D%A0%E6%80%A7%E7%9A%84%E6%A0%B8%E5%BF%83%E6%98%AF%E6%B6%88%E6%81%AF%E9%93%BE%E3%80%81%E5%BA%8F%E5%8F%B7%E5%92%8C%E8%A1%A5%E5%81%BF"><span class="post-toc-text">十七、第13章：IM——可靠性的核心是消息链、序号和补偿</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E8%AF%BB%E6%89%A9%E6%95%A3%E4%B8%8E%E5%86%99%E6%89%A9%E6%95%A3%EF%BC%8C%E5%8F%88%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E6%88%90%E6%9C%AC%E9%80%89%E6%8B%A9"><span class="post-toc-text">17.1 读扩散与写扩散，又是同一个成本选择</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E6%B6%88%E6%81%AFID%E4%B8%8E%E6%B6%88%E6%81%AFSeq%E4%B8%8D%E8%83%BD%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88"><span class="post-toc-text">17.2 消息ID与消息Seq不能混为一谈</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E5%8E%9F%E4%B9%A6%E6%9C%80%E7%BB%88%E7%BB%93%E6%9E%84%E7%9A%84%E9%87%8D%E7%82%B9%E6%98%AF%E4%B8%A4%E7%BA%A7%E6%9C%89%E5%BA%8F%E5%A4%84%E7%90%86"><span class="post-toc-text">17.3 原书最终结构的重点是两级有序处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-4-%E9%98%9F%E5%88%97%E5%90%8C%E5%88%86%E5%8C%BA%E6%9C%89%E5%BA%8F%EF%BC%8C%E5%8F%AA%E6%98%AF%E5%BF%85%E8%A6%81%E7%8E%AF%E8%8A%82%E4%B9%8B%E4%B8%80"><span class="post-toc-text">17.4 队列同分区有序，只是必要环节之一</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-5-%E7%94%A8Seq%E6%A3%80%E6%B5%8B%E7%A9%BA%E6%B4%9E%EF%BC%8C%E5%86%8D%E9%80%9A%E8%BF%87%E6%8B%89%E5%8F%96%E8%A1%A5%E5%81%BF"><span class="post-toc-text">17.5 用Seq检测空洞，再通过拉取补偿</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-6-%E6%9C%80%E5%90%8E%E4%B8%80%E6%9D%A1%E6%8E%A8%E9%80%81%E4%B8%A2%E5%A4%B1%E6%97%B6%EF%BC%8C%E4%BB%85%E9%9D%A0%E2%80%9C%E6%94%B6%E5%88%B0%E5%90%8E%E7%BB%ADSeq%E2%80%9D%E8%BF%98%E4%B8%8D%E5%A4%9F"><span class="post-toc-text">17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-7-%E5%9B%9E%E6%89%A7%E8%87%B3%E5%B0%91%E5%88%86%E4%B8%89%E5%B1%82"><span class="post-toc-text">17.7 回执至少分三层</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-8-%E6%92%A4%E5%9B%9E%E5%92%8C%E5%91%BD%E4%BB%A4%E6%B6%88%E6%81%AF%E4%BB%8D%E7%84%B6%E9%9C%80%E8%A6%81%E6%8C%81%E4%B9%85%E8%AF%AD%E4%B9%89"><span class="post-toc-text">17.8 撤回和命令消息仍然需要持久语义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-9-%E4%B8%80%E4%B8%AA%E4%B9%A6%E4%B8%AD%E5%85%B7%E4%BD%93%E5%AE%9E%E7%8E%B0%E6%8F%8F%E8%BF%B0%E9%9C%80%E8%A6%81%E8%AD%A6%E6%83%95"><span class="post-toc-text">17.9 一个书中具体实现描述需要警惕</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E8%B7%A8%E7%AB%A0%E8%8A%82%E5%A4%8D%E7%94%A8%EF%BC%9A%E5%8D%81%E6%9D%A1%E6%9B%B4%E5%80%BC%E5%BE%97%E9%95%BF%E6%9C%9F%E8%AE%B0%E4%BD%8F%E7%9A%84%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">十八、跨章节复用：十条更值得长期记住的架构模式</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-1-%E6%8E%92%E5%BA%8F%E7%B4%A2%E5%BC%95%E4%B8%8E%E5%86%85%E5%AE%B9%E6%9C%AC%E4%BD%93%E5%88%86%E7%A6%BB"><span class="post-toc-text">18.1 排序索引与内容本体分离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-2-%E4%B8%BB%E4%BA%8B%E5%AE%9E%EF%BC%8B%E5%A4%9A%E4%B8%AA%E6%8A%95%E5%BD%B1%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%A4%9A%E4%B8%AA%E5%B9%B3%E7%AD%89%E7%9C%9F%E7%9B%B8"><span class="post-toc-text">18.2 主事实＋多个投影，而不是多个平等真相</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-3-%E7%89%88%E6%9C%AC%E4%B8%8E%E4%BB%A3%E6%AC%A1%E6%AF%94%E2%80%9C%E6%9C%80%E5%90%8E%E5%86%99%E5%85%A5%E6%97%B6%E9%97%B4%E2%80%9D%E6%9B%B4%E5%8F%AF%E9%9D%A0"><span class="post-toc-text">18.3 版本与代次比“最后写入时间”更可靠</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-4-%E7%83%AD%E7%82%B9%E4%B8%8D%E4%BB%85%E6%98%AFKey%E7%83%AD%EF%BC%8C%E8%BF%98%E5%8F%AF%E8%83%BD%E6%98%AF%E4%BE%9D%E8%B5%96%E9%93%BE%E7%83%AD"><span class="post-toc-text">18.4 热点不仅是Key热，还可能是依赖链热</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-5-%E5%A4%B4%E9%83%A8%E5%92%8C%E5%B0%BE%E9%83%A8%E5%8F%AF%E4%BB%A5%E9%87%87%E7%94%A8%E4%B8%8D%E5%90%8C%E6%88%90%E6%9C%AC%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">18.5 头部和尾部可以采用不同成本模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-6-%E5%88%A0%E9%99%A4%E6%98%AF%E5%B8%A6%E7%89%88%E6%9C%AC%E7%9A%84%E5%90%A6%E5%AE%9A%E4%BA%8B%E5%AE%9E"><span class="post-toc-text">18.6 删除是带版本的否定事实</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-7-%E7%BC%93%E5%AD%98%E7%AA%97%E5%8F%A3%E8%A6%81%E6%9C%89%E5%AE%8C%E6%95%B4%E6%80%A7%E8%AF%B4%E6%98%8E"><span class="post-toc-text">18.7 缓存窗口要有完整性说明</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-8-%E8%A1%A5%E5%81%BF%E9%93%BE%E8%B7%AF%E6%9C%AC%E8%BA%AB%E4%B9%9F%E9%9C%80%E8%A6%81%E5%AE%B9%E9%87%8F%E4%B8%8E%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6"><span class="post-toc-text">18.8 补偿链路本身也需要容量与权限控制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-9-%E5%8F%AF%E7%94%A8%E6%80%A7%E6%98%AF%E4%B8%9A%E5%8A%A1%E7%BB%93%E6%9E%9C%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%89%80%E6%9C%89%E4%BE%9D%E8%B5%96%E9%83%BD%E4%BA%AE%E7%BB%BF%E7%81%AF"><span class="post-toc-text">18.9 可用性是业务结果，不是所有依赖都亮绿灯</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-10-%E9%99%8D%E4%BD%8E%E5%A4%8D%E6%9D%82%E5%BA%A6%E7%9A%84%E6%96%B9%E5%BC%8F%E4%B9%8B%E4%B8%80%EF%BC%8C%E6%98%AF%E5%B0%91%E6%89%BF%E8%AF%BA%E4%B8%80%E7%A7%8D%E5%85%A8%E5%B1%80%E6%80%A7%E8%B4%A8"><span class="post-toc-text">18.10 降低复杂度的方式之一，是少承诺一种全局性质</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E6%8B%BF%E5%8E%BB%E5%81%9A%E8%AF%84%E5%AE%A1%EF%BC%9A%E4%BA%94%E5%BC%A0%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E8%A1%A8"><span class="post-toc-text">十九、拿去做评审：五张可复用的工作表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E5%AE%B9%E9%87%8F%E4%B8%8E%E6%9C%8D%E5%8A%A1%E7%9B%AE%E6%A0%87%E8%A1%A8"><span class="post-toc-text">19.1 容量与服务目标表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E6%95%B0%E6%8D%AE%E6%89%80%E6%9C%89%E6%9D%83%E4%B8%8E%E6%8A%95%E5%BD%B1%E8%A1%A8"><span class="post-toc-text">19.2 数据所有权与投影表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E5%BC%82%E6%AD%A5%E4%BA%8B%E4%BB%B6%E5%8D%8F%E8%AE%AE%E6%A3%80%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">19.3 异步事件协议检查表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-4-%E6%95%85%E9%9A%9C%E7%9F%A9%E9%98%B5"><span class="post-toc-text">19.4 故障矩阵</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-5-%E6%9E%B6%E6%9E%84%E5%86%B3%E7%AD%96%E8%AE%B0%E5%BD%95%E7%9A%84%E6%9C%80%E5%B0%8F%E6%A8%A1%E6%9D%BF"><span class="post-toc-text">19.5 架构决策记录的最小模板</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E6%80%8E%E6%A0%B7%E5%88%A4%E6%96%AD%E8%87%AA%E5%B7%B1%E7%9C%9F%E7%9A%84%E5%AD%A6%E4%BC%9A%E4%BA%86%EF%BC%9A%E5%85%AD%E4%B8%AA%E9%AA%8C%E8%AF%81%E7%BB%83%E4%B9%A0"><span class="post-toc-text">二十、怎样判断自己真的学会了：六个验证练习</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-1-%E7%BC%93%E5%AD%98%E4%B8%80%E8%87%B4%E6%80%A7%E4%BA%A4%E9%94%99%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">20.1 缓存一致性交错实验</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-2-%E5%B9%82%E7%AD%89%E8%BE%B9%E7%95%8C%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">20.2 幂等边界实验</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-3-Feed%E5%88%86%E9%A1%B5%E6%80%A7%E8%B4%A8%E6%B5%8B%E8%AF%95"><span class="post-toc-text">20.3 Feed分页性质测试</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-4-%E6%8A%95%E5%BD%B1%E9%87%8D%E5%BB%BA%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">20.4 投影重建实验</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-5-IM%E8%A1%A5%E5%81%BF%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">20.5 IM补偿实验</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-6-%E8%BF%87%E8%BD%BD%E4%B8%8E%E6%81%A2%E5%A4%8D%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">20.6 过载与恢复实验</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E6%9C%80%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E8%AF%BB%EF%BC%8C%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E8%A6%81%E5%B8%A6%E7%9D%80%E8%B4%A8%E7%96%91%E8%AF%BB"><span class="post-toc-text">二十一、哪些地方最值得反复读，哪些地方要带着质疑读</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-1-%E6%9C%80%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E8%AF%BB"><span class="post-toc-text">21.1 最值得反复读</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-2-%E9%9C%80%E8%A6%81%E7%89%B9%E5%88%AB%E5%8A%A0%E8%BE%B9%E7%95%8C%E7%9A%84%E5%86%85%E5%AE%B9"><span class="post-toc-text">21.2 需要特别加边界的内容</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E6%9C%80%E5%90%8E%E7%95%99%E4%B8%8B%E7%9A%84%E4%B8%80%E9%A1%B5%E5%88%A4%E6%96%AD%E6%B8%85%E5%8D%95"><span class="post-toc-text">二十二、最后留下的一页判断清单</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%99%84%E5%BD%95A%EF%BC%9A%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">附录A：原书回查索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%99%84%E5%BD%95B%EF%BC%9A%E5%A4%96%E9%83%A8%E6%A0%B8%E5%AF%B9%E4%B8%8E%E4%BD%BF%E7%94%A8%E9%99%90%E5%88%B6"><span class="post-toc-text">附录B：外部核对与使用限制</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《亿级流量系统架构设计与实战》读书笔记"><a href="#《亿级流量系统架构设计与实战》读书笔记" class="headerlink" title="《亿级流量系统架构设计与实战》读书笔记"></a>《亿级流量系统架构设计与实战》读书笔记</h1><blockquote>
+<p><strong>最值得带走的不是一张“大厂架构图”，而是一套判断顺序：先明确业务语义，再算读写放大，再区分事实与派生视图，最后设计故障发生后如何恢复正确。</strong></p>
+</blockquote>
+<h2 id="阅读依据与导航"><a href="#阅读依据与导航" class="headerlink" title="阅读依据与导航"></a>阅读依据与导航</h2><ul>
+<li><strong>书籍</strong>：李琛轩编著，《亿级流量系统架构设计与实战》，电子工业出版社，2024年5月第1版，ISBN 978-7-121-47698-3。信息据所提供PDF版权页核对。</li>
+<li><strong>材料</strong>：所提供的433页PDF。核对全书13章目录、各章小结，重点核读容量、缓存、服务治理及十类服务设计的正文，并查看内容发布与IM总架构图。不是逐页逐图精读，也没有执行书中示例程序。</li>
+<li><strong>范围</strong>：前3章是基础架构、高并发与治理；第4—6章是ID、登录、推送；第7—13章是内容、计数、排行榜、关系、Feed、评论与IM。所谓“亿级”主要是面向海量用户的设计语境，不能直接理解为每秒一亿请求。</li>
+<li><strong>查找结果</strong>：在个人Markdown仓库、个人阅读笔记目录与当前Hexo文章中，未找到本书同名笔记；已有《亿级流量Java高并发与网络编程实战》是另一位作者的另一本书，本次不覆盖它。</li>
+<li><strong>标记</strong>：“原书”表示对书中讨论的转述；“工程补充”“自拟示例”“修正”是本笔记的推演，不能反向当作作者结论。全部代码与算例均重新组织，不照搬OCR代码。</li>
+<li><strong>定位</strong>：使用“§章.节＋PDF页码”。PDF页码从封面算第1页；第1章从PDF第19页、印刷第2页开始，正文印刷页码通常为PDF页码减17。回查优先用章节与PDF页。</li>
+<li><strong>适合怎样用</strong>：先看第一、二部分；做具体业务时查第四至十六部分；做评审时用第十九部分；需要核对原书时查末尾索引。</li>
+</ul>
+<p>原书前言明确说明：所介绍的是公开或公认的设计思路，回避所在公司的独创性实现，也不会展开所有工程细节。因此，它更适合做<strong>架构设计练习的案例集</strong>，不宜当作可以直接上线的完整规格书。</p>
+<span id="more"></span>
+
+<h2 id="一、先拿走这十五个判断"><a href="#一、先拿走这十五个判断" class="headerlink" title="一、先拿走这十五个判断"></a>一、先拿走这十五个判断</h2><p>以下是对全书的重新提炼，不是作者列出的十五条定律。</p>
+<ol>
+<li>**用户规模不是容量指标。**注册用户、日活、同时在线、页面QPS、内部RPC QPS、存储QPS是不同的量，必须逐级换算。</li>
+<li>**高并发读主要靠让读更便宜，高并发写主要靠分散、延后与合并。**缓存和读模型处理前者；分片、异步与批处理处理后者。见第2章。</li>
+<li>**数据分片能分散多个Key，不能自动拆散一个超级热点。**大V、热门作品、超大群、单榜单都可能把单个分片打满。</li>
+<li>**每多一份读优化副本，就多一条一致性与恢复链。**索引、缓存、反向关系、Feed收件箱、排行榜、计数都要回答从哪里重建。</li>
+<li>**“请求失败”不等于“操作没执行”。**超时后的状态不确定，是幂等、查询、补偿和去重的起点。见§3.2、§9.3。</li>
+<li>**重试不是免费的可靠性。**没有重试预算、退避和幂等边界，重试会把局部故障放大成全局拥塞。</li>
+<li>**限流保护自己，熔断停止无效依赖，隔离控制故障范围，降级保住业务价值。**它们解决不同问题，不是同一个开关。</li>
+<li><strong>异步化改变的是承诺时刻。</strong>“已受理”不等于“已完成”，队列积压不是被消灭的工作，而是尚未偿还的处理成本。</li>
+<li>**数据结构由查询方式决定。**关系服务需要正反两个方向，评论需要按内容和根评论查，IM需要按会话与用户查。</li>
+<li>**推和拉是在不同时间支付放大成本。**推把成本放到写入，拉把成本放到读取；混合方案需要准确划分覆盖范围。</li>
+<li>**全序是昂贵的。**多数业务只需用户内、会话内或单实体内有序，没有必要要求全系统所有事件有严格顺序。</li>
+<li>**单调、唯一、连续、趋势递增是四个要求。**选ID或Seq方案前先拆开，否则容易把廉价要求做成昂贵的全局协调。</li>
+<li>**产品语义是容量设计的输入。**只看最近N条、尾部排名允许粗估、广播允许分批、弱功能允许暂缺，都能改变架构成本。</li>
+<li>**删除、撤回、封禁不是新增的反向操作那么简单。**新增数据扩散到多少个地方，失效就要传播到多少个地方；安全可见性还需要读侧兜底。</li>
+<li>**设计要能解释“什么时候变正确”。**最终一致不是免责词，至少要有延迟目标、积压监控、补偿路径与重建依据。</li>
+</ol>
+<h2 id="二、把全书压缩成一套设计方法"><a href="#二、把全书压缩成一套设计方法" class="headerlink" title="二、把全书压缩成一套设计方法"></a>二、把全书压缩成一套设计方法</h2><h3 id="2-1-不从组件名开始，从五个问题开始"><a href="#2-1-不从组件名开始，从五个问题开始" class="headerlink" title="2.1 不从组件名开始，从五个问题开始"></a>2.1 不从组件名开始，从五个问题开始</h3><p>对任何一个系统，先写出这五项：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>必须产出的答案</th>
+<th>缺失的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务谁、提供什么体验？</td>
+<td>核心用户路径与失败时可接受的结果</td>
+<td>优化了不重要的接口</td>
+</tr>
+<tr>
+<td>规模和流量形态是什么？</td>
+<td>峰值、读写比、热点分布、消息大小、保留期</td>
+<td>只有“亿级”口号，没有容量模型</td>
+</tr>
+<tr>
+<td>数据的权威来源在哪里？</td>
+<td>哪份记录决定业务事实，哪些只是副本</td>
+<td>双写出错后不知道相信谁</td>
+</tr>
+<tr>
+<td>对正确性有什么要求？</td>
+<td>唯一性、幂等、顺序、精度、可见性、时效</td>
+<td>方案跑得快，但业务含义不成立</td>
+</tr>
+<tr>
+<td>出错怎样恢复？</td>
+<td>检测、止损、重放、对账、重建、回滚</td>
+<td>小概率错误变成永久错误</td>
+</tr>
+</tbody></table>
+<p>这是一套基于全书案例抽象出的评审顺序，不是原书直接给出的统一流程。</p>
+<h3 id="2-2-六种核心手段及其代价"><a href="#2-2-六种核心手段及其代价" class="headerlink" title="2.2 六种核心手段及其代价"></a>2.2 六种核心手段及其代价</h3><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>解决什么</th>
+<th>把成本转移到哪里</th>
+<th>必须补上的设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>复制与缓存</td>
+<td>读吞吐、读延迟</td>
+<td>内存、复制、失效传播</td>
+<td>陈旧边界、回源保护、重建</td>
+</tr>
+<tr>
+<td>分片</td>
+<td>总存储量、总写吞吐</td>
+<td>路由、跨片查询、迁移</td>
+<td>分片键、热点、扩容与数据校验</td>
+</tr>
+<tr>
+<td>异步</td>
+<td>峰值冲击、同步链路过长</td>
+<td>队列、等待时间、结果查询</td>
+<td>持久化承诺、积压、去重与失败终态</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>同类写入过多</td>
+<td>缓冲窗口、批量失败范围</td>
+<td>可合并性、顺序约束、丢失窗口</td>
+</tr>
+<tr>
+<td>预计算</td>
+<td>查询过重、跨表跨片聚合</td>
+<td>写放大、读模型维护</td>
+<td>版本、乱序处理、回放与对账</td>
+</tr>
+<tr>
+<td>精度或功能让步</td>
+<td>尾部低价值需求成本过高</td>
+<td>产品体验与语义</td>
+<td>明示边界、不能牺牲核心资产正确性</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-一个贯穿多章的底层结构"><a href="#2-3-一个贯穿多章的底层结构" class="headerlink" title="2.3 一个贯穿多章的底层结构"></a>2.3 一个贯穿多章的底层结构</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">权威事实：数据库记录、关系变更、消息正文、积分流水</span><br><span class="line">    │</span><br><span class="line">    ├─ 事务内记录可传播的变更 / 可恢复的变更日志</span><br><span class="line">    ↓</span><br><span class="line">事件传递：消息队列 / 数据库变更捕获</span><br><span class="line">    │</span><br><span class="line">    ├─ 查询副本：缓存、反向关系、搜索索引、计数</span><br><span class="line">    ├─ 展示索引：排行榜、Feed收件箱、评论ID列表</span><br><span class="line">    └─ 实时触达：推送、通知、IM下发</span><br><span class="line"></span><br><span class="line">故障恢复：重试 → 幂等 → 重放 → 对账 → 重建</span><br></pre></td></tr></table></figure>
+
+<p>原书多次使用“伪从”描述监听数据库binlog、把变更投影到其他系统的做法。可以把它理解为<strong>以数据库变更驱动的异构读模型</strong>。它与数据库自身的原生从库不是同一回事，也不会自动继承相同的事务与一致性保证。见§2.5、§10.3—10.5、§12.6。</p>
+<h2 id="三、先算账：把“亿级”变成能验证的容量模型"><a href="#三、先算账：把“亿级”变成能验证的容量模型" class="headerlink" title="三、先算账：把“亿级”变成能验证的容量模型"></a>三、先算账：把“亿级”变成能验证的容量模型</h2><p>对应§2.1。原书把可用性、性能、扩展性列为重点，并举出可用率、平均响应时间、P99及扩展效率的例子。<strong>这些数值是设计语境下的参考，不是所有系统统一合格线。</strong></p>
+<h3 id="3-1-从业务行为到内部负载"><a href="#3-1-从业务行为到内部负载" class="headerlink" title="3.1 从业务行为到内部负载"></a>3.1 从业务行为到内部负载</h3><p>下面全部为自拟示例，用来说明计算方法，不代表书中或任何公司的真实流量。</p>
+<p>假设某内容产品：</p>
+<ul>
+<li>日活1,000万人，每人每天打开Feed 20次；</li>
+<li>峰值是日均的8倍；每次返回20条内容；</li>
+<li>每条内容展示正文摘要、作者信息、互动计数三类数据。</li>
+</ul>
+<p>计算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Feed日请求量 = 10,000,000 × 20 = 200,000,000</span><br><span class="line">Feed平均QPS ≈ 200,000,000 / 86,400 ≈ 2,315</span><br><span class="line">Feed峰值QPS ≈ 2,315 × 8 ≈ 18,520</span><br><span class="line"></span><br><span class="line">未经批量化时：</span><br><span class="line">每页数据项读取 = 20 × 3 = 60</span><br><span class="line">峰值逻辑数据项读取速率 ≈ 18,520 × 60 ≈ 111万项/秒</span><br></pre></td></tr></table></figure>
+
+<p>这里的111万是<strong>逻辑数据项数</strong>，不是一定会产生111万次RPC。若三个下游都支持批量接口，一页可以大致归并成三次批量调用；底层缓存、分片和缺失回源还会进一步改变实际请求数。</p>
+<p><strong>经验迁移</strong>：先算用户请求，再算扇出，再算缓存命中与批量化，最后才算机器数。只根据接口QPS估容量，会遗漏最重要的内部放大。</p>
+<h3 id="3-2-缓存命中率要和“没命中时怎么办”一起看"><a href="#3-2-缓存命中率要和“没命中时怎么办”一起看" class="headerlink" title="3.2 缓存命中率要和“没命中时怎么办”一起看"></a>3.2 缓存命中率要和“没命中时怎么办”一起看</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">回源QPS ≈ 到达该缓存的QPS × (1 - 命中率)</span><br></pre></td></tr></table></figure>
+
+<p>若读取某存储的请求为10万QPS：</p>
+<ul>
+<li>命中率99%时，理论回源约1,000 QPS；</li>
+<li>命中率90%时，回源约10,000 QPS；</li>
+<li>缓存整体不可用时，可能瞬间变成100,000 QPS。</li>
+</ul>
+<p>正常情况下的漂亮命中率，并不意味着缓存故障时数据库能撑住。必须给回源设置独立并发上限，并明确哪些请求返回旧值、哪些拒绝、哪些必须进入权威存储。</p>
+<h3 id="3-3-并发、吞吐、延迟不能混着说"><a href="#3-3-并发、吞吐、延迟不能混着说" class="headerlink" title="3.3 并发、吞吐、延迟不能混着说"></a>3.3 并发、吞吐、延迟不能混着说</h3><p>工程补充：在稳定状态、边界一致的统计口径下，可以用Little定律估算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">平均在途请求数 L ≈ 吞吐率 λ × 平均停留时间 W</span><br></pre></td></tr></table></figure>
+
+<p>若吞吐率为2,000次&#x2F;秒、平均耗时50毫秒，则平均在途约100个；若下游变慢到500毫秒，而到达率暂时不变，在途会增长到约1,000个。这解释了为什么<strong>QPS没有增加，线程池、连接池和内存仍可能被拖垮</strong>。</p>
+<p>不要把P99直接代入平均值公式后称为精确容量，也不要在系统持续失稳积压时把稳态公式当作保证。</p>
+<h3 id="3-4-队列不是无限容量"><a href="#3-4-队列不是无限容量" class="headerlink" title="3.4 队列不是无限容量"></a>3.4 队列不是无限容量</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">积压增长速率 = 进入速率 - 消费速率</span><br><span class="line">排空时间 ≈ 积压量 / (恢复后的消费速率 - 持续进入速率)</span><br></pre></td></tr></table></figure>
+
+<p>自拟例：进入6万条&#x2F;秒、消费4万条&#x2F;秒，持续5分钟，会积压600万条。恢复后消费提升到8万条&#x2F;秒，而新消息仍以6万条&#x2F;秒进入，净排空能力只有2万条&#x2F;秒，需要再用5分钟排空。</p>
+<p>如果消费只能恢复到6万条&#x2F;秒，积压不会继续增长，却也永远清不完。<strong>恢复稳态能力与具备追赶能力是两回事。</strong></p>
+<h3 id="3-5-扩展性要在同一业务分布下测"><a href="#3-5-扩展性要在同一业务分布下测" class="headerlink" title="3.5 扩展性要在同一业务分布下测"></a>3.5 扩展性要在同一业务分布下测</h3><p>可以自定义并明确口径：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">扩展效率 = 扩容后的实测吞吐 / (扩容前吞吐 × 实例数增长倍数)</span><br></pre></td></tr></table></figure>
+
+<p>从10台扩到20台，吞吐从10万增到16万，扩展效率为80%。但前提是延迟目标、错误率、数据规模、热点分布与下游资源口径可比。测试时放松P99或增加共享数据库配置，不能算作单纯的水平扩容收益。</p>
+<h2 id="四、第1章：基础架构的重点是请求路径和故障域"><a href="#四、第1章：基础架构的重点是请求路径和故障域" class="headerlink" title="四、第1章：基础架构的重点是请求路径和故障域"></a>四、第1章：基础架构的重点是请求路径和故障域</h2><p>回查：§1.1—1.15，PDF 19—104。</p>
+<h3 id="4-1-把一条请求走完，比背组件名称更有用"><a href="#4-1-把一条请求走完，比背组件名称更有用" class="headerlink" title="4.1 把一条请求走完，比背组件名称更有用"></a>4.1 把一条请求走完，比背组件名称更有用</h3><p>原书的典型路径是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">客户端</span><br><span class="line">  → DNS / HTTP DNS</span><br><span class="line">  → 机房接入与四层负载均衡</span><br><span class="line">  → 七层反向代理 / 网关</span><br><span class="line">  → HTTP业务入口</span><br><span class="line">  → 服务发现与RPC调用</span><br><span class="line">  → 缓存 / 数据库 / 消息系统</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>DNS解决去哪里</strong>；HTTP DNS改变的是解析路径与控制方式，不是让解析、路由和故障切换从此没有缓存或失败。</li>
+<li><strong>四层负载均衡</strong>侧重连接与传输层转发；<strong>七层代理</strong>能理解HTTP等应用层信息，以支持URL路由等行为。它们的状态、性能成本和健康检查方式不同。</li>
+<li><strong>服务发现</strong>不仅是注册IP，还包含健康判断、地址变更传播、摘除与客户端缓存。</li>
+<li><strong>RPC框架</strong>减少编解码、寻址与通信样板，却不能替代超时、幂等和调用预算设计。</li>
+</ul>
+<p>工程补充：原书的LVS＋Nginx是一个讲解样例，不是所有系统必须采用的固定拓扑。评估接入层时应看是否满足连接量、带宽、协议、故障切换与运维要求，而不是是否复刻同一组组件。</p>
+<h3 id="4-2-控制面故障不应立即破坏全部数据面"><a href="#4-2-控制面故障不应立即破坏全部数据面" class="headerlink" title="4.2 控制面故障不应立即破坏全部数据面"></a>4.2 控制面故障不应立即破坏全部数据面</h3><p>结合服务发现和ID分配，可以抽象出一个很实用的思路：</p>
+<ul>
+<li>注册中心短暂不可用，已有服务能否继续使用最后一份有效地址？</li>
+<li>分配中心不可用，已持有合法号段的实例能否继续发号？</li>
+<li>配置中心不可用，服务是否保留经过校验的本地配置？</li>
+</ul>
+<p>这叫降低运行期强依赖，而不是永远信任本地旧数据。缓存地址可能已经失效，本地worker ID可能与新实例冲突，所以必须同时定义<strong>缓存有效边界、身份隔离与恢复检查</strong>。</p>
+<h3 id="4-3-存储选型不是“哪个组件更先进”"><a href="#4-3-存储选型不是“哪个组件更先进”" class="headerlink" title="4.3 存储选型不是“哪个组件更先进”"></a>4.3 存储选型不是“哪个组件更先进”</h3><p>原书依次讨论MySQL、Redis、LSM Tree及其他NoSQL、Kafka。最值得提炼的是按访问模式比较：</p>
+<table>
+<thead>
+<tr>
+<th>数据与访问</th>
+<th>优先检查什么</th>
+<th>不能忽略什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务事实与状态变更</td>
+<td>事务、约束、索引、恢复</td>
+<td>主从延迟、跨片事务</td>
+</tr>
+<tr>
+<td>热点KV与有序集合</td>
+<td>单Key复杂度、内存、延迟</td>
+<td>大Key、淘汰、持久化与复制丢失窗口</td>
+</tr>
+<tr>
+<td>海量写入与顺序组织</td>
+<td>写放大、压缩、合并、范围扫描</td>
+<td>读放大、空间放大、后台合并抖动</td>
+</tr>
+<tr>
+<td>异步事件与日志</td>
+<td>分区、顺序、持久化、消费位置</td>
+<td>重复、积压、重平衡与重放</td>
+</tr>
+</tbody></table>
+<p>LSM Tree不是“写入快所以没有代价”：把一部分随机写成本转成顺序写与后台合并之后，还要支付读取多层数据、压缩合并和额外空间的成本。见§1.9。</p>
+<h3 id="4-4-主从、哨兵、集群解决的不是同一件事"><a href="#4-4-主从、哨兵、集群解决的不是同一件事" class="headerlink" title="4.4 主从、哨兵、集群解决的不是同一件事"></a>4.4 主从、哨兵、集群解决的不是同一件事</h3><ul>
+<li><strong>复制</strong>提供副本，可能提高读能力，也带来复制延迟。</li>
+<li><strong>故障检测与选主</strong>影响恢复时间，但切换是否丢已确认写入，要看复制与确认协议。</li>
+<li><strong>分片集群</strong>提高总容量与总吞吐，但单个热点Key仍可能落在一台节点。</li>
+<li><strong>代理</strong>可以简化客户端视角，却增加新的一跳和新的故障域。</li>
+</ul>
+<p>原书列举的MySQL MHA、MMM、MGR，以及Redis主从、哨兵、Cluster、代理方案，应理解为不同设计机制的案例，<strong>不是一张按年代或复杂度单向升级的路线图</strong>。</p>
+<h3 id="4-5-多机房先回答“谁有写权限”"><a href="#4-5-多机房先回答“谁有写权限”" class="headerlink" title="4.5 多机房先回答“谁有写权限”"></a>4.5 多机房先回答“谁有写权限”</h3><p>原书讨论主备、同城双活、异地多活。可以按三种维度拆开：</p>
+<ol>
+<li>业务入口是否都在接流量；</li>
+<li>每份数据是否只有一个写入归属；</li>
+<li>数据在多个地域可见的时间与冲突规则是什么。</li>
+</ol>
+<p>**两个机房都能处理HTTP请求，不等于两个机房能安全地同时修改同一份数据。**原书同城双活样例中，业务层双活而存储写入集中；异地多活则强调本地闭环写入与跨区复制。</p>
+<p>工程补充的评审问题：</p>
+<ul>
+<li>切流后是否还在跨地域访问原写主？如果是，入口切流可能没有真正恢复业务。</li>
+<li>同一用户或实体是否固定归属一个单元？迁移归属时如何阻止双写？</li>
+<li>两地都修改同一实体时，是拒绝、覆盖、合并还是人工介入？</li>
+<li>故障隔离是否覆盖网络、供电、账号、配置、发布与运维误操作？</li>
+<li>备机房是否有足够容量，以及最新、可用且经过验证的数据？</li>
+</ul>
+<p>原书把多地全网复制改成中心转发来减少链路数量：完全互联的双向关系数量为<code>n(n-1)/2</code>，星状为<code>n-1</code>。这降低了连接拓扑复杂度，<strong>却不意味着业务复制总量、中心压力和跨区延迟也同比下降</strong>。</p>
+<p>不要把原书对主备资源浪费、同城双活适用面的判断当作普遍结论。容灾方案还取决于RTO、RPO、成本与合规约束。</p>
+<h2 id="五、第2章：高并发读——分层缓存与读模型"><a href="#五、第2章：高并发读——分层缓存与读模型" class="headerlink" title="五、第2章：高并发读——分层缓存与读模型"></a>五、第2章：高并发读——分层缓存与读模型</h2><p>回查：§2.2—2.5，PDF 108—124。</p>
+<h3 id="5-1-读写分离最先暴露的是“刚写完却读不到”"><a href="#5-1-读写分离最先暴露的是“刚写完却读不到”" class="headerlink" title="5.1 读写分离最先暴露的是“刚写完却读不到”"></a>5.1 读写分离最先暴露的是“刚写完却读不到”</h3><p>原书建议区分对主从延迟的容忍度，并讨论写后暂时读主。</p>
+<p>可按业务拆分：</p>
+<ul>
+<li>刚发布的内容、刚完成的设置：用户通常期望立即读到自己的写入；</li>
+<li>全局统计、其他用户主页：可能允许短暂滞后；</li>
+<li>资金、权限、库存等决策：应先明确权威读与事务语义，不能随意读陈旧副本。</li>
+</ul>
+<p>**写后固定几秒读主只是实用策略，不是严格证明。**复制延迟可能超过窗口；相关请求也可能绕过标记。更明确的做法需要写版本、复制位点或业务级一致性令牌等机制，但是否值得做，要看业务要求与存储能力。</p>
+<h3 id="5-2-本地缓存与分布式缓存的核心区别是共享范围"><a href="#5-2-本地缓存与分布式缓存的核心区别是共享范围" class="headerlink" title="5.2 本地缓存与分布式缓存的核心区别是共享范围"></a>5.2 本地缓存与分布式缓存的核心区别是共享范围</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>本地缓存</th>
+<th>分布式缓存</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访问路径</td>
+<td>进程内读取</td>
+<td>网络访问</td>
+</tr>
+<tr>
+<td>热点吸收</td>
+<td>每个实例各自吸收</td>
+<td>共享集群共同承受</td>
+</tr>
+<tr>
+<td>内存成本</td>
+<td>同一数据可能复制很多份</td>
+<td>通常在服务间共享</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>要处理多实例失效</td>
+<td>仍要处理与权威存储的一致性</td>
+</tr>
+<tr>
+<td>故障特征</td>
+<td>重启丢失、各节点状态不同</td>
+<td>集群故障可让大量请求同时回源</td>
+</tr>
+</tbody></table>
+<p>原书讲解LRU、LFU、W-TinyLFU等淘汰思路。价值不在背名字，而在理解：<strong>缓存空间有限时，怎样保护真正高频的数据，不被一次性扫描挤走。</strong></p>
+<p>选策略时至少检查命中率、加载成本、对象大小、淘汰率、GC与失效传播。不要只看总命中率，贵查询与廉价查询混在一起可能掩盖问题。</p>
+<h3 id="5-3-三种缓存风险，处理方式不同"><a href="#5-3-三种缓存风险，处理方式不同" class="headerlink" title="5.3 三种缓存风险，处理方式不同"></a>5.3 三种缓存风险，处理方式不同</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>发生了什么</th>
+<th>典型应对</th>
+<th>补充边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>穿透</td>
+<td>请求的数据本来就不存在</td>
+<td>参数校验、空值缓存、布隆过滤</td>
+<td>不把无权限查询当“不存在”全局共享；空值有过期和变更策略</td>
+</tr>
+<tr>
+<td>击穿</td>
+<td>某个热点缓存失效</td>
+<td>同Key加载合并、互斥重建、预热</td>
+<td>要防单次加载卡死与等待扩散</td>
+</tr>
+<tr>
+<td>雪崩</td>
+<td>大量Key一起失效或缓存整体故障</td>
+<td>TTL打散、分批预热、回源限流、降级</td>
+<td>TTL随机化不能处理整个集群不可用</td>
+</tr>
+</tbody></table>
+<p>原书的SingleFlight将同一个Key的并发加载合并，只让一个执行者回源，其他请求等待结果。**它通常只在同一进程的协调范围内生效。**一百个实例各合并一次，仍可能有一百次回源。</p>
+<p>工程补充：让等待者共用结果时，还要约定超时、失败缓存、取消传播与旧值可用条件。不能让一个长期卡住的加载任务无期限占住所有等待者。</p>
+<h3 id="5-4-Cache-Aside的正确理解：常用，但不天然强一致"><a href="#5-4-Cache-Aside的正确理解：常用，但不天然强一致" class="headerlink" title="5.4 Cache-Aside的正确理解：常用，但不天然强一致"></a>5.4 Cache-Aside的正确理解：常用，但不天然强一致</h3><p>原书比较四种数据库与缓存更新顺序，倾向于：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">读：先读缓存；未命中则读数据库并回填。</span><br><span class="line">写：先更新数据库；成功后删除缓存。</span><br></pre></td></tr></table></figure>
+
+<p>这比直接并发双写“数据库＋缓存”更容易控制，但原书对一致性的部分描述偏强。一个必须理解的交错是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">T1：读请求R发现缓存未命中，开始读数据库，得到旧值V1。</span><br><span class="line">T2：写请求W提交新值V2。</span><br><span class="line">T3：W删除缓存，删除成功。</span><br><span class="line">T4：R把之前读到的V1重新写进缓存。</span><br><span class="line"></span><br><span class="line">结果：数据库为V2，缓存又回到了V1。</span><br></pre></td></tr></table></figure>
+
+<p>所以，<strong>数据库提交成功＋缓存删除成功，仍不足以证明任何并发下都不会出现旧值</strong>。其影响可能由TTL收敛，也可能需要版本化回填、变更驱动失效、延迟再次删除或更严格的读写协议来约束。延迟双删本身同样依赖时间假设，不是通用强一致证明。</p>
+<p>还要处理数据库成功而缓存删除失败：</p>
+<ul>
+<li>可以容忍短暂陈旧的展示数据：TTL、重试与监控可能足够；</li>
+<li>不能接受长期陈旧的数据：需要可恢复的失效任务或变更传播，而不是只重试一次后忘掉；</li>
+<li>权限、封禁、删除等安全决策：不要把一个可能陈旧的展示缓存当作唯一判定依据。</li>
+</ul>
+<h3 id="5-5-CQRS的价值是“读写需求不同”，不是必须再拆微服务"><a href="#5-5-CQRS的价值是“读写需求不同”，不是必须再拆微服务" class="headerlink" title="5.5 CQRS的价值是“读写需求不同”，不是必须再拆微服务"></a>5.5 CQRS的价值是“读写需求不同”，不是必须再拆微服务</h3><p>原书用CQRS总结读写分离，并举出把数据库信息复制到更适合查询的读模型的做法。</p>
+<p>更精确地说：</p>
+<ul>
+<li>写模型优先保证业务规则、约束和状态转换；</li>
+<li>读模型可以为某种页面或查询提前拼好数据；</li>
+<li>两者可以在同一进程、同一数据库，也可以分离部署；</li>
+<li>增加读副本只是实现手段之一，不能把所有数据库主从架构都直接等同于完整CQRS设计。</li>
+</ul>
+<p><strong>判断是否值得引入读模型</strong>：查询成本是否稳定偏高？能否接受投影延迟？是否有可重放的数据源？如果这些问题没回答，拆开读写只会增加运维对象。</p>
+<h2 id="六、第2章：高并发写——分片、异步与聚合"><a href="#六、第2章：高并发写——分片、异步与聚合" class="headerlink" title="六、第2章：高并发写——分片、异步与聚合"></a>六、第2章：高并发写——分片、异步与聚合</h2><p>回查：§2.6—2.7，PDF 125—139。</p>
+<h3 id="6-1-分片键首先是业务查询决策"><a href="#6-1-分片键首先是业务查询决策" class="headerlink" title="6.1 分片键首先是业务查询决策"></a>6.1 分片键首先是业务查询决策</h3><p>原书讨论按范围、哈希等方式分库分表。真正的设计冲突是：</p>
+<ul>
+<li>按用户分片，查用户自己的全部记录很自然；</li>
+<li>按内容分片，查某内容的全部评论很自然；</li>
+<li>同时要求两个方向都便宜，通常需要额外索引或冗余读模型。</li>
+</ul>
+<p>选择分片键时至少问：</p>
+<ol>
+<li>能否从主要请求中直接取得分片键？</li>
+<li>数据是否均匀，最大用户或实体有多大？</li>
+<li>需要哪些跨片排序、聚合与唯一性检查？</li>
+<li>扩容后如何迁移，迁移期间怎样避免漏读、重复与双写冲突？</li>
+<li>历史冷数据是否需要继续保持同样访问成本？</li>
+</ol>
+<p>**总吞吐不等于热点吞吐。**若一个超级作品的全部评论都按<code>content_id</code>进入一个分片，加再多其他分片也无法把这个作品自动拆开。需要更细粒度的子分片、桶化或专门热点策略，并承担读时归并成本。</p>
+<h3 id="6-2-异步化必须重新定义接口成功"><a href="#6-2-异步化必须重新定义接口成功" class="headerlink" title="6.2 异步化必须重新定义接口成功"></a>6.2 异步化必须重新定义接口成功</h3><p>原书用秒杀请求入队后返回“抢购中”说明异步受理。</p>
+<p>完整协议至少区分：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">未受理 → 已持久接收 → 处理中 → 成功 / 业务失败 / 待人工处理</span><br></pre></td></tr></table></figure>
+
+<p>工程补充：</p>
+<ul>
+<li>返回受理成功前，是否已达到约定的持久化确认条件？</li>
+<li>受理后客户端用什么业务ID查结果？重复提交是否返回同一结果？</li>
+<li>消费者崩溃发生在数据库提交前还是提交后？再次消费会怎样？</li>
+<li>消费积压超出业务有效期时，是继续做、取消还是退款？</li>
+<li>消息长时间失败，谁能查到并接管？</li>
+</ul>
+<p>不能用“加了MQ”替代这些接口语义。</p>
+<h3 id="6-3-写聚合的前提是语义可合并"><a href="#6-3-写聚合的前提是语义可合并" class="headerlink" title="6.3 写聚合的前提是语义可合并"></a>6.3 写聚合的前提是语义可合并</h3><p>原书举Kafka微批与热点更新合并，并在计数、IM中复用批量化。</p>
+<p>适合合并的典型情况：</p>
+<ul>
+<li>同一计数器在一个窗口内<code>+1、+1、-1</code>，可合并为<code>+1</code>；</li>
+<li>相同分区的若干消息可放进一个网络批次；</li>
+<li>同一会话的多条消息可批量入库，但仍需保留每条消息身份与顺序。</li>
+</ul>
+<p>不宜随意合并的情况：</p>
+<ul>
+<li>每次扣减都要检查余额或库存下限；</li>
+<li>中间状态会触发业务行为；</li>
+<li>每个请求有独立的审计、撤销、计费或完成承诺；</li>
+<li>顺序影响结果，例如“设置为10”与“增加5”。</li>
+</ul>
+<p>**聚合可以减少网络、事务与调度开销，不等于让底层全部计算和数据写入都消失。**将三条命令放进Lua，也仍然执行三条命令；是否省成本要看实际操作数与可合并程度。</p>
+<h2 id="七、第3章：服务治理——先保护系统，再谈恢复成功率"><a href="#七、第3章：服务治理——先保护系统，再谈恢复成功率" class="headerlink" title="七、第3章：服务治理——先保护系统，再谈恢复成功率"></a>七、第3章：服务治理——先保护系统，再谈恢复成功率</h2><p>回查：§3.1—3.7，PDF 141—178。</p>
+<h3 id="7-1-重试：只重试值得重试的失败"><a href="#7-1-重试：只重试值得重试的失败" class="headerlink" title="7.1 重试：只重试值得重试的失败"></a>7.1 重试：只重试值得重试的失败</h3><p>原书讨论幂等、超时、最大重试次数、重试风暴与重试比例控制。</p>
+<p>一个实用的判断顺序：</p>
+<ol>
+<li>错误是否可能暂时恢复？参数非法、权限拒绝、明确业务冲突通常不靠原样重试解决。</li>
+<li>操作是否幂等，或者是否有稳定业务幂等键？</li>
+<li>总截止时间还剩多少，下一次重试还有机会成功吗？</li>
+<li>下游是否已过载，重试会不会增加伤害？</li>
+<li>该重试由哪一层负责，是否已经有SDK、网关与业务层同时重试？</li>
+</ol>
+<p>自拟例：三个调用层都允许最多3次尝试，最底层最坏可收到<code>3³ = 27</code>次尝试。如果说“重试3次”实际指初次之外再试3次，就会变成<code>4³ = 64</code>次。评审时必须统一措辞。</p>
+<p>原书提出按窗口控制重试占正常请求的比例。假设重试数&#x2F;原始请求数不超过10%，理想情况下请求放大控制在约1.1倍；<strong>前提是各层共享或正确分配预算，不能每一层各自以为只有自己的10%</strong>。</p>
+<p>工程补充：使用退避与抖动、限制总尝试次数、传递截止时间，并优先查询不确定写入的结果。被取消的上游请求也不一定会让下游已经执行的写入消失。</p>
+<h3 id="7-2-幂等不是“查一下有没有这个请求ID”"><a href="#7-2-幂等不是“查一下有没有这个请求ID”" class="headerlink" title="7.2 幂等不是“查一下有没有这个请求ID”"></a>7.2 幂等不是“查一下有没有这个请求ID”</h3><p>一个典型错误：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">先记“请求已处理” → 业务写入失败 → 重试因已有标记被忽略。</span><br></pre></td></tr></table></figure>
+
+<p>反过来先写业务、再记标记，也可能在中间崩溃后重复执行。</p>
+<p>要回答：</p>
+<ul>
+<li>幂等键由谁生成，重试是否复用，作用域包含哪些业务维度？</li>
+<li>记录幂等状态与业务效果是否在同一事务或同一个原子状态转换内？</li>
+<li>同一Key携带不同参数如何处理？</li>
+<li>返回的是“处理过”还是第一次处理的实际结果？</li>
+<li>去重记录保存多久，人工重放是否可能超过这个窗口？</li>
+</ul>
+<p>“最多十分钟不重复”与“永久只发生一次”是两种承诺。见排行榜章节的窗口幂等设计。</p>
+<h3 id="7-3-五种治理能力的边界"><a href="#7-3-五种治理能力的边界" class="headerlink" title="7.3 五种治理能力的边界"></a>7.3 五种治理能力的边界</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>主要问题</th>
+<th>配置时关键问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>超时</td>
+<td>无限等待、资源长期占用</td>
+<td>是否覆盖排队与连接建立；与总截止时间是否匹配</td>
+</tr>
+<tr>
+<td>熔断</td>
+<td>已知不健康依赖仍被持续调用</td>
+<td>错误口径、最小样本、打开时长、半开探测量</td>
+</tr>
+<tr>
+<td>隔离</td>
+<td>一个依赖或流量类别耗尽共享资源</td>
+<td>线程、连接、并发配额是否真正独立</td>
+</tr>
+<tr>
+<td>限流</td>
+<td>到达负载超过处理能力或资源额度</td>
+<td>按实例、用户、租户还是共享资源限</td>
+</tr>
+<tr>
+<td>降级</td>
+<td>完整功能不可用时保住主价值</td>
+<td>什么可缺省、什么不可伪造、如何恢复与告知</td>
+</tr>
+</tbody></table>
+<p>熔断器会不会误开，要看慢请求、网络错误、业务拒绝是否混用；隔离是否有效，要看最后是否仍共享同一个被打满的连接池。</p>
+<h3 id="7-4-三种限流算法不要只记图"><a href="#7-4-三种限流算法不要只记图" class="headerlink" title="7.4 三种限流算法不要只记图"></a>7.4 三种限流算法不要只记图</h3><ul>
+<li><strong>固定窗口</strong>：实现简单，但窗口交界可能发生短时双倍突发。</li>
+<li><strong>滑动窗口</strong>：更接近真实时间区间，精度、槽粒度与维护开销要权衡。</li>
+<li><strong>漏桶</strong>：强调较平稳的流出，排队方案必须限制队列长度和等待时间。</li>
+<li><strong>令牌桶</strong>：限制长期平均速率，同时允许桶容量范围内的突发。</li>
+</ul>
+<p>单机限流适合保护一个实例；全局限流适合约束跨实例共享的配额。若每次请求都访问中心限流器，限流器本身也成为强依赖。原书讨论给实例分配配额以减少中心压力，这会带来额度利用率与即时精确度的取舍。</p>
+<p>**全局限流不能代替业务库存事务。**准入多少请求与最终卖出多少件商品是不同问题。</p>
+<h3 id="7-5-自适应限流：核心是找出排队开始失控的位置"><a href="#7-5-自适应限流：核心是找出排队开始失控的位置" class="headerlink" title="7.5 自适应限流：核心是找出排队开始失控的位置"></a>7.5 自适应限流：核心是找出排队开始失控的位置</h3><p>原书介绍三条路线：</p>
+<ol>
+<li><strong>Dagor思路</strong>：根据请求被真正处理前的排队时间判断过载，并结合业务与用户优先级做准入控制。书中20毫秒是案例参数，不是通用标准。</li>
+<li><strong>延迟比率思路</strong>：对比低负载基线延迟与当前延迟，估计排队膨胀，动态调整并发窗口。</li>
+<li><strong>BBR limiter思路</strong>：以CPU负载作启发条件，结合近期成功处理量、较小响应时间及当前在途请求，判断是否丢弃新请求。</li>
+</ol>
+<p>书中延迟比率算法的简化解释是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gradient = 基线RTT / 当前RTT</span><br><span class="line">新并发窗口 ≈ 当前窗口 × gradient + 允许排队的增量</span><br></pre></td></tr></table></figure>
+
+<p>这适合帮助理解反馈控制，不能直接当作所有实现的完整算法。真实实现还要做采样、平滑、上下界和探测。</p>
+<p>关键判断：</p>
+<ul>
+<li>CPU高不一定已失控，CPU低也不一定没有排队；IO阻塞也会占住并发资源。</li>
+<li>采样必须能区分请求类型；廉价查询与昂贵写入混成一个平均值可能误导控制。</li>
+<li>拒绝新请求是为了让已接收的请求尽量完成，不是为了追求看起来更低的错误率。</li>
+</ul>
+<h3 id="7-6-降级要围绕业务承诺，而不是随意返回空值"><a href="#7-6-降级要围绕业务承诺，而不是随意返回空值" class="headerlink" title="7.6 降级要围绕业务承诺，而不是随意返回空值"></a>7.6 降级要围绕业务承诺，而不是随意返回空值</h3><p>原书区分强、弱依赖，并以主页信息与弹幕等场景说明降级。</p>
+<p>可迁移的分层：</p>
+<ul>
+<li>主体内容仍返回，计数暂缺；</li>
+<li>推荐失败时展示经过批准的兜底内容；</li>
+<li>非关键通知延后送达；</li>
+<li>热门直播弹幕按产品允许的比例采样与广播；</li>
+<li>金额、交易状态、访问权限不伪造“成功”。</li>
+</ul>
+<p>降级方案必须在正常时期就可测试、有监控、有恢复条件。否则开关打开后可能因为冷缓存或异常路径反而加重故障。</p>
+<h2 id="八、第4章：唯一ID——先拆需求，再选生成器"><a href="#八、第4章：唯一ID——先拆需求，再选生成器" class="headerlink" title="八、第4章：唯一ID——先拆需求，再选生成器"></a>八、第4章：唯一ID——先拆需求，再选生成器</h2><p>回查：§4.1—4.6，PDF 181—205。</p>
+<h3 id="8-1-四个经常被混淆的要求"><a href="#8-1-四个经常被混淆的要求" class="headerlink" title="8.1 四个经常被混淆的要求"></a>8.1 四个经常被混淆的要求</h3><table>
+<thead>
+<tr>
+<th>要求</th>
+<th>含义</th>
+<th>典型误解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>唯一</td>
+<td>不同对象不能拿到同一个ID</td>
+<td>误以为唯一就一定有序</td>
+</tr>
+<tr>
+<td>严格单调</td>
+<td>按约定的先后关系，新ID一定更大</td>
+<td>未定义并发请求谁先谁后</td>
+</tr>
+<tr>
+<td>趋势递增</td>
+<td>较晚时间段总体更大，局部可能乱序</td>
+<td>误以为能作为全局严格事件顺序</td>
+</tr>
+<tr>
+<td>连续</td>
+<td>相邻业务记录没有空洞</td>
+<td>把主键或发号器误当作无缺口业务流水</td>
+</tr>
+</tbody></table>
+<p>严格顺序必须先定义“生成顺序、请求到达顺序、响应完成顺序还是业务提交顺序”。多个客户端的响应先后不一定与中心生成顺序相同。</p>
+<h3 id="8-2-三类方案的真实代价"><a href="#8-2-三类方案的真实代价" class="headerlink" title="8.2 三类方案的真实代价"></a>8.2 三类方案的真实代价</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>主要优点</th>
+<th>核心风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中心原子自增</td>
+<td>简单、易解释生成顺序</td>
+<td>中心吞吐与故障切换；恢复后不能重复</td>
+</tr>
+<tr>
+<td>数据库号段＋本地分配</td>
+<td>少量中心请求支持大量本地发号</td>
+<td>实例间不是全局逐个递增；崩溃会浪费号段</td>
+</tr>
+<tr>
+<td>时间戳＋节点＋序列</td>
+<td>多节点独立生成、较好扩展</td>
+<td>时钟回拨、节点ID冲突、每时间片序列耗尽</td>
+</tr>
+</tbody></table>
+<p>原书Leaf-segment的关键是<strong>批量领取、双缓冲提前补充号段</strong>，把中心存储的交互摊薄；Leaf-snowflake则讨论worker ID分配和时间检查。</p>
+<p>号段没用完就崩溃造成ID跳跃，通常是正常现象；为了填洞回收旧号段，反而可能引入重复风险。</p>
+<h3 id="8-3-Snowflake最值得问的是边界"><a href="#8-3-Snowflake最值得问的是边界" class="headerlink" title="8.3 Snowflake最值得问的是边界"></a>8.3 Snowflake最值得问的是边界</h3><p>自拟容量示例：若一个非负64位ID保留1位符号、41位毫秒时间、10位节点、12位序列：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">时间范围 ≈ 2^41 毫秒 ≈ 69.7年</span><br><span class="line">最多节点数 = 2^10 = 1,024</span><br><span class="line">每节点每毫秒序列容量 = 2^12 = 4,096</span><br></pre></td></tr></table></figure>
+
+<p>以上只是位分配的理论上限，不是单机实际性能承诺。实现还受CPU、同步、时钟读取与通信成本限制。</p>
+<p>必须回答：</p>
+<ul>
+<li>时钟向后跳1毫秒、1秒、1小时分别怎样处理？等待、拒绝还是用受控逻辑时间？</li>
+<li>worker ID如何分配，实例重启、容器克隆、旧进程未死时是否可能重复？</li>
+<li>协调中心失联时，缓存的身份是否仍有排他性保证？</li>
+<li>毫秒内序列用尽，是等待下一毫秒还是明确拒绝？</li>
+<li>时间位耗尽或需要修改布局时如何迁移？</li>
+</ul>
+<h3 id="8-4-两个不要直接照抄的结论"><a href="#8-4-两个不要直接照抄的结论" class="headerlink" title="8.4 两个不要直接照抄的结论"></a>8.4 两个不要直接照抄的结论</h3><p>**第一，时间戳ID不等于不可推测。**它可能暴露大致时间和节点布局；外部对象访问仍要做鉴权，不能用“ID不好猜”代替访问控制。</p>
+<p>**第二，不把“关闭NTP”当成通用解法。**原书在介绍Leaf时转述这项建议，但工程目标应是控制回拨、检测漂移并保证系统整体时间需求，而不是让时钟自由漂移。采取何种校时与逻辑时间策略，需要结合实现与部署环境验证。</p>
+<h2 id="九、第5章：登录服务——身份、凭证、会话是三个对象"><a href="#九、第5章：登录服务——身份、凭证、会话是三个对象" class="headerlink" title="九、第5章：登录服务——身份、凭证、会话是三个对象"></a>九、第5章：登录服务——身份、凭证、会话是三个对象</h2><p>回查：§5.1—5.8，PDF 206—231。</p>
+<h3 id="9-1-不要把“已登录”当作用户表的一个布尔值"><a href="#9-1-不要把“已登录”当作用户表的一个布尔值" class="headerlink" title="9.1 不要把“已登录”当作用户表的一个布尔值"></a>9.1 不要把“已登录”当作用户表的一个布尔值</h3><p>原书先用简单用户表说明课程设计式做法，再分析其不足。更清晰的模型是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">用户：系统中的主体user_id。</span><br><span class="line">登录身份：账号、手机号、邮箱、第三方平台身份与user_id的绑定。</span><br><span class="line">凭证：密码校验材料、一次性验证码、外部授权结果。</span><br><span class="line">会话：某用户在某设备的一次登录授权及其有效期、撤销状态。</span><br></pre></td></tr></table></figure>
+
+<p>一个用户可以有多个登录身份、多个设备会话；冻结账号与退出某台设备也不是同一种状态变化。</p>
+<h3 id="9-2-三种登录态方案的取舍"><a href="#9-2-三种登录态方案的取舍" class="headerlink" title="9.2 三种登录态方案的取舍"></a>9.2 三种登录态方案的取舍</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>请求如何验证</th>
+<th>管理能力</th>
+<th>核心成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务端Session</td>
+<td>携带随机Session ID，查询服务端状态</td>
+<td>较易撤销和做设备管理</td>
+<td>状态存储与查询压力</td>
+</tr>
+<tr>
+<td>自包含短期令牌</td>
+<td>校验签名、时效与必要声明</td>
+<td>无额外状态时难以立即撤销</td>
+<td>密钥、声明、生命周期与撤销策略</td>
+</tr>
+<tr>
+<td>长短令牌结合</td>
+<td>短期令牌承接常规访问，长期凭证换新</td>
+<td>在刷新环节结合状态管理</td>
+<td>刷新安全与撤销延迟</td>
+</tr>
+</tbody></table>
+<p>原书长短令牌方案让大多数请求不必查Session存储，并在短令牌到期时使用长令牌取Session、生成新短令牌。应记住它的交换关系：</p>
+<blockquote>
+<p><strong>越依赖短令牌的离线校验，越需要接受撤销不会立即被所有请求感知，除非补充在线检查或撤销机制。</strong></p>
+</blockquote>
+<p>工程补充：通常不需要让长期刷新凭证陪同每个普通业务请求传输；应限定其使用入口和暴露范围。刷新、并发换新、被盗使用、设备退出要单独设计，不能只画两个过期时间。</p>
+<h3 id="9-3-密码章节必须带着修正读"><a href="#9-3-密码章节必须带着修正读" class="headerlink" title="9.3 密码章节必须带着修正读"></a>9.3 密码章节必须带着修正读</h3><p>这是全书最不适合直接照搬的部分。§5.3把MD5、SHA-1列作密码存储的“单向加密”例子，并用较绝对的措辞描述其防泄露效果。</p>
+<p><strong>修正：</strong></p>
+<ul>
+<li>哈希不是可解密的加密；不可逆不等于猜不出来。泄露后的攻击可以枚举候选密码并比较结果。</li>
+<li>密码不能只做一次快速MD5、SHA-1或普通SHA-256。应使用成熟库提供的带独立盐、可调成本的专用密码哈希方案，例如Argon2id；算法与参数按安全规范和实际资源评估。</li>
+<li>哈希提升泄露后的破解成本，不能承诺“数据库泄露也绝不会暴露密码”。弱密码与复用密码仍有风险。</li>
+<li>HTTPS保护传输链路，不保证被入侵的端点安全；额外用公钥加密请求中的密码，也不能让已被控制的客户端变可信。</li>
+<li>应避免日志、追踪与异常信息记录密码、验证码或完整令牌。</li>
+</ul>
+<p>这里的密码存储修正另核对了OWASP《Password Storage Cheat Sheet》，资料入口见附录。它不是原书结论。</p>
+<h3 id="9-4-验证码和第三方登录的核心是绑定与防重放"><a href="#9-4-验证码和第三方登录的核心是绑定与防重放" class="headerlink" title="9.4 验证码和第三方登录的核心是绑定与防重放"></a>9.4 验证码和第三方登录的核心是绑定与防重放</h3><p>原书介绍手机号、邮箱、一键登录与第三方OAuth登录。可迁移的设计问题是：</p>
+<ul>
+<li>验证码绑定哪个账号、哪次用途与哪次流程？注册验证码不能随意用于解绑或提现。</li>
+<li>发码和验码都有限流，且要覆盖设备、账号、网络等不同维度；客户端限制不能替代服务端限制。</li>
+<li>验证码有有效期、错误次数上限、一次性消费与并发校验策略。</li>
+<li>外部身份至少按“提供方＋其标识作用域”解释，不能把不同平台的openid视作同一命名空间。</li>
+<li>外部登录与绑定已有账号分开设计，防止把别人的外部身份误绑定到当前账户。</li>
+</ul>
+<p>本笔记不把原书OAuth示意图扩写成完整安全实施规范；正式实现需按所选提供方文档和适用协议要求验证，不能自拟加密或令牌协议。</p>
+<h3 id="9-5-扫码登录实际上是一个短期状态机"><a href="#9-5-扫码登录实际上是一个短期状态机" class="headerlink" title="9.5 扫码登录实际上是一个短期状态机"></a>9.5 扫码登录实际上是一个短期状态机</h3><p>原书使用UUID和Redis记录扫码状态。工程上可以把步骤明确成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">已创建 → 已扫描 → 已由已登录用户确认 → 已签发网页会话 → 已消费</span><br><span class="line">    └──────────────────────────────→ 已过期 / 已取消</span><br></pre></td></tr></table></figure>
+
+<p>重点不在画二维码，而在：二维码与发起浏览器绑定、手机端明确确认、状态只消费一次、超时不能复活、重复轮询不能反复签发新会话。扫描不应自动等同于用户已授权网页登录。</p>
+<h2 id="十、第6章：海量推送——连接定位比发送接口更重要"><a href="#十、第6章：海量推送——连接定位比发送接口更重要" class="headerlink" title="十、第6章：海量推送——连接定位比发送接口更重要"></a>十、第6章：海量推送——连接定位比发送接口更重要</h2><p>回查：§6.1—6.2，PDF 232—254。</p>
+<h3 id="10-1-把长连接与业务逻辑分离"><a href="#10-1-把长连接与业务逻辑分离" class="headerlink" title="10.1 把长连接与业务逻辑分离"></a>10.1 把长连接与业务逻辑分离</h3><p>原书把推送组织为网关与持有长连接的pusher节点。核心数据是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">用户 → 设备 → 设备当前连接归属的pusher → 本地连接句柄</span><br></pre></td></tr></table></figure>
+
+<p>业务方不应该知道某个用户此刻连接到哪台机器；推送系统负责路由、编解码与连接管理。若按设备推送，同一用户的多设备策略要显式定义，不能默认一人只有一条连接。</p>
+<h3 id="10-2-两种定位方式，各有一致性代价"><a href="#10-2-两种定位方式，各有一致性代价" class="headerlink" title="10.2 两种定位方式，各有一致性代价"></a>10.2 两种定位方式，各有一致性代价</h3><ol>
+<li><strong>显式映射</strong>：连接建立时记录<code>device_id → pusher</code>。查询直接，但要处理过期路由、断线清理与重连覆盖。</li>
+<li><strong>规则路由</strong>：按设备标识和一致性哈希等规则找到节点。减少集中查询，但扩缩容时路由变化不等于现有连接自动迁移。</li>
+</ol>
+<p>工程补充：重连后新连接已经生效，旧连接晚到的断开事件不能把新路由删掉。可引入连接代次或连接ID，清理时核对“我要删的仍是我这条连接”。这也是版本化状态变更的一个具体应用。</p>
+<h3 id="10-3-单点、多点、全局推送的优化对象不同"><a href="#10-3-单点、多点、全局推送的优化对象不同" class="headerlink" title="10.3 单点、多点、全局推送的优化对象不同"></a>10.3 单点、多点、全局推送的优化对象不同</h3><ul>
+<li><strong>单点</strong>：低成本定位一个设备；</li>
+<li><strong>多点</strong>：先按pusher分组，减少跨节点重复请求；</li>
+<li><strong>全局</strong>：每个节点对其本地连接广播，重点控制瞬时带宽与发送队列。</li>
+</ul>
+<p>原书按设备哈希分批广播。需要修正一个容易误读的表述：<strong>分100批可能把瞬时发送速率摊平，但不会把必须交付的总消息字节数自动减少到1&#x2F;100</strong>。批次真正降低峰值还要求有节奏地发送，而不是在同一瞬间把100批全部排进队列。</p>
+<p>自拟算例：1,000万在线设备，每个设备收到一条1KB消息，仅应用载荷就约10GB。若均匀铺到100秒，平均载荷发送速率约100MB&#x2F;秒；加密、协议、重传等成本另算。</p>
+<h3 id="10-4-连接容量要按资源预算推，不背“单机几十万连接”"><a href="#10-4-连接容量要按资源预算推，不背“单机几十万连接”" class="headerlink" title="10.4 连接容量要按资源预算推，不背“单机几十万连接”"></a>10.4 连接容量要按资源预算推，不背“单机几十万连接”</h3><p>至少核算：</p>
+<ul>
+<li>文件描述符与系统资源限制；</li>
+<li>每连接应用状态、内核缓冲与TLS等状态；</li>
+<li>心跳频率与正常、异常网络下的CPU消耗；</li>
+<li>慢客户端引起的发送队列与内存堆积；</li>
+<li>广播峰值带宽、断线率与重连速度。</li>
+</ul>
+<p>自拟例：若每连接综合状态平均8KiB，10万连接仅状态就约781MiB。真实值必须测量；不能只统计业务对象，漏掉内核、TLS与缓冲区。</p>
+<h3 id="10-5-平滑升级的目标是避免集体断线重连"><a href="#10-5-平滑升级的目标是避免集体断线重连" class="headerlink" title="10.5 平滑升级的目标是避免集体断线重连"></a>10.5 平滑升级的目标是避免集体断线重连</h3><p>原书展示进程间传递Socket文件描述符的思路，并说明示例代码只演示主流程。值得吸收的是：<strong>连接服务升级与无状态HTTP服务升级的风险不同。</strong></p>
+<p>但“传了fd”并不等于传完了应用状态。正式实现还要处理TLS、协议解码缓存、待发送消息、认证上下文与计时器。跨主机迁移更不能靠同机fd传递直接解决。</p>
+<p>不一定每个技术栈都采用热接管，也可以做新连接摘流、旧连接排空、分批关闭与客户端退避重连。共同验收指标是升级期间错误率、消息延迟、连接丢失与重连峰值，而不是只看新进程启动成功。</p>
+<h3 id="10-6-推送成功不等于用户看到了"><a href="#10-6-推送成功不等于用户看到了" class="headerlink" title="10.6 推送成功不等于用户看到了"></a>10.6 推送成功不等于用户看到了</h3><p>应区分：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">推送系统受理 → 找到连接 → 写入发送缓冲 → 客户端收到 → 业务处理 → 用户已读</span><br></pre></td></tr></table></figure>
+
+<p>不同业务承诺不同层级。重要消息通常还需要持久化记录和拉取补偿；营销提醒可能只做尽力而为。第13章IM正是对可靠投递与顺序的进一步展开。</p>
+<h2 id="十一、第7章：内容发布——最有价值的是版本与生命周期"><a href="#十一、第7章：内容发布——最有价值的是版本与生命周期" class="headerlink" title="十一、第7章：内容发布——最有价值的是版本与生命周期"></a>十一、第7章：内容发布——最有价值的是版本与生命周期</h2><p>回查：§7.1—7.8，PDF 257—284。</p>
+<h3 id="11-1-元信息与内容主体分开，是因为它们变化和访问方式不同"><a href="#11-1-元信息与内容主体分开，是因为它们变化和访问方式不同" class="headerlink" title="11.1 元信息与内容主体分开，是因为它们变化和访问方式不同"></a>11.1 元信息与内容主体分开，是因为它们变化和访问方式不同</h3><p>原书把内容元信息放入关系型数据库，短文本、长文本与媒体根据特点选择KV或对象存储，静态内容结合CDN。</p>
+<p>可以按职责理解：</p>
+<ul>
+<li>元信息：作者、状态、当前版本、可见性、发布时间、主体引用；</li>
+<li>主体：文字、图片、音视频等实际载荷；</li>
+<li>展示派生数据：点赞数、评论数、作者简介等，不必全部塞进内容主表。</li>
+</ul>
+<p>工程补充：上传与发布是两个步骤。媒体上传成功而内容未发布会产生孤儿文件，应有临时对象有效期与清理；内容数据库提交成功但对象尚不可读，也需要防止展示坏引用。</p>
+<h3 id="11-2-审核面对的是“某个版本”，不是抽象的一条内容"><a href="#11-2-审核面对的是“某个版本”，不是抽象的一条内容" class="headerlink" title="11.2 审核面对的是“某个版本”，不是抽象的一条内容"></a>11.2 审核面对的是“某个版本”，不是抽象的一条内容</h3><p>原书的<code>item_info</code>与<code>item_record</code>设计，值得提炼为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">item_info：当前可对外展示的版本与状态</span><br><span class="line">item_record：每次提交或修改的候选版本</span><br><span class="line">审核结果：必须携带content_id + version + decision</span><br></pre></td></tr></table></figure>
+
+<p>典型乱序：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">用户提交V2，尚在审核。</span><br><span class="line">用户又提交V3，审核更快，V3先上线。</span><br><span class="line">V2稍后通过审核。</span><br><span class="line"></span><br><span class="line">如果按“最后收到的结果覆盖”，线上就从V3倒退到V2。</span><br></pre></td></tr></table></figure>
+
+<p>因此要验证版本关系，不能只看审核通过与否。原书提出比较版本号；工程上还要结合删除、封禁、撤回等状态，避免晚到的审核结果把已删除内容重新上线。</p>
+<h3 id="11-3-审核策略是成本与传播风险的权衡"><a href="#11-3-审核策略是成本与传播风险的权衡" class="headerlink" title="11.3 审核策略是成本与传播风险的权衡"></a>11.3 审核策略是成本与传播风险的权衡</h3><p>原书讨论按传播量、创作者影响力、举报等条件触发审核，而非认为所有内容都能以相同强度人工处理。</p>
+<p>可以抽象成：</p>
+<ul>
+<li>基础规则覆盖全部内容；</li>
+<li>风险线索、曝光或互动达到阈值后加审；</li>
+<li>举报等事件触发复审；</li>
+<li>所有审核结果都绑定版本，且可以追踪。</li>
+</ul>
+<p>这只是架构上的分层思路，不是任何产品都可照搬的审核政策。具体内容规则、先审后发范围与证据留存要由适用业务与制度确定。</p>
+<h3 id="11-4-发布成功之后，还有一场数据扩散"><a href="#11-4-发布成功之后，还有一场数据扩散" class="headerlink" title="11.4 发布成功之后，还有一场数据扩散"></a>11.4 发布成功之后，还有一场数据扩散</h3><p>内容上线需要让关注流、推荐、搜索、通知等渠道感知；原书借助消息解耦。</p>
+<p>工程补充：数据库提交和发消息分属两个系统时，存在“内容已上线但事件没发出去”的窗口。可用事务内记录待传播事件、可恢复的变更捕获等方式建立闭环，并让消费者幂等处理。</p>
+<p>一个通用事件可以包含：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">event_id, entity_id, entity_version, event_type,</span><br><span class="line">occurred_at, schema_version, trace_id</span><br></pre></td></tr></table></figure>
+
+<p>不是所有字段都必需，但实体版本、事件身份与时间语义通常比一个只有<code>content_id</code>的通知更有恢复价值。</p>
+<h3 id="11-5-删除传播比新增更需要读侧保护"><a href="#11-5-删除传播比新增更需要读侧保护" class="headerlink" title="11.5 删除传播比新增更需要读侧保护"></a>11.5 删除传播比新增更需要读侧保护</h3><p>原书要求删除或下架时通知分发渠道与缓存。工程上还要区分：</p>
+<ul>
+<li>列表索引仍残留ID，但详情服务知道不可见；</li>
+<li>CDN或其他缓存仍有旧主体；</li>
+<li>搜索、Feed、推荐尚未收到事件；</li>
+<li>晚到的新增事件试图把内容重新加回索引。</li>
+</ul>
+<p>建议在展示组装时做权威状态或足够及时的可见性检查，并保留足以抵挡迟到事件的删除标记或版本信息。<strong>删除不是“发一条消息”就结束，而是一个具有时效目标的失效协议。</strong></p>
+<h2 id="十二、第8章：计数服务——用较弱语义换取更低成本"><a href="#十二、第8章：计数服务——用较弱语义换取更低成本" class="headerlink" title="十二、第8章：计数服务——用较弱语义换取更低成本"></a>十二、第8章：计数服务——用较弱语义换取更低成本</h2><p>回查：§8.1—8.4，PDF 285—300。</p>
+<h3 id="12-1-为什么不用每次COUNT重新算"><a href="#12-1-为什么不用每次COUNT重新算" class="headerlink" title="12.1 为什么不用每次COUNT重新算"></a>12.1 为什么不用每次COUNT重新算</h3><p>点赞、评论、粉丝数等出现在大量页面上。若每次展示都实时扫描事实记录，读取成本会随数据量增长。原书将计数独立成服务，让写事件推动预计算结果。</p>
+<p>正确理解是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">点赞关系是事实；点赞数是事实的聚合视图。</span><br><span class="line">评论记录是事实；可见评论数是按状态口径计算的聚合视图。</span><br></pre></td></tr></table></figure>
+
+<p>计数视图可供高频展示，事实记录则支撑去重、撤销与必要时重建。不是所有场景都要永久保留每个原始行为，但没有可重建来源就必须明确接受不可修复的误差。</p>
+<h3 id="12-2-原书最重要的边界：钱包余额不属于这类计数"><a href="#12-2-原书最重要的边界：钱包余额不属于这类计数" class="headerlink" title="12.2 原书最重要的边界：钱包余额不属于这类计数"></a>12.2 原书最重要的边界：钱包余额不属于这类计数</h3><p>原书明确指出：展示型计数通常可容忍短暂误差，而资金余额不是同一种业务。</p>
+<p>还可以推广到：</p>
+<ul>
+<li>展示“1.2万赞”可能允许小范围延迟；</li>
+<li>配额是否耗尽、库存是否超卖、权益是否有效，不能只靠一个允许丢更新的展示计数判断；</li>
+<li>同一个数字既用于展示又用于决策时，应分开定义两种读取语义。</li>
+</ul>
+<p>所以“它只是一个整数”不能推出“用Redis加减就够了”。</p>
+<h3 id="12-3-内存优化：从通用结构到固定业务结构"><a href="#12-3-内存优化：从通用结构到固定业务结构" class="headerlink" title="12.3 内存优化：从通用结构到固定业务结构"></a>12.3 内存优化：从通用结构到固定业务结构</h3><p>原书把同一对象的多个指标聚到Hash中，进一步分析通用编码的冗余，并提出定制计数对象、固定字段位置、较短整数表示等思路。</p>
+<p>有价值的不是鼓励修改Redis源码，而是这个推理过程：</p>
+<ol>
+<li>测量单对象的真实内存；</li>
+<li>分清Key、字段名、对象头、指针和数值本身的开销；</li>
+<li>字段集合固定时，重复元数据可能比数值本体更贵；</li>
+<li>用紧凑编码换空间时，必须承担版本、越界、调试和迁移成本。</li>
+</ol>
+<p>原书有关ziplist与阈值的细节带有版本背景，<strong>不应直接当作所部署Redis版本的内部实现规格</strong>。即使采用相同数据结构名，实际编码与阈值也应在目标版本上测量核对。</p>
+<p>自拟量级例：10亿对象，每个对象元数据多花20字节，仅这部分就约20GB；若有三份副本则约60GB，还没算分配器、索引与其他对象。这说明海量场景中“每条只省一点”也值得算账。</p>
+<h3 id="12-4-冷热分离难在迁移，不在画两个存储框"><a href="#12-4-冷热分离难在迁移，不在画两个存储框" class="headerlink" title="12.4 冷热分离难在迁移，不在画两个存储框"></a>12.4 冷热分离难在迁移，不在画两个存储框</h3><p>原书把热数据留在内存，冷数据转到磁盘KV，并通过代理统一访问。</p>
+<p>必须补问：</p>
+<ul>
+<li>正在迁移时来了<code>+1</code>，由谁接收，是否可能两边都加或都没加？</li>
+<li>冷数据被读热后，提升期间如何处理并发写？</li>
+<li>迁移状态是否持久化，代理重启后相信哪边？</li>
+<li>多指标是否一起迁移，是否有版本或代次防止旧值覆盖？</li>
+</ul>
+<p>冷热迁移本质上是<strong>有并发写入的数据归属变更</strong>，复杂度远高于缓存miss后加载一次。</p>
+<h3 id="12-5-异步与写聚合有效，但要留下误差边界"><a href="#12-5-异步与写聚合有效，但要留下误差边界" class="headerlink" title="12.5 异步与写聚合有效，但要留下误差边界"></a>12.5 异步与写聚合有效，但要留下误差边界</h3><p>原书用MQ收集计数变更，再按对象、指标聚合后更新存储。比如同一对象100次点赞只写一次<code>+100</code>。</p>
+<p>收益：减少网络往返、调用次数与热点争用。代价：计数会晚一些更新，聚合缓冲崩溃可能丢失未持久部分，重复消费可能多加。</p>
+<p>工程补充的协议选择：</p>
+<ul>
+<li>增量事件需要事件去重或可验证的消费位置；</li>
+<li>绝对值更新需要实体版本，防止旧快照覆盖新值；</li>
+<li>取消点赞要以关系状态转换为依据，不能每收到一次“取消”就无条件减一；</li>
+<li>周期对账按同一口径比较事实与计数，比如仅计入当前可见评论。</li>
+</ul>
+<h2 id="十三、第9章：排行榜——精确度本身可以分层"><a href="#十三、第9章：排行榜——精确度本身可以分层" class="headerlink" title="十三、第9章：排行榜——精确度本身可以分层"></a>十三、第9章：排行榜——精确度本身可以分层</h2><p>回查：§9.1—9.6，PDF 301—326。</p>
+<h3 id="13-1-先问清楚排名规则"><a href="#13-1-先问清楚排名规则" class="headerlink" title="13.1 先问清楚排名规则"></a>13.1 先问清楚排名规则</h3><p>Redis ZSET能维护有序成员，但产品规则至少还包括：</p>
+<ul>
+<li>按当前总分还是周期新增分？</li>
+<li>分数相同按到达时间、用户ID，还是并列排名？</li>
+<li>能否扣分，是否可能更正历史分？</li>
+<li>日榜按哪个时区、哪个事件时间归属？</li>
+<li>迟到事件能否改历史榜，结榜后能否重开？</li>
+<li>需要完整榜单、Top K，还是只需“我的大致排名”？</li>
+</ul>
+<p>不同答案会导向不同结构，不能先写<code>ZINCRBY</code>再让产品迁就实现。</p>
+<h3 id="13-2-原书Lua示例存在必须警惕的Key问题"><a href="#13-2-原书Lua示例存在必须警惕的Key问题" class="headerlink" title="13.2 原书Lua示例存在必须警惕的Key问题"></a>13.2 原书Lua示例存在必须警惕的Key问题</h3><p>原书§9.3先解释“先标去重、再加分”的中断窗口，再用Lua合并操作。这个方向有价值，但PDF第306页的示例把排行榜Key同时用于<code>SET</code>去重与ZSET更新，参数描述也没有清晰区分独立去重Key。</p>
+<p>**不能照抄。**若去重String与榜单ZSET占用同一Key，可能造成Key类型冲突甚至覆盖。正确的数据模型至少区分：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">榜单：ranking:&#123;board-20261202&#125;:scores</span><br><span class="line">去重：ranking:&#123;board-20261202&#125;:event:&lt;event_id&gt;</span><br></pre></td></tr></table></figure>
+
+<p>以上是自拟命名；花括号部分用于表达在Redis Cluster中把相关Key放到同一哈希槽的意图。不是一个经运行验证的生产实现。</p>
+<p>还有两个重要边界：</p>
+<ol>
+<li>Redis脚本执行期间不会被其他命令插入，但<strong>运行时报错不等于自动回滚已经成功执行的写命令</strong>。应先校验数据类型与参数，不把“Lua原子执行”误解成关系型事务完整回滚。</li>
+<li>去重Key过期后，旧事件重放仍可能再次加分。去重期限要覆盖真实重试、队列保留和人工回放窗口，或者采用更持久的业务事件账本。</li>
+</ol>
+<p>这里保留设计解释而不提供“一段Lua包治所有故障”的代码，是因为复制、持久化、错误路径和跨Key约束同样影响端到端正确性。</p>
+<h3 id="13-3-同分按时间排序，不要随意塞进浮点小数"><a href="#13-3-同分按时间排序，不要随意塞进浮点小数" class="headerlink" title="13.3 同分按时间排序，不要随意塞进浮点小数"></a>13.3 同分按时间排序，不要随意塞进浮点小数</h3><p>原书提出把积分放整数部分，把反向时间放小数部分。这个办法展示了复合排序思路，但必须验证：</p>
+<ul>
+<li>时间编码必须固定量级，不能把不同位数十进制串直接拼成小数；</li>
+<li>浮点有效精度有限，分数越大，细小时间差越可能被舍入；</li>
+<li>同一时间刻度还有平手，仍需最终稳定的决胜字段；</li>
+<li>应定义“第一次达到该分数”还是“最后一次更新分数”，降分再升分怎样算。</li>
+</ul>
+<p>更稳妥的设计目标是明确排序元组：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(-score, reached_at, stable_member_id)</span><br></pre></td></tr></table></figure>
+
+<p>实际存储可以选择经过范围证明的整数复合分、稳定成员编码或专门索引；选择依赖分值、时间范围和更新规则，不能不加证明地依赖小数位。</p>
+<h3 id="13-4-尾部粗估：线段树维护的是分布，不是用户明细"><a href="#13-4-尾部粗估：线段树维护的是分布，不是用户明细" class="headerlink" title="13.4 尾部粗估：线段树维护的是分布，不是用户明细"></a>13.4 尾部粗估：线段树维护的是分布，不是用户明细</h3><p>原书提出把积分区间划分为桶，记录每个区间的人数，再用线段树加速区间计数与更新。</p>
+<p>查询某用户排名时：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">估计排名 ≈ 更高分区间的人数 + 本区间内估计排在前面的人数</span><br></pre></td></tr></table></figure>
+
+<p>优点是存储量主要受区间数影响，不需要把全部用户放进单个大ZSET；缺点是桶内分布未知，均匀分布假设不一定成立。</p>
+<p>工程补充：若更高分桶共有H人，当前桶共C人，则在通常的从1开始排序口径下，用户所在名次至少可以被限制在<code>H+1</code>到<code>H+C</code>之间。没有额外分布信息时，这种区间可能比一个貌似精确的估计数更诚实。</p>
+<h3 id="13-5-头部精确＋尾部粗估，是有条件的产品优化"><a href="#13-5-头部精确＋尾部粗估，是有条件的产品优化" class="headerlink" title="13.5 头部精确＋尾部粗估，是有条件的产品优化"></a>13.5 头部精确＋尾部粗估，是有条件的产品优化</h3><p>原书用ZSET维护前N名，尾部通过计数服务与线段树估排名。</p>
+<p>必须补的边界：</p>
+<ul>
+<li>同一个用户跨桶时，要正确执行旧桶减一与新桶加一，重复或乱序会污染分布；</li>
+<li>计数服务与榜单投影要处理版本和补偿，不能只靠偶尔刷一次；</li>
+<li>若删除Top K之外的成员，再用增量累加，成员重新进入时可能丢历史分，因此需权威绝对分或可恢复状态；</li>
+<li>若分数可下降或用户会被移除，只保留Top K不能自动找出被丢掉的第K+1名补位，需要候选池、重建或其他数据源。</li>
+</ul>
+<p>因此，<strong>“头部精确”并非一个数据结构自带的保证，而是数据源、更新协议和补位规则共同保证的性质。</strong></p>
+<h3 id="13-6-书中的两个小细节也值得主动核对"><a href="#13-6-书中的两个小细节也值得主动核对" class="headerlink" title="13.6 书中的两个小细节也值得主动核对"></a>13.6 书中的两个小细节也值得主动核对</h3><ul>
+<li>§9.3的周期计算公式与随后举例的周期编号存在起点不一致；实现时统一从0还是从1开始，不要复制后再补丁。</li>
+<li>以固定86,400秒划日榜时，还要确认业务是否确实按固定UTC周期定义；“自然日”涉及明确时区，跨夏令时地区不能随意等同。</li>
+</ul>
+<h2 id="十四、第10章：用户关系——用冗余索引消除跨分片扫描"><a href="#十四、第10章：用户关系——用冗余索引消除跨分片扫描" class="headerlink" title="十四、第10章：用户关系——用冗余索引消除跨分片扫描"></a>十四、第10章：用户关系——用冗余索引消除跨分片扫描</h2><p>回查：§10.1—10.6，PDF 327—346。</p>
+<h3 id="14-1-一条关系，两种方向，两种路由"><a href="#14-1-一条关系，两种方向，两种路由" class="headerlink" title="14.1 一条关系，两种方向，两种路由"></a>14.1 一条关系，两种方向，两种路由</h3><p>原书区分：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Following：按from_user_id组织，查询“我关注了谁”。</span><br><span class="line">Follower：按to_user_id组织，查询“谁关注了我”。</span><br></pre></td></tr></table></figure>
+
+<p>单条逻辑关系仍是<code>from_user_id → to_user_id</code>。两张表不是两种业务事实，而是为两个查询方向服务的物理组织。</p>
+<p>在单库中也许两个索引就能覆盖；分库分表后，按关注者路由的表很难高效查询一个大V的全部粉丝，所以需要反向读模型。这是<strong>查询需求推动冗余存储</strong>的典型案例。</p>
+<h3 id="14-2-Following为中心，其他系统是投影"><a href="#14-2-Following为中心，其他系统是投影" class="headerlink" title="14.2 Following为中心，其他系统是投影"></a>14.2 Following为中心，其他系统是投影</h3><p>原书把Following作为主数据表，通过binlog驱动Follower、Redis、计数以及可选图数据库。</p>
+<p>工程上要明确：</p>
+<ul>
+<li>关注与取关有唯一业务约束，重复关注不能重复加计数；</li>
+<li>取关之后旧的关注事件晚到，不能重新加回关系；</li>
+<li>每条关系可以有状态版本或可比较的变更位置；</li>
+<li>重建反向表时要把全量快照与增量变更正确衔接；</li>
+<li>查询投影滞后时是否允许用户看到暂时不对称的结果。</li>
+</ul>
+<h3 id="14-3-大V让完整缓存变得不划算"><a href="#14-3-大V让完整缓存变得不划算" class="headerlink" title="14.3 大V让完整缓存变得不划算"></a>14.3 大V让完整缓存变得不划算</h3><p>原书仅缓存大V最近一定数量的粉丝，把深页交给数据库并加限流；关系判断再用单独的Hash缓存。</p>
+<p>关键区别是：</p>
+<ul>
+<li>“展示最近粉丝列表”只需要头部范围；</li>
+<li>“用户X是否关注这个大V”不能因X不在头部缓存就回答没有；</li>
+<li>缓存可能完整，也可能只有一个窗口，必须有完整性语义。</li>
+</ul>
+<p>**缓存未命中与业务关系不存在，不是同一回事。**这个判断也适用于评论列表、Feed与IM的最近消息缓存。</p>
+<h3 id="14-4-图数据库是复杂关系查询的选项，不是自动更好的主库"><a href="#14-4-图数据库是复杂关系查询的选项，不是自动更好的主库" class="headerlink" title="14.4 图数据库是复杂关系查询的选项，不是自动更好的主库"></a>14.4 图数据库是复杂关系查询的选项，不是自动更好的主库</h3><p>原书讨论用图模型表示用户与关注边，以及把图存储作为非核心查询投影。</p>
+<p>适合认真评估的需求包括共同关注、多跳推荐、路径与社区分析。评估要看具体查询、数据规模、更新频率、恢复和团队维护能力。不要因为“关系天然是图”就断言全量迁移必然更快；也不要把作者对图产品的泛化评价当作所有产品今天的事实。</p>
+<h2 id="十五、第11章：Timeline-Feed——推拉混合是全书最完整的权衡案例之一"><a href="#十五、第11章：Timeline-Feed——推拉混合是全书最完整的权衡案例之一" class="headerlink" title="十五、第11章：Timeline Feed——推拉混合是全书最完整的权衡案例之一"></a>十五、第11章：Timeline Feed——推拉混合是全书最完整的权衡案例之一</h2><p>回查：§11.1—11.7，PDF 347—373。</p>
+<h3 id="15-1-拉模式：写轻，读时归并"><a href="#15-1-拉模式：写轻，读时归并" class="headerlink" title="15.1 拉模式：写轻，读时归并"></a>15.1 拉模式：写轻，读时归并</h3><p>每个作者有发件箱；读者刷Feed时，取关注作者的若干最新内容，再按统一规则合并。</p>
+<p>优点：写入很轻，不必给每个粉丝分发。缺点：关注人数多时，一次读取变成很多次查询；大量读者同时刷新会重复读取热门作者。</p>
+<h3 id="15-2-推模式：写时分发，读取便宜"><a href="#15-2-推模式：写时分发，读取便宜" class="headerlink" title="15.2 推模式：写时分发，读取便宜"></a>15.2 推模式：写时分发，读取便宜</h3><p>作者发布后，把内容索引放到粉丝收件箱；读者刷Feed时主要读自己的收件箱。</p>
+<p>优点：读路径短。缺点：大V发布会产生巨大扇出，给长期不活跃用户预写也浪费存储与写入。</p>
+<p>工程补充的简化成本模型：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">推：发布频率 × 被推送粉丝数 × 单次收件箱写成本</span><br><span class="line">拉：实际刷新次数 × 每次需查询的作者数 × 单次读取成本</span><br></pre></td></tr></table></figure>
+
+<p>真实模型还要包含缓存、批量化、去重、索引保留期与延迟目标，但它足以说明：阈值不应只有“粉丝超过几万就是大V”一个静态条件。</p>
+<h3 id="15-3-原书混合方案比“普通人推，大V拉”更细"><a href="#15-3-原书混合方案比“普通人推，大V拉”更细" class="headerlink" title="15.3 原书混合方案比“普通人推，大V拉”更细"></a>15.3 原书混合方案比“普通人推，大V拉”更细</h3><p>书中根据粉丝量与活跃程度：</p>
+<ul>
+<li>普通作者可向粉丝推送；</li>
+<li>大V可只向部分活跃粉丝推送；</li>
+<li>没有被覆盖的读者在刷新时补拉；</li>
+<li>大扇出任务拆成多个子任务并行完成。</li>
+</ul>
+<p>这是“按读写成本与活跃度安排预计算”的思路，不是简单按作者身份二分。</p>
+<h3 id="15-4-混合模式最大的风险是覆盖范围变更"><a href="#15-4-混合模式最大的风险是覆盖范围变更" class="headerlink" title="15.4 混合模式最大的风险是覆盖范围变更"></a>15.4 混合模式最大的风险是覆盖范围变更</h3><p>工程补充：</p>
+<ul>
+<li>用户从不活跃变活跃时，从哪里补齐原来没推的内容？</li>
+<li>作者从普通变大V时，历史收件箱和新拉取结果会不会重叠？</li>
+<li>关注刚建立时，是否补拉历史，补多少？</li>
+<li>取消关注、拉黑或作品下架后，收件箱残留ID如何处理？</li>
+<li>一个推送子任务重试，会不会重复写；部分失败如何找出没覆盖的粉丝？</li>
+</ul>
+<p>要能定义读者与作者在某个时间范围内由推还是拉覆盖，并在合并时按内容ID去重，不能只用一个当前布尔标记解释全部历史。</p>
+<h3 id="15-5-分页必须使用完整排序元组"><a href="#15-5-分页必须使用完整排序元组" class="headerlink" title="15.5 分页必须使用完整排序元组"></a>15.5 分页必须使用完整排序元组</h3><p>原书强调内容按发布时间降序，同时间再按内容ID降序；讨论数据库联合索引与ZSET中固定宽度ID。</p>
+<p>若排序是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ORDER BY publish_time DESC, content_id DESC</span><br></pre></td></tr></table></figure>
+
+<p>下一页正确的字典序条件是：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> content_id, publish_time</span><br><span class="line"><span class="keyword">FROM</span> inbox</span><br><span class="line"><span class="keyword">WHERE</span> user_id <span class="operator">=</span> :user_id</span><br><span class="line">  <span class="keyword">AND</span> (</span><br><span class="line">    publish_time <span class="operator">&lt;</span> :last_time</span><br><span class="line">    <span class="keyword">OR</span> (</span><br><span class="line">      publish_time <span class="operator">=</span> :last_time</span><br><span class="line">      <span class="keyword">AND</span> content_id <span class="operator">&lt;</span> :last_id</span><br><span class="line">    )</span><br><span class="line">  )</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> publish_time <span class="keyword">DESC</span>, content_id <span class="keyword">DESC</span></span><br><span class="line">LIMIT :page_size;</span><br></pre></td></tr></table></figure>
+
+<p>这是自拟SQL，参数占位符需按所用驱动处理。原书§11.7小结把条件口头概括为“时间小于或等于ts、ID小于last_id”，这个说法<strong>不能直接翻译成两个AND条件</strong>。不同发布时间之间不应再要求ID也更小。</p>
+<p>反例：上一页末尾为<code>(10:00, 100)</code>，更早的一条为<code>(09:59, 200)</code>。它按排序应当进入下一页，但<code>time &lt;= 10:00 AND id &lt; 100</code>会错误排除它。</p>
+<p>相关索引可按访问模式考虑<code>(user_id, publish_time, content_id)</code>，实际扫描方向、执行计划和性能必须在目标数据库验证。</p>
+<h3 id="15-6-ZSET同分排序不能忽略字符串规则"><a href="#15-6-ZSET同分排序不能忽略字符串规则" class="headerlink" title="15.6 ZSET同分排序不能忽略字符串规则"></a>15.6 ZSET同分排序不能忽略字符串规则</h3><p>如果发布时间是score、内容ID是member，同一时间戳下的成员按字典序比较。数字字符串<code>&quot;9&quot;</code>与<code>&quot;10&quot;</code>的字典顺序不是数值顺序。</p>
+<p>原书把非负ID补成固定宽度字符串，让字典序与数值序一致。这个技巧成立的条件包括：编码长度一致、字符集合固定、负数与越界情况有约定。</p>
+<p>不能仅凭“最后一个ID”去定位收件箱下一页，因为混合Feed的最后一个元素可能来自拉取结果，根本不在该用户收件箱中。分页需要面向统一排序边界，而不是假定游标成员存在于每个来源。</p>
+<h3 id="15-7-多路归并之后，再批量组装详情"><a href="#15-7-多路归并之后，再批量组装详情" class="headerlink" title="15.7 多路归并之后，再批量组装详情"></a>15.7 多路归并之后，再批量组装详情</h3><p>原书把收件箱与多个作者发件箱的有序列表合并，再取正文、计数与作者资料。</p>
+<p>工程补充：</p>
+<ul>
+<li>k路有序归并可以用最大堆减少每次遍历全部来源的开销；</li>
+<li>合并按统一元组比较，重复ID只保留一次；</li>
+<li>无权限、已删除内容过滤后不足一页，应有适度补拉与上限；</li>
+<li>详情按服务批量获取，避免每条内容逐个RPC形成N+1；</li>
+<li>下一页游标要与过滤、扫描边界约定一致，不只是取最后一条可见内容就万无一失。</li>
+</ul>
+<p>热门作者详情适合本地缓存，但作者封禁与内容删除的失效策略必须一并设计。</p>
+<h2 id="十六、第12章：评论——展示形态决定数据模型"><a href="#十六、第12章：评论——展示形态决定数据模型" class="headerlink" title="十六、第12章：评论——展示形态决定数据模型"></a>十六、第12章：评论——展示形态决定数据模型</h2><p>回查：§12.1—12.7，PDF 374—404。</p>
+<h3 id="16-1-三种产品形态，对应三种查询问题"><a href="#16-1-三种产品形态，对应三种查询问题" class="headerlink" title="16.1 三种产品形态，对应三种查询问题"></a>16.1 三种产品形态，对应三种查询问题</h3><table>
+<thead>
+<tr>
+<th>形态</th>
+<th>需要展示什么</th>
+<th>主要数据组织问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单级</td>
+<td>所有评论平铺，带被回复对象</td>
+<td>按内容分页，保留回复目标</td>
+</tr>
+<tr>
+<td>盖楼</td>
+<td>某回复的完整祖先链</td>
+<td>沿父关系回溯，控制深度与重复读取</td>
+</tr>
+<tr>
+<td>二级</td>
+<td>一级评论＋其聚合回复列表</td>
+<td>直接定位根评论及其二级回复</td>
+</tr>
+</tbody></table>
+<p>原书先拆元信息与文本，再按形态设计关系型或图存储。最有价值的判断是：<strong>不要用“评论都是树”替代具体的展示与查询要求。</strong></p>
+<h3 id="16-2-二级评论把任意深度回复压成可查询的产品层级"><a href="#16-2-二级评论把任意深度回复压成可查询的产品层级" class="headerlink" title="16.2 二级评论把任意深度回复压成可查询的产品层级"></a>16.2 二级评论把任意深度回复压成可查询的产品层级</h3><p>建议明确区分：</p>
+<ul>
+<li><code>comment_id</code>：这条评论是谁；</li>
+<li><code>root_comment_id</code>：属于哪个一级评论；</li>
+<li><code>reply_comment_id</code>：直接回复哪条评论；</li>
+<li><code>reply_user_id</code>：直接回复哪个用户；</li>
+<li><code>content_id</code>：所属内容。</li>
+</ul>
+<p>其中根评论帮助直接分页拉取整个讨论分支；直接回复对象帮助展示“回复某某”。二者不能互相替代，否则要么查询时不断递归，要么丢失互动语义。</p>
+<p>是否拆表、采用何种索引与分片，需要结合内容内列表、根评论内回复、我的评论等实际查询方向，不应把上面字段当作固定完整表结构。</p>
+<h3 id="16-3-盖楼的真实成本是路径长度与重复祖先"><a href="#16-3-盖楼的真实成本是路径长度与重复祖先" class="headerlink" title="16.3 盖楼的真实成本是路径长度与重复祖先"></a>16.3 盖楼的真实成本是路径长度与重复祖先</h3><p>原书讨论递归查询、冗余存储与图数据库。评估时要看：</p>
+<ul>
+<li>最大回复深度；</li>
+<li>多条评论是否重复读取相同祖先；</li>
+<li>删除祖先后展示占位、隐藏还是截断；</li>
+<li>是否允许完整路径无限展开；</li>
+<li>引入图存储后是否仍需跨系统组装正文与作者。</li>
+</ul>
+<p>用图结构可以自然表示关系，不意味着深路径查询没有成本。产品限制展示深度、折叠楼层，也是一种明确成本边界的设计。</p>
+<h3 id="16-4-热评与时间序的混排，本质上是分页状态机"><a href="#16-4-热评与时间序的混排，本质上是分页状态机" class="headerlink" title="16.4 热评与时间序的混排，本质上是分页状态机"></a>16.4 热评与时间序的混排，本质上是分页状态机</h3><p>原书先展示一段热门评论，再衔接时间序，响应中携带<code>from_where</code>和偏移，以区分下一次访问哪类列表。</p>
+<p>这比只传页码更明确，但还有工程补充：</p>
+<ul>
+<li>热度会变，offset可能因为插入与重排导致重复或漏项；</li>
+<li>同一评论可能同时属于热评与时间序，需要约定去重或排除规则；</li>
+<li>删除、折叠、仅作者可见等过滤会让物理条数与可见条数不同；</li>
+<li>强调稳定翻页时，可按需要加入榜单快照、版本或时间游标。</li>
+</ul>
+<p>一个自拟的游标结构是：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;phase&quot;</span><span class="punctuation">:</span> <span class="string">&quot;time&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;hotSnapshot&quot;</span><span class="punctuation">:</span> <span class="string">&quot;snapshot-42&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;lastTime&quot;</span><span class="punctuation">:</span> <span class="string">&quot;2026-12-02T10:20:00+08:00&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;lastId&quot;</span><span class="punctuation">:</span> <span class="string">&quot;900001&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>它只表达所需状态，不是直接可用的接口协议。游标还需要校验、过期和防篡改，快照是否值得维护则取决于业务稳定性要求。</p>
+<h3 id="16-5-可见性是面向“查看者”的函数"><a href="#16-5-可见性是面向“查看者”的函数" class="headerlink" title="16.5 可见性是面向“查看者”的函数"></a>16.5 可见性是面向“查看者”的函数</h3><p>原书列出全员可见、好友可见、仅自己可见等状态，并讨论机器、人审与召回渠道。</p>
+<p>因此：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">是否可见 = f(评论状态, 作者状态, 查看者身份, 关系与权限, 上下文)</span><br></pre></td></tr></table></figure>
+
+<p>不能把某个用户查到的完整评论列表无条件作为公共缓存返回给所有人。评论数、热评、通知与正文展示，也要约定相同或明确不同的过滤口径。</p>
+<p>审核用搜索索引、曝光召回与举报队列，是独立的运营查询需求；不一定应该由用户读评论的同一索引、同一接口承担。</p>
+<h3 id="16-6-高并发评论读取可拆三步"><a href="#16-6-高并发评论读取可拆三步" class="headerlink" title="16.6 高并发评论读取可拆三步"></a>16.6 高并发评论读取可拆三步</h3><p>原书的三步结构非常可复用：</p>
+<ol>
+<li>取有序评论ID列表；</li>
+<li>批量取评论元信息；</li>
+<li>批量取评论文本，并组装作者、计数等信息。</li>
+</ol>
+<p>把排序索引与内容分开，就可以分别优化热门列表、本地缓存、正文缓存与批量访问。代价是多份数据出现不一致时需要过滤、补拉与修复。</p>
+<h2 id="十七、第13章：IM——可靠性的核心是消息链、序号和补偿"><a href="#十七、第13章：IM——可靠性的核心是消息链、序号和补偿" class="headerlink" title="十七、第13章：IM——可靠性的核心是消息链、序号和补偿"></a>十七、第13章：IM——可靠性的核心是消息链、序号和补偿</h2><p>回查：§13.1—13.10，PDF 405—432。</p>
+<h3 id="17-1-读扩散与写扩散，又是同一个成本选择"><a href="#17-1-读扩散与写扩散，又是同一个成本选择" class="headerlink" title="17.1 读扩散与写扩散，又是同一个成本选择"></a>17.1 读扩散与写扩散，又是同一个成本选择</h3><p>原书比较：</p>
+<ul>
+<li><strong>读扩散</strong>：消息主要放在会话信箱，用户同步时从多个会话拉取。写轻、读取扇出大。</li>
+<li><strong>写扩散</strong>：给每个用户维护收件索引，用户同步便宜，大群发送时扇出大。</li>
+</ul>
+<p>它和Feed推拉的底层问题一样：<strong>把预计算放在写入时，还是把归并放在读取时。</strong></p>
+<p>这里要区分消息正文与索引。向一万个成员写入一万条消息ID索引，不一定等于把大正文复制一万份；容量计算必须按真实载荷与索引组织分别计算。</p>
+<h3 id="17-2-消息ID与消息Seq不能混为一谈"><a href="#17-2-消息ID与消息Seq不能混为一谈" class="headerlink" title="17.2 消息ID与消息Seq不能混为一谈"></a>17.2 消息ID与消息Seq不能混为一谈</h3><ul>
+<li><strong>消息ID</strong>回答“是不是同一条消息”，用于去重、引用、撤回与查询。</li>
+<li><strong>会话Seq</strong>回答“这条消息在此会话内排第几”。</li>
+<li><strong>用户Seq</strong>回答“此用户的收件或同步链里，这条事件排第几”。</li>
+</ul>
+<p>一个消息可以在一个会话链中有位置，同时在不同用户链中有不同位置。Snowflake生成的趋势递增消息ID，不自动替代用于检测空洞的连续序号。</p>
+<h3 id="17-3-原书最终结构的重点是两级有序处理"><a href="#17-3-原书最终结构的重点是两级有序处理" class="headerlink" title="17.3 原书最终结构的重点是两级有序处理"></a>17.3 原书最终结构的重点是两级有序处理</h3><p>查看PDF第432页图13-13，可以提炼为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">客户端发消息</span><br><span class="line">    ↓</span><br><span class="line">IM API：生成或识别消息身份，建立受理记录</span><br><span class="line">    ↓ 按会话路由</span><br><span class="line">会话消息队列 → 会话消息处理 → 消息正文、会话消息链</span><br><span class="line">    ↓ 按目标用户路由</span><br><span class="line">用户消息队列 → 用户消息处理 → 用户消息链</span><br><span class="line">    ↓</span><br><span class="line">推送系统 → 客户端</span><br><span class="line">              └→ 发现空洞 / 重连 → 拉取补偿</span><br></pre></td></tr></table></figure>
+
+<p>第一层顺序是会话内顺序，第二层顺序是用户消息链顺序。这比试图给全系统所有消息排一个全序更符合业务边界。</p>
+<h3 id="17-4-队列同分区有序，只是必要环节之一"><a href="#17-4-队列同分区有序，只是必要环节之一" class="headerlink" title="17.4 队列同分区有序，只是必要环节之一"></a>17.4 队列同分区有序，只是必要环节之一</h3><p>工程补充：即使同一会话进入同一分区，仍要保证：</p>
+<ul>
+<li>同一分区内的消费处理不会异步乱序提交；</li>
+<li>重平衡期间旧消费者不会继续写入与新消费者冲突；</li>
+<li>数据库提交成功但消费位置未提交时，再次消费不会重复插入；</li>
+<li>Seq分配与消息链入库之间发生崩溃，不会留下永久无法解释的洞；</li>
+<li>改分区数或路由算法时，同一会话不会同时进入新旧两个处理者。</li>
+</ul>
+<p>原书举出很多分区与消费者提高吞吐的例子，应理解为并行度思路。分区数不是越多越好，也不要求每个分区独占一台实例；一个消费者可以分配多个分区，且总成本受代理、网络、重平衡与存储限制。</p>
+<h3 id="17-5-用Seq检测空洞，再通过拉取补偿"><a href="#17-5-用Seq检测空洞，再通过拉取补偿" class="headerlink" title="17.5 用Seq检测空洞，再通过拉取补偿"></a>17.5 用Seq检测空洞，再通过拉取补偿</h3><p>原书让客户端维护连续接收状态：若最后连续Seq为100，先收到102，就发现101可能没到。</p>
+<p>正确行为不是永远等待推送补来，而是：</p>
+<ol>
+<li>记录102，标记连续前沿仍为100；</li>
+<li>请求补拉缺失范围；</li>
+<li>合并去重，收到101后推进连续前沿；</li>
+<li>重连后从持久化进度继续同步。</li>
+</ol>
+<p>工程补充：Seq是否真的连续必须在服务端协议中保证。若序列分配失败产生合法空号，服务端应能返回跳过标记或明确可推进的边界，否则客户端会无限请求一个永远不存在的消息。</p>
+<h3 id="17-6-最后一条推送丢失时，仅靠“收到后续Seq”还不够"><a href="#17-6-最后一条推送丢失时，仅靠“收到后续Seq”还不够" class="headerlink" title="17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够"></a>17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够</h3><p>这是对原书补偿思路的一个重要扩展：如果102丢了，后来再没有103，客户端不会因为后续消息而发现空洞。</p>
+<p>所以可靠同步还要有其他触发，例如重连握手、会话最新Seq比较或定期轻量同步。<strong>推送负责低延迟，拉取协议负责最终补齐；两者缺一，可靠性就有盲区。</strong></p>
+<h3 id="17-7-回执至少分三层"><a href="#17-7-回执至少分三层" class="headerlink" title="17.7 回执至少分三层"></a>17.7 回执至少分三层</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">服务端已接收或已持久化：系统对发送方的承诺。</span><br><span class="line">客户端已送达：某个设备已接收。</span><br><span class="line">用户已读：产品定义的阅读进度。</span><br></pre></td></tr></table></figure>
+
+<p>原书用最后已读Seq表达阅读水位。采用这一方式时应保证只有已连续读过的前缀才能推进；多设备上报需要单调合并，避免旧设备把水位倒退。</p>
+<p>“最大Seq减最后已读Seq”能否当未读数，取决于Seq是否连续、是否包含被过滤消息、撤回与系统命令，以及这些事件是否计入未读。不能仅凭字段名就认为公式成立。</p>
+<h3 id="17-8-撤回和命令消息仍然需要持久语义"><a href="#17-8-撤回和命令消息仍然需要持久语义" class="headerlink" title="17.8 撤回和命令消息仍然需要持久语义"></a>17.8 撤回和命令消息仍然需要持久语义</h3><p>原书讨论通过命令消息处理会话设置与消息操作。可迁移的判断是：</p>
+<ul>
+<li>撤回事件晚于正文到达，客户端应能更新已展示内容；</li>
+<li>撤回事件先到，正文后到，不能又把被撤回内容重新展示；</li>
+<li>某个设备离线期间错过撤回，重连后仍需恢复正确状态；</li>
+<li>消息正文是否仍保留、保留多久，与用户展示状态是不同问题。</li>
+</ul>
+<p>因此撤回不只是“推一条通知”，而是服务端可查询、可同步的状态变化。</p>
+<h3 id="17-9-一个书中具体实现描述需要警惕"><a href="#17-9-一个书中具体实现描述需要警惕" class="headerlink" title="17.9 一个书中具体实现描述需要警惕"></a>17.9 一个书中具体实现描述需要警惕</h3><p>§13.8末尾讨论按用户获取最近会话时，出现按<code>last_read_seq</code>大小选最近会话的描述。<strong>不同会话内的Seq通常不可直接跨会话比较</strong>：一个很久未聊但历史消息多的会话，Seq可能远大于刚刚活跃的新会话。</p>
+<p>最近会话应按明确定义的活跃时间、用户消息链位置或可跨会话比较的排序键组织；已读进度是另一个维度。这是典型的“每个局部编号都正确，跨局部比较却失去意义”。</p>
+<h2 id="十八、跨章节复用：十条更值得长期记住的架构模式"><a href="#十八、跨章节复用：十条更值得长期记住的架构模式" class="headerlink" title="十八、跨章节复用：十条更值得长期记住的架构模式"></a>十八、跨章节复用：十条更值得长期记住的架构模式</h2><h3 id="18-1-排序索引与内容本体分离"><a href="#18-1-排序索引与内容本体分离" class="headerlink" title="18.1 排序索引与内容本体分离"></a>18.1 排序索引与内容本体分离</h3><p>Feed收件箱、热评列表、排行榜、消息链都可以只保存轻量ID和排序字段，再批量取详情。</p>
+<p>收益是减小扇出和重复存储；代价是索引可能指向不可见或已删除对象，因此需要状态过滤与修复。</p>
+<h3 id="18-2-主事实＋多个投影，而不是多个平等真相"><a href="#18-2-主事实＋多个投影，而不是多个平等真相" class="headerlink" title="18.2 主事实＋多个投影，而不是多个平等真相"></a>18.2 主事实＋多个投影，而不是多个平等真相</h3><p>Following、粉丝表、计数、图存储展示了同一模式。必须指定裁决源和重建方向，否则同步失败后只能猜。</p>
+<h3 id="18-3-版本与代次比“最后写入时间”更可靠"><a href="#18-3-版本与代次比“最后写入时间”更可靠" class="headerlink" title="18.3 版本与代次比“最后写入时间”更可靠"></a>18.3 版本与代次比“最后写入时间”更可靠</h3><p>审核版本、关系状态版本、连接代次、计数投影版本，都用来识别迟到更新。物理时间可能漂移或相同；“后收到”更不等于“更新”。</p>
+<h3 id="18-4-热点不仅是Key热，还可能是依赖链热"><a href="#18-4-热点不仅是Key热，还可能是依赖链热" class="headerlink" title="18.4 热点不仅是Key热，还可能是依赖链热"></a>18.4 热点不仅是Key热，还可能是依赖链热</h3><p>一个热门内容会同时带热作者信息、计数、评论、关系与详情组装。只优化正文缓存，未必解决整页瓶颈。</p>
+<h3 id="18-5-头部和尾部可以采用不同成本模型"><a href="#18-5-头部和尾部可以采用不同成本模型" class="headerlink" title="18.5 头部和尾部可以采用不同成本模型"></a>18.5 头部和尾部可以采用不同成本模型</h3><p>头部排行榜精确、尾部粗估；最近消息放缓存、历史消息走持久存储；活跃用户预推、低活跃用户补拉。前提是对边界变化有协议，而不只是有一个阈值。</p>
+<h3 id="18-6-删除是带版本的否定事实"><a href="#18-6-删除是带版本的否定事实" class="headerlink" title="18.6 删除是带版本的否定事实"></a>18.6 删除是带版本的否定事实</h3><p>只删除一条当前记录，可能挡不住旧事件重放。删除标记、撤回状态与封禁版本的保留期，需要覆盖旧数据可能重新出现的时间窗口。</p>
+<h3 id="18-7-缓存窗口要有完整性说明"><a href="#18-7-缓存窗口要有完整性说明" class="headerlink" title="18.7 缓存窗口要有完整性说明"></a>18.7 缓存窗口要有完整性说明</h3><p>只有前一万粉丝、最近一千消息时，缺失可能表示“不在窗口”，不表示“不存在”。读接口需要区分缓存覆盖范围与业务真实范围。</p>
+<h3 id="18-8-补偿链路本身也需要容量与权限控制"><a href="#18-8-补偿链路本身也需要容量与权限控制" class="headerlink" title="18.8 补偿链路本身也需要容量与权限控制"></a>18.8 补偿链路本身也需要容量与权限控制</h3><p>全量回源、消息补拉、对账、重建会同时增加存储压力。平时只测正常流量，故障后可能被恢复流量再次打倒。</p>
+<h3 id="18-9-可用性是业务结果，不是所有依赖都亮绿灯"><a href="#18-9-可用性是业务结果，不是所有依赖都亮绿灯" class="headerlink" title="18.9 可用性是业务结果，不是所有依赖都亮绿灯"></a>18.9 可用性是业务结果，不是所有依赖都亮绿灯</h3><p>计数失败但正文可看，可能仍可提供有价值服务；所有基础设施都“健康”但发布内容无法展示，业务仍失败。监控与验收应覆盖完整用户路径。</p>
+<h3 id="18-10-降低复杂度的方式之一，是少承诺一种全局性质"><a href="#18-10-降低复杂度的方式之一，是少承诺一种全局性质" class="headerlink" title="18.10 降低复杂度的方式之一，是少承诺一种全局性质"></a>18.10 降低复杂度的方式之一，是少承诺一种全局性质</h3><p>不要求全局严格有序、不要求尾部精确到个位、不要求所有广播同毫秒到达、不要求永久浏览无限历史，可以大幅减少协调与存储成本。关键是这些让步必须来自业务共识，不能由实现者默默决定。</p>
+<h2 id="十九、拿去做评审：五张可复用的工作表"><a href="#十九、拿去做评审：五张可复用的工作表" class="headerlink" title="十九、拿去做评审：五张可复用的工作表"></a>十九、拿去做评审：五张可复用的工作表</h2><p>以下为本笔记自拟模板，意在把阅读转成可检验产物。</p>
+<h3 id="19-1-容量与服务目标表"><a href="#19-1-容量与服务目标表" class="headerlink" title="19.1 容量与服务目标表"></a>19.1 容量与服务目标表</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>填写内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>关键用户动作</td>
+<td>例如：刷Feed、发布、发消息、查订单</td>
+</tr>
+<tr>
+<td>平均&#x2F;峰值请求与持续时间</td>
+<td>不只填一个峰值数字</td>
+</tr>
+<tr>
+<td>扇出</td>
+<td>每请求下游数、每消息接收人数、热点最大值</td>
+</tr>
+<tr>
+<td>请求&#x2F;响应载荷</td>
+<td>平均、P95、大对象上限</td>
+</tr>
+<tr>
+<td>数据量与保留期</td>
+<td>每日新增、冷热比例、副本与索引开销</td>
+</tr>
+<tr>
+<td>延迟与错误目标</td>
+<td>分接口定义P95&#x2F;P99与业务成功口径</td>
+</tr>
+<tr>
+<td>一致性目标</td>
+<td>读己之写、可容忍陈旧时间、必要强约束</td>
+</tr>
+<tr>
+<td>故障目标</td>
+<td>可丢数据范围、恢复时间、剩余机房容量</td>
+</tr>
+<tr>
+<td>验证方法</td>
+<td>压测分布、故障注入、对账和完整链路验收</td>
+</tr>
+</tbody></table>
+<h3 id="19-2-数据所有权与投影表"><a href="#19-2-数据所有权与投影表" class="headerlink" title="19.2 数据所有权与投影表"></a>19.2 数据所有权与投影表</h3><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>权威来源</th>
+<th>派生去向</th>
+<th>版本&#x2F;顺序</th>
+<th>重建方式</th>
+<th>陈旧上限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>关注关系</td>
+<td>Following事实表</td>
+<td>Follower、缓存、计数</td>
+<td>按关系的变更版本</td>
+<td>快照＋增量衔接</td>
+<td>业务填写</td>
+</tr>
+<tr>
+<td>内容上线状态</td>
+<td>当前有效版本与状态</td>
+<td>Feed、搜索、缓存</td>
+<td>content版本</td>
+<td>状态快照＋变更回放</td>
+<td>业务填写</td>
+</tr>
+<tr>
+<td>用户积分</td>
+<td>积分记录&#x2F;权威计分状态</td>
+<td>排行榜、分桶统计</td>
+<td>用户积分版本</td>
+<td>重算分数并重建榜</td>
+<td>业务填写</td>
+</tr>
+<tr>
+<td>IM消息</td>
+<td>约定的持久化消息记录</td>
+<td>会话链、用户链、缓存</td>
+<td>会话Seq&#x2F;用户Seq</td>
+<td>按消息与索引日志修复</td>
+<td>业务填写</td>
+</tr>
+</tbody></table>
+<p>没有确定权威来源时，先别讨论怎样双写更快。</p>
+<h3 id="19-3-异步事件协议检查表"><a href="#19-3-异步事件协议检查表" class="headerlink" title="19.3 异步事件协议检查表"></a>19.3 异步事件协议检查表</h3><ul>
+<li><input disabled="" type="checkbox"> 事件有稳定身份，重试不会生成另一个业务事件。</li>
+<li><input disabled="" type="checkbox"> 明确事件时间、处理时间与周期归属。</li>
+<li><input disabled="" type="checkbox"> 关键实体有版本或可比较的消费位置。</li>
+<li><input disabled="" type="checkbox"> 数据库提交与事件传播之间有可恢复连接。</li>
+<li><input disabled="" type="checkbox"> 消费者重复执行不会产生额外业务效果。</li>
+<li><input disabled="" type="checkbox"> 迟到、乱序、删除后重放都有处理规则。</li>
+<li><input disabled="" type="checkbox"> 失败有重试上限、隔离去向、告警与人工接管入口。</li>
+<li><input disabled="" type="checkbox"> 去重与删除标记的保留期覆盖实际重放窗口。</li>
+<li><input disabled="" type="checkbox"> 有限速回放、断点、校验与重建演练。</li>
+</ul>
+<h3 id="19-4-故障矩阵"><a href="#19-4-故障矩阵" class="headerlink" title="19.4 故障矩阵"></a>19.4 故障矩阵</h3><table>
+<thead>
+<tr>
+<th>故障位置</th>
+<th>正常链路会发生什么</th>
+<th>必须预先决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本地缓存失效</td>
+<td>热点集中回源</td>
+<td>同Key合并、等待上限、可用旧值</td>
+</tr>
+<tr>
+<td>Redis不可用</td>
+<td>全站可能压向数据库</td>
+<td>回源并发上限、核心路径与降级</td>
+</tr>
+<tr>
+<td>数据库提交成功但响应丢失</td>
+<td>客户端不知道是否执行</td>
+<td>幂等查询与同一结果复用</td>
+</tr>
+<tr>
+<td>事件发送失败</td>
+<td>事实已变，读模型没变</td>
+<td>事务事件&#x2F;变更日志与可恢复投递</td>
+</tr>
+<tr>
+<td>消费提交后崩溃</td>
+<td>同一消息可能再次执行</td>
+<td>幂等写入与结果复用</td>
+</tr>
+<tr>
+<td>某个用户&#x2F;内容极热</td>
+<td>单分片资源耗尽</td>
+<td>热点隔离、拆桶、缓存、限流</td>
+</tr>
+<tr>
+<td>Pusher升级</td>
+<td>大量连接可能同时重建</td>
+<td>排空&#x2F;热接管、退避与限速</td>
+</tr>
+<tr>
+<td>机房切换</td>
+<td>路由与数据归属同时变化</td>
+<td>单写权、数据进度、容量与回切</td>
+</tr>
+</tbody></table>
+<h3 id="19-5-架构决策记录的最小模板"><a href="#19-5-架构决策记录的最小模板" class="headerlink" title="19.5 架构决策记录的最小模板"></a>19.5 架构决策记录的最小模板</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">要解决的问题：具体哪条用户路径、哪个指标不满足要求？</span><br><span class="line">约束：成本、团队、存储能力、时间、合规与可运维性。</span><br><span class="line">候选方案：至少列出现状优化与更复杂方案。</span><br><span class="line">选择依据：在什么流量和正确性假设下更合适？</span><br><span class="line">付出的代价：新增状态、副本、依赖与故障模式。</span><br><span class="line">验证：用什么数据和实验推翻或支持判断？</span><br><span class="line">退出条件：何时回滚、何时扩展、何时重新评估？</span><br></pre></td></tr></table></figure>
+
+<p>不要写“为了高可用引入某组件”就结束。应说清它消除了哪个故障、又引入了什么新故障。</p>
+<h2 id="二十、怎样判断自己真的学会了：六个验证练习"><a href="#二十、怎样判断自己真的学会了：六个验证练习" class="headerlink" title="二十、怎样判断自己真的学会了：六个验证练习"></a>二十、怎样判断自己真的学会了：六个验证练习</h2><p>不必为了学习做一个完整“亿级系统”。每个练习都针对一条难验证的性质，规模可以很小。</p>
+<h3 id="20-1-缓存一致性交错实验"><a href="#20-1-缓存一致性交错实验" class="headerlink" title="20.1 缓存一致性交错实验"></a>20.1 缓存一致性交错实验</h3><ul>
+<li><strong>构造</strong>：读到旧数据库值后暂停；让写请求提交新值并删缓存；再放行旧读回填。</li>
+<li><strong>观察</strong>：数据库与缓存是否不同，陈旧持续多久。</li>
+<li><strong>产物</strong>：时序图、复现步骤、修复方案与其仍然依赖的假设。</li>
+<li><strong>验收</strong>：不是“平常没出错”，而是能稳定制造并解释竞态。</li>
+</ul>
+<h3 id="20-2-幂等边界实验"><a href="#20-2-幂等边界实验" class="headerlink" title="20.2 幂等边界实验"></a>20.2 幂等边界实验</h3><ul>
+<li><strong>构造</strong>：在标记前后、业务提交前后、响应发出前后分别模拟崩溃。</li>
+<li><strong>观察</strong>：多次重试后，业务效果是否仍只有一次，客户端是否能拿到确定结果。</li>
+<li><strong>增加难度</strong>：等去重Key过期，再重放同一事件。</li>
+<li><strong>产物</strong>：状态机与各崩溃点的结果表。</li>
+</ul>
+<h3 id="20-3-Feed分页性质测试"><a href="#20-3-Feed分页性质测试" class="headerlink" title="20.3 Feed分页性质测试"></a>20.3 Feed分页性质测试</h3><ul>
+<li><strong>数据</strong>：相同时间不同ID、时间更早但ID更大、多个来源重复ID、被删除内容。</li>
+<li><strong>验收</strong>：同一稳定快照下，分页结果等于完整排序去重后的结果，无重复无遗漏。</li>
+<li><strong>增加难度</strong>：页间插入新内容，明确是否承诺快照一致，不能把两种语义混测。</li>
+<li><strong>产物</strong>：排序元组、游标格式、边界样例与测试结果。</li>
+</ul>
+<h3 id="20-4-投影重建实验"><a href="#20-4-投影重建实验" class="headerlink" title="20.4 投影重建实验"></a>20.4 投影重建实验</h3><ul>
+<li><strong>构造</strong>：只有一份关系事实，生成反向关系与计数后删除派生存储。</li>
+<li><strong>验收</strong>：从快照重建并接上增量后，数量与关键明细一致。</li>
+<li><strong>增加难度</strong>：重建期间持续关注&#x2F;取关、重复与乱序投递。</li>
+<li><strong>产物</strong>：重建耗时、对账差异与修复记录。</li>
+</ul>
+<h3 id="20-5-IM补偿实验"><a href="#20-5-IM补偿实验" class="headerlink" title="20.5 IM补偿实验"></a>20.5 IM补偿实验</h3><ul>
+<li><strong>构造</strong>：乱序、重复、丢中间消息、丢最后一条消息、客户端重连与旧设备回执。</li>
+<li><strong>验收</strong>：连续前沿正确、消息不重复展示、最终消息可补齐、已读水位不倒退。</li>
+<li><strong>产物</strong>：每类故障的序列、客户端状态与服务端补偿响应。</li>
+</ul>
+<h3 id="20-6-过载与恢复实验"><a href="#20-6-过载与恢复实验" class="headerlink" title="20.6 过载与恢复实验"></a>20.6 过载与恢复实验</h3><ul>
+<li><strong>构造</strong>：逐步加压，再让一个下游延迟上升，然后恢复。</li>
+<li><strong>观察</strong>：P99、在途请求、排队时长、重试比例、拒绝率、积压排空速度。</li>
+<li><strong>验收</strong>：高压下保住可预测的有效吞吐；故障恢复后能追赶积压，不靠重启清场。</li>
+<li><strong>产物</strong>：容量拐点、降级效果与恢复曲线，而不只是最大QPS截图。</li>
+</ul>
+<h2 id="二十一、哪些地方最值得反复读，哪些地方要带着质疑读"><a href="#二十一、哪些地方最值得反复读，哪些地方要带着质疑读" class="headerlink" title="二十一、哪些地方最值得反复读，哪些地方要带着质疑读"></a>二十一、哪些地方最值得反复读，哪些地方要带着质疑读</h2><h3 id="21-1-最值得反复读"><a href="#21-1-最值得反复读" class="headerlink" title="21.1 最值得反复读"></a>21.1 最值得反复读</h3><ol>
+<li><strong>§2.2—2.7</strong>：读写不同成本的基本拆法，是后面所有业务的工具箱。</li>
+<li><strong>§3.2、§3.5</strong>：重试放大和自适应并发控制，帮助理解“网络抖动如何变成雪崩”。</li>
+<li><strong>§7.3—7.6</strong>：审核、版本、分发和展示放在生命周期中看，比单独CRUD更接近真实业务。</li>
+<li><strong>§9.4—9.5</strong>：按产品关注度分配精确度与存储成本，而不是只会全量ZSET。</li>
+<li><strong>§10.3—10.4</strong>：正反关系、分片与投影，是冗余设计的具体案例。</li>
+<li><strong>§11.3—11.6</strong>：推拉混合、游标和归并，能训练在写放大与读放大之间做选择。</li>
+<li><strong>§13.3—13.9</strong>：会话链、用户链、顺序与补偿，把可靠性从口号落到数据结构。</li>
+</ol>
+<h3 id="21-2-需要特别加边界的内容"><a href="#21-2-需要特别加边界的内容" class="headerlink" title="21.2 需要特别加边界的内容"></a>21.2 需要特别加边界的内容</h3><table>
+<thead>
+<tr>
+<th>原书内容或易产生的理解</th>
+<th>阅读时应修正为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MD5&#x2F;SHA-1不可逆，所以能杜绝密码泄露</td>
+<td>专用密码哈希提高破解成本，不保证绝对安全</td>
+</tr>
+<tr>
+<td>HTTPS之外加公钥加密便能保证端点安全</td>
+<td>被控制端点仍可在加密前窃取信息</td>
+</tr>
+<tr>
+<td>更新数据库再删缓存就能保证一致</td>
+<td>仍有失败窗口与并发旧值回填，需要陈旧边界</td>
+</tr>
+<tr>
+<td>Lua脚本就是所有写入出错也全回滚</td>
+<td>原子执行不等于通用回滚；先校验且处理持久化边界</td>
+</tr>
+<tr>
+<td>排行榜去重和榜单共用Key的示例可复制</td>
+<td>String去重Key与ZSET榜单必须区分，并满足部署约束</td>
+</tr>
+<tr>
+<td>小数部分装时间就自然稳定同分排序</td>
+<td>需要编码范围与浮点精度证明，仍需最终决胜字段</td>
+</tr>
+<tr>
+<td>时间戳ID不会泄露业务信息</td>
+<td>仍可能可推测，访问控制必须独立</td>
+</tr>
+<tr>
+<td>分批广播把总成本减少到原来的1&#x2F;N</td>
+<td>主要摊平峰值，总交付量不会自动减少</td>
+</tr>
+<tr>
+<td>分库分表解决所有写热点</td>
+<td>单实体热点仍可能受制于单片与串行规则</td>
+</tr>
+<tr>
+<td>把所有缓存&#x2F;副本都称作CQRS</td>
+<td>区分读写模型职责、物理副本与事件投影</td>
+</tr>
+<tr>
+<td>Feed下一页直接用time≤T且id&lt;I</td>
+<td>应按排序元组做字典序边界</td>
+</tr>
+<tr>
+<td>不同会话的last_read_seq可比较最近活跃</td>
+<td>局部Seq不可自然跨会话比较</td>
+</tr>
+<tr>
+<td>指定可用率、P99、连接数即代表行业统一要求</td>
+<td>应由实际业务目标与测量确定</td>
+</tr>
+<tr>
+<td>大榜单单Key在读写上快就没有风险</td>
+<td>还要看迁移、复制、备份、恢复与热点故障范围</td>
+</tr>
+</tbody></table>
+<p>这不是否定整本书，而是把案例书转换为工程判断所必须补上的约束。</p>
+<h2 id="二十二、最后留下的一页判断清单"><a href="#二十二、最后留下的一页判断清单" class="headerlink" title="二十二、最后留下的一页判断清单"></a>二十二、最后留下的一页判断清单</h2><p>面对一个新系统，按顺序问：</p>
+<ol>
+<li>**我要保护的业务承诺是什么？**读得到、写不丢、不重复、按顺序、可撤销，分别到什么边界？</li>
+<li>**流量真正放大在哪里？**页面组装、粉丝扇出、大群广播、跨片扫描，还是失败重试？</li>
+<li>**能否减少需求而不损害核心价值？**批量、限制历史、只缓存头部、延后通知、尾部粗估。</li>
+<li>**哪份数据是真相？**其他所有副本如何从它产生，怎样解释迟到更新？</li>
+<li>**同步成功到底承诺到哪一步？**入队、持久化、业务提交、用户收到，还是已读？</li>
+<li>**某个环节成功而下一环节失败时怎么办？**逐个画出中断点，而不是只画正常箭头。</li>
+<li><strong>最坏热点、最坏延迟与故障恢复流量来时，还守得住吗？</strong></li>
+<li><strong>我能通过实验验证哪条性质，而不是只演示正常路径？</strong></li>
+</ol>
+<p><strong>读完这本书，理想的变化不是更想堆组件，而是更能说明：为什么要多这一份数据、多这一层队列、多这一条索引，以及它坏了之后凭什么还能恢复。</strong></p>
+<h2 id="附录A：原书回查索引"><a href="#附录A：原书回查索引" class="headerlink" title="附录A：原书回查索引"></a>附录A：原书回查索引</h2><p>页码为本次433页PDF的物理页序号，均从封面算起。</p>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>PDF页码</th>
+<th>建议回查的具体问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第1章 基础架构</td>
+<td>19—104</td>
+<td>请求路径、服务发现、复制与分片、多机房写归属</td>
+</tr>
+<tr>
+<td>§1.9 LSM Tree</td>
+<td>70—73</td>
+<td>写路径、合并与读写空间代价</td>
+</tr>
+<tr>
+<td>§1.12—1.14 多机房</td>
+<td>86—102</td>
+<td>主备、同城双活、异地写入与复制拓扑</td>
+</tr>
+<tr>
+<td>第2章 高并发</td>
+<td>105—140</td>
+<td>读写拆分与容量指标</td>
+</tr>
+<tr>
+<td>§2.3 本地缓存</td>
+<td>110—116</td>
+<td>淘汰策略、SingleFlight加载合并</td>
+</tr>
+<tr>
+<td>§2.4 分布式缓存</td>
+<td>117—121</td>
+<td>穿透、雪崩、更新顺序与一致性边界</td>
+</tr>
+<tr>
+<td>§2.5 CQRS</td>
+<td>122—124</td>
+<td>查询模型、binlog投影与冗余读数据</td>
+</tr>
+<tr>
+<td>§2.6—2.7 高并发写</td>
+<td>125—139</td>
+<td>分片、异步、写聚合</td>
+</tr>
+<tr>
+<td>第3章 服务治理</td>
+<td>141—178</td>
+<td>重试、熔断、隔离、限流与降级</td>
+</tr>
+<tr>
+<td>§3.2 重试</td>
+<td>143—148</td>
+<td>幂等、超时、重试比例与放大</td>
+</tr>
+<tr>
+<td>§3.5 自适应限流</td>
+<td>165—171</td>
+<td>排队、延迟梯度、BBR limiter</td>
+</tr>
+<tr>
+<td>第4章 唯一ID</td>
+<td>181—205</td>
+<td>严格单调与趋势递增、号段、时钟与worker ID</td>
+</tr>
+<tr>
+<td>第5章 登录</td>
+<td>206—231</td>
+<td>身份绑定、会话、长短令牌与扫码状态</td>
+</tr>
+<tr>
+<td>§5.3 密码保护</td>
+<td>209—211</td>
+<td>注意区分原书例子与本文安全修正</td>
+</tr>
+<tr>
+<td>第6章 推送</td>
+<td>232—254</td>
+<td>连接路由、广播分批、升级与重连风险</td>
+</tr>
+<tr>
+<td>第7章 内容发布</td>
+<td>257—284</td>
+<td>元信息&#x2F;主体、审核版本、生命周期、分发</td>
+</tr>
+<tr>
+<td>第8章 计数</td>
+<td>285—300</td>
+<td>独立计数、内存优化、冷热分层、聚合与适用边界</td>
+</tr>
+<tr>
+<td>第9章 排行榜</td>
+<td>301—326</td>
+<td>幂等、复合排序、分桶与头尾精度分层</td>
+</tr>
+<tr>
+<td>§9.3 ZSET方案</td>
+<td>302—312</td>
+<td>去重Key、Lua与同分排序细节，不能直接照抄</td>
+</tr>
+<tr>
+<td>§9.4—9.5 粗估与组合</td>
+<td>313—325</td>
+<td>线段树、分布统计、Top K与数据校正</td>
+</tr>
+<tr>
+<td>第10章 关系</td>
+<td>327—346</td>
+<td>Following&#x2F;Follower、伪从、局部缓存与图查询</td>
+</tr>
+<tr>
+<td>第11章 Timeline Feed</td>
+<td>347—373</td>
+<td>推拉混合、收件箱、复合游标、多路归并</td>
+</tr>
+<tr>
+<td>§11.6 关键细节</td>
+<td>353—372</td>
+<td>子任务、联合索引、ZSET编码与详情组装</td>
+</tr>
+<tr>
+<td>第12章 评论</td>
+<td>374—404</td>
+<td>三级形态、根评论、审核、热度&#x2F;时间序切换</td>
+</tr>
+<tr>
+<td>第13章 IM</td>
+<td>405—432</td>
+<td>扩散、消息链、Seq、命令与补偿</td>
+</tr>
+<tr>
+<td>§13.5 顺序</td>
+<td>413—417</td>
+<td>会话顺序、用户顺序、连续Seq与丢失检测</td>
+</tr>
+<tr>
+<td>§13.7—13.10</td>
+<td>421—432</td>
+<td>回执、存储、缓存、异步批量与最终架构</td>
+</tr>
+</tbody></table>
+<h2 id="附录B：外部核对与使用限制"><a href="#附录B：外部核对与使用限制" class="headerlink" title="附录B：外部核对与使用限制"></a>附录B：外部核对与使用限制</h2><p>本文主体来自所提供PDF及明确标出的工程推演；没有按网络资料重写原书。为避免将密码存储例子误用于生产，另读取OWASP密码存储指南；并读取Redis官方脚本执行说明核对原子执行语义。核对日期为2026年12月2日。</p>
+<ul>
+<li><strong>OWASP《Password Storage Cheat Sheet》</strong>：强调专用慢哈希、独立盐与成本参数，反对用快速哈希直接存储密码。资料地址：<code>https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html</code>。</li>
+<li><strong>Redis《Scripting with Lua》</strong>：解释脚本的原子执行与阻塞语义，这不应被扩张为整个业务链路的事务保证。资料地址：<code>https://redis.io/docs/latest/develop/programmability/eval-intro/</code>。</li>
+<li>所有容量数值、SQL、状态机和检查表都是解释性材料，未在真实业务环境执行验证；具体参数、框架版本、安全协议及恢复目标应在落地时另行验证。</li>
+<li>本文不复制原书大段文字、图表或完整示例代码；用于个人学习与博客分享的是经过重新组织的分析、例子和方法提炼。</li>
+</ul>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-02</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
+                            分布式系统
+                        </a>
+                    
+                        <a href='/tags/%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86/'>
+                            服务治理
+                        </a>
+                    
+                        <a href='/tags/%E9%AB%98%E5%B9%B6%E5%8F%91/'>
+                            高并发
+                        </a>
+                    
+                        <a href='/tags/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/'>
+                            系统架构
+                        </a>
+                    
+                        <a href='/tags/Redis/'>
+                            Redis
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/technical-management-36/'>《技术管理实战36讲》读书笔记：从个人交付到组织持续产出</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/12/02/reading/changying-investment-series/">《常赢投资系列》读书笔记：企业、纪律、激励与人生的四重校验</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.xml"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
