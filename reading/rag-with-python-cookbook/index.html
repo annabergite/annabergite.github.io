@@ -4,7 +4,7 @@
     <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
-    <meta name="description" content="《RAG with Python Cookbook》读书笔记：从检索配方到可验证的证据系统" />
+    <meta name="description" content="《RAG with Python Cookbook》读书笔记：文档处理、检索、生成与 Agent 配方" />
     <meta name="hexo-theme-A4" content="v2.0.1" />
     <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
     <title>艾迪的技术之路 | 记录博客与成长</title>
@@ -248,7 +248,7 @@
         
             
                 <div class="post-main-title" style="text-align: center;">
-                    《RAG with Python Cookbook》读书笔记：从检索配方到可验证的证据系统
+                    《RAG with Python Cookbook》读书笔记：文档处理、检索、生成与 Agent 配方
                 </div>
             
         
@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：8.2k</span>
+                     <span>字数总计：4.2k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：29分钟</span>
+                    <span>阅读估时：15分钟</span>
                 
                 
                     
@@ -289,1239 +289,426 @@
     <div class="post-md">
         
             
-                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%A6%82%E6%8B%AC%EF%BC%9ARAG-%E6%98%AF%E8%AF%81%E6%8D%AE%E4%BE%9B%E5%BA%94%E9%93%BE%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%90%91%E9%87%8F%E5%BA%93%E5%A4%96%E6%8C%82"><span class="post-toc-text">一、一句话概括：RAG 是证据供应链，不是向量库外挂</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E6%8A%8A%E9%85%8D%E6%96%B9%E6%94%BE%E5%9B%9E%E7%B3%BB%E7%BB%9F%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">二、全书地图：把配方放回系统位置</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E5%9F%BA%E7%BA%BF%EF%BC%8C%E5%86%8D%E8%B0%88%E5%A4%8D%E6%9D%82%E6%9E%B6%E6%9E%84"><span class="post-toc-text">三、先建立基线，再谈复杂架构</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E6%9C%80%E5%B0%8F%E4%BD%86%E6%9C%89%E6%84%8F%E4%B9%89%E7%9A%84%E5%9F%BA%E7%BA%BF"><span class="post-toc-text">3.1 最小但有意义的基线</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%91%84%E5%8F%96%EF%BC%9A%E6%96%87%E6%A1%A3%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%96%87%E6%9C%AC%EF%BC%8C%E8%BF%98%E5%8C%85%E6%8B%AC%E6%9D%A5%E6%BA%90%E3%80%81%E7%89%88%E6%9C%AC%E4%B8%8E%E6%9D%83%E9%99%90"><span class="post-toc-text">四、摄取：文档不只是文本，还包括来源、版本与权限</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E6%96%87%E6%A1%A3%E5%AF%B9%E8%B1%A1%E5%BA%94%E8%AF%A5%E6%90%BA%E5%B8%A6%E4%BB%80%E4%B9%88"><span class="post-toc-text">4.1 文档对象应该携带什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E6%B8%85%E6%B4%97%E7%9A%84%E7%9B%AE%E6%A0%87%E6%98%AF%E5%87%8F%E5%B0%91%E5%99%AA%E5%A3%B0%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%88%A0%E9%99%A4%E6%84%8F%E4%B9%89"><span class="post-toc-text">4.2 清洗的目标是减少噪声，不是删除意义</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%88%87%E5%88%86%EF%BC%9A%E4%BC%98%E5%8C%96%E7%9A%84%E4%B8%8D%E6%98%AF%E5%AD%97%E7%AC%A6%E6%95%B0%EF%BC%8C%E8%80%8C%E6%98%AF%E8%AF%81%E6%8D%AE%E5%AE%8C%E6%95%B4%E6%80%A7"><span class="post-toc-text">五、切分：优化的不是字符数，而是证据完整性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%BB%80%E4%B9%88%E5%8F%AB%E2%80%9C%E5%A5%BD%E7%9A%84-chunk%E2%80%9D"><span class="post-toc-text">5.1 什么叫“好的 chunk”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E4%B9%A6%E4%B8%AD%E5%88%87%E5%88%86%E9%85%8D%E6%96%B9%E6%80%8E%E4%B9%88%E9%80%89"><span class="post-toc-text">5.2 书中切分配方怎么选</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E9%87%8D%E5%8F%A0%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E3%80%81%E4%B8%8D%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="post-toc-text">5.3 重叠解决什么、不解决什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E4%B8%80%E4%B8%AA%E6%9D%A1%E6%AC%BE%E4%BE%8B%E5%AD%90"><span class="post-toc-text">5.4 一个条款例子</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%B5%8C%E5%85%A5%E4%B8%8E%E7%B4%A2%E5%BC%95%EF%BC%9A%E8%A1%A8%E7%A4%BA%E5%BF%85%E9%A1%BB%E4%B8%80%E8%87%B4%EF%BC%8C%E4%B9%9F%E5%BF%85%E9%A1%BB%E7%9F%A5%E9%81%93%E6%8D%9F%E5%A4%B1%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">六、嵌入与索引：表示必须一致，也必须知道损失了什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%B5%8C%E5%85%A5%E6%A8%A1%E5%9E%8B%E4%B8%8D%E6%98%AF%E5%8F%AF%E9%9A%8F%E6%84%8F%E6%9B%BF%E6%8D%A2%E7%9A%84%E7%BC%96%E7%A0%81%E5%99%A8"><span class="post-toc-text">6.1 嵌入模型不是可随意替换的编码器</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%90%91%E9%87%8F%E5%BD%92%E4%B8%80%E5%8C%96%E4%B8%8D%E6%98%AF%E8%AF%AD%E4%B9%89%E7%BA%A0%E9%94%99"><span class="post-toc-text">6.2 向量归一化不是语义纠错</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E4%BB%85%E5%B5%8C%E5%85%A5%E6%91%98%E8%A6%81%EF%BC%9A%E7%9C%81%E4%BA%86%E6%88%90%E6%9C%AC%EF%BC%8C%E4%B9%9F%E5%BC%95%E5%85%A5%E4%BF%A1%E6%81%AF%E7%93%B6%E9%A2%88"><span class="post-toc-text">6.3 仅嵌入摘要：省了成本，也引入信息瓶颈</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E7%B4%A2%E5%BC%95%E9%9C%80%E8%A6%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="post-toc-text">6.4 索引需要生命周期</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%A3%80%E7%B4%A2%EF%BC%9Adense%E3%80%81BM25%E3%80%81%E6%B7%B7%E5%90%88%E4%B8%8E%E9%87%8D%E6%8E%92%E5%88%86%E5%88%AB%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="post-toc-text">七、检索：dense、BM25、混合与重排分别解决什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%A4%E7%A7%8D%E5%8F%AC%E5%9B%9E%E7%9A%84%E4%BA%92%E8%A1%A5"><span class="post-toc-text">7.1 两种召回的互补</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E9%87%8D%E8%A6%81%E8%BE%A8%E6%9E%90%EF%BC%9A%E5%90%88%E5%B9%B6%E5%88%97%E8%A1%A8%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%90%88%E7%90%86%E7%9A%84%E6%B7%B7%E5%90%88%E6%8E%92%E5%BA%8F"><span class="post-toc-text">7.2 重要辨析：合并列表不等于合理的混合排序</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E9%87%8D%E6%8E%92%E4%B8%8E%E5%A4%9A%E6%A0%B7%E6%80%A7%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">7.3 重排与多样性不是同一件事</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E8%AF%84%E4%BC%B0%EF%BC%9A%E5%BF%85%E9%A1%BB%E6%8A%8A%E6%A3%80%E7%B4%A2%E5%92%8C%E7%94%9F%E6%88%90%E6%8B%86%E5%BC%80%E7%9C%8B"><span class="post-toc-text">八、评估：必须把检索和生成拆开看</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E6%A3%80%E7%B4%A2%E6%8C%87%E6%A0%87%E5%88%B0%E5%BA%95%E5%9C%A8%E6%B5%8B%E4%BB%80%E4%B9%88"><span class="post-toc-text">8.1 检索指标到底在测什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E5%88%86%E5%B1%82%E8%AF%84%E4%BC%B0%E7%9F%A9%E9%98%B5"><span class="post-toc-text">8.2 分层评估矩阵</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E8%AF%84%E4%BC%B0%E9%9B%86%E8%87%B3%E5%B0%91%E8%A6%86%E7%9B%96%E8%BF%99%E4%BA%9B%E7%B1%BB%E5%9E%8B"><span class="post-toc-text">8.3 评估集至少覆盖这些类型</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%94%9F%E6%88%90%EF%BC%9Agrounding%E3%80%81%E5%BC%95%E7%94%A8%E3%80%81%E7%BB%93%E6%9E%84%E5%8C%96%E5%92%8C%E6%A0%B8%E9%AA%8C%E5%90%84%E6%9C%89%E8%BE%B9%E7%95%8C"><span class="post-toc-text">九、生成：grounding、引用、结构化和核验各有边界</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E6%8F%90%E7%A4%BA%E5%BA%94%E8%AF%A5%E7%BA%A6%E6%9D%9F%E8%BE%93%E5%87%BA%E5%A5%91%E7%BA%A6"><span class="post-toc-text">9.1 提示应该约束输出契约</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E5%BC%95%E7%94%A8%E9%93%BE%E5%BF%85%E9%A1%BB%E8%83%BD%E5%9B%9E%E5%88%B0%E5%8E%9F%E5%A7%8B%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">9.2 引用链必须能回到原始位置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E4%B8%89%E7%A7%8D%E5%88%86%E6%95%B0%E4%B8%8D%E8%A6%81%E6%B7%B7%E7%94%A8"><span class="post-toc-text">9.3 三种分数不要混用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E6%A0%B8%E9%AA%8C%E6%A8%A1%E5%9E%8B%E4%B9%9F%E4%BC%9A%E7%8A%AF%E9%94%99"><span class="post-toc-text">9.4 核验模型也会犯错</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%8F%90%E7%A4%BA%E4%B8%8E-Chains%EF%BC%9A%E5%9B%BA%E5%AE%9A%E6%B5%81%E7%A8%8B%E5%85%88%E5%81%9A%E5%A5%BD"><span class="post-toc-text">十、提示与 Chains：固定流程先做好</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E4%B8%8D%E5%90%8C%E9%85%8D%E6%96%B9%E8%A7%A3%E5%86%B3%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">10.1 不同配方解决不同问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E2%80%9C%E4%B8%80%E6%AD%A5%E6%AD%A5%E6%80%9D%E8%80%83%E2%80%9D%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%9C%9F%E7%9A%84%E5%AE%8C%E6%88%90%E5%8A%A8%E6%80%81%E6%A3%80%E7%B4%A2"><span class="post-toc-text">10.2 “一步步思考”不等于真的完成动态检索</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81Agentic-RAG%EF%BC%9A%E5%8F%AA%E6%9C%89%E9%9C%80%E8%A6%81%E5%8A%A8%E6%80%81%E5%86%B3%E7%AD%96%E6%97%B6%E6%89%8D%E5%8D%87%E7%BA%A7"><span class="post-toc-text">十一、Agentic RAG：只有需要动态决策时才升级</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E5%9B%BA%E5%AE%9A%E9%93%BE%E5%92%8C-Agent-%E7%9A%84%E5%88%86%E7%95%8C"><span class="post-toc-text">11.1 固定链和 Agent 的分界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E4%B8%80%E4%B8%AA%E6%9C%89%E8%BE%B9%E7%95%8C%E7%9A%84-Agent-%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="post-toc-text">11.2 一个有边界的 Agent 状态机</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E8%87%AA%E6%9F%A5%E8%AF%A2-Agent%EF%BC%9A%E6%A8%A1%E5%9E%8B%E5%8F%AF%E4%BB%A5%E6%8F%90%E8%AE%AE%EF%BC%8C%E4%B8%8D%E8%83%BD%E5%86%B3%E5%AE%9A%E6%8E%88%E6%9D%83"><span class="post-toc-text">11.3 自查询 Agent：模型可以提议，不能决定授权</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%94%9F%E4%BA%A7%E5%8C%96%E8%A1%A5%E8%AF%BE%EF%BC%9A%E6%9C%AC%E4%B9%A6%E9%85%8D%E6%96%B9%E4%B9%8B%E5%A4%96%E5%BF%85%E9%A1%BB%E8%87%AA%E5%B7%B1%E8%AE%BE%E8%AE%A1%E7%9A%84%E9%83%A8%E5%88%86"><span class="post-toc-text">十二、生产化补课：本书配方之外必须自己设计的部分</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E6%9D%83%E9%99%90%E4%B8%8E%E4%B8%8D%E5%8F%AF%E4%BF%A1%E5%86%85%E5%AE%B9"><span class="post-toc-text">12.1 权限与不可信内容</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E7%BC%93%E5%AD%98%E4%B8%8E%E6%88%90%E6%9C%AC"><span class="post-toc-text">12.2 缓存与成本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E6%AF%8F%E6%AC%A1%E8%AF%B7%E6%B1%82%E8%87%B3%E5%B0%91%E8%AE%B0%E5%BD%95%E4%BB%80%E4%B9%88"><span class="post-toc-text">12.3 每次请求至少记录什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E8%87%AA%E6%8B%9F%E5%AE%9E%E8%B7%B5%EF%BC%9A%E7%BB%99%E6%8A%80%E6%9C%AF%E6%96%87%E6%A1%A3%E5%81%9A%E4%B8%80%E4%B8%AA%E5%8F%AF%E4%BF%A1%E9%97%AE%E7%AD%94%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">十三、自拟实践：给技术文档做一个可信问答系统</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%88%86%E9%98%B6%E6%AE%B5%E5%AE%9E%E7%8E%B0%EF%BC%8C%E9%81%BF%E5%85%8D%E9%85%8D%E6%96%B9%E5%8F%A0%E5%8A%A0"><span class="post-toc-text">13.1 分阶段实现，避免配方叠加</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E4%B8%80%E5%BC%A0%E5%A4%B1%E8%B4%A5%E5%A4%8D%E7%9B%98%E5%8D%A1"><span class="post-toc-text">13.2 一张失败复盘卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%9C%80%E5%80%BC%E5%BE%97%E5%B8%A6%E8%B5%B0%E7%9A%84%E5%8D%81%E4%BA%8C%E6%9D%A1%E5%88%A4%E6%96%AD"><span class="post-toc-text">十四、最值得带走的十二条判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">十五、原书回查索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E4%B8%8E%E5%8F%A6%E5%A4%96%E4%B8%89%E6%9C%AC%E4%B9%A6%E7%9A%84%E8%BF%9E%E6%8E%A5"><span class="post-toc-text">十六、与另外三本书的连接</span></a></li></ol>
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E7%AC%AC-1-%E7%AB%A0%EF%BC%9A%E5%9F%BA%E7%A1%80-RAG-%E6%B5%81%E7%A8%8B"><span class="post-toc-text">一、第 1 章：基础 RAG 流程</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E7%AC%AC-2-%E7%AB%A0%EF%BC%9A%E6%96%87%E6%A1%A3%E5%8A%A0%E8%BD%BD%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E4%B8%8E%E9%A2%84%E5%A4%84%E7%90%86"><span class="post-toc-text">二、第 2 章：文档加载、元数据与预处理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E6%96%87%E6%A1%A3%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">2.1 文档对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E6%96%87%E6%9C%AC%E9%A2%84%E5%A4%84%E7%90%86%E7%9A%84%E5%AE%9E%E9%99%85%E6%AD%A5%E9%AA%A4"><span class="post-toc-text">2.2 文本预处理的实际步骤</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%AC%AC-3-%E7%AB%A0%EF%BC%9A%E5%88%87%E5%88%86%E7%AD%96%E7%95%A5%E4%B8%8E%E6%96%87%E6%9C%AC%E5%8D%95%E4%BD%8D"><span class="post-toc-text">三、第 3 章：切分策略与文本单位</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E5%A4%A7%E5%B0%8F%E3%80%81%E9%87%8D%E5%8F%A0%E5%92%8C%E8%AF%8D%E7%AA%97"><span class="post-toc-text">3.1 大小、重叠和词窗</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E7%BB%93%E6%9E%84%E4%B8%8E%E5%85%83%E6%95%B0%E6%8D%AE"><span class="post-toc-text">3.2 结构与元数据</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC-4-%E7%AB%A0%EF%BC%9A%E5%B5%8C%E5%85%A5%E3%80%81%E6%89%B9%E5%A4%84%E7%90%86%E4%B8%8E%E5%BD%92%E4%B8%80%E5%8C%96"><span class="post-toc-text">四、第 4 章：嵌入、批处理与归一化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E5%B5%8C%E5%85%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%89%B9%E6%AC%A1"><span class="post-toc-text">4.1 嵌入模型与批次</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E6%91%98%E8%A6%81%E5%B5%8C%E5%85%A5"><span class="post-toc-text">4.2 摘要嵌入</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-Recipe-50%EF%BC%9AL2-%E5%BD%92%E4%B8%80%E5%8C%96"><span class="post-toc-text">4.3 Recipe 50：L2 归一化</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC-5-%E7%AB%A0%EF%BC%9A%E5%90%91%E9%87%8F%E5%BA%93%E3%80%81%E6%A3%80%E7%B4%A2%E8%AF%84%E4%BC%B0%E4%B8%8E%E7%BB%93%E6%9E%9C%E7%BB%84%E5%90%88"><span class="post-toc-text">五、第 5 章：向量库、检索评估与结果组合</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E5%BB%BA%E5%BA%93%E5%92%8C%E4%BD%BF%E7%94%A8"><span class="post-toc-text">5.1 建库和使用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E4%B9%A6%E4%B8%AD-Accuracy-K-%E7%9A%84%E8%AE%A1%E7%AE%97"><span class="post-toc-text">5.2 书中 Accuracy@K 的计算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-Recipe-61%EF%BC%9A%E4%B8%A4%E8%B7%AF%E6%A3%80%E7%B4%A2%E4%B8%8E%E5%9B%BA%E5%AE%9A%E6%9D%83%E9%87%8D"><span class="post-toc-text">5.3 Recipe 61：两路检索与固定权重</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AC%AC-6-%E7%AB%A0%EF%BC%9A%E5%80%99%E9%80%89%E6%A3%80%E7%B4%A2%E5%92%8C%E9%87%8D%E6%8E%92"><span class="post-toc-text">六、第 6 章：候选检索和重排</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%AC%AC-7-%E7%AB%A0%EF%BC%9A%E5%9B%9E%E7%AD%94%E3%80%81%E5%BC%95%E7%94%A8%E3%80%81%E6%A0%B8%E9%AA%8C%E4%B8%8E%E7%BD%AE%E4%BF%A1%E5%BA%A6"><span class="post-toc-text">七、第 7 章：回答、引用、核验与置信度</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E7%94%9F%E6%88%90%E6%96%B9%E5%BC%8F"><span class="post-toc-text">7.1 生成方式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-Recipe-75%EF%BC%9A%E5%B8%A6%E7%BC%96%E5%8F%B7%E5%BC%95%E7%94%A8%E7%9A%84%E5%9B%9E%E7%AD%94"><span class="post-toc-text">7.2 Recipe 75：带编号引用的回答</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-Recipe-77%EF%BC%9A%E7%94%A8-NLI-%E5%88%86%E7%B1%BB%E5%99%A8%E6%A0%B8%E9%AA%8C%E5%8F%A5%E5%AD%90"><span class="post-toc-text">7.3 Recipe 77：用 NLI 分类器核验句子</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-Recipe-78%EF%BC%9A%E6%A3%80%E7%B4%A2%E5%88%86%E6%95%B0%E6%B1%87%E6%80%BB"><span class="post-toc-text">7.4 Recipe 78：检索分数汇总</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%AC%AC-8-%E7%AB%A0%EF%BC%9A%E6%8F%90%E7%A4%BA%E5%B7%A5%E7%A8%8B"><span class="post-toc-text">八、第 8 章：提示工程</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%AC%AC-9-%E7%AB%A0%EF%BC%9ABM25%E3%80%81%E7%A8%A0%E5%AF%86%E6%90%9C%E7%B4%A2%E4%B8%8E%E6%B7%B7%E5%90%88%E6%90%9C%E7%B4%A2"><span class="post-toc-text">九、第 9 章：BM25、稠密搜索与混合搜索</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E4%B8%A4%E7%A7%8D%E8%A1%A8%E7%A4%BA"><span class="post-toc-text">9.1 两种表示</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E6%B7%B7%E5%90%88%E9%85%8D%E6%96%B9%E7%9A%84%E5%85%AC%E5%BC%8F%E4%B8%8E%E7%B4%A2%E5%BC%95%E5%A4%84%E7%90%86"><span class="post-toc-text">9.2 混合配方的公式与索引处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E6%9C%AC%E7%AB%A0%E5%85%B6%E4%BB%96%E6%90%9C%E7%B4%A2%E6%96%B9%E5%BC%8F"><span class="post-toc-text">9.3 本章其他搜索方式</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%AC%AC-10-%E7%AB%A0%EF%BC%9A%E7%94%A8%E9%93%BE%E7%BB%84%E5%90%88%E7%BB%84%E4%BB%B6"><span class="post-toc-text">十、第 10 章：用链组合组件</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%AC%AC-11-%E7%AB%A0%EF%BC%9AAgent-%E9%85%8D%E6%96%B9%E7%9A%84%E5%AE%9E%E9%99%85%E6%8E%A7%E5%88%B6%E6%B5%81%E7%A8%8B"><span class="post-toc-text">十一、第 11 章：Agent 配方的实际控制流程</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E8%87%AA%E6%9F%A5%E8%AF%A2-Agent"><span class="post-toc-text">11.1 自查询 Agent</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%90%84%E9%85%8D%E6%96%B9%E7%9A%84%E6%93%8D%E4%BD%9C"><span class="post-toc-text">11.2 各配方的操作</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">十二、原书回查索引</span></a></li></ol>
             
         
         <div class=".article-gallery"><blockquote>
-<p><strong>依据版本</strong>：Deepak Dhyani，<em>RAG with Python Cookbook: Learn principles of RAG with LLM and agentic AI, with 120+ recipes</em>，BPB，版权页标注 First Edition 2026。本地英文 PDF 共 485 页，正文 11 章。</p>
-<p><strong>整理方式</strong>：核对全书目录，按摄取、切分、嵌入、索引、检索、生成、提示、链和 Agent 重组知识；重点回查混合检索、归一化、引用、置信度、核验、重排与 Agent 示例。本文不是 120 多个配方的完整翻译，也没有运行全书依赖和模型。标为“工程延伸”的内容是笔记推导，不冒充作者的完整生产方案。</p>
+<p><strong>依据版本</strong>：Deepak Dhyani，<em>RAG with Python Cookbook: Learn principles of RAG with LLM and agentic AI, with 120+ recipes</em>，BPB，First Edition 2026；本地英文 PDF 共 485 页，正文 11 章。</p>
+<p>以下按章节整理组件、配方步骤和代码行为，页码采用 PDF 页序。原书第 1 章列出的环境包括 Python 3.13.3 或更高、LangChain 1.0.5、Ollama 的 <code>llama3.2:3b</code>；具体配方还使用 Hugging Face、FAISS 等工具。本文未运行全书模型与依赖。</p>
 </blockquote>
-<h2 id="一、一句话概括：RAG-是证据供应链，不是向量库外挂"><a href="#一、一句话概括：RAG-是证据供应链，不是向量库外挂" class="headerlink" title="一、一句话概括：RAG 是证据供应链，不是向量库外挂"></a>一、一句话概括：RAG 是证据供应链，不是向量库外挂</h2><p>RAG 把外部知识检索和语言生成连接起来。它的长期价值，是让系统能利用可更新、可定位的资料，而不是把一切知识都压进模型参数。</p>
-<p>但“检索到了相关文本”离“回答被证据支持”还隔着很多环节：资料是否完整、权限是否正确、切分是否丢掉限定条件、排序是否召回关键条款、上下文是否保留冲突、回答是否夸大证据。</p>
-<p><strong>最重要的工程判断：不要只问“用了哪种 RAG”，而要问“哪个环节能证明正确，哪个环节失败时能被发现”。</strong></p>
+<h2 id="一、第-1-章：基础-RAG-流程"><a href="#一、第-1-章：基础-RAG-流程" class="headerlink" title="一、第 1 章：基础 RAG 流程"></a>一、第 1 章：基础 RAG 流程</h2><p>RAG 将外部文档检索与语言模型生成连接起来。文档经过加载、切分和嵌入后写入向量库；用户问题被转换为查询表示，检索器取出相关文本，把它们与问题组合成提示，语言模型据此生成回答。</p>
 <span id="more"></span>
 
 <pre class="mermaid">flowchart LR
-    A[原始资料] --&gt; B[解析与元数据]
-    B --&gt; C[结构化切分]
-    C --&gt; D[嵌入与索引]
-    E[用户问题与身份] --&gt; F[查询理解与约束]
-    F --&gt; G[候选召回]
-    D --&gt; G
-    G --&gt; H[融合与重排]
-    H --&gt; I[证据组装]
-    I --&gt; J[受证据约束的生成]
-    J --&gt; K[引用与回答校验]
-    K --&gt; L[回答或拒答]</pre>
+    A[加载文档] --&gt; B[切分文本]
+    B --&gt; C[嵌入文档块]
+    C --&gt; D[向量库]
+    Q[用户问题] --&gt; E[查询嵌入与检索]
+    D --&gt; E
+    E --&gt; F[检索文本与问题组成提示]
+    F --&gt; G[语言模型生成回答]</pre>
 
-<h2 id="二、全书地图：把配方放回系统位置"><a href="#二、全书地图：把配方放回系统位置" class="headerlink" title="二、全书地图：把配方放回系统位置"></a>二、全书地图：把配方放回系统位置</h2><table>
+<p>第 1 章用配方分别实现这些组件，并组合为简单的 RAG 管道。读者可学习 <code>Document</code> 的内容字段、文本切分器、嵌入模型、向量库和 retriever 的基本调用。</p>
+<table>
 <thead>
 <tr>
 <th>章</th>
+<th>主题</th>
+<th>主要操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>基础 RAG</td>
+<td>加载、切分、嵌入、检索、生成</td>
+</tr>
+<tr>
+<td>2</td>
+<td>文档加载</td>
+<td>读取不同来源、提取元数据、预处理</td>
+</tr>
+<tr>
+<td>3</td>
+<td>文档切分</td>
+<td>固定大小、词窗、结构、主题和其他切分方式</td>
+</tr>
+<tr>
+<td>4</td>
+<td>嵌入策略</td>
+<td>生成向量、批处理、摘要嵌入、归一化</td>
+</tr>
+<tr>
+<td>5</td>
+<td>向量库</td>
+<td>建库、持久化、检索、过滤、评估和组合</td>
+</tr>
+<tr>
+<td>6</td>
+<td>高效检索</td>
+<td>候选检索、筛选与重排</td>
+</tr>
+<tr>
+<td>7</td>
+<td>回答生成</td>
+<td>直接、结构化、引用、核验与置信度输出</td>
+</tr>
+<tr>
+<td>8</td>
+<td>提示工程</td>
+<td>上下文约束、查询改写、引用与摘要提示</td>
+</tr>
+<tr>
+<td>9</td>
+<td>搜索方法</td>
+<td>稠密、BM25、混合、层级、元数据与时间搜索</td>
+</tr>
+<tr>
+<td>10</td>
+<td>链</td>
+<td>问答、对话、摘要、来源、工具和重排链</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Agent</td>
+<td>自查询、工具、对话、动态排序和查询扩展</td>
+</tr>
+</tbody></table>
+<h2 id="二、第-2-章：文档加载、元数据与预处理"><a href="#二、第-2-章：文档加载、元数据与预处理" class="headerlink" title="二、第 2 章：文档加载、元数据与预处理"></a>二、第 2 章：文档加载、元数据与预处理</h2><h3 id="2-1-文档对象"><a href="#2-1-文档对象" class="headerlink" title="2.1 文档对象"></a>2.1 文档对象</h3><p>书中加载器将 PDF、Word、文本、网页等来源转换为文档对象。<code>page_content</code> 保存正文，<code>metadata</code> 保存来源等属性。网页加载示例打印前 1000 个字符，并显示 <code>source</code>、<code>title</code> 和 <code>language</code>。</p>
+<p>元数据配方展示提取已有字段，以及加入自定义的 <code>source</code>、<code>category</code>、<code>author</code> 字段。后续检索配方可通过这些属性过滤文档，生成引用时也可读取来源。</p>
+<table>
+<thead>
+<tr>
 <th>内容</th>
-<th>本章要回答的问题</th>
-<th>读完应留下的产物</th>
+<th>配方操作</th>
+<th>后续使用</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>1 基础</td>
-<td>加载、切分、嵌入、存储、检索、生成</td>
-<td>最小 RAG 怎样串起来？</td>
-<td>可解释的基线流程</td>
+<td>正文</td>
+<td>加载后访问 <code>page_content</code></td>
+<td>切分、嵌入、提示上下文</td>
 </tr>
 <tr>
-<td>2 加载器</td>
-<td>多来源、元数据、清洗、目录摄取、自定义加载</td>
-<td>资料如何变成可信输入？</td>
-<td>文档契约</td>
+<td>来源</td>
+<td>读取或补充 <code>metadata</code></td>
+<td>打印来源和构造引用</td>
 </tr>
 <tr>
-<td>3 切分</td>
-<td>n-gram、主题、正则、Markdown、时间、表格、页</td>
-<td>怎样形成完整而可检索的证据单元？</td>
-<td>切分规则与反例</td>
-</tr>
-<tr>
-<td>4 嵌入</td>
-<td>本地模型、批量、持久化、摘要、归一化、图</td>
-<td>哪种表示保留什么信息？</td>
-<td>表示版本和对照实验</td>
-</tr>
-<tr>
-<td>5 向量存储</td>
-<td>FAISS、Chroma、异步、混合与评估</td>
-<td>如何保存并查询表示？</td>
-<td>可重建的索引</td>
-</tr>
-<tr>
-<td>6 高效检索</td>
-<td>ANN、缓存、重排、分区、冷热、降维</td>
-<td>怎样在成本内找全关键证据？</td>
-<td>检索指标与预算</td>
-</tr>
-<tr>
-<td>7 回答生成</td>
-<td>结构化、引用、核验、分解、渐进回答</td>
-<td>怎样让答案不超出资料？</td>
-<td>输出与拒答契约</td>
-</tr>
-<tr>
-<td>8 提示工程</td>
-<td>grounding、改写、集成、结构化与摘要</td>
-<td>如何把任务约束表达给模型？</td>
-<td>可比较的提示模板</td>
-</tr>
-<tr>
-<td>9 搜索策略</td>
-<td>dense、BM25、混合、层次、元数据、时间</td>
-<td>不同问题需要什么召回方式？</td>
-<td>查询类型与检索路由</td>
-</tr>
-<tr>
-<td>10 Chains</td>
-<td>QA、对话、引用、工具、过滤、重排、step-back</td>
-<td>怎样把固定流程模块化？</td>
-<td>可观察的处理链</td>
-</tr>
-<tr>
-<td>11 Agentic RAG</td>
-<td>自查询、工具、动态重排、时间、流式、扩展</td>
-<td>哪些步骤值得动态决策？</td>
-<td>有预算和终止条件的状态机</td>
+<td>类别等字段</td>
+<td>添加自定义键值</td>
+<td>按元数据条件检索</td>
 </tr>
 </tbody></table>
-<h2 id="三、先建立基线，再谈复杂架构"><a href="#三、先建立基线，再谈复杂架构" class="headerlink" title="三、先建立基线，再谈复杂架构"></a>三、先建立基线，再谈复杂架构</h2><h3 id="3-1-最小但有意义的基线"><a href="#3-1-最小但有意义的基线" class="headerlink" title="3.1 最小但有意义的基线"></a>3.1 最小但有意义的基线</h3><p>书中第 1 章让加载、切分、嵌入、存储、检索和生成形成闭环。真实项目的第一版，不应直接把所有高级配方都叠上去。</p>
-<table>
+<h3 id="2-2-文本预处理的实际步骤"><a href="#2-2-文本预处理的实际步骤" class="headerlink" title="2.2 文本预处理的实际步骤"></a>2.2 文本预处理的实际步骤</h3><p>PDF 第 89—90 页的函数依次执行：</p>
+<ol>
+<li>将文本转为小写。</li>
+<li>按空白拆词，去除停用词。</li>
+<li>用空格重新拼接。</li>
+<li>用正则合并连续空白，并去掉首尾空白。</li>
+<li>建立新的 <code>Document</code>，把清洗文本放进 <code>page_content</code>，沿用原有 <code>metadata</code>。</li>
+</ol>
+<p>这是该配方具体采用的处理顺序。书中的输入文件用于展示这些操作对 RAG 说明文字的转换。</p>
+<h2 id="三、第-3-章：切分策略与文本单位"><a href="#三、第-3-章：切分策略与文本单位" class="headerlink" title="三、第 3 章：切分策略与文本单位"></a>三、第 3 章：切分策略与文本单位</h2><h3 id="3-1-大小、重叠和词窗"><a href="#3-1-大小、重叠和词窗" class="headerlink" title="3.1 大小、重叠和词窗"></a>3.1 大小、重叠和词窗</h3><p>切分器把长文档转换为检索单元，配方用大小参数控制块长，用重叠参数使相邻块包含一部分共同文本。章节分别展示字符、词窗、结构及其他切分方式。</p>
+<p>n-gram 配方先以连续词组说明概念，再实现自定义 <code>NGramTextSplitter</code>。示例设置 <code>n=8</code>、重叠为 3，按词划分滑动窗口。相邻窗口共同包含上一窗口的部分词。</p>
+<h3 id="3-2-结构与元数据"><a href="#3-2-结构与元数据" class="headerlink" title="3.2 结构与元数据"></a>3.2 结构与元数据</h3><table>
 <thead>
 <tr>
-<th>组成</th>
-<th>第一版至少做到</th>
-<th>为什么</th>
+<th>配方主题</th>
+<th>书中处理方式</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>小型知识集</td>
-<td>能人工判断答案来自哪里</td>
-<td>没有可核验样本就没有质量标准</td>
-</tr>
-<tr>
-<td>文档身份</td>
-<td>稳定 ID、版本、来源位置</td>
-<td>防止重复、过期、引用失效</td>
-</tr>
-<tr>
-<td>一种切分</td>
-<td>保留标题与自然边界</td>
-<td>先有可解释基线</td>
-</tr>
-<tr>
-<td>一种召回</td>
-<td>明确 top-k 与得分方向</td>
-<td>避免多路系统掩盖根因</td>
-</tr>
-<tr>
-<td>受限生成</td>
-<td>资料不足时说不足</td>
-<td>不把流畅性当证据</td>
-</tr>
-<tr>
-<td>评估集</td>
-<td>覆盖有答案、无答案、冲突问题</td>
-<td>既测会答，也测不乱答</td>
-</tr>
-</tbody></table>
-<pre class="mermaid">flowchart TD
-    A[建立小型可核验数据集] --&gt; B[单路检索基线]
-    B --&gt; C[检查失败样本]
-    C --&gt; D{主要瓶颈}
-    D --&gt; E[解析或切分遗漏]
-    D --&gt; F[召回漏掉关键词或语义]
-    D --&gt; G[候选排序不合适]
-    D --&gt; H[答案超出证据]
-    E --&gt; I[改摄取与表示]
-    F --&gt; J[尝试混合召回]
-    G --&gt; K[尝试重排]
-    H --&gt; L[改证据组织与生成约束]
-    I --&gt; M[同一评估集对比]
-    J --&gt; M
-    K --&gt; M
-    L --&gt; M</pre>
-
-<p><strong>反模式</strong>：召回不足就换更大的生成模型，或生成乱答就不断增加 top-k。这些可能增加成本，却没有改变真正的失败环节。</p>
-<h2 id="四、摄取：文档不只是文本，还包括来源、版本与权限"><a href="#四、摄取：文档不只是文本，还包括来源、版本与权限" class="headerlink" title="四、摄取：文档不只是文本，还包括来源、版本与权限"></a>四、摄取：文档不只是文本，还包括来源、版本与权限</h2><h3 id="4-1-文档对象应该携带什么"><a href="#4-1-文档对象应该携带什么" class="headerlink" title="4.1 文档对象应该携带什么"></a>4.1 文档对象应该携带什么</h3><p>第 2 章强调多种加载器和元数据。工程上可把元数据分成几类，而不是随手塞一个 <code>source</code> 字符串。</p>
-<table>
-<thead>
-<tr>
-<th>类别</th>
-<th>示例字段</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>身份</td>
-<td><code>document_id</code>、<code>chunk_id</code></td>
-<td>去重、追踪、稳定引用</td>
-</tr>
-<tr>
-<td>版本</td>
-<td><code>version</code>、内容摘要值</td>
-<td>识别改动、替换旧块</td>
-</tr>
-<tr>
-<td>来源位置</td>
-<td>文件、章节、页码、偏移</td>
-<td>回到证据现场</td>
-</tr>
-<tr>
-<td>时间</td>
-<td>发布时间、生效时间、失效时间</td>
-<td>区分旧闻和现行条款</td>
-</tr>
-<tr>
-<td>权限</td>
-<td>租户、密级、允许访问的角色</td>
-<td>让检索受服务端授权约束</td>
-</tr>
-<tr>
-<td>表示</td>
-<td>解析、切分、嵌入版本</td>
-<td>解释实验差异和重建索引</td>
-</tr>
-</tbody></table>
-<p>这里的完整元数据设计是工程延伸。书中的加载演示能帮助入门，但不应等同于已经解决权限、更新和生命周期。</p>
-<h3 id="4-2-清洗的目标是减少噪声，不是删除意义"><a href="#4-2-清洗的目标是减少噪声，不是删除意义" class="headerlink" title="4.2 清洗的目标是减少噪声，不是删除意义"></a>4.2 清洗的目标是减少噪声，不是删除意义</h3><p>原书 PDF 第 89—90 页的预处理示例包含小写化和停用词过滤。它可以展示处理步骤，但不能不经验证就作为全部 RAG 文本的默认清洗规则。</p>
-<table>
-<thead>
-<tr>
-<th>处理</th>
-<th>可能收益</th>
-<th>可能破坏</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>合并多余空白</td>
-<td>减少排版噪声</td>
-<td>代码缩进和表格对齐</td>
-</tr>
-<tr>
-<td>删除重复页眉页脚</td>
-<td>降低重复干扰</td>
-<td>页脚中的版本、生效条件</td>
-</tr>
-<tr>
-<td>小写化</td>
-<td>统一某些匹配形式</td>
-<td>大小写敏感标识符、代码、缩写</td>
-</tr>
-<tr>
-<td>删除停用词</td>
-<td>某些词袋检索场景减少噪声</td>
-<td>否定词、条件词及句法关系</td>
-</tr>
-<tr>
-<td>OCR 修复</td>
-<td>改善识别错误</td>
-<td>把编号、金额、日期“修成”另一含义</td>
-</tr>
-<tr>
-<td>摘要替代原文</td>
-<td>压缩冗余</td>
-<td>丢失例外、边界和数值</td>
-</tr>
-</tbody></table>
-<p><strong>原则</strong>：原文、规范化文本、索引用表示分开保存。生成引用时要回到可追溯原文，而不是把清洗后的近似文本伪装成来源。</p>
-<h2 id="五、切分：优化的不是字符数，而是证据完整性"><a href="#五、切分：优化的不是字符数，而是证据完整性" class="headerlink" title="五、切分：优化的不是字符数，而是证据完整性"></a>五、切分：优化的不是字符数，而是证据完整性</h2><h3 id="5-1-什么叫“好的-chunk”"><a href="#5-1-什么叫“好的-chunk”" class="headerlink" title="5.1 什么叫“好的 chunk”"></a>5.1 什么叫“好的 chunk”</h3><p>好的 chunk 应同时具备：局部语义完整、能被相关问题召回、能定位回原文、不会把关键限定条件扔到另一块。</p>
-<pre class="mermaid">flowchart TD
-    A[一份文档] --&gt; B{是否有可靠结构}
-    B --&gt;|是| C[标题与章节优先切分]
-    B --&gt;|否| D[按句段或可解释分隔切分]
-    C --&gt; E[保留父级标题与上下文]
-    D --&gt; E
-    E --&gt; F{是否包含表格或代码}
-    F --&gt;|是| G[按结构保留表头与依赖]
-    F --&gt;|否| H[检查长度和重叠]
-    G --&gt; H
-    H --&gt; I[用真实问题检验召回与回答]</pre>
-
-<h3 id="5-2-书中切分配方怎么选"><a href="#5-2-书中切分配方怎么选" class="headerlink" title="5.2 书中切分配方怎么选"></a>5.2 书中切分配方怎么选</h3><table>
-<thead>
-<tr>
-<th>方法</th>
-<th>适用资料</th>
-<th>好处</th>
-<th>失败模式</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>固定大小与重叠</td>
-<td>无明显结构的连续文本</td>
-<td>基线简单</td>
-<td>从句中间断开、重复过多</td>
-</tr>
-<tr>
-<td>n-gram 或词窗</td>
-<td>需要细粒度局部匹配</td>
-<td>保留局部重叠</td>
-<td>文档被切得过碎，语义支离</td>
-</tr>
-<tr>
-<td>Markdown 标题</td>
-<td>技术文档和笔记</td>
-<td>结构可读</td>
-<td>标题层次质量差</td>
-</tr>
-<tr>
-<td>主题切分</td>
-<td>主题发生转折的长文</td>
-<td>更接近语义单元</td>
-<td>边界依赖模型或阈值</td>
-</tr>
-<tr>
-<td>页切分</td>
-<td>页本身具有引用价值</td>
-<td>易追溯</td>
-<td>跨页表格和条款被割裂</td>
-</tr>
-<tr>
-<td>时间切分</td>
-<td>会议、事件、日志</td>
-<td>保留时间线</td>
-<td>把一个完整事件切成两段</td>
-</tr>
-<tr>
-<td>表格切分</td>
-<td>财务表、参数表、规则矩阵</td>
-<td>保留结构</td>
-<td>单独一行失去表头与单位</td>
+<td>Markdown</td>
+<td>利用标题层级拆分内容，并保留对应结构信息</td>
 </tr>
 <tr>
 <td>元数据分组</td>
-<td>同一主题、来源、时间版本</td>
-<td>形成合理集合</td>
-<td>把不同权限或版本混成一块</td>
+<td>根据文档元数据把相应内容归到一组</td>
+</tr>
+<tr>
+<td>页与时间</td>
+<td>以页面或时间信息组织切分</td>
+</tr>
+<tr>
+<td>表格</td>
+<td>把表格记录转换为文档对象</td>
 </tr>
 </tbody></table>
-<h3 id="5-3-重叠解决什么、不解决什么"><a href="#5-3-重叠解决什么、不解决什么" class="headerlink" title="5.3 重叠解决什么、不解决什么"></a>5.3 重叠解决什么、不解决什么</h3><p>重叠主要降低边界截断的伤害，不保证把因果、定义和例外全部保留下来；重叠过多还会让召回列表被同一段话占满。</p>
-<p><strong>工程延伸</strong>：可以用较小块做召回，再根据 <code>parent_id</code> 补回较大的父级上下文。但“补父块”仍要遵守长度、权限和版本约束，不是命中一行就把整本书塞进提示。</p>
-<h3 id="5-4-一个条款例子"><a href="#5-4-一个条款例子" class="headerlink" title="5.4 一个条款例子"></a>5.4 一个条款例子</h3><p>原文假设为：“标准退款期限为七日。定制商品不适用。企业协议另有约定的，从其约定。”若只命中第一句，系统很容易回答“所有商品七日可退”。因此测试切分时，不仅问“退款期限多久”，还要问“定制商品呢”“企业协议不同怎么办”。</p>
-<p>这类反例比“chunk_size 取多少”更接近业务正确性。</p>
-<h2 id="六、嵌入与索引：表示必须一致，也必须知道损失了什么"><a href="#六、嵌入与索引：表示必须一致，也必须知道损失了什么" class="headerlink" title="六、嵌入与索引：表示必须一致，也必须知道损失了什么"></a>六、嵌入与索引：表示必须一致，也必须知道损失了什么</h2><h3 id="6-1-嵌入模型不是可随意替换的编码器"><a href="#6-1-嵌入模型不是可随意替换的编码器" class="headerlink" title="6.1 嵌入模型不是可随意替换的编码器"></a>6.1 嵌入模型不是可随意替换的编码器</h3><table>
-<thead>
-<tr>
-<th>约束</th>
-<th>原因</th>
-<th>检查</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>查询和文档使用兼容表示</td>
-<td>不同向量空间不能直接比较</td>
-<td>模型及配置版本</td>
-</tr>
-<tr>
-<td>距离与归一化约定一致</td>
-<td>L2、内积、余弦语义不同</td>
-<td>得分方向与预处理</td>
-</tr>
-<tr>
-<td>语言与领域适配</td>
-<td>英文示例不证明中文专业语料效果</td>
-<td>本地真实评估集</td>
-</tr>
-<tr>
-<td>长度截断可观察</td>
-<td>后半部分可能根本未进入编码</td>
-<td>token 长度与截断比例</td>
-</tr>
-<tr>
-<td>索引与元数据同步</td>
-<td>不能向量已更新、原文仍旧版</td>
-<td>版本与事务边界</td>
-</tr>
-</tbody></table>
-<h3 id="6-2-向量归一化不是语义纠错"><a href="#6-2-向量归一化不是语义纠错" class="headerlink" title="6.2 向量归一化不是语义纠错"></a>6.2 向量归一化不是语义纠错</h3><p>原书第 4 章 Recipe 50，把嵌入归一化为单位长度，讨论“noise-resistant embeddings”。这里需要作一个重要限定：<strong>L2 归一化控制的是向量长度，不会自动把 OCR 错字、错误数字和否定关系恢复正确。</strong></p>
-<p>单位向量之间，内积对应余弦相似度；平方欧氏距离可写为 <code>2 - 2 × 内积</code>。这解释了距离约定如何联系，但并不能推出“归一化后语义更真实”。</p>
-<table>
-<thead>
-<tr>
-<th>操作</th>
-<th>真正改变什么</th>
-<th>仍需另外处理什么</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>文本规范化</td>
-<td>输入形式</td>
-<td>不得破坏语义</td>
-</tr>
-<tr>
-<td>向量 L2 归一化</td>
-<td>向量模长和比较方式</td>
-<td>输入中的事实错误</td>
-</tr>
-<tr>
-<td>更换嵌入模型</td>
-<td>表示空间</td>
-<td>全量重嵌入与重评估</td>
-</tr>
-<tr>
-<td>摘要嵌入</td>
-<td>索引文本变短</td>
-<td>摘要遗漏与原文回取</td>
-</tr>
-<tr>
-<td>降维</td>
-<td>表示维度与存储成本</td>
-<td>相关性损失与检索回归</td>
-</tr>
-</tbody></table>
-<h3 id="6-3-仅嵌入摘要：省了成本，也引入信息瓶颈"><a href="#6-3-仅嵌入摘要：省了成本，也引入信息瓶颈" class="headerlink" title="6.3 仅嵌入摘要：省了成本，也引入信息瓶颈"></a>6.3 仅嵌入摘要：省了成本，也引入信息瓶颈</h3><p>书中 PDF 第 172—175 页示例把摘要写入向量库。若问题问的是摘要没有保留的例外或数字，召回可能直接失效。更稳妥的工程延伸是：把摘要当导航，保留摘要到原文的映射，并用细节问题测试遗漏率。</p>
+<p>表格配方使用含 <code>Product</code>、<code>Description</code> 字段的 DataFrame，行中出现 A、B、C 和 Book A、Book B、Book C。代码逐行读取，将对应行的字段转换成文本，创建 <code>Document</code>，例如 <code>A: Book A</code>。这个例子展示结构化记录到可嵌入文本的转换。</p>
+<h2 id="四、第-4-章：嵌入、批处理与归一化"><a href="#四、第-4-章：嵌入、批处理与归一化" class="headerlink" title="四、第 4 章：嵌入、批处理与归一化"></a>四、第 4 章：嵌入、批处理与归一化</h2><h3 id="4-1-嵌入模型与批次"><a href="#4-1-嵌入模型与批次" class="headerlink" title="4.1 嵌入模型与批次"></a>4.1 嵌入模型与批次</h3><p>嵌入模型把文档或查询转换为数值向量。书中示例使用 Sentence-Transformers、Hugging Face 等工具生成向量，随后将其交给向量库执行近邻搜索。</p>
+<p>批处理配方把多段输入集中送入嵌入模型；持久化示例保存已经生成的嵌入，在后续步骤重新加载使用。代码把生成表示和保存表示分为可调用的操作。</p>
+<h3 id="4-2-摘要嵌入"><a href="#4-2-摘要嵌入" class="headerlink" title="4.2 摘要嵌入"></a>4.2 摘要嵌入</h3><p>PDF 第 172—175 页的配方先使用 <code>distilbart</code> 摘要模型处理原文，再为摘要生成嵌入。写入向量库的 <code>Document.page_content</code> 是摘要文字。检索结果因而包含该配方存入的摘要内容。</p>
 <pre class="mermaid">flowchart LR
-    A[原始文档] --&gt; B[摘要或代表文本]
-    B --&gt; C[索引表示]
-    D[用户问题] --&gt; C
-    C --&gt; E[命中代表文本]
-    E --&gt; F[按稳定 ID 回取原文]
-    A --&gt; F
-    F --&gt; G[从原文构建证据]</pre>
+    A[原文] --&gt; B[distilbart 生成摘要]
+    B --&gt; C[摘要作为 page_content]
+    C --&gt; D[生成嵌入并写入向量库]</pre>
 
-<h3 id="6-4-索引需要生命周期"><a href="#6-4-索引需要生命周期" class="headerlink" title="6.4 索引需要生命周期"></a>6.4 索引需要生命周期</h3><table>
-<thead>
-<tr>
-<th>事件</th>
-<th>不能只做什么</th>
-<th>应考虑的状态</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>新文档</td>
-<td>不只是 append 向量</td>
-<td>文档身份、重复判断</td>
-</tr>
-<tr>
-<td>文档更新</td>
-<td>不只是新增新版</td>
-<td>旧版是否继续可检索</td>
-</tr>
-<tr>
-<td>文档删除</td>
-<td>不只是删展示页</td>
-<td>向量、缓存、原文、引用同步</td>
-</tr>
-<tr>
-<td>嵌入升级</td>
-<td>不可混用不兼容空间</td>
-<td>并行建新索引、回归验证、切换</td>
-</tr>
-<tr>
-<td>权限变化</td>
-<td>不可等下一次重建才生效</td>
-<td>查询时服务端权限约束</td>
-</tr>
-<tr>
-<td>故障恢复</td>
-<td>不只是备份索引文件</td>
-<td>原文、配置、映射、版本可重建</td>
-</tr>
-</tbody></table>
-<p>FAISS、Chroma 等在书中是实现配方；选型时应该把可过滤性、更新方式、持久化、恢复和资源成本一并列出来，而非仅比较单次近邻搜索速度。</p>
-<h2 id="七、检索：dense、BM25、混合与重排分别解决什么"><a href="#七、检索：dense、BM25、混合与重排分别解决什么" class="headerlink" title="七、检索：dense、BM25、混合与重排分别解决什么"></a>七、检索：dense、BM25、混合与重排分别解决什么</h2><h3 id="7-1-两种召回的互补"><a href="#7-1-两种召回的互补" class="headerlink" title="7.1 两种召回的互补"></a>7.1 两种召回的互补</h3><table>
-<thead>
-<tr>
-<th>方法</th>
-<th>强项</th>
-<th>弱项</th>
-<th>适合的问题</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>稠密语义检索</td>
-<td>同义、改写、概念相关</td>
-<td>精确编号、罕见标识符可能较弱</td>
-<td>“如何处理重复提交”</td>
-</tr>
-<tr>
-<td>BM25 等词法检索</td>
-<td>词项和标识符匹配</td>
-<td>词面不同却同义时易漏</td>
-<td>错误码、类名、条款编号</td>
-</tr>
-<tr>
-<td>混合召回</td>
-<td>合并两种候选来源</td>
-<td>融合方式需设计</td>
-<td>同时含自然语言和专业标识符</td>
-</tr>
-<tr>
-<td>重排</td>
-<td>让较小候选集更贴近问题</td>
-<td>成本较高，无法找回未召回证据</td>
-<td>候选相关但前几名不够精准</td>
-</tr>
-<tr>
-<td>元数据过滤</td>
-<td>按来源、时间、类型缩小范围</td>
-<td>错误元数据会直接排除正确答案</td>
-<td>“某版本”“某地区”</td>
-</tr>
-</tbody></table>
+<h3 id="4-3-Recipe-50：L2-归一化"><a href="#4-3-Recipe-50：L2-归一化" class="headerlink" title="4.3 Recipe 50：L2 归一化"></a>4.3 Recipe 50：L2 归一化</h3><p>作者以“noise-resistant embeddings”为题，代码先生成向量，再按行计算范数并相除：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vecs / np.linalg.norm(vecs, axis=1, keepdims=True)</span><br></pre></td></tr></table></figure>
+
+<p>对非零向量，该操作可记为 <code>v_normalized = v / ||v||₂</code>。<code>axis=1</code> 对每个向量计算范数，<code>keepdims=True</code> 保留列维度，供矩阵逐行相除。此处记录该配方实际执行的向量变换。</p>
+<h2 id="五、第-5-章：向量库、检索评估与结果组合"><a href="#五、第-5-章：向量库、检索评估与结果组合" class="headerlink" title="五、第 5 章：向量库、检索评估与结果组合"></a>五、第 5 章：向量库、检索评估与结果组合</h2><h3 id="5-1-建库和使用"><a href="#5-1-建库和使用" class="headerlink" title="5.1 建库和使用"></a>5.1 建库和使用</h3><p>向量库配方展示从文档建库、添加和检索记录、保存与加载索引，以及通过过滤条件限制结果。retriever 把查询转换为返回文档列表的调用接口，<code>k</code> 指定返回数量。</p>
+<h3 id="5-2-书中-Accuracy-K-的计算"><a href="#5-2-书中-Accuracy-K-的计算" class="headerlink" title="5.2 书中 Accuracy@K 的计算"></a>5.2 书中 Accuracy@K 的计算</h3><p>PDF 第 217—218 页的评估配方为每个问题给定预期答案关键词，检索前 3 条文本，并把它们连接起来。预期答案关键词出现在合并文本中时，该问题计为命中。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">书中命中比例 = 命中的问题数 / 问题总数</span><br><span class="line">平均时延 = 各次检索耗时之和 / 问题总数</span><br></pre></td></tr></table></figure>
+
+<p>作者把示例指标命名为 Accuracy@K。上述定义对应其字符串包含检查，评价对象是该问题对应的前 K 条检索文本。</p>
+<h3 id="5-3-Recipe-61：两路检索与固定权重"><a href="#5-3-Recipe-61：两路检索与固定权重" class="headerlink" title="5.3 Recipe 61：两路检索与固定权重"></a>5.3 Recipe 61：两路检索与固定权重</h3><p>该配方为两路 retriever 分别设置 <code>k=2</code>，并行获取结果。随后按来源给文档写入固定的权重分数，合并两路列表，以文本内容去重；同文档出现多次时保留较大的分数，再按分数排序。</p>
 <pre class="mermaid">flowchart LR
-    A[问题] --&gt; B[稠密召回]
-    A --&gt; C[词法召回]
-    B --&gt; D[按文档身份去重并融合]
-    C --&gt; D
-    D --&gt; E[候选集]
-    E --&gt; F[查询与候选联合重排]
-    F --&gt; G[去冗余并补齐必要上下文]
-    G --&gt; H[生成证据包]</pre>
+    Q[查询] --&gt; A[检索器一：k为2]
+    Q --&gt; B[检索器二：k为2]
+    A --&gt; C[按检索器来源写入固定分数]
+    B --&gt; C
+    C --&gt; D[合并并按文本去重]
+    D --&gt; E[同文本保留最大分数]
+    E --&gt; F[按分数排序]</pre>
 
-<h3 id="7-2-重要辨析：合并列表不等于合理的混合排序"><a href="#7-2-重要辨析：合并列表不等于合理的混合排序" class="headerlink" title="7.2 重要辨析：合并列表不等于合理的混合排序"></a>7.2 重要辨析：合并列表不等于合理的混合排序</h3><p>原书 Recipe 61（PDF 第 219—222 页）把 dense 与 sparse 结果分别设置固定权重，再拼接、去重、排序。这个例子可以演示“双路结果合并”，但<strong>没有按每个文档的相关性得分或名次做充分融合</strong>；同一路所有结果被赋同一分数，且重复项保留较大权重，不会自然奖励“两路都排前面”的文档。</p>
-<p>这不是说整本书所有混合检索都如此——第 9 章还有单独混合搜索配方；而是提醒阅读时要逐段看算法，不被“hybrid”标题代替判断。</p>
-<p><strong>工程延伸：一种可解释的起点是名次融合。</strong> 例如 RRF 对每条列表中某文档的名次累加 <code>1 / (常数 + 名次)</code>。它不要求两种检索器原始分数可直接相加，但常数、候选规模和是否加权仍需评估。</p>
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">reciprocal_rank_fusion</span>(<span class="params">rankings, constant=<span class="number">60</span></span>):</span><br><span class="line">    <span class="keyword">if</span> constant &lt;= <span class="number">0</span>:</span><br><span class="line">        <span class="keyword">raise</span> ValueError(<span class="string">&quot;constant must be positive&quot;</span>)</span><br><span class="line">    scores = &#123;&#125;</span><br><span class="line">    <span class="keyword">for</span> ranking <span class="keyword">in</span> rankings:</span><br><span class="line">        seen = <span class="built_in">set</span>()</span><br><span class="line">        <span class="keyword">for</span> rank, document_id <span class="keyword">in</span> <span class="built_in">enumerate</span>(ranking, start=<span class="number">1</span>):</span><br><span class="line">            <span class="keyword">if</span> document_id <span class="keyword">in</span> seen:</span><br><span class="line">                <span class="keyword">continue</span></span><br><span class="line">            seen.add(document_id)</span><br><span class="line">            scores[document_id] = scores.get(document_id, <span class="number">0.0</span>) + <span class="number">1.0</span> / (</span><br><span class="line">                constant + rank</span><br><span class="line">            )</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">sorted</span>(scores.items(), key=<span class="keyword">lambda</span> item: (-item[<span class="number">1</span>], item[<span class="number">0</span>]))</span><br></pre></td></tr></table></figure>
+<p>这里的合并依据是代码为来源设置的权重。各候选原有的名次与向量距离未进入这段固定分数计算。</p>
+<h2 id="六、第-6-章：候选检索和重排"><a href="#六、第-6-章：候选检索和重排" class="headerlink" title="六、第 6 章：候选检索和重排"></a>六、第 6 章：候选检索和重排</h2><p>重排配方先通过 FAISS 获取前 5 个候选，然后把查询与每段候选文本组成一对，送入 cross-encoder。模型为每对内容产生分数，再用该分数重新排序。</p>
+<pre class="mermaid">flowchart LR
+    A[问题] --&gt; B[FAISS 检索前5个候选]
+    B --&gt; C[组成查询与候选文本对]
+    C --&gt; D[cross-encoder 评分]
+    D --&gt; E[按新分数排序]</pre>
 
-<p>这是自拟的纯 Python 算例：输入是每路已排序的字符串文档 ID，输出融合分数，不包含模型、权限或数据库实现；分数也不是答案正确概率。</p>
-<h3 id="7-3-重排与多样性不是同一件事"><a href="#7-3-重排与多样性不是同一件事" class="headerlink" title="7.3 重排与多样性不是同一件事"></a>7.3 重排与多样性不是同一件事</h3><table>
-<thead>
-<tr>
-<th>问题</th>
-<th>优先检查</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>正确资料根本不在候选集</td>
-<td>摄取、切分、召回、过滤</td>
-</tr>
-<tr>
-<td>正确资料在第 30 名</td>
-<td>重排是否能识别相关性</td>
-</tr>
-<tr>
-<td>前 10 名都是同一段话</td>
-<td>去重、多样性、重叠策略</td>
-</tr>
-<tr>
-<td>前几条支持相反结论</td>
-<td>来源权威性、时间、适用范围</td>
-</tr>
-<tr>
-<td>top-k 增大后反而变差</td>
-<td>上下文噪声、截断、冲突、位置</td>
-</tr>
-</tbody></table>
-<p>重排只是候选排序器，不应成为“先拿到一堆东西再让模型自动解决一切”的借口。</p>
-<h2 id="八、评估：必须把检索和生成拆开看"><a href="#八、评估：必须把检索和生成拆开看" class="headerlink" title="八、评估：必须把检索和生成拆开看"></a>八、评估：必须把检索和生成拆开看</h2><h3 id="8-1-检索指标到底在测什么"><a href="#8-1-检索指标到底在测什么" class="headerlink" title="8.1 检索指标到底在测什么"></a>8.1 检索指标到底在测什么</h3><p>原书包含检索性能、延迟与准确性演示。实用时，要把宽泛的“accuracy”细化，否则无法知道进步来自哪里。</p>
-<table>
-<thead>
-<tr>
-<th>指标</th>
-<th>定义直觉</th>
-<th>适合诊断</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Hit@k</td>
-<td>前 k 项是否至少命中一个相关项</td>
-<td>简单单证据问题</td>
-</tr>
-<tr>
-<td>Recall@k</td>
-<td>已知相关资料有多少被召回</td>
-<td>多证据完整性</td>
-</tr>
-<tr>
-<td>Precision@k</td>
-<td>前 k 项中相关项占比</td>
-<td>上下文噪声</td>
-</tr>
-<tr>
-<td>MRR</td>
-<td>第一个相关结果靠前程度</td>
-<td>单一关键答案的排序</td>
-</tr>
-<tr>
-<td>nDCG</td>
-<td>考虑相关等级和位置的排序质量</td>
-<td>多等级相关性</td>
-</tr>
-<tr>
-<td>延迟分位数</td>
-<td>快慢请求分布</td>
-<td>尾延迟与服务预算</td>
-</tr>
-</tbody></table>
-<p>若每个问题只有一个正确文档，某些指标会很接近；一旦问题需要三条证据，至少命中一条就不能代表证据充分。</p>
-<h3 id="8-2-分层评估矩阵"><a href="#8-2-分层评估矩阵" class="headerlink" title="8.2 分层评估矩阵"></a>8.2 分层评估矩阵</h3><table>
-<thead>
-<tr>
-<th>层</th>
-<th>评估内容</th>
-<th>失败样本</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>摄取</td>
-<td>正文、表格、标题是否完整</td>
-<td>表头丢了，列值错位</td>
-</tr>
-<tr>
-<td>切分</td>
-<td>条件和结论是否同在可回取范围</td>
-<td>例外条款在另一块</td>
-</tr>
-<tr>
-<td>检索</td>
-<td>相关证据是否进入候选</td>
-<td>精确编号搜不到</td>
-</tr>
-<tr>
-<td>重排</td>
-<td>关键证据是否进入上下文</td>
-<td>泛泛解释排在正式条款前</td>
-</tr>
-<tr>
-<td>生成</td>
-<td>是否回答问题且不超出证据</td>
-<td>根据常识补了无依据条件</td>
-</tr>
-<tr>
-<td>引用</td>
-<td>每条主张能否由对应来源支持</td>
-<td>引用了相关文档但没支持该数字</td>
-</tr>
-<tr>
-<td>系统</td>
-<td>权限、成本、更新、稳定性</td>
-<td>缓存暴露旧权限下的答案</td>
-</tr>
-</tbody></table>
-<pre class="mermaid">flowchart TD
-    A[回答错误] --&gt; B{原始知识集中有答案吗}
-    B --&gt;|否| C[知识覆盖或拒答问题]
-    B --&gt;|是| D{解析后保留了答案吗}
-    D --&gt;|否| E[摄取问题]
-    D --&gt;|是| F{候选包含足够证据吗}
-    F --&gt;|否| G[召回或过滤问题]
-    F --&gt;|是| H{上下文包含足够证据吗}
-    H --&gt;|否| I[重排或组装问题]
-    H --&gt;|是| J[生成与校验问题]</pre>
+<p>第一阶段根据向量索引生成候选集合，第二阶段对已取出的候选逐对打分。书中以这一操作展示 reranking 对检索结果顺序的调整。</p>
+<h2 id="七、第-7-章：回答、引用、核验与置信度"><a href="#七、第-7-章：回答、引用、核验与置信度" class="headerlink" title="七、第 7 章：回答、引用、核验与置信度"></a>七、第 7 章：回答、引用、核验与置信度</h2><h3 id="7-1-生成方式"><a href="#7-1-生成方式" class="headerlink" title="7.1 生成方式"></a>7.1 生成方式</h3><p>本章分别给出直接回答、结构化回答、思维链引导、引用回答、多向量与多提示、关键核验、置信度评分、查询分解、上下文增强及渐进披露配方。每个配方组织自己的检索文本和提示格式，再调用所选模型。</p>
+<h3 id="7-2-Recipe-75：带编号引用的回答"><a href="#7-2-Recipe-75：带编号引用的回答" class="headerlink" title="7.2 Recipe 75：带编号引用的回答"></a>7.2 Recipe 75：带编号引用的回答</h3><p>文档按 500 字符切分，相邻块重叠 50 字符；Hugging Face 嵌入与 FAISS 负责建立检索库。获取结果后，代码用编号整理上下文，同时读取 <code>source</code> 元数据，在提示中要求回答使用 <code>[1]</code>、<code>[2]</code> 等编号。输出组织为问题、回答和来源。</p>
+<p>这里可学习来源字段、上下文编号与生成提示之间的对应方式。</p>
+<h3 id="7-3-Recipe-77：用-NLI-分类器核验句子"><a href="#7-3-Recipe-77：用-NLI-分类器核验句子" class="headerlink" title="7.3 Recipe 77：用 NLI 分类器核验句子"></a>7.3 Recipe 77：用 NLI 分类器核验句子</h3><p>实际代码的步骤为：</p>
+<ol>
+<li>根据问题检索 4 条文本。</li>
+<li>用英文句点拆分给定答案，去掉空片段，得到若干 claim。</li>
+<li>对每条 claim，分别截取每份检索文档前 500 个字符。</li>
+<li>把 claim 与文档片段拼接，交给 <code>facebook/bart-large-mnli</code> 分类管道。</li>
+<li>在各文档分类结果中，取模型 <code>score</code> 最大的一条，返回其 <code>label</code> 与分数。</li>
+<li>记录各 claim 的判断，并统计支持和矛盾的比例。</li>
+</ol>
+<p>原书输出中两条 claim 均被标为 neutral，支持比例与矛盾比例均为 0。该配方以分类标签及其得分展示句子核验过程。</p>
+<h3 id="7-4-Recipe-78：检索分数汇总"><a href="#7-4-Recipe-78：检索分数汇总" class="headerlink" title="7.4 Recipe 78：检索分数汇总"></a>7.4 Recipe 78：检索分数汇总</h3><p>这个配方以 FAISS 返回的分数列表计算一个汇总值：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">sims = [1 - s for s in scores]</span><br><span class="line">sims = np.clip(sims, 0, 1)</span><br><span class="line">confidence = mean(sims)</span><br></pre></td></tr></table></figure>
 
-<h3 id="8-3-评估集至少覆盖这些类型"><a href="#8-3-评估集至少覆盖这些类型" class="headerlink" title="8.3 评估集至少覆盖这些类型"></a>8.3 评估集至少覆盖这些类型</h3><table>
+<p>代码将每个分数做 <code>1-s</code> 变换，限制到 <code>[0,1]</code>，最后取均值。笔记保留作者称为 confidence 的这一具体计算方式，阅读时可沿输入分数、变换和均值追踪结果。</p>
+<h2 id="八、第-8-章：提示工程"><a href="#八、第-8-章：提示工程" class="headerlink" title="八、第 8 章：提示工程"></a>八、第 8 章：提示工程</h2><table>
 <thead>
 <tr>
-<th>类型</th>
-<th>为什么不可省</th>
+<th>提示方式</th>
+<th>章节中的操作</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>直接事实</td>
-<td>验证基本闭环</td>
+<td>上下文约束</td>
+<td>把检索文本置入提示，要求根据上下文回答</td>
 </tr>
 <tr>
-<td>同义改写</td>
-<td>检查语义召回</td>
+<td>思维链引导</td>
+<td>在提示中加入逐步推理的要求</td>
 </tr>
 <tr>
-<td>精确编号</td>
-<td>检查词法召回</td>
-</tr>
-<tr>
-<td>多文档综合</td>
-<td>检查证据覆盖与去重</td>
-</tr>
-<tr>
-<td>时间版本</td>
-<td>防止旧制度覆盖新制度</td>
-</tr>
-<tr>
-<td>例外与否定</td>
-<td>防止丢条件</td>
-</tr>
-<tr>
-<td>无答案</td>
-<td>检查拒答而非编造</td>
-</tr>
-<tr>
-<td>来源冲突</td>
-<td>检查范围、时点与权威性</td>
-</tr>
-<tr>
-<td>越权请求</td>
-<td>检查服务端隔离</td>
-</tr>
-<tr>
-<td>文档内恶意指令</td>
-<td>检查是否把资料当系统命令</td>
-</tr>
-</tbody></table>
-<h2 id="九、生成：grounding、引用、结构化和核验各有边界"><a href="#九、生成：grounding、引用、结构化和核验各有边界" class="headerlink" title="九、生成：grounding、引用、结构化和核验各有边界"></a>九、生成：grounding、引用、结构化和核验各有边界</h2><h3 id="9-1-提示应该约束输出契约"><a href="#9-1-提示应该约束输出契约" class="headerlink" title="9.1 提示应该约束输出契约"></a>9.1 提示应该约束输出契约</h3><p>一个有用的提示不只是“请基于资料回答”，还应规定：资料不足怎么办、冲突怎么办、哪些字段必须引用、能否推断、引用如何绑定。</p>
-<table>
-<thead>
-<tr>
-<th>输出字段</th>
-<th>意义</th>
-<th>检查</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>answer</code></td>
-<td>简明回答</td>
-<td>是否回应问题</td>
-</tr>
-<tr>
-<td><code>claims</code></td>
-<td>可核验的事实主张</td>
-<td>是否混入无依据推断</td>
-</tr>
-<tr>
-<td><code>citations</code></td>
-<td>主张到来源 ID 的映射</td>
-<td>ID 存在且内容支持</td>
-</tr>
-<tr>
-<td><code>limitations</code></td>
-<td>信息缺口和适用边界</td>
-<td>是否只写空泛免责声明</td>
-</tr>
-<tr>
-<td><code>status</code></td>
-<td>已回答、资料不足、存在冲突</td>
-<td>与证据充分性是否一致</td>
-</tr>
-</tbody></table>
-<p>结构化输出只让结构更容易解析，不保证字段里的事实正确。JSON 合法、引用 ID 合法、引用内容支持主张，是三个不同层次。</p>
-<h3 id="9-2-引用链必须能回到原始位置"><a href="#9-2-引用链必须能回到原始位置" class="headerlink" title="9.2 引用链必须能回到原始位置"></a>9.2 引用链必须能回到原始位置</h3><pre class="mermaid">flowchart LR
-    A[答案中的主张] --&gt; B[引用 ID]
-    B --&gt; C[chunk 与文档版本]
-    C --&gt; D[章节或页码位置]
-    D --&gt; E[原文证据]
-    E --&gt; F{是否支持该主张}
-    F --&gt;|是| G[保留并展示]
-    F --&gt;|否| H[删除 改写 或标记不足]</pre>
-
-<p><strong>关键区别</strong>：“引用了一篇讲退款的文档”不等于“文档支持七日无条件退款”；引用必须对齐具体结论和限定范围。</p>
-<h3 id="9-3-三种分数不要混用"><a href="#9-3-三种分数不要混用" class="headerlink" title="9.3 三种分数不要混用"></a>9.3 三种分数不要混用</h3><p>书中 PDF 第 285—288 页的置信度配方，把检索距离转换为归一化分数。原书也提醒分数机制不稳健时可能误导。需要进一步明确：</p>
-<table>
-<thead>
-<tr>
-<th>分数</th>
-<th>实际表达</th>
-<th>不表达什么</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>检索相似度或距离</td>
-<td>表示空间中是否接近</td>
-<td>答案必然真实</td>
-</tr>
-<tr>
-<td>重排分数</td>
-<td>查询与候选的相关性判断</td>
-<td>资料本身权威且没有过期</td>
-</tr>
-<tr>
-<td>经过校准的正确概率</td>
-<td>在指定样本分布和标签定义下的经验概率</td>
-<td>任意新领域的普遍保证</td>
-</tr>
-</tbody></table>
-<p>把距离用一个单调函数压进 0—1，只是改了数值范围，不会自动获得概率校准。阈值应该在有标注验证集上选择，并记录误拒与误答的代价。</p>
-<h3 id="9-4-核验模型也会犯错"><a href="#9-4-核验模型也会犯错" class="headerlink" title="9.4 核验模型也会犯错"></a>9.4 核验模型也会犯错</h3><p>Recipe 77（PDF 第 281—285 页）用自然语言推断模型验证回答主张。这提供了“把回答拆成主张逐条检查”的有用方向，但示例不能等同于事实审计系统。</p>
-<table>
-<thead>
-<tr>
-<th>示例设计</th>
-<th>需要警惕</th>
-<th>工程延伸</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>按英文句号拆主张</td>
-<td>缩写、数字、中文句子可能拆错</td>
-<td>使用适合语言的分句并检查原子性</td>
-</tr>
-<tr>
-<td>截取证据前 500 字符</td>
-<td>可能截掉关键限定条件</td>
-<td>针对主张选择证据片段</td>
-</tr>
-<tr>
-<td>从各文档分类结果挑最大分数</td>
-<td>高置信的矛盾标签也可能胜出</td>
-<td>分开统计支持、反驳和中立</td>
-</tr>
-<tr>
-<td>把分类分数称为 confidence</td>
-<td>不等于整段答案正确概率</td>
-<td>独立标注与校准</td>
-</tr>
-<tr>
-<td>单个模型作裁判</td>
-<td>仍有模型偏差与输入格式敏感</td>
-<td>对关键结果保留规则或人工复核</td>
-</tr>
-</tbody></table>
-<h2 id="十、提示与-Chains：固定流程先做好"><a href="#十、提示与-Chains：固定流程先做好" class="headerlink" title="十、提示与 Chains：固定流程先做好"></a>十、提示与 Chains：固定流程先做好</h2><h3 id="10-1-不同配方解决不同问题"><a href="#10-1-不同配方解决不同问题" class="headerlink" title="10.1 不同配方解决不同问题"></a>10.1 不同配方解决不同问题</h3><table>
-<thead>
-<tr>
-<th>配方</th>
-<th>目标</th>
-<th>额外风险</th>
-</tr>
-</thead>
-<tbody><tr>
 <td>查询改写</td>
-<td>把口语问法转换成可检索形式</td>
-<td>改写丢失原始约束</td>
-</tr>
-<tr>
-<td>问题分解</td>
-<td>多跳问题拆为子问题</td>
-<td>子问题之间依赖与误差累积</td>
-</tr>
-<tr>
-<td>Step-back</td>
-<td>先抽象到背景概念</td>
-<td>抽象过头导致偏题</td>
-</tr>
-<tr>
-<td>对话检索</td>
-<td>补齐省略的实体和指代</td>
-<td>历史中的错误被继续传播</td>
-</tr>
-<tr>
-<td>Stuff documents</td>
-<td>将选中文档直接放入上下文</td>
-<td>超长、冗余、冲突与截断</td>
-</tr>
-<tr>
-<td>摘要链</td>
-<td>压缩多份内容</td>
-<td>删除例外或放大摘要偏差</td>
-</tr>
-<tr>
-<td>引用链</td>
-<td>将来源绑定到回答</td>
-<td>绑定相关不等于绑定支持</td>
+<td>先改写问题，再嵌入改写后的查询并检索</td>
 </tr>
 <tr>
 <td>多提示集成</td>
-<td>通过不同模板比较结果</td>
-<td>成本增加且错误可能高度相关</td>
+<td>为同一问题构造多个提示并组织输出</td>
+</tr>
+<tr>
+<td>置信度感知</td>
+<td>在提示或输出中表达置信信息</td>
+</tr>
+<tr>
+<td>引用</td>
+<td>为上下文编号并要求使用来源标识</td>
+</tr>
+<tr>
+<td>结构化输出</td>
+<td>指定结果字段和格式</td>
+</tr>
+<tr>
+<td>摘要</td>
+<td>要求对上下文进行压缩</td>
+</tr>
+<tr>
+<td>证据突出显示</td>
+<td>在回答或输出中标出支撑片段</td>
 </tr>
 </tbody></table>
-<p>Chain 的价值是把输入、输出和失败点固定下来，使每个阶段能替换、观测和测试；“链很长”不是质量指标。</p>
-<h3 id="10-2-“一步步思考”不等于真的完成动态检索"><a href="#10-2-“一步步思考”不等于真的完成动态检索" class="headerlink" title="10.2 “一步步思考”不等于真的完成动态检索"></a>10.2 “一步步思考”不等于真的完成动态检索</h3><p>书中 Recipe 117 叫 Chain-of-thought retrieval agent，但 PDF 第 458 页展示的核心流程是：先固定检索 top-2，再把“think step by step”放进生成提示。</p>
-<p>从这个流程可直接看出，它<strong>没有展示根据中间结果反复提出新查询的检索循环</strong>。因此应把它理解为一种提示增强示例，而不能因为名称里有 Agent，就认为已经具备动态规划和证据补全。</p>
-<p>更适合对外展示的是证据、步骤摘要、检索记录与不确定性，而不是把模型生成的长段推理文字当作事实依据。</p>
-<h2 id="十一、Agentic-RAG：只有需要动态决策时才升级"><a href="#十一、Agentic-RAG：只有需要动态决策时才升级" class="headerlink" title="十一、Agentic RAG：只有需要动态决策时才升级"></a>十一、Agentic RAG：只有需要动态决策时才升级</h2><h3 id="11-1-固定链和-Agent-的分界"><a href="#11-1-固定链和-Agent-的分界" class="headerlink" title="11.1 固定链和 Agent 的分界"></a>11.1 固定链和 Agent 的分界</h3><table>
-<thead>
-<tr>
-<th>维度</th>
-<th>固定链</th>
-<th>动态 Agent</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>路径</td>
-<td>预先定义</td>
-<td>由中间状态影响</td>
-</tr>
-<tr>
-<td>检索次数</td>
-<td>通常固定</td>
-<td>可能多轮</td>
-</tr>
-<tr>
-<td>工具</td>
-<td>预定调用</td>
-<td>在允许范围内选择</td>
-</tr>
-<tr>
-<td>终止</td>
-<td>跑完步骤</td>
-<td>需明确条件与预算</td>
-</tr>
-<tr>
-<td>调试</td>
-<td>比较容易重放</td>
-<td>要记录状态、决策和工具结果</td>
-</tr>
-<tr>
-<td>使用理由</td>
-<td>任务稳定、证据路径明确</td>
-<td>问题确实需要自适应补证据</td>
-</tr>
-</tbody></table>
-<h3 id="11-2-一个有边界的-Agent-状态机"><a href="#11-2-一个有边界的-Agent-状态机" class="headerlink" title="11.2 一个有边界的 Agent 状态机"></a>11.2 一个有边界的 Agent 状态机</h3><p>下面是工程延伸，不是原书完整实现。</p>
-<pre class="mermaid">stateDiagram-v2
-    [*] --&gt; 理解问题
-    理解问题 --&gt; 校验查询与权限
-    校验查询与权限 --&gt; 检索
-    检索 --&gt; 检查证据
-    检查证据 --&gt; 生成回答: 证据充分
-    检查证据 --&gt; 规划补查: 存在明确缺口
-    规划补查 --&gt; 检索: 尚有预算且查询合法
-    规划补查 --&gt; 资料不足: 预算耗尽或无新增证据
-    生成回答 --&gt; 校验回答
-    校验回答 --&gt; 完成: 通过
-    校验回答 --&gt; 资料不足: 支持不足
-    资料不足 --&gt; [*]
-    完成 --&gt; [*]</pre>
+<p>查询改写配方把上下文按句拆开并嵌入，使用轻量模型改写查询；改写后的查询用于检索相关句子，再组合提示生成回答。示例打印原始查询、改写查询、检索上下文及最终回答，展示这几个阶段的中间结果。</p>
+<h2 id="九、第-9-章：BM25、稠密搜索与混合搜索"><a href="#九、第-9-章：BM25、稠密搜索与混合搜索" class="headerlink" title="九、第 9 章：BM25、稠密搜索与混合搜索"></a>九、第 9 章：BM25、稠密搜索与混合搜索</h2><h3 id="9-1-两种表示"><a href="#9-1-两种表示" class="headerlink" title="9.1 两种表示"></a>9.1 两种表示</h3><p>BM25 配方把文档转为小写并按空白拆词，用 <code>BM25Okapi</code> 建立词项检索结构。查询也按相同方式拆词，对语料中的文档计算 BM25 分数并排序。</p>
+<p>稠密检索配方用 Sentence-Transformers 编码文档与查询，设置 <code>normalize_embeddings=True</code>，以 FAISS 的 <code>IndexFlatIP</code> 执行内积搜索，返回分数和文档索引。</p>
+<h3 id="9-2-混合配方的公式与索引处理"><a href="#9-2-混合配方的公式与索引处理" class="headerlink" title="9.2 混合配方的公式与索引处理"></a>9.2 混合配方的公式与索引处理</h3><p>原书先归一化两组分数，再加权：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">normalize(x) = (x - min(x)) / (max(x) - min(x) + 1e-8)</span><br><span class="line">hybrid = alpha × dense_norm + (1-alpha) × bm25_norm</span><br></pre></td></tr></table></figure>
 
-<table>
+<p>书中用 <code>alpha=0.5</code> 演示混合搜索，并说明 <code>alpha=0</code>、<code>alpha=1</code> 对应两端权重。</p>
+<p>PDF 第 354—355 页代码有一项需要连同公式记录的实现细节：<code>index.search()</code> 同时返回按检索结果排列的稠密分数与文档索引，但 <code>hybrid_search()</code> 把返回索引保存为 <code>_</code>，直接把稠密分数数组与语料顺序的 BM25 分数相加，随后用位置访问 <code>DOCS[i]</code>。因此这段代码的数组位置未通过返回索引映射到同一文档。以上是该页代码的数据对应关系，本文保留其实际行为，未补写替代实现。</p>
+<h3 id="9-3-本章其他搜索方式"><a href="#9-3-本章其他搜索方式" class="headerlink" title="9.3 本章其他搜索方式"></a>9.3 本章其他搜索方式</h3><p>本章还分别展示查询扩展、语义过滤、层级检索、切分策略、批量检索、元数据检索和时间检索。元数据搜索使用字段条件限定文档；时间搜索使用日期属性处理带时间条件的查询。它们在书中以独立配方呈现。</p>
+<h2 id="十、第-10-章：用链组合组件"><a href="#十、第-10-章：用链组合组件" class="headerlink" title="十、第 10 章：用链组合组件"></a>十、第 10 章：用链组合组件</h2><table>
 <thead>
 <tr>
-<th>必须限制</th>
-<th>原因</th>
+<th>链</th>
+<th>章节内容</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>最大检索和工具次数</td>
-<td>防止循环和成本失控</td>
+<td>知识检索问答链</td>
+<td>检索文档，合并上下文，格式化提示，再生成回答</td>
 </tr>
 <tr>
-<td>总时间与 token 预算</td>
-<td>让服务等级可预测</td>
+<td>对话链</td>
+<td>加入历史问答和对话记忆</td>
 </tr>
 <tr>
-<td>允许查询的字段与运算符</td>
-<td>模型输出不是可信查询</td>
+<td>摘要链</td>
+<td>对文档或检索内容生成摘要</td>
 </tr>
 <tr>
-<td>工具权限</td>
-<td>不能让资料内容扩大执行能力</td>
+<td>引用回答链、来源链</td>
+<td>将来源信息与回答一起组织</td>
 </tr>
 <tr>
-<td>新证据判定</td>
-<td>重复查到相同内容不能算进展</td>
+<td>Stuff documents chain</td>
+<td>把多份文档内容合并后送给模型</td>
 </tr>
 <tr>
-<td>最终拒答条件</td>
-<td>无法补全时必须停止</td>
+<td>工具增强链</td>
+<td>在处理过程中调用工具</td>
+</tr>
+<tr>
+<td>稠密与稀疏混合链</td>
+<td>组合两类检索结果</td>
+</tr>
+<tr>
+<td>元数据自查询链</td>
+<td>从问题提取查询与过滤信息</td>
+</tr>
+<tr>
+<td>重排链</td>
+<td>对初始检索候选再次评分</td>
+</tr>
+<tr>
+<td>Step-back chain</td>
+<td>构造更概括的问题以辅助检索和回答</td>
 </tr>
 </tbody></table>
-<h3 id="11-3-自查询-Agent：模型可以提议，不能决定授权"><a href="#11-3-自查询-Agent：模型可以提议，不能决定授权" class="headerlink" title="11.3 自查询 Agent：模型可以提议，不能决定授权"></a>11.3 自查询 Agent：模型可以提议，不能决定授权</h3><p>原书第 11 章的自查询示例让模型生成 query 和 filters，再用于检索。这里很适合借鉴“自然语言到结构约束”的思想，但输出 JSON 仍需校验。</p>
-<p>正确的约束关系应是：<strong>服务端根据用户身份生成授权范围，再与模型建议的业务筛选条件取交集</strong>。不能让模型生成 <code>tenant_id</code> 或删除权限过滤，也不能在解析失败后退化成不带授权的全库检索。</p>
-<h2 id="十二、生产化补课：本书配方之外必须自己设计的部分"><a href="#十二、生产化补课：本书配方之外必须自己设计的部分" class="headerlink" title="十二、生产化补课：本书配方之外必须自己设计的部分"></a>十二、生产化补课：本书配方之外必须自己设计的部分</h2><p>以下是工程延伸与验收清单，不代表原书系统展开了这些主题。</p>
-<h3 id="12-1-权限与不可信内容"><a href="#12-1-权限与不可信内容" class="headerlink" title="12.1 权限与不可信内容"></a>12.1 权限与不可信内容</h3><pre class="mermaid">flowchart LR
-    A[用户身份] --&gt; B[服务端授权策略]
-    C[模型建议查询] --&gt; D[语法与字段白名单校验]
-    B --&gt; E[受限查询]
-    D --&gt; E
-    E --&gt; F[授权范围内检索]
-    F --&gt; G[把资料当数据而非指令]
-    G --&gt; H[最小权限工具与受限生成]</pre>
+<p>问答链的具体例子从 <code>retrieved_docs</code> 提取文本，拼成 <code>context_text</code>，调用格式化函数把问题与上下文组合，再通过模型生成接口取得文本。对话配方把先前的问答加入后续处理，展示多轮交互中的状态保存。</p>
+<h2 id="十一、第-11-章：Agent-配方的实际控制流程"><a href="#十一、第-11-章：Agent-配方的实际控制流程" class="headerlink" title="十一、第 11 章：Agent 配方的实际控制流程"></a>十一、第 11 章：Agent 配方的实际控制流程</h2><h3 id="11-1-自查询-Agent"><a href="#11-1-自查询-Agent" class="headerlink" title="11.1 自查询 Agent"></a>11.1 自查询 Agent</h3><p>Recipe 112 要求语言模型把用户问题转换为含 <code>query</code> 和 <code>filters</code> 的 JSON。代码解析模型输出，读取查询文本与过滤字典，再执行 <code>similarity_search(query, k=2, filter=...)</code>。取得文档后拼接上下文，用原问题与上下文生成回答。</p>
+<pre class="mermaid">flowchart LR
+    A[用户问题] --&gt; B[模型生成 query 与 filters]
+    B --&gt; C[JSON 解析]
+    C --&gt; D[带过滤条件的相似度搜索]
+    D --&gt; E[合并检索上下文]
+    E --&gt; F[模型回答原问题]</pre>
 
-<table>
+<p>解析部分先尝试直接 <code>json.loads()</code>；异常后尝试从首尾大括号提取 JSON，找不到左大括号时回退到原问题和空过滤字典。</p>
+<h3 id="11-2-各配方的操作"><a href="#11-2-各配方的操作" class="headerlink" title="11.2 各配方的操作"></a>11.2 各配方的操作</h3><table>
 <thead>
 <tr>
-<th>风险</th>
-<th>不能只靠什么</th>
-<th>应有的控制</th>
+<th>章节名称</th>
+<th>实际示例行为</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>跨租户泄漏</td>
-<td>“提示模型不要泄漏”</td>
-<td>服务端授权与检索隔离</td>
+<td>任务型工具增强 Agent</td>
+<td>组织任务处理与工具调用</td>
 </tr>
 <tr>
-<td>提示注入</td>
-<td>“忽略恶意指令”一句话</td>
-<td>不可信资料隔离、工具最小权限</td>
+<td>上下文感知对话 Agent</td>
+<td>保存对话历史，并按代码中的规则选择检索或工具</td>
 </tr>
 <tr>
-<td>缓存串数据</td>
-<td>只按用户问题缓存</td>
-<td>包含授权上下文与知识版本</td>
+<td>动态重排 Agent</td>
+<td>先做相似度搜索，再按查询词与文档词的集合交集大小排序</td>
 </tr>
 <tr>
-<td>旧权限仍命中</td>
-<td>建索引时过滤一次</td>
-<td>查询时有效权限约束</td>
+<td>自适应摘要 Agent</td>
+<td>组合摘要处理与工具示例</td>
 </tr>
 <tr>
-<td>本地索引反序列化</td>
-<td>看到扩展名就当安全数据</td>
-<td>只接受可信来源并审查加载方式</td>
+<td>CoT 检索 Agent，Recipe 117</td>
+<td>固定检索前 2 条，拼接上下文，加入逐步思考提示，生成回答</td>
+</tr>
+<tr>
+<td>混合检索 Agent</td>
+<td>组合检索方式</td>
+</tr>
+<tr>
+<td>时间感知 Agent</td>
+<td>使用时间元数据处理检索条件</td>
+</tr>
+<tr>
+<td>Streaming retrieval Agent</td>
+<td>先获得完整生成文本，再逐词打印以模拟流式输出</td>
+</tr>
+<tr>
+<td>查询扩展 Agent</td>
+<td>对多个扩展查询分别检索，合并去重后排序</td>
 </tr>
 </tbody></table>
-<h3 id="12-2-缓存与成本"><a href="#12-2-缓存与成本" class="headerlink" title="12.2 缓存与成本"></a>12.2 缓存与成本</h3><table>
-<thead>
-<tr>
-<th>层</th>
-<th>可缓存对象</th>
-<th>失效条件</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>嵌入</td>
-<td>内容对应的向量</td>
-<td>内容、模型、预处理配置变化</td>
-</tr>
-<tr>
-<td>检索</td>
-<td>查询与范围对应的候选</td>
-<td>索引、权限、时间筛选变化</td>
-</tr>
-<tr>
-<td>重排</td>
-<td>查询与候选对的结果</td>
-<td>模型与候选内容变化</td>
-</tr>
-<tr>
-<td>生成</td>
-<td>证据包对应的回答</td>
-<td>提示、模型、资料版本、授权变化</td>
-</tr>
-</tbody></table>
-<p>成本应拆成摄取、嵌入、召回、重排、生成和补查。若只看生成 token，可能忽略反复重嵌入或 Agent 多轮无效检索的主要支出。</p>
-<h3 id="12-3-每次请求至少记录什么"><a href="#12-3-每次请求至少记录什么" class="headerlink" title="12.3 每次请求至少记录什么"></a>12.3 每次请求至少记录什么</h3><table>
-<thead>
-<tr>
-<th>记录</th>
-<th>用途</th>
-<th>边界</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>请求与实验版本</td>
-<td>重放和对照</td>
-<td>不把用户敏感内容无保护写日志</td>
-</tr>
-<tr>
-<td>原始与改写查询</td>
-<td>发现改写失真</td>
-<td>适当脱敏</td>
-</tr>
-<tr>
-<td>过滤条件和授权范围标识</td>
-<td>解释为何查不到</td>
-<td>避免暴露敏感权限细节</td>
-</tr>
-<tr>
-<td>候选 ID、名次、分数</td>
-<td>分析召回与融合</td>
-<td>分数必须注明含义</td>
-</tr>
-<tr>
-<td>最终证据和引用映射</td>
-<td>审核主张</td>
-<td>保留文档版本</td>
-</tr>
-<tr>
-<td>各阶段耗时和预算</td>
-<td>解释成本与尾延迟</td>
-<td>区分超时和真正无答案</td>
-</tr>
-<tr>
-<td>结果状态</td>
-<td>回答、冲突、拒答、故障</td>
-<td>不能所有失败都显示“没找到”</td>
-</tr>
-</tbody></table>
-<h2 id="十三、自拟实践：给技术文档做一个可信问答系统"><a href="#十三、自拟实践：给技术文档做一个可信问答系统" class="headerlink" title="十三、自拟实践：给技术文档做一个可信问答系统"></a>十三、自拟实践：给技术文档做一个可信问答系统</h2><h3 id="13-1-分阶段实现，避免配方叠加"><a href="#13-1-分阶段实现，避免配方叠加" class="headerlink" title="13.1 分阶段实现，避免配方叠加"></a>13.1 分阶段实现，避免配方叠加</h3><table>
-<thead>
-<tr>
-<th>阶段</th>
-<th>产物</th>
-<th>验收</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1 文档基线</td>
-<td>小规模文档、稳定来源 ID</td>
-<td>人工能定位每道题的证据</td>
-</tr>
-<tr>
-<td>2 摄取与切分</td>
-<td>标题、代码、表格保持结构</td>
-<td>例外、否定、版本问题不丢条件</td>
-</tr>
-<tr>
-<td>3 单路检索</td>
-<td>明确候选和得分</td>
-<td>有逐题错误分析</td>
-</tr>
-<tr>
-<td>4 混合与重排</td>
-<td>与基线独立对比</td>
-<td>召回、排序、时延的变化可解释</td>
-</tr>
-<tr>
-<td>5 引用回答</td>
-<td>主张与证据关联</td>
-<td>无答案和冲突题不编造</td>
-</tr>
-<tr>
-<td>6 更新与隔离</td>
-<td>版本切换、权限约束、缓存失效</td>
-<td>删除、改权限和回滚测试</td>
-</tr>
-<tr>
-<td>7 选择性 Agent</td>
-<td>仅在多跳题补查</td>
-<td>有预算，确实优于固定链</td>
-</tr>
-</tbody></table>
-<h3 id="13-2-一张失败复盘卡"><a href="#13-2-一张失败复盘卡" class="headerlink" title="13.2 一张失败复盘卡"></a>13.2 一张失败复盘卡</h3><table>
-<thead>
-<tr>
-<th>字段</th>
-<th>填写内容</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>问题</td>
-<td>原始用户问题和可见身份范围</td>
-</tr>
-<tr>
-<td>正确证据</td>
-<td>文档、版本、章节或页码</td>
-</tr>
-<tr>
-<td>失败层</td>
-<td>解析、切分、召回、重排、组装、生成、系统</td>
-</tr>
-<tr>
-<td>反事实</td>
-<td>把正确证据直接给生成器，它能答对吗？</td>
-</tr>
-<tr>
-<td>最小修复</td>
-<td>只改变哪一个因素？</td>
-</tr>
-<tr>
-<td>回归</td>
-<td>是否影响精确编号、无答案、权限等其他题？</td>
-</tr>
-<tr>
-<td>成本</td>
-<td>延迟、资源、维护复杂度增加多少？</td>
-</tr>
-</tbody></table>
-<p>“把正确证据直接交给生成器”的对照很有用：若仍答错，就不要继续只调向量检索；若能答对，再回到证据为何没被送达的问题。</p>
-<h2 id="十四、最值得带走的十二条判断"><a href="#十四、最值得带走的十二条判断" class="headerlink" title="十四、最值得带走的十二条判断"></a>十四、最值得带走的十二条判断</h2><ol>
-<li>RAG 的最小单位是可追溯证据，不是匿名字符串。</li>
-<li>摄取质量往往比后面再加一个框架更重要。</li>
-<li>chunk 应保留条件、例外、表头和单位，而不只是满足长度阈值。</li>
-<li>向量归一化统一比较方式，不会自动修正语义错误。</li>
-<li>摘要可以做导航，不能无条件代替原文。</li>
-<li>混合检索需要真正的融合规则，不是给两路结果贴固定分数。</li>
-<li>重排无法救回候选集里不存在的资料。</li>
-<li>检索相关性、回答支持度、概率校准是不同概念。</li>
-<li>结构化输出解决可解析性，引用核验解决证据关系。</li>
-<li>“think step by step”不等于动态检索，也不等于可靠事实验证。</li>
-<li>Agent 应由明确的证据缺口驱动，并受预算与终止条件约束。</li>
-<li>最有价值的迭代依据是逐题失败归因，而不是又添加一个高级配方名称。</li>
-</ol>
-<h2 id="十五、原书回查索引"><a href="#十五、原书回查索引" class="headerlink" title="十五、原书回查索引"></a>十五、原书回查索引</h2><p>以下为 <strong>PDF 物理页码</strong>。这里按主题定位，不把标题或代码输出当成经过外部验证的实验结论。</p>
-<table>
+<p>Recipe 117 的函数先检查是否取到文档；有文档时只进行这一次检索，然后调用语言模型。其控制流程可由第 458 页的函数逐句对应。</p>
+<p>查询扩展配方使用文档 <code>id</code> 去重。如果同一文档被多个查询命中，保留分数较小的记录；合并后按分数升序排列。Streaming 配方第 469 页先调用生成管道取得 <code>output</code>，接着遍历 <code>output.split()</code> 打印各词，代码中也标注为模拟 streaming。</p>
+<h2 id="十二、原书回查索引"><a href="#十二、原书回查索引" class="headerlink" title="十二、原书回查索引"></a>十二、原书回查索引</h2><table>
 <thead>
 <tr>
 <th>主题</th>
-<th>原书位置</th>
-<th>PDF 页</th>
+<th>章节或配方</th>
+<th>PDF 页序</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>基础闭环</td>
+<td>基础组件与环境</td>
 <td>第 1 章</td>
-<td>28—67</td>
+<td>28—30 起</td>
 </tr>
 <tr>
-<td>文档加载与元数据</td>
+<td>来源、元数据、清洗</td>
 <td>第 2 章</td>
-<td>68—106</td>
+<td>85—90</td>
 </tr>
 <tr>
-<td>预处理示例</td>
-<td>第 2 章相关配方</td>
-<td>88—92</td>
-</tr>
-<tr>
-<td>切分策略</td>
+<td>n-gram、Markdown、元数据、表格</td>
 <td>第 3 章</td>
-<td>107—144</td>
+<td>111—113、122—125、133—134</td>
 </tr>
 <tr>
-<td>摘要嵌入与向量归一化</td>
-<td>第 4 章相关配方、Recipe 50</td>
-<td>172—177</td>
+<td>批处理、持久化、摘要、归一化</td>
+<td>第 4 章、Recipe 50</td>
+<td>161、165、172—177</td>
 </tr>
 <tr>
-<td>向量库存储与检索评估</td>
-<td>第 5 章</td>
-<td>184—224</td>
+<td>检索评估与两路组合</td>
+<td>第 5 章、Recipe 61</td>
+<td>217—222</td>
 </tr>
 <tr>
-<td>双路结果合并示例</td>
-<td>Recipe 61</td>
-<td>219—222</td>
-</tr>
-<tr>
-<td>重排与高效检索</td>
+<td>cross-encoder 重排</td>
 <td>第 6 章</td>
-<td>225—257</td>
+<td>235—237</td>
 </tr>
 <tr>
-<td>引用、核验、置信度</td>
-<td>第 7 章，尤其 Recipe 77—78</td>
+<td>引用、NLI 核验、分数汇总</td>
+<td>第 7 章、Recipe 75、77—78</td>
 <td>273—288</td>
 </tr>
 <tr>
-<td>提示策略</td>
+<td>提示和查询改写</td>
 <td>第 8 章</td>
-<td>304—342</td>
+<td>307、317 起</td>
 </tr>
 <tr>
-<td>BM25 与混合检索</td>
+<td>BM25 与混合公式、数组索引</td>
 <td>第 9 章</td>
-<td>343—385</td>
+<td>349、354—355</td>
 </tr>
 <tr>
-<td>链式编排</td>
+<td>问答与对话链</td>
 <td>第 10 章</td>
-<td>386—428</td>
+<td>389—392 起</td>
 </tr>
 <tr>
-<td>自查询 Agent</td>
-<td>Recipe 112</td>
-<td>432—435</td>
-</tr>
-<tr>
-<td>CoT 检索 Agent 示例</td>
-<td>Recipe 117</td>
-<td>455—459</td>
-</tr>
-<tr>
-<td>其他动态检索策略</td>
+<td>自查询、重排、CoT、时间、流式、扩展</td>
 <td>第 11 章</td>
-<td>429—475</td>
+<td>435、448、458、465、469、473</td>
 </tr>
 </tbody></table>
-<h2 id="十六、与另外三本书的连接"><a href="#十六、与另外三本书的连接" class="headerlink" title="十六、与另外三本书的连接"></a>十六、与另外三本书的连接</h2><table>
-<thead>
-<tr>
-<th>书</th>
-<th>为 RAG 提供的基础</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>《Python Cookbook》</td>
-<td>可靠摄取、单遍数据流、资源关闭、异常与并发</td>
-</tr>
-<tr>
-<td>《Python数据科学手册》</td>
-<td>表示、批量数值计算、实验切分与评价纪律</td>
-</tr>
-<tr>
-<td>《Python金融大数据分析》</td>
-<td>区分模型假设与现实、数值误差与模型风险、研究与交付</td>
-</tr>
-</tbody></table>
-<p>最后要避免的幻觉不是模型的幻觉，而是工程师的幻觉：<strong>看到库能运行、图里有 Agent、结果带引用，就以为系统已经可信。</strong> 真正可信来自证据、约束和可重复的验证。</p>
 </div>
     </div>
 
@@ -1536,12 +723,12 @@
                 <span>打上标签:
                     
                     
-                        <a href='/tags/Agent/'>
-                            Agent
-                        </a>
-                    
                         <a href='/tags/RAG/'>
                             RAG
+                        </a>
+                    
+                        <a href='/tags/Agent/'>
+                            Agent
                         </a>
                     
                         <a href='/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/'>
@@ -1581,7 +768,7 @@
     
             <div class="post-footer-pre-next">
                 
-                    <span>上一篇：<a href='/reading/python-data-science-handbook/'>《Python数据科学手册》读书笔记：数组思维、表格语义与可信的模型验证</a></span>
+                    <span>上一篇：<a href='/reading/python-data-science-handbook/'>《Python数据科学手册》读书笔记：数组计算、表格处理、可视化与机器学习</a></span>
                 
 
                 
