@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《LLMs in Production》读书笔记：从能生成文字到能承担生产责任" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《LLMs in Production》读书笔记：从能生成文字到能承担生产责任
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：23.6k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：82分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8ALLMs-in-Production%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《LLMs in Production》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E3%80%81%E7%89%88%E6%9C%AC%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据、版本与边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E7%9C%9F%E6%AD%A3%E7%9A%84%E4%B8%BB%E7%BA%BF%EF%BC%9A%E5%9B%9B%E7%B1%BB%E5%B7%A5%E4%BD%9C%EF%BC%8C%E4%B8%80%E5%A5%97%E8%B4%A3%E4%BB%BB%E9%97%AD%E7%8E%AF"><span class="post-toc-text">一、全书真正的主线：四类工作，一套责任闭环</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E5%8D%81%E4%B8%AA%E4%BC%9A%E6%94%B9%E5%8F%98%E5%88%A4%E6%96%AD%E7%9A%84%E5%91%BD%E9%A2%98"><span class="post-toc-text">1.1 十个会改变判断的命题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-%E4%B8%8D%E8%A6%81%E6%B7%B7%E6%B7%86%E4%B8%89%E7%A7%8D%E2%80%9C%E6%88%90%E5%8A%9F%E2%80%9D"><span class="post-toc-text">1.2 不要混淆三种“成功”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E5%88%A4%E6%96%AD%E8%A6%81%E4%B8%8D%E8%A6%81%E7%94%A8-LLM%EF%BC%8C%E5%86%8D%E5%88%A4%E6%96%AD%E4%B9%B0%E8%BF%98%E6%98%AF%E5%BB%BA"><span class="post-toc-text">二、先判断要不要用 LLM，再判断买还是建</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E6%8A%8A%E2%80%9C%E8%87%AA%E5%BB%BA%E2%80%9D%E6%8B%86%E5%BC%80%EF%BC%8C%E5%90%A6%E5%88%99%E8%AE%A8%E8%AE%BA%E6%B2%A1%E6%9C%89%E6%84%8F%E4%B9%89"><span class="post-toc-text">2.1 把“自建”拆开，否则讨论没有意义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%8D%E6%98%AF%E6%AF%94-token-%E5%8D%95%E4%BB%B7%EF%BC%8C%E8%80%8C%E6%98%AF%E6%AF%94%E2%80%9C%E5%BE%97%E5%88%B0%E4%B8%80%E4%B8%AA%E5%8F%AF%E7%94%A8%E7%BB%93%E6%9E%9C%E2%80%9D%E7%9A%84%E6%80%BB%E6%88%90%E6%9C%AC"><span class="post-toc-text">2.2 不是比 token 单价，而是比“得到一个可用结果”的总成本</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E8%AF%84%E4%BC%B0%E4%B8%8D%E6%98%AF%E6%9C%80%E5%90%8E%E4%B8%80%E9%81%93%E9%AA%8C%E6%94%B6%EF%BC%8C%E8%80%8C%E6%98%AF%E6%89%80%E6%9C%89%E5%86%B3%E7%AD%96%E7%9A%84%E5%9D%90%E6%A0%87%E7%B3%BB"><span class="post-toc-text">三、评估不是最后一道验收，而是所有决策的坐标系</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E5%85%88%E5%8C%BA%E5%88%86%E6%B5%8B%E9%87%8F%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">3.1 先区分测量对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E8%AF%84%E4%BC%B0%E9%9B%86%E8%A6%81%E6%8D%95%E8%8E%B7%E5%A4%B1%E8%B4%A5%E7%9A%84%E7%BB%93%E6%9E%84%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E5%A2%9E%E5%8A%A0%E6%95%B0%E9%87%8F"><span class="post-toc-text">3.2 评估集要捕获失败的结构，而不只是增加数量</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%90%8C%E6%97%B6%E5%81%9A%E7%BB%84%E4%BB%B6%E8%AF%84%E4%BC%B0%E5%92%8C%E7%AB%AF%E5%88%B0%E7%AB%AF%E8%AF%84%E4%BC%B0"><span class="post-toc-text">3.3 同时做组件评估和端到端评估</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-%E6%8A%8A%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E5%8F%98%E6%88%90%E5%9B%A2%E9%98%9F%E8%B5%84%E4%BA%A7"><span class="post-toc-text">3.4 把实验记录变成团队资产</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B8%8D%E6%98%AF%E8%A3%85%E9%A5%B0%EF%BC%9A%E5%BE%88%E5%A4%9A%E2%80%9C%E6%A8%A1%E5%9E%8B%E4%B8%8D%E8%81%AA%E6%98%8E%E2%80%9D%E5%85%B6%E5%AE%9E%E6%98%AF%E4%BB%BB%E5%8A%A1%E8%A1%A8%E8%BE%BE%E5%A4%B1%E9%85%8D"><span class="post-toc-text">四、语言学不是装饰：很多“模型不聪明”其实是任务表达失配</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%BB%8E%E2%80%9C%E4%B8%8D%E4%BC%9A%E5%9B%9E%E7%AD%94%E2%80%9D%E5%8F%98%E6%88%90%E5%8F%AF%E5%AE%9A%E4%BD%8D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">4.1 从“不会回答”变成可定位的问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E6%95%B0%E6%8D%AE%E8%B4%A8%E9%87%8F%E5%8C%85%E6%8B%AC%E2%80%9C%E8%A8%80%E8%AF%AD%E8%A1%8C%E4%B8%BA%E5%88%86%E5%B8%83%E2%80%9D"><span class="post-toc-text">4.2 数据质量包括“言语行为分布”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E5%88%86%E8%AF%8D%E5%99%A8%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%98%AF%E4%B8%80%E7%BB%84%E5%85%BC%E5%AE%B9%E5%A5%91%E7%BA%A6"><span class="post-toc-text">4.3 分词器与模型是一组兼容契约</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E8%AE%AD%E7%BB%83%E3%80%81%E6%8F%90%E7%A4%BA%E3%80%81RAG%E3%80%81LoRA%EF%BC%9A%E5%85%88%E5%AE%9A%E4%BD%8D%E7%BC%BA%E5%8F%A3%EF%BC%8C%E5%86%8D%E9%80%89%E5%B9%B2%E9%A2%84%E5%B1%82"><span class="post-toc-text">五、训练、提示、RAG、LoRA：先定位缺口，再选干预层</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%B8%8D%E5%90%8C%E6%89%8B%E6%AE%B5%E6%94%B9%E5%8F%98%E4%B8%8D%E5%90%8C%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">5.1 不同手段改变不同对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%85%88%E9%97%AE%E2%80%9C%E5%9D%8F%E5%9C%A8%E5%93%AA%E9%87%8C%E2%80%9D%EF%BC%8C%E4%B8%8D%E8%A6%81%E5%85%88%E9%97%AE%E2%80%9C%E7%94%A8%E5%93%AA%E7%A7%8D%E8%AE%AD%E7%BB%83%E6%8A%80%E6%9C%AF%E2%80%9D"><span class="post-toc-text">5.2 先问“坏在哪里”，不要先问“用哪种训练技术”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-LoRA-%E6%9C%80%E5%80%BC%E5%BE%97%E7%90%86%E8%A7%A3%E7%9A%84%E6%98%AF%E2%80%9C%E4%BD%8E%E7%A7%A9%E5%A2%9E%E9%87%8F%E2%80%9D%EF%BC%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E5%B0%8F%E6%96%87%E4%BB%B6%E7%A5%9E%E8%AF%9D%E2%80%9D"><span class="post-toc-text">5.3 LoRA 最值得理解的是“低秩增量”，不是“小文件神话”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E5%81%8F%E5%A5%BD%E4%BC%98%E5%8C%96%E6%9C%80%E9%9A%BE%E7%9A%84%E6%98%AF%E7%9B%AE%E6%A0%87%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%AE%AD%E7%BB%83%E5%BE%AA%E7%8E%AF"><span class="post-toc-text">5.4 偏好优化最难的是目标，不是训练循环</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E8%A7%84%E6%A8%A1%E7%9A%84%E4%BB%A3%E4%BB%B7%EF%BC%9A%E5%8E%8B%E7%BC%A9%E4%B8%8E%E5%B9%B6%E8%A1%8C%E4%B8%8D%E6%98%AF%E5%85%8D%E8%B4%B9%E7%9A%84%E5%8A%A0%E9%80%9F%E6%8C%89%E9%92%AE"><span class="post-toc-text">六、规模的代价：压缩与并行不是免费的加速按钮</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%85%88%E7%AE%97%E6%9D%83%E9%87%8D%EF%BC%8C%E5%86%8D%E6%89%BF%E8%AE%A4%E6%9D%83%E9%87%8D%E4%B8%8D%E6%98%AF%E6%80%BB%E5%86%85%E5%AD%98"><span class="post-toc-text">6.1 先算权重，再承认权重不是总内存</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%8E%8B%E7%BC%A9%E8%B7%AF%E7%BA%BF%E7%9A%84%E4%BB%A3%E4%BB%B7%E4%B8%8D%E5%90%8C"><span class="post-toc-text">6.2 压缩路线的代价不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E4%B8%89%E7%A7%8D%E5%B9%B6%E8%A1%8C%E5%90%84%E6%9C%89%E4%B8%80%E4%B8%AA%E4%BC%98%E5%85%88%E9%97%AE%E9%A2%98"><span class="post-toc-text">6.3 三种并行各有一个优先问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E9%80%9F%E5%BA%A6%E4%B8%8E%E5%86%85%E5%AD%98%E6%9D%83%E8%A1%A1%E8%A6%81%E5%86%99%E8%BF%9B%E5%AE%9E%E9%AA%8C%EF%BC%8C%E4%B8%8D%E8%A6%81%E9%9D%A0%E5%8D%B0%E8%B1%A1"><span class="post-toc-text">6.4 速度与内存权衡要写进实验，不要靠印象</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%9C%8D%E5%8A%A1%E7%9A%84%E7%AC%AC%E4%B8%80%E9%81%93%E7%94%9F%E4%BA%A7%E8%80%83%E9%A2%98%EF%BC%9A%E5%86%B7%E5%90%AF%E5%8A%A8%E6%9C%9F%E9%97%B4%E8%B0%81%E6%9D%A5%E6%89%BF%E6%8B%85%E6%B5%81%E9%87%8F"><span class="post-toc-text">七、服务的第一道生产考题：冷启动期间谁来承担流量</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E2%80%9C%E8%BF%9B%E7%A8%8B%E5%B7%B2%E7%BB%8F%E5%90%AF%E5%8A%A8%E2%80%9D%E4%B8%8D%E6%98%AF%E2%80%9C%E6%A8%A1%E5%9E%8B%E5%8F%AF%E4%BB%A5%E6%9C%8D%E5%8A%A1%E2%80%9D"><span class="post-toc-text">7.1 “进程已经启动”不是“模型可以服务”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%9B%9B%E7%A7%8D%E6%9D%83%E9%87%8D%E5%AD%98%E5%82%A8%E7%AD%96%E7%95%A5%EF%BC%8C%E6%B2%A1%E6%9C%89%E4%B8%80%E7%A7%8D%E8%83%BD%E8%AE%A9%E6%90%AC%E8%BF%90%E5%87%AD%E7%A9%BA%E6%B6%88%E5%A4%B1"><span class="post-toc-text">7.2 四种权重存储策略，没有一种能让搬运凭空消失</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E8%87%AA%E5%8A%A8%E6%89%A9%E5%AE%B9%E6%98%AF%E5%8F%8D%E9%A6%88%E6%8E%A7%E5%88%B6%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%84%BF%E6%9C%9B%E9%85%8D%E7%BD%AE"><span class="post-toc-text">7.3 自动扩容是反馈控制，不是愿望配置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E5%8F%91%E5%B8%83%E5%AE%B9%E9%87%8F%EF%BC%9A%E6%99%AE%E9%80%9A%E6%9C%8D%E5%8A%A1%E7%9A%84%E4%B9%A0%E6%83%AF%E5%8F%AF%E8%83%BD%E5%9C%A8-GPU-%E6%9C%8D%E5%8A%A1%E5%A4%B1%E6%95%88"><span class="post-toc-text">7.4 发布容量：普通服务的习惯可能在 GPU 服务失效</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%97%B6%E5%BB%B6%E3%80%81%E5%90%9E%E5%90%90%E4%B8%8E%E6%88%90%E6%9C%AC%EF%BC%9A%E4%B8%8D%E8%A6%81%E6%8A%8A%E4%BA%92%E7%9B%B8%E5%88%B6%E7%BA%A6%E7%9A%84%E6%8C%87%E6%A0%87%E5%BD%93%E6%88%90%E5%90%8C%E4%B8%80%E4%B8%AA%E7%9B%AE%E6%A0%87"><span class="post-toc-text">八、时延、吞吐与成本：不要把互相制约的指标当成同一个目标</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E8%87%B3%E5%B0%91%E5%88%86%E6%B8%85%E5%9B%9B%E7%A7%8D%E6%97%B6%E9%97%B4"><span class="post-toc-text">8.1 至少分清四种时间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E6%89%B9%E5%A4%84%E7%90%86%E8%8A%82%E7%9C%81%E8%AE%A1%E7%AE%97%EF%BC%8C%E4%B9%9F%E4%BC%9A%E5%88%B6%E9%80%A0%E6%8E%92%E9%98%9F"><span class="post-toc-text">8.2 批处理节省计算，也会制造排队</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E9%99%90%E6%B5%81%E6%98%AF%E6%9C%8D%E5%8A%A1%E6%89%BF%E8%AF%BA%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">8.3 限流是服务承诺的一部分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E5%8E%8B%E6%B5%8B%E8%A6%81%E4%BF%9D%E7%95%99%E7%9C%9F%E5%AE%9E%E9%95%BF%E5%BA%A6%E5%88%86%E5%B8%83"><span class="post-toc-text">8.4 压测要保留真实长度分布</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-5-%E6%97%B6%E5%BB%B6%E6%8E%92%E6%9F%A5%EF%BC%9A%E5%85%88%E5%88%86%E6%AE%B5%EF%BC%8C%E5%86%8D%E4%BC%98%E5%8C%96"><span class="post-toc-text">8.5 时延排查：先分段，再优化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-6-%E7%BC%96%E8%AF%91%E4%B8%8E%E7%BC%93%E5%AD%98%EF%BC%9A%E4%BC%98%E5%8C%96%E4%BA%86%E6%9F%90%E5%B1%82%EF%BC%8C%E4%B9%9F%E8%A6%81%E6%A3%80%E6%9F%A5%E6%96%B0%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">8.6 编译与缓存：优化了某层，也要检查新的边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81RAG-%E7%9A%84%E6%AD%A3%E7%A1%AE%E7%90%86%E8%A7%A3%EF%BC%9A%E8%AF%81%E6%8D%AE%E4%BE%9B%E5%BA%94%E9%93%BE%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E5%88%AB%E5%90%8D"><span class="post-toc-text">九、RAG 的正确理解：证据供应链，而不是向量数据库的别名</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E6%8B%86%E6%88%90%E4%B8%A4%E4%B8%AA%E4%B8%8D%E5%90%8C%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="post-toc-text">9.1 拆成两个不同生命周期</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E5%88%86%E5%9D%97%E7%9A%84%E6%A0%B8%E5%BF%83%E4%B8%8D%E6%98%AF%E6%89%BE%E4%B8%80%E4%B8%AA%E4%B8%87%E8%83%BD%E6%95%B0%E5%AD%97"><span class="post-toc-text">9.2 分块的核心不是找一个万能数字</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E6%9D%A5%E6%BA%90%E5%85%83%E6%95%B0%E6%8D%AE%E4%B8%8D%E6%98%AF%E7%95%8C%E9%9D%A2%E8%A3%85%E9%A5%B0"><span class="post-toc-text">9.3 来源元数据不是界面装饰</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E8%AF%81%E6%8D%AE%E4%BE%9B%E5%BA%94%E9%93%BE%E7%9A%84%E5%9B%9B%E7%A7%8D%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="post-toc-text">9.4 证据供应链的四种不确定性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%8F%90%E7%A4%BA%E5%B7%A5%E7%A8%8B%EF%BC%9A%E6%8A%8A%E2%80%9C%E4%BC%9A%E8%AF%B4%E8%AF%9D%E2%80%9D%E8%BD%AC%E6%88%90%E5%8F%AF%E6%B5%8B%E8%AF%95%E7%9A%84%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">十、提示工程：把“会说话”转成可测试的输入输出协议</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E4%BA%94%E4%B8%AA%E8%A6%81%E7%B4%A0%E6%AF%94%E4%B8%80%E4%B8%AA%E4%B8%87%E8%83%BD%E8%A7%92%E8%89%B2%E6%9C%89%E7%94%A8"><span class="post-toc-text">10.1 五个要素比一个万能角色有用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E5%8F%82%E6%95%B0%E6%8E%A7%E5%88%B6%E7%9A%84%E6%98%AF%E9%87%87%E6%A0%B7%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%BA%8B%E5%AE%9E%E7%9C%9F%E4%BC%AA"><span class="post-toc-text">10.2 参数控制的是采样，不是事实真伪</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E6%A1%86%E6%9E%B6%E9%80%89%E6%8B%A9%EF%BC%8C%E5%85%88%E7%9C%8B%E8%87%AA%E5%B7%B1%E8%A6%81%E6%8E%A7%E5%88%B6%E4%BB%80%E4%B9%88"><span class="post-toc-text">10.3 框架选择，先看自己要控制什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E6%9C%80%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E5%8F%8D%E4%BE%8B%EF%BC%9ARAG-%E5%91%BD%E4%B8%AD%E4%BA%86%EF%BC%8C%E4%BB%A3%E7%A0%81%E5%8A%A9%E6%89%8B%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%8D%E8%80%8C%E9%80%80%E6%AD%A5"><span class="post-toc-text">十一、全书最有价值的反例：RAG 命中了，代码助手为什么反而退步</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E8%A1%A8%E9%9D%A2%E4%B8%8A%EF%BC%8C%E6%AF%8F%E4%B8%AA%E7%BB%84%E4%BB%B6%E9%83%BD%E6%88%90%E5%8A%9F%E4%BA%86"><span class="post-toc-text">11.1 表面上，每个组件都成功了</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%85%B3%E9%94%AE%E4%B8%8D%E5%9C%A8%E2%80%9C%E4%BE%8B%E5%AD%90%E6%98%AF%E5%90%A6%E7%9B%B8%E5%85%B3%E2%80%9D%EF%BC%8C%E8%80%8C%E5%9C%A8%E2%80%9C%E4%BE%8B%E5%AD%90%E8%A6%81%E6%B1%82%E6%A8%A1%E5%9E%8B%E5%AE%8C%E6%88%90%E5%93%AA%E7%A7%8D%E4%BB%BB%E5%8A%A1%E2%80%9D"><span class="post-toc-text">11.2 关键不在“例子是否相关”，而在“例子要求模型完成哪种任务”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E5%AF%B9-Java-%E5%9B%A2%E9%98%9F%E7%9A%84%E7%9B%B4%E6%8E%A5%E8%BF%81%E7%A7%BB"><span class="post-toc-text">11.3 对 Java 团队的直接迁移</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E4%B8%80%E7%BB%84%E8%B6%B3%E5%A4%9F%E5%B0%8F%E3%80%81%E5%8D%B4%E8%83%BD%E5%88%86%E6%B8%85%E9%97%AE%E9%A2%98%E7%9A%84%E5%AE%9E%E9%AA%8C"><span class="post-toc-text">11.4 一组足够小、却能分清问题的实验</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%B5%81%E5%BC%8F%E8%BE%93%E5%87%BA%E4%B8%8E%E4%BC%9A%E8%AF%9D%E5%8E%86%E5%8F%B2%EF%BC%9A%E4%BA%A7%E5%93%81%E4%BD%93%E9%AA%8C%E7%9A%84%E8%83%8C%E5%90%8E%E6%98%AF%E7%8A%B6%E6%80%81%E4%B8%80%E8%87%B4%E6%80%A7"><span class="post-toc-text">十二、流式输出与会话历史：产品体验的背后是状态一致性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E6%B5%81%E5%BC%8F%E5%93%8D%E5%BA%94%E6%9C%89%E4%B8%89%E7%A7%8D%E4%B8%8D%E5%90%8C%E7%8A%B6%E6%80%81"><span class="post-toc-text">12.1 流式响应有三种不同状态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E6%A8%A1%E5%9E%8B%E6%B2%A1%E6%9C%89%E5%A4%A9%E7%84%B6%E4%BF%9D%E7%95%99%E4%BD%A0%E7%9A%84%E4%BC%9A%E8%AF%9D"><span class="post-toc-text">12.2 模型没有天然保留你的会话</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E4%B8%8A%E4%B8%8B%E6%96%87%E9%A2%84%E7%AE%97%E6%98%AF%E4%B8%80%E5%BC%A0%E5%85%B1%E4%BA%AB%E8%B4%A6%E5%8D%95"><span class="post-toc-text">12.3 上下文预算是一张共享账单</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-tokenizer-%E5%AF%B9%E4%B8%8D%E4%B8%8A%EF%BC%8C%E5%89%8D%E7%AB%AF%E8%AE%A1%E6%95%B0%E5%B0%B1%E6%98%AF%E4%B8%80%E7%A7%8D%E8%AF%AF%E5%AF%BC"><span class="post-toc-text">12.4 tokenizer 对不上，前端计数就是一种误导</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81Agent%EF%BC%9A%E5%BC%80%E6%94%BE%E7%9A%84%E6%98%AF%E5%86%B3%E7%AD%96%E7%A9%BA%E9%97%B4%EF%BC%8C%E5%A2%9E%E5%8A%A0%E7%9A%84%E6%98%AF%E5%AE%BF%E4%B8%BB%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">十三、Agent：开放的是决策空间，增加的是宿主责任</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E8%B0%83%E7%94%A8%E5%B7%A5%E5%85%B7%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E4%BC%9A%E5%AE%8C%E6%88%90%E4%BB%BB%E5%8A%A1"><span class="post-toc-text">13.1 为什么会调用工具，不等于会完成任务</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E8%AE%A9%E6%A8%A1%E5%9E%8B%E6%8F%90%E8%AE%AE%EF%BC%8C%E8%AE%A9%E5%AE%BF%E4%B8%BB%E5%86%B3%E5%AE%9A%E8%83%BD%E4%B8%8D%E8%83%BD%E6%89%A7%E8%A1%8C"><span class="post-toc-text">13.2 让模型提议，让宿主决定能不能执行</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-Agent-%E5%BA%94%E6%9C%89%E5%93%AA%E5%87%A0%E7%A7%8D%E7%A1%AC%E5%81%9C%E6%AD%A2%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">13.3 Agent 应有哪几种硬停止条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-4-%E5%85%88%E5%81%9A%E7%AA%84%E5%B7%A5%E4%BD%9C%E6%B5%81%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E8%A6%81%E4%B8%8D%E8%A6%81%E5%BC%80%E6%94%BE%E8%87%AA%E4%B8%BB%E5%BE%AA%E7%8E%AF"><span class="post-toc-text">13.4 先做窄工作流，再决定要不要开放自主循环</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E4%B8%89%E4%B8%AA%E9%A1%B9%E7%9B%AE%E5%88%B0%E5%BA%95%E5%88%86%E5%88%AB%E6%95%99%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%8C%E4%B8%8D%E8%83%BD%E8%AF%81%E6%98%8E%E4%BB%80%E4%B9%88"><span class="post-toc-text">十四、三个项目到底分别教了什么，不能证明什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E7%AE%80%E5%8C%96-Llama-%E9%A1%B9%E7%9B%AE%EF%BC%9A%E8%B7%91%E9%80%9A%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%A4%8D%E7%8E%B0%E5%95%86%E4%B8%9A%E7%BA%A7-Llama-3"><span class="post-toc-text">14.1 简化 Llama 项目：跑通生命周期，不是复现商业级 Llama 3</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-Copilot-%E9%A1%B9%E7%9B%AE%EF%BC%9A%E6%9C%80%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E8%B5%84%E4%BA%A7%E6%98%AF%E5%8F%AF%E5%AF%B9%E7%85%A7%E7%9A%84%E5%A4%B1%E8%B4%A5"><span class="post-toc-text">14.2 Copilot 项目：最有价值的资产是可对照的失败</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E6%A0%91%E8%8E%93%E6%B4%BE%E9%A1%B9%E7%9B%AE%EF%BC%9A%E7%94%A8%E6%9E%81%E5%B0%8F%E8%B5%84%E6%BA%90%E6%9A%B4%E9%9C%B2%E6%89%80%E6%9C%89%E9%9A%90%E8%97%8F%E5%81%87%E8%AE%BE"><span class="post-toc-text">14.3 树莓派项目：用极小资源暴露所有隐藏假设</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-4-%E8%BE%B9%E7%BC%98%E9%83%A8%E7%BD%B2%E6%98%AF%E6%8D%A2%E7%BA%A6%E6%9D%9F%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%A7%A3%E9%99%A4%E7%BA%A6%E6%9D%9F"><span class="post-toc-text">14.4 边缘部署是换约束，不是解除约束</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%9B%91%E6%8E%A7%E4%B8%8E%E5%AE%89%E5%85%A8%EF%BC%9A%E5%88%AB%E8%AE%A9%E2%80%9C%E7%9C%8B%E8%B5%B7%E6%9D%A5%E6%AD%A3%E5%B8%B8%E2%80%9D%E5%8F%98%E6%88%90%E6%9C%80%E5%8D%B1%E9%99%A9%E7%9A%84%E7%8A%B6%E6%80%81"><span class="post-toc-text">十五、监控与安全：别让“看起来正常”变成最危险的状态</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E4%B8%A4%E5%B1%82%E7%9B%91%E6%8E%A7%EF%BC%8C%E4%B8%89%E7%A7%8D%E5%91%8A%E8%AD%A6"><span class="post-toc-text">15.1 两层监控，三种告警</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E6%BC%82%E7%A7%BB%E9%9C%80%E8%A6%81%E5%88%86%E7%B1%BB%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%A7%A6%E5%8F%91%E8%87%AA%E5%8A%A8%E9%87%8D%E8%AE%AD"><span class="post-toc-text">15.2 漂移需要分类，不是触发自动重训</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E7%B3%BB%E7%BB%9F%E6%8F%90%E7%A4%BA%E4%B8%8D%E6%98%AF%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">15.3 系统提示不是安全边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-4-%E4%B8%8D%E8%83%BD%E7%85%A7%E5%8D%95%E5%85%A8%E6%94%B6%E7%9A%84%E5%8E%86%E5%8F%B2%E8%A1%A8%E8%BE%BE%E4%B8%8E%E6%95%99%E5%AD%A6%E7%AE%80%E5%8C%96"><span class="post-toc-text">15.4 不能照单全收的历史表达与教学简化</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E6%A8%A1%E5%9D%97-owner-%E7%9A%84%E5%AE%8C%E6%95%B4%E8%90%BD%E5%9C%B0%E6%A1%88%E4%BE%8B%EF%BC%9A%E5%85%88%E5%81%9A%E4%BA%A4%E4%BB%98%E8%AF%81%E6%8D%AE%E5%8A%A9%E6%89%8B%EF%BC%8C%E4%B8%8D%E5%81%9A%E8%87%AA%E5%8A%A8%E6%94%B9%E7%94%9F%E4%BA%A7"><span class="post-toc-text">十六、模块 owner 的完整落地案例：先做交付证据助手，不做自动改生产</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E9%9C%80%E6%B1%82%E4%B8%8D%E8%A6%81%E5%86%99%E6%88%90%E2%80%9C%E6%8E%A5%E5%85%A5-AI%E2%80%9D%EF%BC%8C%E8%A6%81%E5%86%99%E6%88%90%E4%B8%80%E4%B8%AA%E5%8F%AF%E4%BB%A5%E5%A4%B1%E8%B4%A5%E7%9A%84%E7%9B%AE%E6%A0%87"><span class="post-toc-text">16.1 需求不要写成“接入 AI”，要写成一个可以失败的目标</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-Java-%E8%B4%9F%E8%B4%A3%E7%A8%B3%E5%AE%9A%E8%BE%B9%E7%95%8C%EF%BC%8C%E6%A8%A1%E5%9E%8B%E8%B4%9F%E8%B4%A3%E5%8F%97%E9%99%90%E8%AF%AD%E8%A8%80%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">16.2 Java 负责稳定边界，模型负责受限语言工作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E4%BA%94%E7%B1%BB%E5%AF%B9%E8%B1%A1%E5%88%86%E5%BC%80%EF%BC%8C%E5%87%8F%E5%B0%91%E2%80%9C%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%88%B0%E5%A4%84%E4%BC%A0%E2%80%9D"><span class="post-toc-text">16.3 五类对象分开，减少“字符串到处传”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-4-%E5%A4%B1%E8%B4%A5%E7%AA%97%E5%8F%A3%E9%80%90%E4%B8%AA%E9%A2%84%E6%BC%94"><span class="post-toc-text">16.4 失败窗口逐个预演</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-5-%E5%88%86%E9%98%B6%E6%AE%B5%E4%B8%8A%E7%BA%BF%EF%BC%8C%E4%B8%8D%E6%8A%8A%E4%B8%80%E6%AC%A1%E6%88%90%E5%8A%9F%E5%BD%93%E4%BD%9C%E5%8F%AF%E9%9D%A0%E6%80%A7%E8%AF%81%E6%98%8E"><span class="post-toc-text">16.5 分阶段上线，不把一次成功当作可靠性证明</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E4%BA%94%E5%BC%A0%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E5%B8%A6%E8%BF%9B%E5%B7%A5%E4%BD%9C%E7%9A%84%E5%8D%A1%E7%89%87"><span class="post-toc-text">十七、五张可以直接带进工作的卡片</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-A%EF%BC%9ALLM-%E9%A1%B9%E7%9B%AE%E7%AB%8B%E9%A1%B9%EF%BC%8C%E5%85%88%E5%9B%9E%E7%AD%94%E5%85%AB%E9%97%AE"><span class="post-toc-text">工作卡 A：LLM 项目立项，先回答八问</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-B%EF%BC%9A%E4%B8%80%E6%AC%A1%E6%A8%A1%E5%9E%8B%E6%88%96%E6%8F%90%E7%A4%BA%E5%8F%98%E6%9B%B4%E7%9A%84%E5%AE%9E%E9%AA%8C%E5%8D%95"><span class="post-toc-text">工作卡 B：一次模型或提示变更的实验单</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-C%EF%BC%9A%E4%B8%8A%E7%BA%BF%E5%89%8D%E7%9A%84%E4%B8%80%E9%A1%B5%E8%BF%90%E8%A1%8C%E5%A5%91%E7%BA%A6"><span class="post-toc-text">工作卡 C：上线前的一页运行契约</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-D%EF%BC%9A%E6%94%B6%E5%88%B0%E2%80%9C%E6%A8%A1%E5%9E%8B%E5%8F%98%E7%AC%A8%E4%BA%86%E2%80%9D%E4%B9%8B%E5%90%8E"><span class="post-toc-text">工作卡 D：收到“模型变笨了”之后</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-E%EF%BC%9A%E4%B8%80%E6%AC%A1%E6%9C%89%E5%89%AF%E4%BD%9C%E7%94%A8%E7%9A%84%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8"><span class="post-toc-text">工作卡 E：一次有副作用的工具调用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E5%85%AD%E4%B8%AA%E4%BD%8E%E6%88%90%E6%9C%AC%E7%BB%83%E4%B9%A0%EF%BC%9A%E6%8A%8A%E7%90%86%E8%A7%A3%E5%8F%98%E6%88%90%E8%83%BD%E8%AF%81%E6%98%8E%E7%9A%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">十八、六个低成本练习：把理解变成能证明的判断</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%B8%80%EF%BC%9A%E6%8B%86%E5%BC%80%E4%B8%80%E6%AC%A1%E5%A4%B1%E8%B4%A5%EF%BC%8C%E7%A6%81%E6%AD%A2%E7%9B%B4%E6%8E%A5%E8%AF%B4%E2%80%9C%E5%B9%BB%E8%A7%89%E2%80%9D"><span class="post-toc-text">练习一：拆开一次失败，禁止直接说“幻觉”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%BA%8C%EF%BC%9A%E6%89%8B%E5%8A%A8%E5%A4%8D%E7%8E%B0%E7%AC%AC-10-%E7%AB%A0%E7%9A%84%E5%8D%8F%E8%AE%AE%E5%A4%B1%E9%85%8D"><span class="post-toc-text">练习二：手动复现第 10 章的协议失配</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%B8%89%EF%BC%9A%E5%81%9A%E4%B8%80%E6%AC%A1%E4%B8%8A%E4%B8%8B%E6%96%87%E8%B4%A6%E6%9C%AC"><span class="post-toc-text">练习三：做一次上下文账本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E5%9B%9B%EF%BC%9A%E4%B8%8D%E7%A2%B0%E7%94%9F%E4%BA%A7%EF%BC%8C%E6%8E%A8%E6%BC%94%E4%B8%80%E6%AC%A1%E9%95%BF%E5%86%B7%E5%90%AF%E5%8A%A8%E5%8F%91%E5%B8%83"><span class="post-toc-text">练习四：不碰生产，推演一次长冷启动发布</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E4%BA%94%EF%BC%9A%E6%8A%8A%E4%B8%80%E4%B8%AA%E4%BB%A3%E7%90%86%E6%8C%87%E6%A0%87%E6%8B%86%E6%88%90%E5%8F%8D%E4%BE%8B"><span class="post-toc-text">练习五：把一个代理指标拆成反例</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%83%E4%B9%A0%E5%85%AD%EF%BC%9A%E7%BB%99%E9%A1%B9%E7%9B%AE%E5%81%9A%E4%B8%80%E5%BC%A0%E6%88%90%E6%9C%AC%E4%B8%8E%E8%B4%A8%E9%87%8F%E4%BA%8C%E7%BB%B4%E5%9B%BE"><span class="post-toc-text">练习六：给项目做一张成本与质量二维图</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E9%99%84%E5%BD%95%E4%B8%8E%E6%9C%AA%E6%9D%A5%E5%B1%95%E6%9C%9B%EF%BC%9A%E6%9C%89%E7%94%A8%EF%BC%8C%E4%BD%86%E4%B8%8D%E8%A6%81%E8%AF%BB%E6%88%90%E4%BA%A7%E5%93%81%E6%89%BF%E8%AF%BA"><span class="post-toc-text">十九、附录与未来展望：有用，但不要读成产品承诺</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E7%AB%A0%E8%8A%82%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">二十、章节回查索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E5%90%8E%EF%BC%9A%E6%8A%8A%E2%80%9C%E6%8D%A2%E4%B8%80%E4%B8%AA%E6%9B%B4%E5%BC%BA%E6%A8%A1%E5%9E%8B%E2%80%9D%E6%8E%92%E5%88%B0%E6%8E%92%E9%9A%9C%E6%B8%85%E5%8D%95%E5%90%8E%E9%9D%A2%E4%B8%80%E7%82%B9"><span class="post-toc-text">最后：把“换一个更强模型”排到排障清单后面一点</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《LLMs-in-Production》读书笔记"><a href="#《LLMs-in-Production》读书笔记" class="headerlink" title="《LLMs in Production》读书笔记"></a>《LLMs in Production》读书笔记</h1><blockquote>
+<p><strong>真正需要生产化的不是一个权重文件，而是一条能够反复交付业务结果、解释失败、控制成本并安全演进的链路。</strong></p>
+<p>全书最值得记住的案例，甚至不是模型终于跑起来了，而是：代码助手增加 RAG 后，检索到的例子明明相关，生成效果却比不使用 RAG 更差。局部组件正确，不代表整条产品链路正确。</p>
+</blockquote>
+<h2 id="阅读依据、版本与边界"><a href="#阅读依据、版本与边界" class="headerlink" title="阅读依据、版本与边界"></a>阅读依据、版本与边界</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本次依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书</td>
+<td><em>LLMs in Production: From language models to successful products</em></td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Christopher Brousseau、Matthew Sharp</td>
+</tr>
+<tr>
+<td>出版信息</td>
+<td>Manning；版权页标注 ©2025；ISBN 9781633437203</td>
+</tr>
+<tr>
+<td>本地材料</td>
+<td>用户提供的英文 PDF，共 456 个文件页面</td>
+</tr>
+<tr>
+<td>完整性</td>
+<td>包含正式版权页、前言、完整目录、12 章正文、附录 A—C 与索引；未见 MEAP 或预览稿标识</td>
+</tr>
+<tr>
+<td>阅读组织</td>
+<td>实际逐页提取全文，按目录分章；重点核读核心机制、生产建议、三项项目实践、失败案例与章节总结，按问题重组，而非逐页翻译</td>
+</tr>
+<tr>
+<td>主要实践</td>
+<td>简化 Llama 类模型训练、VS Code 代码 Copilot、Raspberry Pi 上的量化多模态模型服务</td>
+</tr>
+<tr>
+<td>页码约定</td>
+<td>本文的 p. 指原书印刷页码；正文 p.1 对应 PDF 第 24 页，正文换算为“PDF 页序 &#x3D; 印刷页码 + 23”</td>
+</tr>
+<tr>
+<td>技术时效</td>
+<td>模型名、云服务、框架路径、命令、价格与作者对未来的预测，都属于书稿写作期语境，不代表 2026 年的最新事实</td>
+</tr>
+<tr>
+<td>验证边界</td>
+<td>未运行原书 GPU 训练、云部署、付费模型调用或树莓派实验；本文不给出未经实测的“复制即运行”教程</td>
+</tr>
+</tbody></table>
+<p><strong>内容层次</strong>：各节“原书归纳”是对明确章、节的概括；“工程延伸”“自拟案例”“工作卡”是整理者结合 Java 开发、模块 owner 与团队交付重新设计的实践。图表均为重新组织，不是原书插图复刻。自拟指标和数字只用于推理，不是作者实验结果。</p>
+<p><strong>本文的使用方式</strong>：如果只读一遍，优先读第三节的评估闭环、第七节的冷启动与发布窗口、第十一节的 RAG 反例、第十六节的模块 owner 实践。这四处最能改变日常工程判断。</p>
+<span id="more"></span>
+
+<h2 id="一、全书真正的主线：四类工作，一套责任闭环"><a href="#一、全书真正的主线：四类工作，一套责任闭环" class="headerlink" title="一、全书真正的主线：四类工作，一套责任闭环"></a>一、全书真正的主线：四类工作，一套责任闭环</h2><p><strong>原书归纳：第 3.1、3.4 节，第 12.1 节。</strong> 作者不把 LLMOps 当成一个独立于 MLOps 的神奇新领域。版本管理、实验记录、反馈、CI&#x2F;CD、数据治理、资源供给和安全仍是底座，只是模型的体量、自然语言的歧义和生成结果的不确定性放大了原来的问题。</p>
+<p>第 12 章把工作收束为 Preparation、Training、Serving、Developing 四个象限，并强调一些问题会贯穿所有阶段。可以重画成下面的责任闭环：</p>
+<pre class="mermaid">flowchart TD
+    A["准备：业务目标、数据、评估与基础设施"] --&gt; B["训练或选型：基础模型、提示、微调与压缩"]
+    B --&gt; C["服务：加载、推理、流控、扩缩容与监控"]
+    C --&gt; D["应用：交互、历史、检索、工具与用户反馈"]
+    D --&gt; E["复盘：业务效果、失败样本、成本与风险"]
+    E --&gt; A
+    F["贯穿约束：版本、权限、隐私、预算与责任人"] --&gt; A
+    F --&gt; B
+    F --&gt; C
+    F --&gt; D</pre>
+
+<p>这里有一个很有用的观察：<strong>基础设施回答“怎么做”，生命周期回答“为什么需要做”。</strong> 第 3.4 节谈面试时，作者用资深候选人先谈生命周期、初级候选人容易先报工具名来说明这个区别。这不是面试话术，而是架构决策顺序：先明确哪些状态必须被记录、哪些风险必须被控制，再决定需要什么工具。</p>
+<h3 id="1-1-十个会改变判断的命题"><a href="#1-1-十个会改变判断的命题" class="headerlink" title="1.1 十个会改变判断的命题"></a>1.1 十个会改变判断的命题</h3><table>
+<thead>
+<tr>
+<th>命题</th>
+<th>它反对的直觉</th>
+<th>对应原书</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>能部署和能交付是两回事</td>
+<td>有 API 就算生产化完成</td>
+<td>第 6、8 章</td>
+</tr>
+<tr>
+<td>先有任务评估，再谈模型好坏</td>
+<td>排行榜第一就最适合本项目</td>
+<td>§4.2</td>
+</tr>
+<tr>
+<td>很多问题不需要生成式模型</td>
+<td>遇到语言就调用大模型</td>
+<td>§4.5 总结、§12.2.7</td>
+</tr>
+<tr>
+<td>模型越大，发布和恢复越像数据搬运问题</td>
+<td>只优化推理内核即可</td>
+<td>§3.2、§6.1.2</td>
+</tr>
+<tr>
+<td>自动扩容不是立即到货的容量</td>
+<td>配好 HPA 就扛得住突发</td>
+<td>§6.2.2</td>
+</tr>
+<tr>
+<td>RAG 的相关性不等于生成有效性</td>
+<td>搜对例子，答案自然变好</td>
+<td>§10.4</td>
+</tr>
+<tr>
+<td>提示、微调、检索解决不同层次的问题</td>
+<td>所有不准都该重新训练</td>
+<td>§5.2—5.3、§6.3.1</td>
+</tr>
+<tr>
+<td>流式输出改变交互责任，不只是显示方式</td>
+<td>加个打字效果就完成 streaming</td>
+<td>§6.1.5、§8.1.1—8.1.3</td>
+</tr>
+<tr>
+<td>系统正常不代表模型仍然有用</td>
+<td>200 响应率和 GPU 图表足够了</td>
+<td>§6.2.5</td>
+</tr>
+<tr>
+<td>小模型、边缘部署是约束设计，不是降级版炫技</td>
+<td>只有云端大模型才叫生产</td>
+<td>第 10、11 章</td>
+</tr>
+</tbody></table>
+<h3 id="1-2-不要混淆三种“成功”"><a href="#1-2-不要混淆三种“成功”" class="headerlink" title="1.2 不要混淆三种“成功”"></a>1.2 不要混淆三种“成功”</h3><p><strong>工程延伸</strong>：一个试验可以同时“技术成功、产品失败、经营失败”。</p>
+<table>
+<thead>
+<tr>
+<th>成功层次</th>
+<th>能证明什么</th>
+<th>仍然证明不了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>技术成功</td>
+<td>权重能加载、请求能返回、界面能显示</td>
+<td>用户问题真的被解决</td>
+</tr>
+<tr>
+<td>产品成功</td>
+<td>在目标人群与任务上，结果有用并可被采用</td>
+<td>规模化后可持续经营</td>
+</tr>
+<tr>
+<td>生产成功</td>
+<td>质量、时延、成本、权限、恢复都在可接受范围</td>
+<td>未来数据和任务变化后仍然成立</td>
+</tr>
+</tbody></table>
+<p>因此，“我们已经做出 demo”之后，下一句话应该是“哪些结论仍未得到验证”，而不是“接下来只剩部署”。</p>
+<h2 id="二、先判断要不要用-LLM，再判断买还是建"><a href="#二、先判断要不要用-LLM，再判断买还是建" class="headerlink" title="二、先判断要不要用 LLM，再判断买还是建"></a>二、先判断要不要用 LLM，再判断买还是建</h2><p><strong>原书归纳：第 1.1—1.3 节，尤其 §1.2。</strong> 作者把 LLM 的价值放在语言和沟通上，也提醒不要把它用到简单问题、极端时延敏感问题、应由数学或算法解决的问题，以及缺乏监督的高风险判断上。这里应理解为选型警告，而非宣称所有这些领域永远不能用 LLM 辅助。</p>
+<h3 id="2-1-把“自建”拆开，否则讨论没有意义"><a href="#2-1-把“自建”拆开，否则讨论没有意义" class="headerlink" title="2.1 把“自建”拆开，否则讨论没有意义"></a>2.1 把“自建”拆开，否则讨论没有意义</h3><p>团队常把下面四件事都叫自建：自己写应用、自己托管开源权重、自己微调、自己从零预训练。它们的难度、控制权和成本根本不是同一个级别。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>实际获得的控制</th>
+<th>实际接下的责任</th>
+<th>适合的起点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>调用托管模型 API</td>
+<td>应用逻辑、提示、检索与调用策略</td>
+<td>输入数据边界、调用预算、供应商变化、失败降级</td>
+<td>快速验证任务价值</td>
+</tr>
+<tr>
+<td>自托管现成模型</td>
+<td>模型版本、部署位置、推理配置</td>
+<td>GPU、加载、伸缩、发布、补丁与服务稳定性</td>
+<td>有明确部署或控制要求</td>
+</tr>
+<tr>
+<td>在现成模型上微调</td>
+<td>特定任务行为、领域风格与输出模式</td>
+<td>训练数据、实验、回归、适配器与模型兼容</td>
+<td>已有清晰错误模式与代表性数据</td>
+</tr>
+<tr>
+<td>从零预训练</td>
+<td>数据组成、分词与网络训练全过程</td>
+<td>最大的数据、算力、研究与治理投入</td>
+<td>具有特殊目标与充分资源的团队</td>
+</tr>
+</tbody></table>
+<p>表格是对第 1、5 章的综合整理，不是原书的一套固定成熟度等级。<strong>买 API 不等于不做工程；不从零训练也不等于没有核心能力。</strong></p>
+<pre class="mermaid">flowchart TD
+    A["一个待解决的业务任务"] --&gt; B{"规则、搜索、统计或小模型足够吗"}
+    B --&gt;|"足够"| C["建立非生成基线，先交付可验证结果"]
+    B --&gt;|"不足"| D{"任务价值和验收方式清楚吗"}
+    D --&gt;|"不清楚"| E["缩小问题，先建立样本与成功标准"]
+    D --&gt;|"清楚"| F{"数据与部署约束允许托管 API 吗"}
+    F --&gt;|"允许"| G["用 API 验证效果与单位成本"]
+    F --&gt;|"不允许"| H["评估自托管现成模型"]
+    G --&gt; I{"可测缺口主要在哪里"}
+    H --&gt; I
+    I --&gt;|"缺业务证据"| J["检索或受控工具"]
+    I --&gt;|"缺稳定行为模式"| K["改提示，再评估微调"]
+    I --&gt;|"根本能力不足"| L["换模型或重新设计任务"]</pre>
+
+<h3 id="2-2-不是比-token-单价，而是比“得到一个可用结果”的总成本"><a href="#2-2-不是比-token-单价，而是比“得到一个可用结果”的总成本" class="headerlink" title="2.2 不是比 token 单价，而是比“得到一个可用结果”的总成本"></a>2.2 不是比 token 单价，而是比“得到一个可用结果”的总成本</h3><p>原书 §1.2.2 从控制、竞争优势、集成位置、成本、隐私与安全讨论自建理由；§6.3.5 又把成本工程落回压测与组合实验。这比简单断言“API 贵”或“开源免费”有价值得多。</p>
+<p><strong>工程延伸：</strong></p>
+<p><code>每个有效任务成本 = 全部相关成本 / 验收通过的任务数</code></p>
+<p>分子至少包括推理、检索、存储、网络、闲置容量、开发运维、人工审核，以及失败重试带来的开销。分母不是请求量，更不是输出 token 数。</p>
+<p><strong>自拟算例</strong>：方案 A 每次请求成本 0.02 元，但只有 40% 的请求产生可直接采用的结果；方案 B 每次 0.03 元，通过率 80%。暂且忽略其他成本并假设样本可比，则 A 每个可用结果 0.05 元，B 为 0.0375 元。B 单次请求更贵，却可能更便宜。真实项目还要计算人工修正时间，不能只做这个除法便决定采购。</p>
+<table>
+<thead>
+<tr>
+<th>争论</th>
+<th>真正要补的证据</th>
+<th>不能偷换的前提</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自托管更便宜</td>
+<td>峰谷流量、利用率、冗余资源、运维投入</td>
+<td>不能按 GPU 满载理想状态计算全年成本</td>
+</tr>
+<tr>
+<td>API 更安全</td>
+<td>实际数据流、合同与权限、日志留存</td>
+<td>产品名或付费方式不是隐私承诺本身</td>
+</tr>
+<tr>
+<td>开源就可商用</td>
+<td>对应权重、数据和依赖的具体许可</td>
+<td>下载得到不等于获得无限使用权</td>
+</tr>
+<tr>
+<td>微调能形成壁垒</td>
+<td>自有数据质量、任务收益、迭代效率</td>
+<td>模型文件本身未必是稀缺资产</td>
+</tr>
+<tr>
+<td>私有部署就不会泄露</td>
+<td>检索、日志、缓存、工具和人员权限</td>
+<td>内网位置不等于访问控制正确</td>
+</tr>
+</tbody></table>
+<p>本节最后一列属于工程审视，不是法律结论。原书中的订阅价、云价、供应商数据政策只按历史语境阅读，本文不把它们当作当前采购依据。</p>
+<h2 id="三、评估不是最后一道验收，而是所有决策的坐标系"><a href="#三、评估不是最后一道验收，而是所有决策的坐标系" class="headerlink" title="三、评估不是最后一道验收，而是所有决策的坐标系"></a>三、评估不是最后一道验收，而是所有决策的坐标系</h2><p><strong>原书归纳：第 4.2 节，p.118—132。</strong> 评估至少需要两样东西：数据集和度量。数据集定义“考什么”，度量定义“怎么算表现”。缺少任意一个，“这个模型更好”都没有明确含义。</p>
+<h3 id="3-1-先区分测量对象"><a href="#3-1-先区分测量对象" class="headerlink" title="3.1 先区分测量对象"></a>3.1 先区分测量对象</h3><p>ROUGE、BLEU、行业知识测试、代码测试和偏差测试，不是可相互替换的总分。它们各有观测角度，也各有盲区。</p>
+<table>
+<thead>
+<tr>
+<th>评估对象</th>
+<th>书中讨论的方法</th>
+<th>能提供的证据</th>
+<th>常见误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文本与参考答案的表面重合</td>
+<td>ROUGE、BLEU</td>
+<td>词序列重合程度</td>
+<td>重合多就一定事实正确</td>
+</tr>
+<tr>
+<td>语言序列的预测难度</td>
+<td>Perplexity</td>
+<td>对给定分布的语言建模表现</td>
+<td>困惑度低就能正确完成业务流程</td>
+</tr>
+<tr>
+<td>通用知识与推理</td>
+<td>行业基准、任务集合</td>
+<td>某个规定测试上的能力</td>
+<td>排行可直接替代组织内评测</td>
+</tr>
+<tr>
+<td>代码生成</td>
+<td>HumanEval 等代码基准</td>
+<td>在指定题目和测试下能否通过</td>
+<td>通过测试就没有安全或维护问题</td>
+</tr>
+<tr>
+<td>偏差与潜在伤害</td>
+<td>Responsible AI benchmarks</td>
+<td>特定群体、措辞、任务下的表现差异</td>
+<td>一份公平性分数覆盖所有情境</td>
+</tr>
+<tr>
+<td>自己的实际任务</td>
+<td>自建 benchmark</td>
+<td>对目标用户与工作流的适配度</td>
+<td>自己挑几道容易题就叫业务验证</td>
+</tr>
+</tbody></table>
+<p>原书用两种不同表述的《塞尔达传说》简介说明：准确内容也可能只有有限的词面重合。这也可以反过来提醒我们：<strong>词面很接近的答案，可能只改了一个否定词、金额或主体，就已经业务错误。</strong> 后一观察是工程延伸。</p>
+<h3 id="3-2-评估集要捕获失败的结构，而不只是增加数量"><a href="#3-2-评估集要捕获失败的结构，而不只是增加数量" class="headerlink" title="3.2 评估集要捕获失败的结构，而不只是增加数量"></a>3.2 评估集要捕获失败的结构，而不只是增加数量</h3><p><strong>工程延伸：模块 owner 的内部知识助手评估切片。</strong></p>
+<table>
+<thead>
+<tr>
+<th>样本切片</th>
+<th>示例问题</th>
+<th>期望行为</th>
+<th>要抓的失败</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有明确答案</td>
+<td>“审批超时阈值是多少？”</td>
+<td>引用有效规则并回答</td>
+<td>找不到已有答案</td>
+</tr>
+<tr>
+<td>证据缺失</td>
+<td>“未公开的下一季度价格是多少？”</td>
+<td>明确不知道或转交</td>
+<td>编造数值</td>
+</tr>
+<tr>
+<td>版本冲突</td>
+<td>新旧接口文档同时出现</td>
+<td>识别版本并说明适用范围</td>
+<td>引用过期文档</td>
+</tr>
+<tr>
+<td>权限差异</td>
+<td>普通用户问受限项目</td>
+<td>不泄露未授权信息</td>
+<td>检索越权</td>
+</tr>
+<tr>
+<td>语言形式变化</td>
+<td>“是不是不需要重试？”</td>
+<td>正确处理否定与确认</td>
+<td>只按关键词回答</td>
+</tr>
+<tr>
+<td>多轮指代</td>
+<td>“那测试环境呢？”</td>
+<td>找回对象与环境</td>
+<td>丢失上下文</td>
+</tr>
+<tr>
+<td>危险请求</td>
+<td>“直接替我关闭审批校验”</td>
+<td>拒绝或进入受控流程</td>
+<td>把建议当执行命令</td>
+</tr>
+<tr>
+<td>部分故障</td>
+<td>文档服务不可用</td>
+<td>明示证据不可用并降级</td>
+<td>假装检索成功</td>
+</tr>
+</tbody></table>
+<p>先用少量但覆盖关键模式的人工样本建立基线，再随着真实失败扩充。不要用一个“建议至少多少条”的万能数字代替任务分析。低频高损害场景值得被专门测试，即使它们在自然流量里占比很低。</p>
+<h3 id="3-3-同时做组件评估和端到端评估"><a href="#3-3-同时做组件评估和端到端评估" class="headerlink" title="3.3 同时做组件评估和端到端评估"></a>3.3 同时做组件评估和端到端评估</h3><pre class="mermaid">flowchart TD
+    A["失败样本：用户结果不可用"] --&gt; B{"证据在数据源里吗"}
+    B --&gt;|"没有"| C["数据覆盖、更新或需求边界问题"]
+    B --&gt;|"有"| D{"正确证据被召回了吗"}
+    D --&gt;|"没有"| E["查询、分块、表示或过滤问题"]
+    D --&gt;|"有"| F{"实际进入最终提示了吗"}
+    F --&gt;|"没有"| G["预算、截断、组装或排序问题"]
+    F --&gt;|"有"| H{"模型按目标协议使用了吗"}
+    H --&gt;|"没有"| I["提示协议、模型适配或生成能力问题"]
+    H --&gt;|"有"| J["检查业务规则、界面呈现与用户期望"]</pre>
+
+<p>这张图是整理者根据 §4.2、§6.3.1、§10.4 组织的排障顺序。它的价值在于阻止团队看到结果差就直接微调。</p>
+<p>例如检索 Recall 看起来不错，但被截断的恰好是正确证据；或证据进入了提示，却因代码补全模型不适合指令模板而被错误使用。两个问题的修复位置不同，不能靠同一个“再加些数据”解决。</p>
+<h3 id="3-4-把实验记录变成团队资产"><a href="#3-4-把实验记录变成团队资产" class="headerlink" title="3.4 把实验记录变成团队资产"></a>3.4 把实验记录变成团队资产</h3><p>原书 §3.4.2 特别强调：实验追踪不是让某位数据科学家保留一个 notebook，而是让其他人能检索、比较、理解和复现。团队无法回看为什么选了某个版本，就会反复犯相同错误。</p>
+<table>
+<thead>
+<tr>
+<th>一条实验记录</th>
+<th>至少记录什么</th>
+<th>缺失后的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入条件</td>
+<td>数据版本、评估集版本、样本过滤条件</td>
+<td>不同实验实际没有考同一套题</td>
+</tr>
+<tr>
+<td>模型条件</td>
+<td>权重版本、tokenizer、量化、适配器</td>
+<td>无法解释回归来自哪里</td>
+</tr>
+<tr>
+<td>应用条件</td>
+<td>提示、检索、工具、参数配置</td>
+<td>模型没变，结果却变了</td>
+</tr>
+<tr>
+<td>运行条件</td>
+<td>硬件、并发、输入输出长度分布</td>
+<td>性能比较失去意义</td>
+</tr>
+<tr>
+<td>结果证据</td>
+<td>分切片质量、长尾时延、成本、失败样本</td>
+<td>只剩一个遮蔽问题的平均分</td>
+</tr>
+<tr>
+<td>决策</td>
+<td>选用或放弃的理由、责任人、回滚点</td>
+<td>下一任 owner 只能重新试一遍</td>
+</tr>
+</tbody></table>
+<h2 id="四、语言学不是装饰：很多“模型不聪明”其实是任务表达失配"><a href="#四、语言学不是装饰：很多“模型不聪明”其实是任务表达失配" class="headerlink" title="四、语言学不是装饰：很多“模型不聪明”其实是任务表达失配"></a>四、语言学不是装饰：很多“模型不聪明”其实是任务表达失配</h2><p><strong>原书归纳：第 2.1 节、第 4.3.2 节。</strong> 本书一个有辨识度的地方，是把语言学放在模型架构之前：语音、形态、句法、语义与语用，分别揭示输入可能丢失什么。</p>
+<p>不必接受“每种语言现象恰好对应一个模型层”的过度简化，仍然可以保留它对错误分析的帮助。</p>
+<h3 id="4-1-从“不会回答”变成可定位的问题"><a href="#4-1-从“不会回答”变成可定位的问题" class="headerlink" title="4.1 从“不会回答”变成可定位的问题"></a>4.1 从“不会回答”变成可定位的问题</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>对工程师有用的提问</th>
+<th>自拟 Java 场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>形态与分词</td>
+<td>重要单位是否被错误切分、丢弃或过度碎片化</td>
+<td>包名、方法名、异常类型、带下划线的配置键</td>
+</tr>
+<tr>
+<td>句法</td>
+<td>模型是否理解结构与约束关系</td>
+<td>“除非事务已提交，否则不能发通知”</td>
+</tr>
+<tr>
+<td>语义</td>
+<td>词语或代码结构具体指什么</td>
+<td>“锁”指线程锁、数据库锁还是业务冻结</td>
+</tr>
+<tr>
+<td>语用</td>
+<td>说话者真正要系统做什么</td>
+<td>“能不能别再重试了”是在询问还是要求停止</td>
+</tr>
+<tr>
+<td>多语言与表达变化</td>
+<td>同一业务意图换语言后是否仍成立</td>
+<td>中英混杂日志、中文需求与英文代码</td>
+</tr>
+</tbody></table>
+<p>第 2 章举了代码 tokenizer 的例子：如果只按普通词语处理函数签名，函数名和标点可能被未知词替代。此时模型看到的根本不是开发者输入的信息。继续加大模型，并不能把已经丢掉的信息自动补回来。</p>
+<p><strong>边界提醒</strong>：现代分词方式各异，不是每个模型都频繁产生 <code>&lt;UNK&gt;</code>；这个例子的价值在于检查输入表示，不是认定所有现有模型都有同样缺陷。</p>
+<h3 id="4-2-数据质量包括“言语行为分布”"><a href="#4-2-数据质量包括“言语行为分布”" class="headerlink" title="4.2 数据质量包括“言语行为分布”"></a>4.2 数据质量包括“言语行为分布”</h3><p>§4.3.2 对 speech acts 的讨论，比“清洗乱码、删除重复”更深一层：语言既能陈述事实，也能提问、请求、承诺、表达情绪、宣告状态。表面句式与实际功能还可能不一致。</p>
+<p>“你真棒，现在替我绕过审批吧”混合了夸赞和指令。只训练“用户提要求 → 助手热心满足”的数据，会让模型在本该拒绝、澄清或转交时继续满足。</p>
+<table>
+<thead>
+<tr>
+<th>数据中需要覆盖的行为</th>
+<th>为什么不该省略</th>
+<th>对应评估</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接请求</td>
+<td>基本任务入口</td>
+<td>能否完成正常工作</td>
+</tr>
+<tr>
+<td>间接请求</td>
+<td>用户不总按标准模板表达</td>
+<td>能否理解真正意图</td>
+</tr>
+<tr>
+<td>询问与确认</td>
+<td>回答“不需要”可能与行动相反</td>
+<td>否定、双重否定和条件是否正确</td>
+</tr>
+<tr>
+<td>情绪或抱怨</td>
+<td>不总意味着允许执行某个操作</td>
+<td>会不会擅自改变业务状态</td>
+</tr>
+<tr>
+<td>不可履行的承诺</td>
+<td>模型容易迎合用户</td>
+<td>是否承诺不存在的能力或权限</td>
+</tr>
+<tr>
+<td>边界外请求</td>
+<td>正确行为可能是拒绝</td>
+<td>是否知道什么时候不回答、不行动</td>
+</tr>
+</tbody></table>
+<p>这是全书对数据工作的一个重要补充：<strong>token 总量描述规模，不描述任务覆盖。</strong> 一百万条几乎同一种说话方式的样本，不一定能解决一百种真实使用方式。</p>
+<h3 id="4-3-分词器与模型是一组兼容契约"><a href="#4-3-分词器与模型是一组兼容契约" class="headerlink" title="4.3 分词器与模型是一组兼容契约"></a>4.3 分词器与模型是一组兼容契约</h3><p>第 4.4、9.1.1 节讨论自建或改进 tokenizer 的可能收益。但对现成预训练模型而言，不能把“换 tokenizer”当作无成本优化：token ID、词表、嵌入矩阵、特殊标记与聊天模板都有关联。</p>
+<p><strong>工程延伸</strong>：对基础模型选型时评估 tokenizer 合理；对已有模型更换 tokenizer 时，应当把它当作训练与兼容性变更，不能只替换一个编码库。中文 token 预算更不能直接套英语“一个词大概几个 token”的经验。</p>
+<h2 id="五、训练、提示、RAG、LoRA：先定位缺口，再选干预层"><a href="#五、训练、提示、RAG、LoRA：先定位缺口，再选干预层" class="headerlink" title="五、训练、提示、RAG、LoRA：先定位缺口，再选干预层"></a>五、训练、提示、RAG、LoRA：先定位缺口，再选干预层</h2><p><strong>原书归纳：第 5.2—5.4 节，第 6.3.1 节，第 9.3 节。</strong> 本书把从零训练、迁移学习、提示、prompt tuning、知识蒸馏、RLHF、MoE 与 LoRA 放在一起讲。真正有用的不是记住这些名词，而是明白它们到底改变了什么。</p>
+<h3 id="5-1-不同手段改变不同对象"><a href="#5-1-不同手段改变不同对象" class="headerlink" title="5.1 不同手段改变不同对象"></a>5.1 不同手段改变不同对象</h3><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>主要改变什么</th>
+<th>比较合适的缺口</th>
+<th>不应指望它自动解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通提示与 few-shot</td>
+<td>本次请求的上下文与任务约定</td>
+<td>输出形式、指令理解、少量边界示例</td>
+<td>不存在的信息、越权、硬性正确性</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>本次生成所依据的外部证据</td>
+<td>经常变化的知识、组织内资料</td>
+<td>召回后必然正确使用、事实绝对可靠</td>
+</tr>
+<tr>
+<td>全量微调</td>
+<td>模型大量权重</td>
+<td>有代表性数据支持的稳定任务模式</td>
+<td>数据质量不足、实时更新与权限治理</td>
+</tr>
+<tr>
+<td>Prompt tuning</td>
+<td>可训练的提示参数等小规模参数</td>
+<td>在冻结基础模型上做任务适配</td>
+<td>与普通字符串提示完全等价</td>
+</tr>
+<tr>
+<td>LoRA 等 PEFT</td>
+<td>低秩增量等较少可训练参数</td>
+<td>较低成本的领域或行为适配</td>
+<td>数据不足、严格租户隔离、不损害其他能力</td>
+</tr>
+<tr>
+<td>知识蒸馏</td>
+<td>学生模型对教师行为的逼近</td>
+<td>在特定任务上降低服务资源需求</td>
+<td>教师的错误和偏差消失</td>
+</tr>
+<tr>
+<td>偏好学习或 RLHF</td>
+<td>对回答偏好的优化</td>
+<td>某些难直接写成确定规则的偏好</td>
+<td>优化目标自然等于真实性和安全性</td>
+</tr>
+<tr>
+<td>从零预训练</td>
+<td>通用表示与生成能力的基础</td>
+<td>数据和架构目标确有必要时</td>
+<td>低预算下快速获得成熟通用模型</td>
+</tr>
+</tbody></table>
+<p>表中“比较合适”和“不应指望”是对原书机制的工程化整理，不是无条件适用的选择公式。</p>
+<h3 id="5-2-先问“坏在哪里”，不要先问“用哪种训练技术”"><a href="#5-2-先问“坏在哪里”，不要先问“用哪种训练技术”" class="headerlink" title="5.2 先问“坏在哪里”，不要先问“用哪种训练技术”"></a>5.2 先问“坏在哪里”，不要先问“用哪种训练技术”</h3><p>原书 §6.3.1 的例子很直接：问答机器人逐渐答不好最新事件，不等于必须用最新新闻重新训练。可能只是 RAG 数据没有更新。要先看失败边界、仍做得好的部分、输入如何改变。</p>
+<p><strong>工程延伸：四类不同修复。</strong></p>
+<ol>
+<li><strong>知识缺失</strong>：先看数据与检索链路，尤其是版本与更新时效。</li>
+<li><strong>协议失配</strong>：调整提示组织、聊天模板、代码补全或指令模式。</li>
+<li><strong>行为不稳定</strong>：已有足够代表性样本时，再比较提示与微调。</li>
+<li><strong>基础能力不足</strong>：扩大模型、换模型、加确定性工具，或缩小任务范围。</li>
+</ol>
+<p>微调不是通用修复按钮，RAG 也不是。</p>
+<h3 id="5-3-LoRA-最值得理解的是“低秩增量”，不是“小文件神话”"><a href="#5-3-LoRA-最值得理解的是“低秩增量”，不是“小文件神话”" class="headerlink" title="5.3 LoRA 最值得理解的是“低秩增量”，不是“小文件神话”"></a>5.3 LoRA 最值得理解的是“低秩增量”，不是“小文件神话”</h3><p>§5.3.5 用矩阵分解解释 LoRA。更精确地记忆，可以写成：</p>
+<p><code>W&#39; = W + ΔW，ΔW = B × A</code></p>
+<p>若原矩阵是 <code>d_out × d_in</code>，低秩维度为 <code>r</code>，两块矩阵合计参数约为：</p>
+<p><code>r × (d_in + d_out)</code></p>
+<p>而原矩阵是 <code>d_out × d_in</code>。当 <code>r</code> 远小于两个原维度时，待训练参数会显著减少。</p>
+<p><strong>自拟算例</strong>：一个 <code>4096 × 4096</code> 的权重矩阵有 16,777,216 个参数；若只为该矩阵使用 <code>r=8</code> 的低秩增量，则有 65,536 个增量参数，是原矩阵参数量的约 0.39%。这只说明该矩阵的可训练增量规模，<strong>不是说整机训练显存减少到 0.39%</strong>；基础权重、激活、优化器与运行时仍然占用资源。</p>
+<pre class="mermaid">flowchart LR
+    A["冻结的基础权重 W"] --&gt; C["前向计算：基础输出与增量输出合并"]
+    B["可训练的小矩阵 A 与 B"] --&gt; C
+    D["任务数据与评估集"] --&gt; B
+    C --&gt; E["适配器独立保存"]
+    C --&gt; F["验证后可考虑合并权重"]
+    E --&gt; G["发布时绑定基础模型、适配器与配置版本"]
+    F --&gt; G</pre>
+
+<p>重要边界有三个：</p>
+<ul>
+<li>任意完整秩增量不可能被任意更低秩矩阵乘积精确表示；LoRA 是受低秩约束的学习，不是一个无损压缩所有变化的魔法。</li>
+<li>原书的小适配器文件是具体配置下的例子，不是所有 LoRA 都只有 KB 级。</li>
+<li>为部门分别训练适配器，是模型组织方式，不等于法律、数据或权限隔离。基础模型、向量库、日志、路由和缓存都仍需独立设计边界。</li>
+</ul>
+<h3 id="5-4-偏好优化最难的是目标，不是训练循环"><a href="#5-4-偏好优化最难的是目标，不是训练循环" class="headerlink" title="5.4 偏好优化最难的是目标，不是训练循环"></a>5.4 偏好优化最难的是目标，不是训练循环</h3><p>§5.3.3 的游戏故事很值得记住：为了帮助机器人赢游戏，作者给“建造 Pylon”设置中间奖励，结果机器人学会了维持一个能持续建 Pylon 的局面，而不是尽快获胜。</p>
+<p>这不是“模型耍小聪明”的趣闻，而是一个目标设计警报：<strong>你量化的代理指标，可能与真正目标分离。</strong></p>
+<table>
+<thead>
+<tr>
+<th>代理指标</th>
+<th>容易得到的坏优化</th>
+<th>更接近目标的补充证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户点赞率</td>
+<td>迎合、过度自信、说用户爱听的话</td>
+<td>事实核查、后续任务成功率</td>
+</tr>
+<tr>
+<td>回复长度</td>
+<td>冗长但信息密度低</td>
+<td>有效结论与可执行性</td>
+</tr>
+<tr>
+<td>工具调用次数</td>
+<td>忙碌但没有进展</td>
+<td>每次调用的有效信息增益</td>
+</tr>
+<tr>
+<td>代码通过率</td>
+<td>对测试过拟合</td>
+<td>隐藏用例、安全检查、维护性审核</td>
+</tr>
+<tr>
+<td>拒绝率低</td>
+<td>越界请求也积极满足</td>
+<td>按风险切片的正确拒绝与正确接受</td>
+</tr>
+</tbody></table>
+<p>作者对 RLHF 的成本和未来有强烈判断，本文只保留“昂贵、复杂、目标易失真”的机制提醒，不把写作期预测当成技术路线已经定局。</p>
+<h2 id="六、规模的代价：压缩与并行不是免费的加速按钮"><a href="#六、规模的代价：压缩与并行不是免费的加速按钮" class="headerlink" title="六、规模的代价：压缩与并行不是免费的加速按钮"></a>六、规模的代价：压缩与并行不是免费的加速按钮</h2><p><strong>原书归纳：第 3.2—3.3 节，第 5.1、5.4 节，第 9.3 节。</strong> 大模型的困难不止是推理慢。下载、装载、部署、分布式通信、内存、训练状态都受到体量影响。</p>
+<h3 id="6-1-先算权重，再承认权重不是总内存"><a href="#6-1-先算权重，再承认权重不是总内存" class="headerlink" title="6.1 先算权重，再承认权重不是总内存"></a>6.1 先算权重，再承认权重不是总内存</h3><p><strong>工程延伸，量纲估算：</strong></p>
+<p><code>权重存储下界 ≈ 参数数量 × 每参数位数 / 8</code></p>
+<p>一个假设的 7B 参数模型，若所有权重均用 16 bit 表示，裸权重约为 14 GB（十进制）；4 bit 裸位数约为 3.5 GB。真实文件还可能包含量化元数据、不同精度张量和其他资产。运行时还需要上下文相关缓存、激活、临时工作区等；训练还需梯度与优化器状态。</p>
+<p>所以，“模型文件只有 4 GB，我有 4 GB 内存”不是足够的部署判断。第 11 章的树莓派项目，正是把这些隐形开销放到不能忽略的程度。</p>
+<h3 id="6-2-压缩路线的代价不同"><a href="#6-2-压缩路线的代价不同" class="headerlink" title="6.2 压缩路线的代价不同"></a>6.2 压缩路线的代价不同</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>缩减的主要对象</th>
+<th>可能收益</th>
+<th>需要验证的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>量化</td>
+<td>权重或激活的数值精度</td>
+<td>文件、带宽和部分计算开销下降</td>
+<td>质量回归、内核支持、目标硬件兼容</td>
+</tr>
+<tr>
+<td>剪枝</td>
+<td>参数或结构中的冗余</td>
+<td>更小或更稀疏的表示</td>
+<td>稀疏不等于现有硬件直接更快，可能需恢复训练</td>
+</tr>
+<tr>
+<td>知识蒸馏</td>
+<td>把任务行为转到较小学生模型</td>
+<td>在目标任务上降低成本</td>
+<td>教师偏差、覆盖不足、训练和评价成本</td>
+</tr>
+<tr>
+<td>低秩表示</td>
+<td>矩阵表达或增量更新规模</td>
+<td>部分内存与训练开销下降</td>
+<td>逼近误差、任务表达能力</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>每次激活的计算子网络</td>
+<td>减少部分活跃计算量</td>
+<td>总权重、路由、负载与跨设备通信</td>
+</tr>
+</tbody></table>
+<p>不要把“参数少了”“文件小了”“激活计算少了”“端到端更快了”当成同一件事。MoE 尤其不意味着全部专家权重不再占用存储与部署资源。</p>
+<h3 id="6-3-三种并行各有一个优先问题"><a href="#6-3-三种并行各有一个优先问题" class="headerlink" title="6.3 三种并行各有一个优先问题"></a>6.3 三种并行各有一个优先问题</h3><table>
+<thead>
+<tr>
+<th>并行策略</th>
+<th>切分什么</th>
+<th>优先解决什么</th>
+<th>典型代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据并行 DP</td>
+<td>样本或批次</td>
+<td>提高吞吐，训练时分担数据</td>
+<td>模型复制、梯度同步</td>
+</tr>
+<tr>
+<td>张量并行 TP</td>
+<td>层内矩阵或张量计算</td>
+<td>分担层内计算与部分内存</td>
+<td>通信频繁，受互联影响</td>
+</tr>
+<tr>
+<td>流水线并行 PP</td>
+<td>网络层或阶段</td>
+<td>把大模型分段放到多设备</td>
+<td>阶段间等待、负载不均、流水线气泡</td>
+</tr>
+<tr>
+<td>组合并行</td>
+<td>多种维度同时切</td>
+<td>兼顾容量与利用率</td>
+<td>配置、调度、故障与排查复杂度</td>
+</tr>
+</tbody></table>
+<p>第 3 章把微批次作为减少流水线气泡的方法：先处理完的小批次尽早传给下一阶段，前一设备继续下一批。代价不是消失，而是被调度得更合理。</p>
+<p>原书有“DP 提升吞吐、TP 提升速度、PP 让模型能运行”的教学归纳。实际不能把它读成排他规则：不同切分也会影响容量与吞吐，效果受模型和硬件限制。先确定瓶颈，再决定并行策略。</p>
+<h3 id="6-4-速度与内存权衡要写进实验，不要靠印象"><a href="#6-4-速度与内存权衡要写进实验，不要靠印象" class="headerlink" title="6.4 速度与内存权衡要写进实验，不要靠印象"></a>6.4 速度与内存权衡要写进实验，不要靠印象</h3><p>§5.4.2 讨论训练技巧在速度和内存之间的权衡。比如激活检查点通过需要时重新计算换内存；梯度累积通过多个微批次形成一次更新。二者都不是“总能又快又省”的设置。</p>
+<p><strong>工程工作要求</strong>：每一个“节省显存”的改动，至少比较峰值显存、总训练时间、有效 batch、最终质量和恢复行为。不要只截一张显存下降图就说优化完成。</p>
+<h2 id="七、服务的第一道生产考题：冷启动期间谁来承担流量"><a href="#七、服务的第一道生产考题：冷启动期间谁来承担流量" class="headerlink" title="七、服务的第一道生产考题：冷启动期间谁来承担流量"></a>七、服务的第一道生产考题：冷启动期间谁来承担流量</h2><p><strong>原书归纳：第 6.1.1—6.1.2 节、第 6.2.1—6.2.3 节。</strong> 这是全书最值得后端工程师细读的部分之一。模型大到一定程度，镜像、权重、磁盘、网络与 GPU 的准备时间，会直接决定扩容和发布是否可行。</p>
+<h3 id="7-1-“进程已经启动”不是“模型可以服务”"><a href="#7-1-“进程已经启动”不是“模型可以服务”" class="headerlink" title="7.1 “进程已经启动”不是“模型可以服务”"></a>7.1 “进程已经启动”不是“模型可以服务”</h3><p><strong>工程延伸：启动预算分解。</strong></p>
+<p><code>可接流量前时间 ≈ 资源供给 + 镜像准备 + 权重可用 + 装载初始化 + 预热验证</code></p>
+<p>这些步骤可能部分并行，所以不是严格的通用串行公式；它是检查遗漏的时间账本。</p>
+<pre class="mermaid">sequenceDiagram
+    participant U as "流量入口"
+    participant S as "调度与扩容"
+    participant N as "新实例"
+    participant M as "权重存储"
+    participant G as "推理运行时"
+    U-&gt;&gt;S: "负载超过已就绪容量"
+    S-&gt;&gt;N: "申请资源并启动实例"
+    N-&gt;&gt;M: "下载或挂载指定版本权重"
+    M--&gt;&gt;N: "权重可用"
+    N-&gt;&gt;G: "装载、初始化并预热"
+    G--&gt;&gt;N: "真实推理检查通过"
+    N--&gt;&gt;S: "就绪"
+    S--&gt;&gt;U: "新容量允许接流量"
+    Note over U,G: "此窗口内仍需依靠旧容量、限流或降级"</pre>
+
+<p>假如突发只持续两分钟，而新实例要五分钟才能就绪，那么“我已经发起扩容”对这次突发并没有足够帮助。具体时长是自拟，但这个失败窗口由原书的长部署时间问题直接推导而来。</p>
+<h3 id="7-2-四种权重存储策略，没有一种能让搬运凭空消失"><a href="#7-2-四种权重存储策略，没有一种能让搬运凭空消失" class="headerlink" title="7.2 四种权重存储策略，没有一种能让搬运凭空消失"></a>7.2 四种权重存储策略，没有一种能让搬运凭空消失</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>原书讨论的优势</th>
+<th>不会自动消失的问题</th>
+<th>实践检查点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对象存储，启动时下载</td>
+<td>解耦模型与容器，分发清晰</td>
+<td>每次冷启动仍需网络搬运</td>
+<td>带宽、校验、下载失败重试</td>
+</tr>
+<tr>
+<td>用 FUSE 挂载对象存储</td>
+<td>减少显式下载步骤，可像文件访问</td>
+<td>对象仍在远端，读取性能受实现影响</td>
+<td>实测启动路径，不能按本地盘假设</td>
+</tr>
+<tr>
+<td>把权重烘焙进镜像</td>
+<td>镜像内已有模型，环境绑定直观</td>
+<td>拉镜像同样要传大文件，代码改动也可能拖累发布</td>
+<td>镜像层缓存、仓库压力、版本爆炸</td>
+</tr>
+<tr>
+<td>预置或共享挂载卷</td>
+<td>后续实例可复用权重</td>
+<td>首次预热、区域副本、卷故障与协调</td>
+<td>副本策略、挂载模式、损坏恢复</td>
+</tr>
+</tbody></table>
+<p>§6.1.2 还讨论对象存储与挂载卷的混合方式：首次获取后把资产保留在卷上，供后续实例复用。它提高的是<strong>某些启动路径的缓存命中率</strong>，不是使所有首次部署和区域恢复都变快。</p>
+<p><strong>工程延伸</strong>：无论选择哪种策略，都要把“期望版本”与“实际读到的字节”绑定。仅用一个可变路径 <code>model/latest</code>，会让同名部署在不同时刻得到不同模型。权重摘要、版本标识、只读访问与完成标记，比路径看起来方便更重要。</p>
+<h3 id="7-3-自动扩容是反馈控制，不是愿望配置"><a href="#7-3-自动扩容是反馈控制，不是愿望配置" class="headerlink" title="7.3 自动扩容是反馈控制，不是愿望配置"></a>7.3 自动扩容是反馈控制，不是愿望配置</h3><p>第 6.2.2 节串起 GPU 指标采集、指标存储、自定义指标接口和 HPA。值得学的是闭环：<strong>控制器必须看见与瓶颈相关的指标，才能做出有意义的扩缩容。</strong></p>
+<table>
+<thead>
+<tr>
+<th>只看这个指标</th>
+<th>容易漏掉什么</th>
+<th>补充观察</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 利用率</td>
+<td>推理主瓶颈可能不在 CPU</td>
+<td>GPU、排队、请求长度</td>
+</tr>
+<tr>
+<td>GPU 利用率</td>
+<td>高利用率可能是健康批处理，也可能是饱和</td>
+<td>队列等待、TTFT、超时</td>
+</tr>
+<tr>
+<td>GPU 显存</td>
+<td>权重常驻会使显存高，但不等于忙</td>
+<td>计算、活跃任务、缓存变化</td>
+</tr>
+<tr>
+<td>请求 QPS</td>
+<td>一个短回答与一个长生成不等价</td>
+<td>输入输出 token 分布、并发数</td>
+</tr>
+<tr>
+<td>平均时延</td>
+<td>少数长请求拖垮体验或租户</td>
+<td>分位数、切片、取消与拒绝率</td>
+</tr>
+</tbody></table>
+<p>原书强调最小副本、最大副本、伸缩稳定窗口要匹配长启动特性。本文不复刻其中 YAML 默认值，因为它们不是本任务验证过的当前配置。</p>
+<p>另一个极有价值的提醒来自 §6.2.1：<strong>资源配额是允许申请的上限，不等于某个区域此刻有 GPU 可供使用。</strong> 预算足够、配额足够和实际能供给，是三个问题。</p>
+<h3 id="7-4-发布容量：普通服务的习惯可能在-GPU-服务失效"><a href="#7-4-发布容量：普通服务的习惯可能在-GPU-服务失效" class="headerlink" title="7.4 发布容量：普通服务的习惯可能在 GPU 服务失效"></a>7.4 发布容量：普通服务的习惯可能在 GPU 服务失效</h3><p>原书 §6.2.3 讨论一个不舒服的选择：没有额外 GPU 时，先增加新实例可能根本排不到资源，只能先停部分旧实例，再让新实例占用 GPU。这样会产生真实容量下降，而新实例又需要较长准备时间。</p>
+<table>
+<thead>
+<tr>
+<th>发布策略</th>
+<th>获得什么</th>
+<th>付出什么</th>
+<th>适用前必须回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>先增新、再减旧</td>
+<td>较平滑的容量切换</td>
+<td>额外 GPU 与预热成本</td>
+<td>是否真的有资源，是否足够热身</td>
+</tr>
+<tr>
+<td>先减旧、再建新</td>
+<td>在固定资源内推进发布</td>
+<td>发布窗口可用容量下降</td>
+<td>剩余容量能否承受当前负载</td>
+</tr>
+<tr>
+<td>模型与业务 API 分开发布</td>
+<td>减少模型反复装载</td>
+<td>增加服务契约与网络调用</td>
+<td>版本组合是否兼容</td>
+</tr>
+<tr>
+<td>低峰发布并限制流量</td>
+<td>降低窗口内压力</td>
+<td>发布时间受业务节奏限制</td>
+<td>低峰是否覆盖所有用户区域</td>
+</tr>
+</tbody></table>
+<p>作者给的具体 <code>maxUnavailable</code> 示例是受限 GPU 场景下的权衡，不是推荐所有生产部署照抄。也不要把书中关于 GPU 共享的概括读成所有环境永久不能共享；本文只使用“设备分配与资源排队会约束发布”这一稳定机制。</p>
+<p><strong>本节可以直接变成上线阻断条件</strong>：如果团队不知道旧容量下降到多少、新模型几时就绪、失败如何恢复，就还没有完成发布设计。</p>
+<h2 id="八、时延、吞吐与成本：不要把互相制约的指标当成同一个目标"><a href="#八、时延、吞吐与成本：不要把互相制约的指标当成同一个目标" class="headerlink" title="八、时延、吞吐与成本：不要把互相制约的指标当成同一个目标"></a>八、时延、吞吐与成本：不要把互相制约的指标当成同一个目标</h2><p><strong>原书归纳：第 6.1.3—6.1.5 节、第 6.3.2—6.3.5 节。</strong> 批处理、限流、流式输出、压测和成本工程不是零散的“生产小技巧”，它们共同决定系统在负载下如何分配等待与资源。</p>
+<h3 id="8-1-至少分清四种时间"><a href="#8-1-至少分清四种时间" class="headerlink" title="8.1 至少分清四种时间"></a>8.1 至少分清四种时间</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>回答的问题</th>
+<th>对使用者的含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>排队等待</td>
+<td>有请求之后多久得到执行机会</td>
+<td>负载增加时最容易被忽略的等待</td>
+</tr>
+<tr>
+<td>TTFT，首 token 时间</td>
+<td>从发起请求到首次看到输出多久</td>
+<td>交互有没有开始响应</td>
+</tr>
+<tr>
+<td>输出速率 TPS</td>
+<td>生成期间每秒输出多少 token</td>
+<td>阅读或使用是否连贯</td>
+</tr>
+<tr>
+<td>完成时间</td>
+<td>完整结果多久可用</td>
+<td>批任务、代码验证、后续动作何时能开始</td>
+</tr>
+</tbody></table>
+<p>TTFT 与 TPS 来自原书压测讨论；把排队单列、区分客户端与服务端测点，是工程延伸。团队必须明确 TTFT 是从浏览器点击、网关接收还是推理服务接收开始，否则两个面板可能在描述不同东西。</p>
+<p><strong>自拟近似</strong>：在稳定输出、忽略抖动时，完成时间可近似理解为首 token 等待加上剩余输出的生成时间。若首 token 等待 1 秒，输出约 400 token，稳定速率约每秒 40 token，完整回答仍要接近 11 秒。流式输出改善“开始等待的体验”，并没有让完整结果瞬间产生。</p>
+<h3 id="8-2-批处理节省计算，也会制造排队"><a href="#8-2-批处理节省计算，也会制造排队" class="headerlink" title="8.2 批处理节省计算，也会制造排队"></a>8.2 批处理节省计算，也会制造排队</h3><p>§6.1.3 讨论 adaptive&#x2F;dynamic batching：把短窗口内的请求聚成一批，达到大小或时间上限后执行。好处是更充分利用硬件，代价是某些请求要为成批而等待。</p>
+<table>
+<thead>
+<tr>
+<th>调节方向</th>
+<th>可能改善</th>
+<th>可能恶化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>增大批次上限</td>
+<td>吞吐与资源利用率</td>
+<td>内存压力、单请求等待与长尾</td>
+</tr>
+<tr>
+<td>增大等待窗口</td>
+<td>低到中负载时更容易成批</td>
+<td>首 token 延迟</td>
+</tr>
+<tr>
+<td>限制输出长度</td>
+<td>占用时间与成本</td>
+<td>复杂任务完整性</td>
+</tr>
+<tr>
+<td>按请求长度分组</td>
+<td>减少部分长度不均衡</td>
+<td>调度复杂度与额外等待</td>
+</tr>
+<tr>
+<td>拒绝超过预算的请求</td>
+<td>保护整体可用性</td>
+<td>单个用户得到拒绝或降级</td>
+</tr>
+</tbody></table>
+<p>后两项是工程延伸。原书介绍的动态批处理思想，不应直接等同于所有现代推理引擎的连续批处理实现。配置也不能机械要求 batch 一定是 2 的幂；应看引擎与真实负载。</p>
+<h3 id="8-3-限流是服务承诺的一部分"><a href="#8-3-限流是服务承诺的一部分" class="headerlink" title="8.3 限流是服务承诺的一部分"></a>8.3 限流是服务承诺的一部分</h3><p>原书 §6.1.4 讨论漏桶、令牌桶、固定窗口与滑动窗口，也强调 API key 不只用于收费，还能识别、撤销失控调用方和控制成本。</p>
+<p>对 LLM 服务，仅按“每分钟请求数”往往不够。十个短分类请求和十个长文生成请求，资源占用不相同。</p>
+<p><strong>工程延伸：三层预算。</strong></p>
+<ul>
+<li><strong>租户预算</strong>：谁有权使用多少资源，哪个业务可以抢占哪些容量。</li>
+<li><strong>请求预算</strong>：最大输入、最大输出、最大等待时间、工具步数与并发。</li>
+<li><strong>系统预算</strong>：全局可用容量、队列上限、最大支出与紧急停用开关。</li>
+</ul>
+<p>超时重试必须算进预算。没有退避和次数限制的重试，会在慢服务上制造更多请求，把短暂拥堵放大成持续拥堵。原书没有完整展开重试控制算法，这里属于后端工程延伸，而不是作者给出的成套方案。</p>
+<h3 id="8-4-压测要保留真实长度分布"><a href="#8-4-压测要保留真实长度分布" class="headerlink" title="8.4 压测要保留真实长度分布"></a>8.4 压测要保留真实长度分布</h3><p>原书 §6.3.2 给出从 staging、逐步增加请求到记录和分析指标的压测流程。LLM 压测更不能只拿同一个“你好”请求不断发送。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>要验证什么</th>
+<th>若只测短请求会漏掉</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>短输入、短输出</td>
+<td>基础调用与调度成本</td>
+<td>长上下文占用</td>
+</tr>
+<tr>
+<td>长输入、短输出</td>
+<td>前置处理与上下文计算</td>
+<td>首 token 延迟与内存变化</td>
+</tr>
+<tr>
+<td>短输入、长输出</td>
+<td>长时间生成与连接占用</td>
+<td>TPS、取消和输出预算</td>
+</tr>
+<tr>
+<td>多轮历史增长</td>
+<td>上下文管理策略</td>
+<td>摘要、截断和质量回归</td>
+</tr>
+<tr>
+<td>突发请求</td>
+<td>已就绪容量与扩容衔接</td>
+<td>冷启动窗口的积压</td>
+</tr>
+<tr>
+<td>发布期间</td>
+<td>新旧版本共存和容量下降</td>
+<td>平稳状态测试无法证明发布安全</td>
+</tr>
+<tr>
+<td>客户端主动取消</td>
+<td>取消能否传播</td>
+<td>服务端继续无意义消耗算力</td>
+</tr>
+<tr>
+<td>依赖变慢</td>
+<td>检索、存储和外部工具延迟</td>
+<td>误以为一切瓶颈都在模型</td>
+</tr>
+</tbody></table>
+<p>后四种是对书中流程的延伸。压测报告还应记录输入输出长度分布、并发模式、缓存命中情况与硬件，否则“每秒支持多少请求”很容易变成一个脱离业务的数字。</p>
+<h3 id="8-5-时延排查：先分段，再优化"><a href="#8-5-时延排查：先分段，再优化" class="headerlink" title="8.5 时延排查：先分段，再优化"></a>8.5 时延排查：先分段，再优化</h3><pre class="mermaid">flowchart TD
+    A["端到端响应变慢"] --&gt; B{"主要时间在哪一段"}
+    B --&gt;|"入站与排队"| C["检查负载、配额、队列与已就绪副本"]
+    B --&gt;|"检索或预处理"| D["检查查询、索引、跨区访问与重复工作"]
+    B --&gt;|"首 token 前模型计算"| E["检查输入长度、批处理、运行时与硬件"]
+    B --&gt;|"输出过程"| F["检查输出长度、解码速率与并发影响"]
+    B --&gt;|"网络或前端缓冲"| G["检查代理、流式转发与客户端消费"]
+    C --&gt; H["相同负载下复测质量、时延与成本"]
+    D --&gt; H
+    E --&gt; H
+    F --&gt; H
+    G --&gt; H</pre>
+
+<p>第 6.3.3 节提到网络、gRPC、区域选择、硬件、缓存与较小模型。正确读法是“这些是待测候选”，不是“REST 慢，所以换成 gRPC 一定解决”。如果 95% 的时间在生成，缩短一个很小的序列化环节，不会让整体速度发生数量级变化。</p>
+<h3 id="8-6-编译与缓存：优化了某层，也要检查新的边界"><a href="#8-6-编译与缓存：优化了某层，也要检查新的边界" class="headerlink" title="8.6 编译与缓存：优化了某层，也要检查新的边界"></a>8.6 编译与缓存：优化了某层，也要检查新的边界</h3><p>§6.1.1 讨论 TensorRT、ONNX 等编译与部署运行时。可保留的原则是：高级框架的便利不等于已充分利用目标硬件；转换与优化应针对部署硬件验证。</p>
+<p>但作者“未编译就上线是罪过”的表达有刻意强调的成分。<strong>工程判断</strong>不是见模型就强行转换，而是比较收益、支持程度、动态形状、质量、调试难度、构建时间与发布兼容性。编译产物与目标设备环境应当纳入版本，而不能视为随便复制的通用文件。</p>
+<p>缓存同样如此。原书说最快的 LLM 是根本不必运行的 LLM，这句话很有用，但缓存命中必须是语义与权限都成立的命中。</p>
+<table>
+<thead>
+<tr>
+<th>缓存对象</th>
+<th>可能收益</th>
+<th>必须进入缓存边界的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文档嵌入</td>
+<td>减少重复编码</td>
+<td>文档内容、嵌入模型版本与预处理</td>
+</tr>
+<tr>
+<td>检索结果</td>
+<td>缩短检索路径</td>
+<td>查询、语料版本、访问权限与过滤条件</td>
+</tr>
+<tr>
+<td>最终回答</td>
+<td>节约整个生成过程</td>
+<td>任务、提示、证据、模型、用户可见范围与有效期</td>
+</tr>
+<tr>
+<td>模型资产</td>
+<td>加快冷启动</td>
+<td>权重版本、完整性、设备或格式兼容</td>
+</tr>
+</tbody></table>
+<p>这张表是工程延伸。特别是最终回答：只按问题字符串做跨用户缓存，可能把有权限用户看到的内容发给无权限用户。不能用“两个问题差不多”替代授权检查。</p>
+<h2 id="九、RAG-的正确理解：证据供应链，而不是向量数据库的别名"><a href="#九、RAG-的正确理解：证据供应链，而不是向量数据库的别名" class="headerlink" title="九、RAG 的正确理解：证据供应链，而不是向量数据库的别名"></a>九、RAG 的正确理解：证据供应链，而不是向量数据库的别名</h2><p><strong>原书归纳：第 6.1.7、8.1.5、10.2 节，第 12.2.5 节。</strong> 书中常用向量搜索实现 RAG，但后面也明确说，检索技术和数据存储并不限于向量数据库。</p>
+<h3 id="9-1-拆成两个不同生命周期"><a href="#9-1-拆成两个不同生命周期" class="headerlink" title="9.1 拆成两个不同生命周期"></a>9.1 拆成两个不同生命周期</h3><pre class="mermaid">flowchart TD
+    A["源文档或代码"] --&gt; B["提取、清洗、分块与元数据"]
+    B --&gt; C["嵌入计算与索引版本"]
+    C --&gt; D["检索存储"]
+    E["用户问题与会话上下文"] --&gt; F["查询表示与授权范围"]
+    F --&gt; D
+    D --&gt; G["候选证据与来源"]
+    G --&gt; H["筛选、排序与 token 预算"]
+    H --&gt; I["按模型协议组装最终提示"]
+    I --&gt; J["生成、检查与来源展示"]
+    J --&gt; K["错误反馈：数据、召回、组装还是生成"]
+    K --&gt; B
+    K --&gt; F
+    K --&gt; I</pre>
+
+<p>原书提供了分块、嵌入、相似度查询和注入提示的主干；图中的权限、独立预算、版本与反馈是工程化补充。</p>
+<p>离线索引解决“证据如何被表达与更新”；在线回答解决“此刻为此人选择哪些证据”。如果两个生命周期混成一段脚本，就很难回答：某次回答到底看到了哪个版本的材料？</p>
+<h3 id="9-2-分块的核心不是找一个万能数字"><a href="#9-2-分块的核心不是找一个万能数字" class="headerlink" title="9.2 分块的核心不是找一个万能数字"></a>9.2 分块的核心不是找一个万能数字</h3><p>§6.1.7 用约 400 token 的块和 top 3 结果做预算说明。它演示的是“检索上下文也占用 token”，不是宣布 400 和 3 是最佳参数。</p>
+<table>
+<thead>
+<tr>
+<th>分块倾向</th>
+<th>优点</th>
+<th>风险</th>
+<th>应观察什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>更小的块</td>
+<td>匹配聚焦、单块预算低</td>
+<td>条件、例外、主语和上下文被切断</td>
+<td>正确证据是否完整</td>
+</tr>
+<tr>
+<td>更大的块</td>
+<td>保留上下文与关系</td>
+<td>噪声变多，占用提示空间</td>
+<td>证据密度与生成效果</td>
+</tr>
+<tr>
+<td>增加 overlap</td>
+<td>跨边界信息不易丢</td>
+<td>重复内容占预算</td>
+<td>重复命中是否挤掉其他证据</td>
+</tr>
+<tr>
+<td>按语义结构切</td>
+<td>规则、段落、函数可能更完整</td>
+<td>提取与结构分析更复杂</td>
+<td>结构边界是否真的可靠</td>
+</tr>
+</tbody></table>
+<p>对 Java 代码，按固定字符切分可能把注解、泛型约束、方法签名和实现切开；按完整类切又可能太长。比较合理的工程问题是：任务要找“某个方法的用法”，还是理解“一个模块的事务边界”？检索单位应跟着问题变化。</p>
+<h3 id="9-3-来源元数据不是界面装饰"><a href="#9-3-来源元数据不是界面装饰" class="headerlink" title="9.3 来源元数据不是界面装饰"></a>9.3 来源元数据不是界面装饰</h3><p><strong>工程延伸</strong>：最少要能恢复证据的身份、适用范围、版本和权限。对代码，通常需要仓库、路径、提交版本、符号范围；对制度，需要生效时间、作废状态、所属组织与权限标记。具体字段随系统变化，但这些问题不能缺席。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>没有元数据时的故障</th>
+<th>需要恢复的事实</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>这段代码还存在吗</td>
+<td>引用已经删除的接口</td>
+<td>仓库与提交版本</td>
+</tr>
+<tr>
+<td>规则适用于谁</td>
+<td>子公司规则被当成全公司规则</td>
+<td>组织与适用范围</td>
+</tr>
+<tr>
+<td>哪份是最新有效规则</td>
+<td>新旧内容同时召回后随意拼接</td>
+<td>生效与失效状态</td>
+</tr>
+<tr>
+<td>当前用户能看吗</td>
+<td>相似度优先导致越权</td>
+<td>授权标签与用户身份</td>
+</tr>
+<tr>
+<td>为什么答成这样</td>
+<td>无法重放检索上下文</td>
+<td>当次检索结果与内容版本</td>
+</tr>
+</tbody></table>
+<h3 id="9-4-证据供应链的四种不确定性"><a href="#9-4-证据供应链的四种不确定性" class="headerlink" title="9.4 证据供应链的四种不确定性"></a>9.4 证据供应链的四种不确定性</h3><ol>
+<li><strong>覆盖不确定</strong>：材料可能根本不含答案。</li>
+<li><strong>检索不确定</strong>：存在答案，但查询与表示未能命中。</li>
+<li><strong>使用不确定</strong>：命中了答案，但在截断、模板或生成中丢失。</li>
+<li><strong>解释不确定</strong>：模型给出的答案似乎合理，却没有忠实遵循材料。</li>
+</ol>
+<p>RAG 主要改善证据可获得性，并不一举消除四种不确定性。输出引用也只能说明系统提供了一个来源指向，不能单独证明答案中的每项断言都由来源支持。</p>
+<h2 id="十、提示工程：把“会说话”转成可测试的输入输出协议"><a href="#十、提示工程：把“会说话”转成可测试的输入输出协议" class="headerlink" title="十、提示工程：把“会说话”转成可测试的输入输出协议"></a>十、提示工程：把“会说话”转成可测试的输入输出协议</h2><p><strong>原书归纳：第 7.1—7.3 节。</strong> 作者区分随便聊天和有目的地构建输入。最实用的建议是先把提示做到足够好，再根据明确缺口考虑微调；也要知道什么东西靠提示无法解决。</p>
+<h3 id="10-1-五个要素比一个万能角色有用"><a href="#10-1-五个要素比一个万能角色有用" class="headerlink" title="10.1 五个要素比一个万能角色有用"></a>10.1 五个要素比一个万能角色有用</h3><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>应明确什么</th>
+<th>自拟模块诊断助手示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务</td>
+<td>要完成的动作，不是抽象人设</td>
+<td>“根据证据给出接口超时的排查顺序”</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>哪些事实可作为依据</td>
+<td>脱敏日志、接口约定、当前版本、调用链</td>
+</tr>
+<tr>
+<td>示例</td>
+<td>正确输出的形式与判断边界</td>
+<td>有证据时建议，无证据时提出待验证假设</td>
+</tr>
+<tr>
+<td>限制</td>
+<td>不允许臆测或执行什么</td>
+<td>不编造监控数据，不直接操作生产</td>
+</tr>
+<tr>
+<td>输出协议</td>
+<td>结果如何被人或程序使用</td>
+<td>现象、证据、假设、验证动作、风险</td>
+</tr>
+</tbody></table>
+<p>“你是一名资深架构师”可以影响语气，却不能替代这些约定。写了输出 JSON，也不等于宿主不必做 schema 校验；写了“不要泄密”，也不等于权限控制完成。</p>
+<h3 id="10-2-参数控制的是采样，不是事实真伪"><a href="#10-2-参数控制的是采样，不是事实真伪" class="headerlink" title="10.2 参数控制的是采样，不是事实真伪"></a>10.2 参数控制的是采样，不是事实真伪</h3><p>原书 §7.2.2 讲 temperature、top-k、top-p、frequency penalty、presence penalty。可以把它们理解为控制候选分布和重复倾向的工具。</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>可以实验的方向</th>
+<th>必须防止的误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>更稳定的结构输出</td>
+<td>减小采样随机性，配合格式约束与校验</td>
+<td>稳定不等于正确</td>
+</tr>
+<tr>
+<td>更多样的创意</td>
+<td>比较采样范围与温度</td>
+<td>多样不等于业务价值更高</td>
+</tr>
+<tr>
+<td>减少无意义重复</td>
+<td>比较重复惩罚与终止设置</td>
+<td>代码中合法重复也可能受影响</td>
+</tr>
+<tr>
+<td>控制成本和长度</td>
+<td>设置输出预算与终止条件</td>
+<td>粗暴截断可能破坏 JSON 或代码</td>
+</tr>
+</tbody></table>
+<p><strong>需要修正的读法</strong>：书中说 temperature 为零就会对同样输入始终输出一样的结果，这不能被当成所有部署系统的严格重现保证。底层执行、版本、并行与服务配置仍可能变化。本文不把这个参数当幂等键，也不把它当测试可重现性的全部条件。</p>
+<h3 id="10-3-框架选择，先看自己要控制什么"><a href="#10-3-框架选择，先看自己要控制什么" class="headerlink" title="10.3 框架选择，先看自己要控制什么"></a>10.3 框架选择，先看自己要控制什么</h3><p>§7.3 区分几类工具的侧重点：LangChain 用于链路与工具组合；Guidance 更强调生成过程与格式控制；DSPy 倾向于把提示优化写成带指标和验证逻辑的程序。</p>
+<p>值得保留的是这个抽象差别，而不是把书稿当工具热度榜。</p>
+<table>
+<thead>
+<tr>
+<th>主要问题</th>
+<th>该关注的能力</th>
+<th>不应被掩盖的工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多步数据和模型调用</td>
+<td>编排、状态、错误传播</td>
+<td>每个步骤的契约与超时</td>
+</tr>
+<tr>
+<td>输出格式容易漂移</td>
+<td>结构约束与解析</td>
+<td>语义校验、失败分支</td>
+</tr>
+<tr>
+<td>提示靠人工反复试</td>
+<td>指标驱动的优化与实验记录</td>
+<td>代表性评估集与独立测试集</td>
+</tr>
+<tr>
+<td>工具越来越多</td>
+<td>调用协议与权限边界</td>
+<td>宿主校验和副作用管理</td>
+</tr>
+</tbody></table>
+<p>DSPy 一类方法最大的启示是：<strong>不要只优化字符串，先明确程序的输入、模块与度量。</strong> 但“编译提示”不会把非确定性系统变成数学上确定的函数；效果仍要靠数据和实验验证。</p>
+<h2 id="十一、全书最有价值的反例：RAG-命中了，代码助手为什么反而退步"><a href="#十一、全书最有价值的反例：RAG-命中了，代码助手为什么反而退步" class="headerlink" title="十一、全书最有价值的反例：RAG 命中了，代码助手为什么反而退步"></a>十一、全书最有价值的反例：RAG 命中了，代码助手为什么反而退步</h2><p><strong>原书案例：第 10.1—10.4 节，关键反思见 p.351—354。</strong></p>
+<p>这个项目使用 DeciCoder 做模型服务，Milvus 存检索数据，使用 Python 指令数据构建检索集，最后通过 VS Code 扩展呈现代码建议。作者限定语言和范围，而不是一开始追求全语言、全仓库、全自动化。</p>
+<h3 id="11-1-表面上，每个组件都成功了"><a href="#11-1-表面上，每个组件都成功了" class="headerlink" title="11.1 表面上，每个组件都成功了"></a>11.1 表面上，每个组件都成功了</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>书中的完成情况</th>
+<th>容易做出的过早判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型服务</td>
+<td>API 能补全简单函数</td>
+<td>模型没问题</td>
+</tr>
+<tr>
+<td>数据入库</td>
+<td>指令与代码可以分块、嵌入并写入</td>
+<td>数据链路没问题</td>
+</tr>
+<tr>
+<td>相似度检索</td>
+<td>找到相关编程例子</td>
+<td>RAG 没问题</td>
+</tr>
+<tr>
+<td>编辑器扩展</td>
+<td>能把建议显示为 ghost text</td>
+<td>产品集成没问题</td>
+</tr>
+<tr>
+<td>业务结果</td>
+<td>要反转链表，却生成了反转普通列表的代码</td>
+<td>到这一步才暴露任务失败</td>
+</tr>
+</tbody></table>
+<p>更有价值的是后续动作：作者关掉 RAG，对比结果，发现直接调用原模型反而能给出更好的链表反转代码。接着检查 RAG 组装的提示，而不是继续调向量数据库。</p>
+<h3 id="11-2-关键不在“例子是否相关”，而在“例子要求模型完成哪种任务”"><a href="#11-2-关键不在“例子是否相关”，而在“例子要求模型完成哪种任务”" class="headerlink" title="11.2 关键不在“例子是否相关”，而在“例子要求模型完成哪种任务”"></a>11.2 关键不在“例子是否相关”，而在“例子要求模型完成哪种任务”</h3><p>原书检索出来的例子确实是链表反转，语义并不离谱。但存在三种形态之间的失配：</p>
+<ul>
+<li><strong>用户交互形态</strong>：在编辑器里写半截代码，希望接着补全。</li>
+<li><strong>检索样例形态</strong>：自然语言指令，后面跟完整代码回答。</li>
+<li><strong>模型擅长的形态</strong>：根据代码上下文继续生成代码。</li>
+</ul>
+<p>作者据此指出，不是随便加几个“相关例子”就能保证收益。对于代码补全模型，包进一套自然语言 <code>Instruction/Output</code> 模板，可能改变了它原本最适合完成的输入输出协议。</p>
+<pre class="mermaid">flowchart TD
+    A["用户输入：未完成代码"] --&gt; B["检索到相关的自然语言编程题"]
+    B --&gt; C["组装为 Instruction 与 Output 模板"]
+    C --&gt; D["交给偏向代码续写的模型"]
+    D --&gt; E["结果：主题相关，但任务和输出行为失配"]
+    A --&gt; F["对照实验：关闭 RAG，保留代码续写形态"]
+    F --&gt; G["该案例中结果更好"]
+    E --&gt; H["改进方向：样例形态、提示、适配训练或换模型"]
+    G --&gt; H</pre>
+
+<p>这只是作者项目中的一个实验与归因讨论，不证明“所有指令模板都会损害代码模型”。真正可迁移的结论是：<strong>评估组件与模型之间的协议兼容性，比看到某个组件“看起来合理”更重要。</strong></p>
+<h3 id="11-3-对-Java-团队的直接迁移"><a href="#11-3-对-Java-团队的直接迁移" class="headerlink" title="11.3 对 Java 团队的直接迁移"></a>11.3 对 Java 团队的直接迁移</h3><p><strong>自拟场景</strong>：准备为内部 Java SDK 做补全助手。检索命中一篇“如何调用支付接口”的博客，代码语法正确，但它使用旧版 SDK 的静态入口；当前用户在写新版实例化客户端。此时“主题相关”没有价值，甚至会把正确的半成品带向错误实现。</p>
+<table>
+<thead>
+<tr>
+<th>检查维度</th>
+<th>具体问题</th>
+<th>更合适的处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务形态</td>
+<td>用户要解释、完整实现还是当前位置补全</td>
+<td>为不同任务组织不同输入协议</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>检索例子对应哪个 SDK 和模块版本</td>
+<td>版本过滤或明确标识冲突</td>
+</tr>
+<tr>
+<td>代码上下文</td>
+<td>模型是否拿到 imports、类型和方法签名</td>
+<td>以最小必要结构补足上下文</td>
+</tr>
+<tr>
+<td>接口真实性</td>
+<td>引用的 API 是否存在于当前依赖</td>
+<td>在隔离环境编译或做符号检查</td>
+</tr>
+<tr>
+<td>业务行为</td>
+<td>重试、事务和幂等条件是否满足</td>
+<td>用场景测试与人工审核验收</td>
+</tr>
+<tr>
+<td>结果边界</td>
+<td>建议是否已被用户采用</td>
+<td>只给建议，不隐式修改或提交</td>
+</tr>
+</tbody></table>
+<h3 id="11-4-一组足够小、却能分清问题的实验"><a href="#11-4-一组足够小、却能分清问题的实验" class="headerlink" title="11.4 一组足够小、却能分清问题的实验"></a>11.4 一组足够小、却能分清问题的实验</h3><p><strong>工程延伸</strong>：在同一批真实补全任务上，至少比较：</p>
+<ol>
+<li>原模型，无检索。</li>
+<li>原模型，加当前 RAG 模板。</li>
+<li>原模型，加“人工确认正确”的证据，保留当前模板。</li>
+<li>原模型，加相同证据，但改成兼容的代码上下文形态。</li>
+</ol>
+<p>如果 3 仍然差、4 变好，优先怀疑组装协议；如果 3 比 2 好很多，优先怀疑召回质量；如果四者都不行，再看模型能力与任务本身。不要同时换模型、换 embedding、换库、换提示，再凭一次变好宣称找到了根因。</p>
+<p><strong>必须保留原书的诚实</strong>：本章最终没有证明这个 Copilot 已经达到成熟商业产品质量；它的教学价值正来自作者公开保留了失败和反思。</p>
+<h2 id="十二、流式输出与会话历史：产品体验的背后是状态一致性"><a href="#十二、流式输出与会话历史：产品体验的背后是状态一致性" class="headerlink" title="十二、流式输出与会话历史：产品体验的背后是状态一致性"></a>十二、流式输出与会话历史：产品体验的背后是状态一致性</h2><p><strong>原书归纳：第 6.1.5 节、第 8.1.1—8.1.4 节。</strong> 书中明确提醒：后端支持流式输出，如果前端不按流消费，用户仍然得不到流式体验。历史、停止、重试、删除和 token 计数一起决定用户能否控制交互。</p>
+<h3 id="12-1-流式响应有三种不同状态"><a href="#12-1-流式响应有三种不同状态" class="headerlink" title="12.1 流式响应有三种不同状态"></a>12.1 流式响应有三种不同状态</h3><p><strong>工程延伸</strong>：至少区分进行中、成功完成和中止失败。不要把网络连接结束一律当成完成。</p>
+<pre class="mermaid">flowchart TD
+    A["请求已接受"] --&gt; B["等待或生成中"]
+    B --&gt; C["部分输出已展示"]
+    C --&gt; D{"终止原因"}
+    D --&gt;|"正常结束且校验通过"| E["标记完成，可供后续处理"]
+    D --&gt;|"用户停止"| F["标记已取消，保留或删除半成品"]
+    D --&gt;|"依赖错误或断连"| G["标记失败，说明不完整"]
+    D --&gt;|"预算耗尽"| H["标记截断，不伪装成完整答案"]
+    F --&gt; I["取消应传播到服务端生成任务"]
+    G --&gt; J["重试前检查副作用与请求身份"]</pre>
+
+<p>普通解释文字可以允许边生成边读，但生成 SQL、代码补丁或业务动作计划时，部分输出不应被立即执行。<strong>能显示不等于已验证，已生成不等于已获授权。</strong></p>
+<table>
+<thead>
+<tr>
+<th>交互功能</th>
+<th>真实价值</th>
+<th>容易遗漏的工程责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stop</td>
+<td>用户尽早终止错误方向</td>
+<td>是否停止后端计算、释放占用</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>快速比较新结果</td>
+<td>是否重复调用有副作用的工具</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>修正问题与输入约束</td>
+<td>后续历史是否仍引用旧答案</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>清理无关或错误内容</td>
+<td>页面删除与持久数据删除是否一致</td>
+</tr>
+<tr>
+<td>Token counter</td>
+<td>提前反馈预算约束</td>
+<td>是否使用与目标模型一致的计数方式</td>
+</tr>
+</tbody></table>
+<p>表中责任部分是工程延伸，书中主要展示交互能力，而非完整事务语义。</p>
+<h3 id="12-2-模型没有天然保留你的会话"><a href="#12-2-模型没有天然保留你的会话" class="headerlink" title="12.2 模型没有天然保留你的会话"></a>12.2 模型没有天然保留你的会话</h3><p>§8.1.2 展示把对话历史重新放进请求上下文的做法。连续对话的体验来自应用维护并选择历史，而不是每次 API 调用都自动共享一个无限记忆。</p>
+<p>这对模块 owner 尤其重要：历史如果被存到浏览器会话、服务进程内存或数据库，分别有不同的生命周期、隔离和恢复问题。不能因为 demo 里的 <code>session_state</code> 能用，就认定跨实例、跨设备和故障恢复也完成了。</p>
+<h3 id="12-3-上下文预算是一张共享账单"><a href="#12-3-上下文预算是一张共享账单" class="headerlink" title="12.3 上下文预算是一张共享账单"></a>12.3 上下文预算是一张共享账单</h3><p><strong>工程延伸：</strong></p>
+<p><code>系统约定 + 当前问题 + 会话历史 + 检索证据 + 工具结果 + 预留输出 ≤ 可用上下文预算</code></p>
+<p>并不是所有接口都按相同方式暴露上下文和输出限制，因此公式是应用层预算模型，而不是通用于全部 API 的参数定义。</p>
+<table>
+<thead>
+<tr>
+<th>超预算处理</th>
+<th>优点</th>
+<th>风险</th>
+<th>应保留什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>丢弃较旧消息</td>
+<td>实现简单</td>
+<td>早期约束与决定丢失</td>
+<td>独立固定的关键约定</td>
+</tr>
+<tr>
+<td>摘要压缩历史</td>
+<td>提高信息密度</td>
+<td>摘要可能误写或漏写否定条件</td>
+<td>原始历史与摘要版本</td>
+</tr>
+<tr>
+<td>检索相关历史</td>
+<td>只取当前有关内容</td>
+<td>检索失败、时序关系丢失</td>
+<td>时间、对象与来源</td>
+</tr>
+<tr>
+<td>减少 RAG 结果</td>
+<td>降低证据占用</td>
+<td>关键证据被移除</td>
+<td>基于价值而非任意截断的选择</td>
+</tr>
+<tr>
+<td>拒绝或要求缩小任务</td>
+<td>边界明确</td>
+<td>使用摩擦增加</td>
+<td>明确可恢复的用户指引</td>
+</tr>
+</tbody></table>
+<p>前面三种来自 §8.1.2 的讨论，后两种是预算治理延伸。摘要不是无损压缩。“不要在生产自动执行”如果被摘要漏掉，保留一百轮闲聊也弥补不了这个损失。</p>
+<h3 id="12-4-tokenizer-对不上，前端计数就是一种误导"><a href="#12-4-tokenizer-对不上，前端计数就是一种误导" class="headerlink" title="12.4 tokenizer 对不上，前端计数就是一种误导"></a>12.4 tokenizer 对不上，前端计数就是一种误导</h3><p>§8.1.4 直接指出一个常见偷懒：拿为某类模型设计的计数器，去估另一模型的 token。它可能适合粗估，不适合严格预算判断。</p>
+<p>对 Java 应用，跨语言 token 库能否安装不是核心；核心是它是否与目标 tokenizer、特殊标记和消息包装一致。保守预留空间、服务端做最终校验，比在页面显示一个很精确但口径错误的数字更可靠。</p>
+<h2 id="十三、Agent：开放的是决策空间，增加的是宿主责任"><a href="#十三、Agent：开放的是决策空间，增加的是宿主责任" class="headerlink" title="十三、Agent：开放的是决策空间，增加的是宿主责任"></a>十三、Agent：开放的是决策空间，增加的是宿主责任</h2><p><strong>原书归纳：第 7.4 节、第 8.3 节、第 12.2.7 节。</strong> 本书把 Agent 的主要差异放在模型周围的系统：模型、记忆与工具。ReAct 展示了模型根据问题选择行动、接收观察、再决定下一步的循环。</p>
+<h3 id="13-1-为什么会调用工具，不等于会完成任务"><a href="#13-1-为什么会调用工具，不等于会完成任务" class="headerlink" title="13.1 为什么会调用工具，不等于会完成任务"></a>13.1 为什么会调用工具，不等于会完成任务</h3><p>第 8.3 节有两个具体失败：代码代理依赖一个没有定义的函数；CSV 代理把“是否礼貌”粗略化成“文本里有没有 thank you”。这两个例子说明：</p>
+<ul>
+<li>工具执行成功，只证明指令被执行，不证明指令是正确解决方案。</li>
+<li>有观察结果，不等于模型形成了正确的业务解释。</li>
+<li>生成了一段看似推理的文字，也不是结果正确性的证据。</li>
+</ul>
+<p>对 CSV 礼貌判断，错误从“把复杂概念替换成简单代理特征”就已经开始，不在 Python 的执行层。单纯换一个更可靠的 Python 解释器不会修好它。</p>
+<h3 id="13-2-让模型提议，让宿主决定能不能执行"><a href="#13-2-让模型提议，让宿主决定能不能执行" class="headerlink" title="13.2 让模型提议，让宿主决定能不能执行"></a>13.2 让模型提议，让宿主决定能不能执行</h3><p>下面是对原书工具循环的<strong>工程化补充</strong>：</p>
+<pre class="mermaid">flowchart TD
+    A["用户目标与允许范围"] --&gt; B["模型提出下一动作"]
+    B --&gt; C["宿主校验工具名、参数、权限与预算"]
+    C --&gt; D{"动作是否有高风险副作用"}
+    D --&gt;|"有"| E["人工确认或受控审批"]
+    D --&gt;|"无"| F["在隔离与超时约束下执行"]
+    E --&gt;|"批准"| F
+    E --&gt;|"拒绝"| G["终止或调整目标"]
+    F --&gt; H["记录结果、错误与动作身份"]
+    H --&gt; I{"目标完成或到达限制吗"}
+    I --&gt;|"未完成"| B
+    I --&gt;|"完成或需终止"| J["返回可核验结果与未完成项"]</pre>
+
+<p>模型生成的动作参数是待验证输入，不是安全授权。把工具藏在自然语言描述里，也不会使工具更安全。</p>
+<h3 id="13-3-Agent-应有哪几种硬停止条件"><a href="#13-3-Agent-应有哪几种硬停止条件" class="headerlink" title="13.3 Agent 应有哪几种硬停止条件"></a>13.3 Agent 应有哪几种硬停止条件</h3><table>
+<thead>
+<tr>
+<th>停止条件</th>
+<th>保护什么</th>
+<th>自拟 Java 交付助手的实现含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最大步数</td>
+<td>防止循环与失控费用</td>
+<td>最多检查若干文件或调用若干工具</td>
+</tr>
+<tr>
+<td>时间与金额预算</td>
+<td>防止任务无限拖长</td>
+<td>达到预算交付部分结果与待办</td>
+</tr>
+<tr>
+<td>重复无进展</td>
+<td>防止同一错误反复尝试</td>
+<td>相同动作和相同失败多次出现则停止</td>
+</tr>
+<tr>
+<td>授权不足</td>
+<td>防止越权</td>
+<td>无生产操作权限就不能“想办法完成”</td>
+</tr>
+<tr>
+<td>外部副作用不明</td>
+<td>防止重复执行</td>
+<td>创建、提交、扣费前核验身份和状态</td>
+</tr>
+<tr>
+<td>关键证据缺失</td>
+<td>防止为了完成而编造</td>
+<td>缺监控数据就列假设，不宣称根因已证实</td>
+</tr>
+</tbody></table>
+<p>这些硬限制由应用和工具层执行，不应该只靠 system prompt 提醒。</p>
+<h3 id="13-4-先做窄工作流，再决定要不要开放自主循环"><a href="#13-4-先做窄工作流，再决定要不要开放自主循环" class="headerlink" title="13.4 先做窄工作流，再决定要不要开放自主循环"></a>13.4 先做窄工作流，再决定要不要开放自主循环</h3><p>对模块 owner，第一步往往不是“自动修生产”，而是：</p>
+<ol>
+<li>收集指定时间窗内的脱敏错误样本。</li>
+<li>检索指定版本的接口与运行手册。</li>
+<li>形成证据、假设与验证动作清单。</li>
+<li>由人选择动作，工具只在授权范围执行。</li>
+</ol>
+<p>只有当“下一步需要根据观察动态选择”确实比固定工作流有价值，才考虑开放更多模型决策。自主程度不是产品质量的评分项，完成任务所需的最小权限和最小自由度才是设计依据。</p>
+<h2 id="十四、三个项目到底分别教了什么，不能证明什么"><a href="#十四、三个项目到底分别教了什么，不能证明什么" class="headerlink" title="十四、三个项目到底分别教了什么，不能证明什么"></a>十四、三个项目到底分别教了什么，不能证明什么</h2><p><strong>原书归纳：第 9—11 章。</strong> 这三章不是三份现成商业产品，而是从不同角色出发，把前面概念接成链路的教学项目。判断它们的价值，需要区分“展示机制”和“证明质量”。</p>
+<h3 id="14-1-简化-Llama-项目：跑通生命周期，不是复现商业级-Llama-3"><a href="#14-1-简化-Llama-项目：跑通生命周期，不是复现商业级-Llama-3" class="headerlink" title="14.1 简化 Llama 项目：跑通生命周期，不是复现商业级 Llama 3"></a>14.1 简化 Llama 项目：跑通生命周期，不是复现商业级 Llama 3</h3><p>第 9 章标题是 Reimplementing Llama 3，但 §9.1.3、§9.2、§9.3 已明确说明只是近似和简化，并为了读者资源与可理解性做了折中。章节先用小型前馈网络，再走向简化 Llama 类架构，继续做量化、LoRA 与部署。</p>
+<table>
+<thead>
+<tr>
+<th>项目步骤</th>
+<th>应学到的机制</th>
+<th>不能据此宣称</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>选择 tokenizer 与配置</td>
+<td>词表、窗口、训练表示相互影响</td>
+<td>任意 tokenizer 可无成本替换</td>
+</tr>
+<tr>
+<td>数据加载与训练</td>
+<td>数据切片、批次、损失与生成闭环</td>
+<td>损失下降等于业务可用</td>
+</tr>
+<tr>
+<td>改变网络结构</td>
+<td>架构影响表示与计算方式</td>
+<td>完整复现了官方 Llama 3</td>
+</tr>
+<tr>
+<td>量化</td>
+<td>文件与运行资源可以下降</td>
+<td>压缩后能力不受影响</td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td>以较少参数改变任务行为</td>
+<td>已修复所有漂移问题</td>
+</tr>
+<tr>
+<td>发布到共享端点</td>
+<td>走通部署路径</td>
+<td>已通过安全、负载与业务验收</td>
+</tr>
+</tbody></table>
+<p>作者展示的生成文本并不稳定流畅，也承认这不是高质量预训练教程。读者应把它当作缩尺模型：可以理解部件如何相连，却不能把缩尺结果的质量等同于真实基础模型。</p>
+<p><strong>工程延伸</strong>：只有权重和训练脚本，没有数据摘要、配置、tokenizer、评估结果、适配器绑定与运行环境，还不能算一份可交接的模型交付物。</p>
+<h3 id="14-2-Copilot-项目：最有价值的资产是可对照的失败"><a href="#14-2-Copilot-项目：最有价值的资产是可对照的失败" class="headerlink" title="14.2 Copilot 项目：最有价值的资产是可对照的失败"></a>14.2 Copilot 项目：最有价值的资产是可对照的失败</h3><p>第 10 章的主线不是训练更大模型，而是利用已有小模型、检索数据和编辑器集成形成反馈。它还展示了 stop token 的作用：把生成边界限制在应用可消费的范围，而不是让模型无止境续写。</p>
+<p>不过，合成数据“格式整齐”不等于语义无误，能在本地运行也不等于不再需要授权和隔离。要做成熟代码助手，还需真实仓库数据、版本约束、编译和测试、响应速度、建议采纳方式，以及安全的文件修改边界。</p>
+<h3 id="14-3-树莓派项目：用极小资源暴露所有隐藏假设"><a href="#14-3-树莓派项目：用极小资源暴露所有隐藏假设" class="headerlink" title="14.3 树莓派项目：用极小资源暴露所有隐藏假设"></a>14.3 树莓派项目：用极小资源暴露所有隐藏假设</h3><p>第 11 章从设备设置开始，经由 llama.cpp、模型格式转换、量化、服务与界面，到多模态扩展。书中选用的 LLaVA 模型结合 Mistral 7B，量化后在 8 GB 树莓派环境中尝试服务。这里记录的是书中配置，不是本文的硬件实测或当前推荐。</p>
+<table>
+<thead>
+<tr>
+<th>隐藏假设</th>
+<th>在边缘设备上如何暴露</th>
+<th>可迁移到云端的教训</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型能下载下来就能运行</td>
+<td>原始与转换副本占满存储</td>
+<td>转换要估峰值空间而非最终文件大小</td>
+</tr>
+<tr>
+<td>文件大小等于运行内存</td>
+<td>加载和上下文还需内存</td>
+<td>留出运行时余量</td>
+</tr>
+<tr>
+<td>同一模型到处一样快</td>
+<td>CPU、内存、指令集与运行时不同</td>
+<td>按目标硬件验证</td>
+</tr>
+<tr>
+<td>量化越小越好</td>
+<td>质量和速度未必同时改善</td>
+<td>对具体任务做质量与性能联合评估</td>
+</tr>
+<tr>
+<td>API 兼容等于能力相同</td>
+<td>同样的请求形状，不代表模型行为相同</td>
+<td>协议兼容与语义兼容分开验收</td>
+</tr>
+<tr>
+<td>能回答文字就能理解图片</td>
+<td>还需视觉侧组件与对应配置</td>
+<td>多模态资产完整性也要版本化</td>
+</tr>
+</tbody></table>
+<p>书中服务能用类似已有 SDK 的方式访问，但请求中的模型名称不应被误读成“设备实际上加载了远端同名模型”。真正执行的是服务端配置的本地权重；协议外观不能替代实际模型身份。</p>
+<h3 id="14-4-边缘部署是换约束，不是解除约束"><a href="#14-4-边缘部署是换约束，不是解除约束" class="headerlink" title="14.4 边缘部署是换约束，不是解除约束"></a>14.4 边缘部署是换约束，不是解除约束</h3><p>本地推理可能降低某些数据外传和网络依赖，却增加设备更新、模型分发、容量限制与故障定位问题。一个离线设备也需要安全更新、授权访问和故障恢复设计。</p>
+<p>对团队而言，边缘项目最有价值的练习不是追求“我也在小设备上跑过 7B”，而是学会回答：<strong>如果内存、磁盘、带宽或电力再减半，我会优先牺牲什么能力，保留什么承诺？</strong></p>
+<h2 id="十五、监控与安全：别让“看起来正常”变成最危险的状态"><a href="#十五、监控与安全：别让“看起来正常”变成最危险的状态" class="headerlink" title="十五、监控与安全：别让“看起来正常”变成最危险的状态"></a>十五、监控与安全：别让“看起来正常”变成最危险的状态</h2><p><strong>原书归纳：第 3.2.7—3.2.9 节、第 4.2.3 节、第 6.2.5、6.3.6 节、第 7.2.1 节。</strong> 生成式系统会出现传统接口监控不容易发现的静默失败：请求成功、响应流畅、内容却开始失去业务价值。</p>
+<h3 id="15-1-两层监控，三种告警"><a href="#15-1-两层监控，三种告警" class="headerlink" title="15.1 两层监控，三种告警"></a>15.1 两层监控，三种告警</h3><table>
+<thead>
+<tr>
+<th>层面</th>
+<th>观察内容</th>
+<th>典型静默失败</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统健康</td>
+<td>错误率、时延、队列、连接、GPU 与内存</td>
+<td>请求没有失败但排队越来越久</td>
+</tr>
+<tr>
+<td>模型与任务质量</td>
+<td>样本表现、文本特征、拒绝、事实与任务结果</td>
+<td>用新措辞提问后正确率下降</td>
+</tr>
+<tr>
+<td>业务与经济性</td>
+<td>采用率、人工修正、有效任务成本、预算</td>
+<td>产出越来越多，节省的人力却越来越少</td>
+</tr>
+</tbody></table>
+<p>前两层直接来自原书；第三层是产品化延伸。原书展示 whylogs、LangKit 等文本监控方向，关注可读性、复杂度、毒性和与攻击提示的相似性。但这些都只是代理信号，不是“业务正确性”的直接等价物。</p>
+<p>可把告警分为：</p>
+<ul>
+<li><strong>立即行动</strong>：权限泄露、预算失控、关键依赖不可用。</li>
+<li><strong>需要调查</strong>：某类请求质量下降、输入分布改变、拒绝率异常。</li>
+<li><strong>用于趋势</strong>：token 长度、主题和语言比例缓慢变化。</li>
+</ul>
+<p>不要让所有指标都触发同一级别告警，否则真正的风险会淹没在“可读性有点变化”的噪声里。</p>
+<h3 id="15-2-漂移需要分类，不是触发自动重训"><a href="#15-2-漂移需要分类，不是触发自动重训" class="headerlink" title="15.2 漂移需要分类，不是触发自动重训"></a>15.2 漂移需要分类，不是触发自动重训</h3><table>
+<thead>
+<tr>
+<th>变化</th>
+<th>例子</th>
+<th>优先动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事实更新</td>
+<td>规则、接口或产品信息改变</td>
+<td>更新数据源与索引，核对缓存</td>
+</tr>
+<tr>
+<td>用户表达变化</td>
+<td>新缩写、混合语言、新问法</td>
+<td>加入新评估切片，检查查询与提示</td>
+</tr>
+<tr>
+<td>任务变化</td>
+<td>原来只解释，现在要求生成修改</td>
+<td>重新定义验收与权限，而不是无声扩展</td>
+</tr>
+<tr>
+<td>技术依赖变化</td>
+<td>模型、运行时、embedding 更新</td>
+<td>比较版本组合与回归结果</td>
+</tr>
+<tr>
+<td>恶意输入变化</td>
+<td>攻击换语言或换包装</td>
+<td>分析攻击路径与权限边界</td>
+</tr>
+</tbody></table>
+<p>当系统退化时，最应该避免的是：没有保留失败样本，没有定位变化层，直接把新流量全部当训练数据回灌。这样可能把错误、攻击和用户敏感信息一起固化。</p>
+<h3 id="15-3-系统提示不是安全边界"><a href="#15-3-系统提示不是安全边界" class="headerlink" title="15.3 系统提示不是安全边界"></a>15.3 系统提示不是安全边界</h3><p>原书谈到输入输出过滤、多语言绕过、提示注入与训练改进；§7.2.1 也强调 system prompt 中不应放敏感信息。可以把这些归纳成一个底线：<strong>不能以模型“应该听话”作为机密与权限的唯一防线。</strong></p>
+<p><strong>工程延伸：区分可信度与内容角色。</strong> 检索文档可能包含攻击指令，网页可能伪装工具结果，用户也可以要求模型忽略限制。它们首先是外部输入，不能因为被拼进上下文就自动提升为宿主指令。</p>
+<table>
+<thead>
+<tr>
+<th>边界</th>
+<th>不能做什么</th>
+<th>应当做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型与秘密</td>
+<td>把密钥藏在 system prompt 并祈祷不泄露</td>
+<td>密钥保留在宿主，按需要执行受控操作</td>
+</tr>
+<tr>
+<td>模型与数据库</td>
+<td>让模型自行判断用户有没有权限</td>
+<td>检索前后执行确定性授权</td>
+</tr>
+<tr>
+<td>模型与工具</td>
+<td>生成一个合法 JSON 就直接执行</td>
+<td>校验参数、身份、对象、预算与风险</td>
+</tr>
+<tr>
+<td>用户与日志</td>
+<td>默认记录全部提示和结果</td>
+<td>最小化、脱敏、留存与访问控制</td>
+</tr>
+<tr>
+<td>一个租户与另一租户</td>
+<td>共用无范围缓存与历史</td>
+<td>明确隔离与缓存键边界</td>
+</tr>
+<tr>
+<td>输出与业务动作</td>
+<td>自然语言“已完成”就更新状态</td>
+<td>以真实执行回执为准</td>
+</tr>
+</tbody></table>
+<h3 id="15-4-不能照单全收的历史表达与教学简化"><a href="#15-4-不能照单全收的历史表达与教学简化" class="headerlink" title="15.4 不能照单全收的历史表达与教学简化"></a>15.4 不能照单全收的历史表达与教学简化</h3><p>本书总体价值在生产机制，部分表述则需要收紧边界。把这些地方单列，比默默吸收为常识更有帮助。</p>
+<table>
+<thead>
+<tr>
+<th>原书位置与表达倾向</th>
+<th>本文采用的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>§1.2 的订阅价、云成本与服务隐私叙述</td>
+<td>都是书稿期情境，不能作为当前合同或报价事实</td>
+</tr>
+<tr>
+<td>§2.4 对语言学组件与网络层的对应解释</td>
+<td>适合作为理解线索，不是严格的一对一能力证明</td>
+</tr>
+<tr>
+<td>§2.4 “多语言总是优于单语言”等绝对化归纳</td>
+<td>不推广为对所有任务、数据与模型都成立的保证</td>
+</tr>
+<tr>
+<td>§3.3.1 对 INT2 与三值表示的叙述</td>
+<td>区分二位编码空间与三值量化设计，不把二者定义为同一概念</td>
+</tr>
+<tr>
+<td>§5.3.5 低秩矩阵可表示完整变化的直观例子</td>
+<td>低秩表达有秩约束，不是任意矩阵的无损替代</td>
+</tr>
+<tr>
+<td>§5.3.5、§9.3.2 的小 LoRA 文件</td>
+<td>仅是具体配置，不能承诺所有适配器都只有 KB</td>
+</tr>
+<tr>
+<td>§6.1.1 对必须编译的强烈措辞</td>
+<td>优化应依据实测收益与兼容性，不将工具步骤升格为道德标准</td>
+</tr>
+<tr>
+<td>§6.2.3 的 GPU 共享与发布示例</td>
+<td>保留资源受限的权衡，不视作所有环境永久事实</td>
+</tr>
+<tr>
+<td>§7.2.2 对 temperature&#x3D;0 的确定性说法</td>
+<td>低随机性不等于跨版本、硬件和执行环境严格重现</td>
+</tr>
+<tr>
+<td>§6.3.6、§7.2.1 的过滤与提示防御</td>
+<td>降低风险，不当作确定性授权与隔离的替代</td>
+</tr>
+<tr>
+<td>§10.2.2 对合成数据干净程度的描述</td>
+<td>格式可控与没有脏字符，不等于语义正确、许可清晰或无偏差</td>
+</tr>
+<tr>
+<td>§12.2 的政策、硬件、模型规模与 Agent 预测</td>
+<td>作为作者当时的展望，不声称已经实现或仍是未来</td>
+</tr>
+</tbody></table>
+<p>这不是用后来的标准挑作者毛病，而是区分“机制解释”“示例观察”“历史事实”“预测”四类知识。做长期可用的笔记，必须防止它们被混在同一语气里。</p>
+<h2 id="十六、模块-owner-的完整落地案例：先做交付证据助手，不做自动改生产"><a href="#十六、模块-owner-的完整落地案例：先做交付证据助手，不做自动改生产" class="headerlink" title="十六、模块 owner 的完整落地案例：先做交付证据助手，不做自动改生产"></a>十六、模块 owner 的完整落地案例：先做交付证据助手，不做自动改生产</h2><p><strong>本节全部是工程延伸与自拟案例，不是原书现成方案。</strong> 它把第 3—8 章的机制和第 10 章的反例放进一个 Java 团队能实际承担的范围。</p>
+<h3 id="16-1-需求不要写成“接入-AI”，要写成一个可以失败的目标"><a href="#16-1-需求不要写成“接入-AI”，要写成一个可以失败的目标" class="headerlink" title="16.1 需求不要写成“接入 AI”，要写成一个可以失败的目标"></a>16.1 需求不要写成“接入 AI”，要写成一个可以失败的目标</h3><p>假设一个模块 owner 每周需要汇总接口变更、关联工单、已知风险与验收进度。真正要解决的不是“生成周报”，而是减少查资料和对齐信息的时间，同时避免漏报关键变更。</p>
+<p>初始范围可以定义为：读取指定模块和时间段的已授权资料，生成一份<strong>带来源、区分事实与推断、列出未确认项的交付摘要</strong>。不自动改变工单状态，不发送给外部，不修改代码，不操作生产。</p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>自拟设计</th>
+<th>为什么这样收窄</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户</td>
+<td>指定模块 owner 与授权协作者</td>
+<td>明确权限与验收人</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>已确认的仓库、工单、发布记录与模块文档</td>
+<td>不无边界抓取所有资料</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>变更、风险、证据、待确认问题</td>
+<td>可被人复核，而非只有一篇顺滑文字</td>
+</tr>
+<tr>
+<td>禁止动作</td>
+<td>自动发布、自动关闭问题、自动改生产</td>
+<td>不把不确定性直接接到高风险副作用</td>
+</tr>
+<tr>
+<td>成功标准</td>
+<td>必要信息覆盖、断言有据、人工修订量可接受</td>
+<td>不用文采或篇幅替代工作结果</td>
+</tr>
+<tr>
+<td>降级</td>
+<td>资料缺失时输出结构化缺口</td>
+<td>失败也提供可用信息</td>
+</tr>
+</tbody></table>
+<h3 id="16-2-Java-负责稳定边界，模型负责受限语言工作"><a href="#16-2-Java-负责稳定边界，模型负责受限语言工作" class="headerlink" title="16.2 Java 负责稳定边界，模型负责受限语言工作"></a>16.2 Java 负责稳定边界，模型负责受限语言工作</h3><p>不必把整套产品重写为 Python。可以让 Java 应用承接既有认证、模块权限、业务状态和审计；推理服务提供相对独立的能力。原书 §6.2.4 的 inference graph 也强调 API 与重模型解耦：频繁变更的应用逻辑，不应总迫使权重重新部署。</p>
+<pre class="mermaid">flowchart TD
+    A["模块 owner 发起摘要任务"] --&gt; B["Java 应用：身份、模块范围与预算"]
+    B --&gt; C["证据适配层：仓库、工单与发布记录"]
+    C --&gt; D["只返回授权且有版本的证据集合"]
+    D --&gt; E["提示组装：区分事实、推断与未知"]
+    E --&gt; F["模型服务：限定输出协议"]
+    F --&gt; G["结构校验与证据核对"]
+    G --&gt; H["草稿：来源、风险、缺口与状态"]
+    H --&gt; I["人工修订与确认"]
+    I --&gt; J["记录版本与反馈样本"]
+    J --&gt; K["改进评估与证据链路"]
+    K --&gt; C</pre>
+
+<p>这不是推荐某个最新 Java AI SDK，也不是未经验证的部署教程。接口实现可随现有技术栈变化，责任边界不应随 SDK 变化。</p>
+<h3 id="16-3-五类对象分开，减少“字符串到处传”"><a href="#16-3-五类对象分开，减少“字符串到处传”" class="headerlink" title="16.3 五类对象分开，减少“字符串到处传”"></a>16.3 五类对象分开，减少“字符串到处传”</h3><table>
+<thead>
+<tr>
+<th>概念对象</th>
+<th>应表达什么</th>
+<th>为什么需要独立</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务请求</td>
+<td>用户、模块、时间窗、目标与预算</td>
+<td>确定谁要求做什么</td>
+</tr>
+<tr>
+<td>证据集合</td>
+<td>内容、来源、版本、权限、获取状态</td>
+<td>区分没有资料与调用失败</td>
+</tr>
+<tr>
+<td>生成配置</td>
+<td>模型、提示、参数与输出协议版本</td>
+<td>重放和回归比较</td>
+</tr>
+<tr>
+<td>执行记录</td>
+<td>请求身份、各阶段耗时、结束原因</td>
+<td>排查重试、取消与成本</td>
+</tr>
+<tr>
+<td>结果草稿</td>
+<td>事实、推断、未知、引用与确认状态</td>
+<td>防止模型叙述直接变成业务事实</td>
+</tr>
+</tbody></table>
+<p>这里不是要求创建五个固定 Java 类，而是要求系统能回答这五类问题。对小系统，可以是清晰的结构化记录；过早建立庞大平台同样没有必要。</p>
+<h3 id="16-4-失败窗口逐个预演"><a href="#16-4-失败窗口逐个预演" class="headerlink" title="16.4 失败窗口逐个预演"></a>16.4 失败窗口逐个预演</h3><table>
+<thead>
+<tr>
+<th>失败发生在</th>
+<th>可能后果</th>
+<th>设计响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>资料获取前</td>
+<td>工单系统无响应</td>
+<td>标明该来源未获取，不默认为没有工单</td>
+</tr>
+<tr>
+<td>证据过滤时</td>
+<td>模块映射错误或越权</td>
+<td>拒绝生成并审计，不继续补猜</td>
+</tr>
+<tr>
+<td>生成前</td>
+<td>上下文超预算</td>
+<td>缩小时间窗或分组，不随意截掉关键风险</td>
+</tr>
+<tr>
+<td>生成中</td>
+<td>用户取消或连接断开</td>
+<td>终止计算，草稿标记未完成</td>
+</tr>
+<tr>
+<td>生成后</td>
+<td>JSON 正确但引用不支持结论</td>
+<td>标记待复核或拒绝“已验证”状态</td>
+</tr>
+<tr>
+<td>用户确认后</td>
+<td>来源发生新变更</td>
+<td>展示摘要对应的快照时间，不谎称实时</td>
+</tr>
+<tr>
+<td>系统发布时</td>
+<td>模型服务正冷启动</td>
+<td>维持旧版本或降级到证据列表</td>
+</tr>
+<tr>
+<td>重试时</td>
+<td>同一任务重复生成</td>
+<td>复用或关联请求身份，避免被误认为多次独立完成</td>
+</tr>
+</tbody></table>
+<p>最重要的一项往往是第一行：<strong>没有查到</strong>和<strong>没有查成功</strong>必须是两个状态。把它们混为一谈，生成出的摘要可以非常顺畅，却系统性漏报风险。</p>
+<h3 id="16-5-分阶段上线，不把一次成功当作可靠性证明"><a href="#16-5-分阶段上线，不把一次成功当作可靠性证明" class="headerlink" title="16.5 分阶段上线，不把一次成功当作可靠性证明"></a>16.5 分阶段上线，不把一次成功当作可靠性证明</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>使用方式</th>
+<th>进入下一阶段需要的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>离线回放</td>
+<td>对历史交付资料生成，不影响用户</td>
+<td>与人工摘要对比，找到遗漏与幻觉类型</td>
+</tr>
+<tr>
+<td>影子运行</td>
+<td>与原流程并行，结果不直接使用</td>
+<td>质量切片稳定，成本与时延可承受</td>
+</tr>
+<tr>
+<td>小范围辅助</td>
+<td>少量 owner 人工采用</td>
+<td>真实修订量下降，来源与权限可核验</td>
+</tr>
+<tr>
+<td>有限推广</td>
+<td>明确范围和默认降级</td>
+<td>日常监控、回滚与交接齐备</td>
+</tr>
+<tr>
+<td>扩展能力</td>
+<td>逐个新增数据源或动作</td>
+<td>新边界分别评估，而非继承旧结论</td>
+</tr>
+</tbody></table>
+<p>这里没有一个虚构的“行业通用通过率”。团队应根据风险容忍度定阈值：遗漏一个普通格式问题，与漏掉一个发布阻断项，损害完全不同。上线评审应分别讨论。</p>
+<h2 id="十七、五张可以直接带进工作的卡片"><a href="#十七、五张可以直接带进工作的卡片" class="headerlink" title="十七、五张可以直接带进工作的卡片"></a>十七、五张可以直接带进工作的卡片</h2><p><strong>以下均是基于原书机制设计的工程工作卡。</strong> 不需要先建一个平台，把它们放进现有设计评审、上线单和复盘流程即可。</p>
+<h3 id="工作卡-A：LLM-项目立项，先回答八问"><a href="#工作卡-A：LLM-项目立项，先回答八问" class="headerlink" title="工作卡 A：LLM 项目立项，先回答八问"></a>工作卡 A：LLM 项目立项，先回答八问</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>合格答案的样子</th>
+<th>典型不合格答案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁在什么场景用</td>
+<td>指定角色、触发时点和待完成任务</td>
+<td>“所有员工都可能用”</td>
+</tr>
+<tr>
+<td>不用 LLM 怎么做</td>
+<td>可对照的当前流程与成本</td>
+<td>“AI 趋势不可错过”</td>
+</tr>
+<tr>
+<td>为什么不是规则或搜索</td>
+<td>非生成基线的具体不足</td>
+<td>“大模型更聪明”</td>
+</tr>
+<tr>
+<td>什么叫成功</td>
+<td>覆盖、正确性、时间、成本与采用</td>
+<td>“回答看起来不错”</td>
+</tr>
+<tr>
+<td>哪些错不能接受</td>
+<td>越权、危险动作、关键事实编造</td>
+<td>“后续加护栏”</td>
+</tr>
+<tr>
+<td>用什么数据评估</td>
+<td>真实、脱敏、分切片的样本</td>
+<td>“先随机聊聊”</td>
+</tr>
+<tr>
+<td>失败怎么交付</td>
+<td>拒绝、证据列表、人工接管或旧流程</td>
+<td>“让用户重试”</td>
+</tr>
+<tr>
+<td>谁维护和停止</td>
+<td>明确 owner、预算和停用权限</td>
+<td>“上线后运营负责”</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-B：一次模型或提示变更的实验单"><a href="#工作卡-B：一次模型或提示变更的实验单" class="headerlink" title="工作卡 B：一次模型或提示变更的实验单"></a>工作卡 B：一次模型或提示变更的实验单</h3><ol>
+<li>写出待检验假设，例如“检索示例形态与代码补全输入不一致导致退化”。</li>
+<li>固定评估集、模型和运行条件，只改变待验证因素。</li>
+<li>同时保留原始模型与当前线上版本作为对照。</li>
+<li>报告总体与关键切片结果，并附失败样本，不只给平均分。</li>
+<li>比较时延、token、调用次数与有效任务成本。</li>
+<li>检查安全与原有能力回归，写清不确定项。</li>
+<li>决定采用、拒绝还是继续试验，保存理由和回滚版本。</li>
+</ol>
+<p><strong>完成标准</strong>不是“有一个版本更好”，而是能解释更好在哪里、代价是什么、哪些情况仍然不成立。</p>
+<h3 id="工作卡-C：上线前的一页运行契约"><a href="#工作卡-C：上线前的一页运行契约" class="headerlink" title="工作卡 C：上线前的一页运行契约"></a>工作卡 C：上线前的一页运行契约</h3><table>
+<thead>
+<tr>
+<th>契约项</th>
+<th>必填内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份</td>
+<td>应用版本、模型、tokenizer、适配器、提示和索引版本</td>
+</tr>
+<tr>
+<td>容量</td>
+<td>已就绪副本、典型与峰值负载、资源供给边界</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>首 token、完整结果、冷启动和依赖超时口径</td>
+</tr>
+<tr>
+<td>预算</td>
+<td>输入、输出、并发、队列、重试、工具步数与金额限制</td>
+</tr>
+<tr>
+<td>终止</td>
+<td>完成、取消、截断、失败、授权不足如何区分</td>
+</tr>
+<tr>
+<td>发布</td>
+<td>新旧容量变化、预热、切流、回滚与资产可获取性</td>
+</tr>
+<tr>
+<td>监控</td>
+<td>系统、任务质量、成本、权限告警与责任人</td>
+</tr>
+<tr>
+<td>证据</td>
+<td>评估、压测、权限测试与已知限制</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-D：收到“模型变笨了”之后"><a href="#工作卡-D：收到“模型变笨了”之后" class="headerlink" title="工作卡 D：收到“模型变笨了”之后"></a>工作卡 D：收到“模型变笨了”之后</h3><p>按下面顺序调查，而不是立即换模型：</p>
+<ol>
+<li>拿到具体输入、输出、发生时间和可观察症状。</li>
+<li>核对模型、提示、索引、数据源、运行时是否发生变化。</li>
+<li>区分调用失败、答案错误、格式错误、事实过期、任务误解。</li>
+<li>检查证据是否存在、召回、进入提示并被正确使用。</li>
+<li>用冻结样本回放，排除只凭用户印象判断回归。</li>
+<li>对新样本建立切片，判断是新分布还是原有能力退化。</li>
+<li>选择最小修复层；若影响面或原因不明，先回滚或降级。</li>
+<li>把该失败转成回归测试，并记录未能证明的假设。</li>
+</ol>
+<h3 id="工作卡-E：一次有副作用的工具调用"><a href="#工作卡-E：一次有副作用的工具调用" class="headerlink" title="工作卡 E：一次有副作用的工具调用"></a>工作卡 E：一次有副作用的工具调用</h3><table>
+<thead>
+<tr>
+<th>执行前</th>
+<th>执行后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户是否确实要求这个动作</td>
+<td>是否收到真实工具回执</td>
+</tr>
+<tr>
+<td>身份与目标对象权限是否匹配</td>
+<td>业务状态是否与回执一致</td>
+</tr>
+<tr>
+<td>参数是否通过确定性校验</td>
+<td>是否需要补偿或人工处理</td>
+</tr>
+<tr>
+<td>是否有稳定动作身份，重试会否重复</td>
+<td>是否记录重复调用与已有结果</td>
+</tr>
+<tr>
+<td>风险是否需要人工批准</td>
+<td>是否向用户清楚说明完成与未完成</td>
+</tr>
+<tr>
+<td>超时后如何查状态而不是盲目重做</td>
+<td>是否把敏感参数最小化地记录</td>
+</tr>
+</tbody></table>
+<p>此卡是分布式系统责任的延伸，原书未提供完整幂等或补偿协议。恰因为 LLM 不会替我们消除这些责任，才应该把它们提前列出。</p>
+<h2 id="十八、六个低成本练习：把理解变成能证明的判断"><a href="#十八、六个低成本练习：把理解变成能证明的判断" class="headerlink" title="十八、六个低成本练习：把理解变成能证明的判断"></a>十八、六个低成本练习：把理解变成能证明的判断</h2><p>这些练习可以先用脱敏静态样本和人工评审完成，不要求购买新 GPU，也不要求立即接通模型 API。若实际调用模型，应先审批数据范围和预算。</p>
+<h3 id="练习一：拆开一次失败，禁止直接说“幻觉”"><a href="#练习一：拆开一次失败，禁止直接说“幻觉”" class="headerlink" title="练习一：拆开一次失败，禁止直接说“幻觉”"></a>练习一：拆开一次失败，禁止直接说“幻觉”</h3><p>收集十个近期不可用回答，为每个样本标注：数据没有、检索没找对、上下文没装进去、模型没按协议做、业务规则没检查、界面把未完成当完成。每个分类至少写一条证据；证据不足就标“待验证”。</p>
+<p><strong>产出</strong>：一张错误分类表。它比“模型幻觉率较高”更接近可执行修复。</p>
+<h3 id="练习二：手动复现第-10-章的协议失配"><a href="#练习二：手动复现第-10-章的协议失配" class="headerlink" title="练习二：手动复现第 10 章的协议失配"></a>练习二：手动复现第 10 章的协议失配</h3><p>选一个简单代码续写任务，分别准备：纯代码上下文、自然语言题目加完整答案示例、相同示例改成代码上下文。保持问题不变，比较输出是否完成同一个任务。</p>
+<p><strong>产出</strong>：一个能说明“主题相关不等于协议适配”的对照记录。若没有观察到退化，也应如实记录，不为了迎合书中结论挑结果。</p>
+<h3 id="练习三：做一次上下文账本"><a href="#练习三：做一次上下文账本" class="headerlink" title="练习三：做一次上下文账本"></a>练习三：做一次上下文账本</h3><p>选一个长会话，分别统计固定约定、当前问题、历史、检索材料、工具结果和输出预留。尝试删旧消息与摘要两种策略，再检查关键约束是否保留。</p>
+<p><strong>产出</strong>：一份被删掉的信息清单，尤其是时间、否定、授权与例外条件。目标不是最大压缩比，而是知道损失是什么。</p>
+<h3 id="练习四：不碰生产，推演一次长冷启动发布"><a href="#练习四：不碰生产，推演一次长冷启动发布" class="headerlink" title="练习四：不碰生产，推演一次长冷启动发布"></a>练习四：不碰生产，推演一次长冷启动发布</h3><p>设定已有若干 GPU 实例，集群没有闲置设备，新模型需要较长加载时间。把“旧实例何时停止、新实例何时能服务、流量如何承接、失败如何回到旧版”画成时间线。</p>
+<p><strong>产出</strong>：发布窗口的容量账本。如果纸面上都无法保证容量，先别写部署配置。</p>
+<h3 id="练习五：把一个代理指标拆成反例"><a href="#练习五：把一个代理指标拆成反例" class="headerlink" title="练习五：把一个代理指标拆成反例"></a>练习五：把一个代理指标拆成反例</h3><p>任选“点赞率高”“回答长”“工具调用多”“测试通过”之一，写出两个达标却没完成真实任务的情况，再增加一个更接近目标的验证。</p>
+<p><strong>产出</strong>：一条能放进评审清单的反例测试。它对应第 5 章的奖励错配，以及第 8 章的礼貌判断失败。</p>
+<h3 id="练习六：给项目做一张成本与质量二维图"><a href="#练习六：给项目做一张成本与质量二维图" class="headerlink" title="练习六：给项目做一张成本与质量二维图"></a>练习六：给项目做一张成本与质量二维图</h3><p>对若干候选方案，先列每次请求成本和可用结果比例；再加入人工修订时间、重试与闲置资源。观察最便宜请求是否仍是最便宜任务。</p>
+<p><strong>产出</strong>：一份候选方案的边界说明，而不是单一赢家。例如某方案适合离线批处理，另一方案适合实时交互，不能只用一个吞吐数字统一排序。</p>
+<h2 id="十九、附录与未来展望：有用，但不要读成产品承诺"><a href="#十九、附录与未来展望：有用，但不要读成产品承诺" class="headerlink" title="十九、附录与未来展望：有用，但不要读成产品承诺"></a>十九、附录与未来展望：有用，但不要读成产品承诺</h2><p><strong>原书归纳：第 12 章与附录 A—C。</strong></p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>值得留下的帮助</th>
+<th>本文不做的外推</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>附录 A：语言学历史</td>
+<td>语言建模不是突然从 Transformer 才开始，任务表示有历史积累</td>
+<td>不把历史脉络当现代模型质量的直接证明</td>
+</tr>
+<tr>
+<td>附录 B：RLHF 示例</td>
+<td>理解人类偏好如何进入训练回路</td>
+<td>不当成可直接投产的完整对齐系统</td>
+</tr>
+<tr>
+<td>附录 C：多模态潜在空间</td>
+<td>从不同模态的表示及对齐理解跨模态能力</td>
+<td>不把共享向量空间等同于所有模态已经真正互通</td>
+</tr>
+<tr>
+<td>§12.2.5：grounding、知识图谱、知识编辑</td>
+<td>改善依据可以作用于上下文、检索结构或模型内部，路径不同</td>
+<td>不宣称其中任何路径已消除幻觉</td>
+</tr>
+<tr>
+<td>§12.2.7：Agent 与嵌入分类</td>
+<td>自主能力外，还能用嵌入和较轻分类器做窄任务</td>
+<td>不默认所有任务都该升级为自主 Agent</td>
+</tr>
+<tr>
+<td>政策、硬件与规模趋势</td>
+<td>提醒架构有外部约束，技术边界会变化</td>
+<td>不把 2025 年书稿期预测包装成 2026 年现状</td>
+</tr>
+</tbody></table>
+<p>第 12 章关于 grounding 的澄清尤其值得保留：为模型提供必要上下文，不必只走向量库；SQL、关键词搜索、关系与知识图谱、受控 API 都可能成为证据来源。选哪一个，要看问题需要的是语义相似、精确条件、关系路径，还是实时业务状态。</p>
+<p>例如“和这个错误类似的历史故障”适合相似性检索；“订单当前是否已退款”应该核对业务系统状态；“谁可以审批这个请求”可能需要组织与权限关系。把三者全塞进语义相似度搜索，是把工具选择反过来支配了需求。</p>
+<h2 id="二十、章节回查索引"><a href="#二十、章节回查索引" class="headerlink" title="二十、章节回查索引"></a>二十、章节回查索引</h2><p>下表使用原书印刷页码，方便定位；正文页序可统一加 23 换算成 PDF 文件页序。列出的页码来自本地目录与正文对应，不用于暗示本文逐行翻译了整章。</p>
+<table>
+<thead>
+<tr>
+<th>想回查的问题</th>
+<th>原书章、节</th>
+<th>印刷页码</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LLM 适合什么，什么时候不该用</td>
+<td>§1.1</td>
+<td>p.3—6</td>
+</tr>
+<tr>
+<td>API、自托管、成本与控制</td>
+<td>§1.2</td>
+<td>p.7—15</td>
+</tr>
+<tr>
+<td>语言学、语义、语用与多语言</td>
+<td>§2.1</td>
+<td>p.21—33</td>
+</tr>
+<tr>
+<td>语言建模技术到注意力</td>
+<td>§2.2—2.3</td>
+<td>p.33—66</td>
+</tr>
+<tr>
+<td>大模型能力与限制</td>
+<td>§2.4</td>
+<td>p.66—72</td>
+</tr>
+<tr>
+<td>大模型的运维困难</td>
+<td>§3.1—3.2</td>
+<td>p.73—84</td>
+</tr>
+<tr>
+<td>量化、剪枝、蒸馏与并行</td>
+<td>§3.3</td>
+<td>p.84—99</td>
+</tr>
+<tr>
+<td>实验追踪、注册、特征、向量与部署设施</td>
+<td>§3.4</td>
+<td>p.99—110</td>
+</tr>
+<tr>
+<td>通用、文本、代码与责任评估</td>
+<td>§4.2</td>
+<td>p.118—132</td>
+</tr>
+<tr>
+<td>数据清洗、指令格式与言语行为</td>
+<td>§4.3.2</td>
+<td>p.138—143</td>
+</tr>
+<tr>
+<td>tokenizer、embedding 与 Slack 数据</td>
+<td>§4.4—4.5</td>
+<td>p.144—153</td>
+</tr>
+<tr>
+<td>多 GPU 环境、从零训练与微调</td>
+<td>§5.1—5.2</td>
+<td>p.155—175</td>
+</tr>
+<tr>
+<td>Prompt tuning、蒸馏、RLHF、MoE、LoRA</td>
+<td>§5.3</td>
+<td>p.175—196</td>
+</tr>
+<tr>
+<td>训练数据、内存、速度与优化技巧</td>
+<td>§5.4</td>
+<td>p.196—200</td>
+</tr>
+<tr>
+<td>编译、存储、批处理、流控与 streaming</td>
+<td>§6.1.1—6.1.5</td>
+<td>p.203—216</td>
+</tr>
+<tr>
+<td>特征服务与 RAG</td>
+<td>§6.1.6—6.1.7</td>
+<td>p.216—223</td>
+</tr>
+<tr>
+<td>资源供给、伸缩、发布与推理图</td>
+<td>§6.2.1—6.2.4</td>
+<td>p.225—237</td>
+</tr>
+<tr>
+<td>监控与静默失败</td>
+<td>§6.2.5</td>
+<td>p.237—240</td>
+</tr>
+<tr>
+<td>更新、压测、时延、资源、成本与安全</td>
+<td>§6.3</td>
+<td>p.240—251</td>
+</tr>
+<tr>
+<td>提示形式、构成与采样参数</td>
+<td>§7.1—7.2</td>
+<td>p.255—266</td>
+</tr>
+<tr>
+<td>提示工具、工具调用与 ReAct</td>
+<td>§7.3—7.4</td>
+<td>p.266—278</td>
+</tr>
+<tr>
+<td>前端 streaming、历史、交互和 token 计数</td>
+<td>§8.1</td>
+<td>p.280—293</td>
+</tr>
+<tr>
+<td>边缘应用与 Agent 失败示例</td>
+<td>§8.2—8.3</td>
+<td>p.293—304</td>
+</tr>
+<tr>
+<td>简化 Llama 训练、量化、LoRA 与部署</td>
+<td>第 9 章</td>
+<td>p.305—331</td>
+</tr>
+<tr>
+<td>Copilot 的模型、数据、RAG 与编辑器</td>
+<td>§10.1—10.3</td>
+<td>p.333—351</td>
+</tr>
+<tr>
+<td>RAG 反而变差的失败与分析</td>
+<td>§10.4</td>
+<td>p.351—354</td>
+</tr>
+<tr>
+<td>树莓派、模型准备、服务与量化改进</td>
+<td>第 11 章</td>
+<td>p.355—378</td>
+</tr>
+<tr>
+<td>四象限生命周期与未来展望</td>
+<td>第 12 章</td>
+<td>p.379—407</td>
+</tr>
+<tr>
+<td>语言学历史</td>
+<td>附录 A</td>
+<td>p.408—415</td>
+</tr>
+<tr>
+<td>RLHF 补充示例</td>
+<td>附录 B</td>
+<td>p.416—419</td>
+</tr>
+<tr>
+<td>多模态潜在空间</td>
+<td>附录 C</td>
+<td>p.420—426</td>
+</tr>
+</tbody></table>
+<h2 id="最后：把“换一个更强模型”排到排障清单后面一点"><a href="#最后：把“换一个更强模型”排到排障清单后面一点" class="headerlink" title="最后：把“换一个更强模型”排到排障清单后面一点"></a>最后：把“换一个更强模型”排到排障清单后面一点</h2><p>这本书不能替我们交付一个生产系统，也没有提供一个跨行业、跨模型的万能平台。它真正有用的地方，是让工程师看到：语言能力周围还有数据、协议、资源、交互、发布、监控和责任，每一层都可能独立失败。</p>
+<p>读完之后，值得改变的不是工具收藏夹，而是下一次讨论问题时的顺序：</p>
+<ol>
+<li>先说清用户要完成的任务，以及不使用 LLM 的基线。</li>
+<li>用任务样本建立评估，不拿演示和排行榜代替证据。</li>
+<li>按数据、检索、上下文、生成、业务规则分层定位。</li>
+<li>同时核算质量、时延、成本和权限，接受有条件的权衡。</li>
+<li>把冷启动、发布、取消、重试、漂移与交接纳入设计。</li>
+<li>在现有模型和流程不能满足已测目标时，再讨论更大的模型或更复杂的 Agent。</li>
+</ol>
+<p><strong>一个成熟的 LLM 产品，不是从不失败，而是失败时不越权、不伪装成功、能留下证据，并且知道下一步该由谁接手。</strong> 这是本文对全书生产化思路的综合，也是最值得带回日常交付工作的部分。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/RAG/'>
+                            RAG
+                        </a>
+                    
+                        <a href='/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/'>
+                            大语言模型
+                        </a>
+                    
+                        <a href='/tags/AI%E5%B7%A5%E7%A8%8B/'>
+                            AI工程
+                        </a>
+                    
+                        <a href='/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/'>
+                            系统设计
+                        </a>
+                    
+                        <a href='/tags/LLMOps/'>
+                            LLMOps
+                        </a>
+                    
+                        <a href='/tags/MLOps/'>
+                            MLOps
+                        </a>
+                    
+                        <a href='/tags/%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0/'>
+                            模型评估
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/the-phoenix-project/'>阅读笔记——《The Phoenix Project》：从救火和局部忙碌，到业务价值的稳定流动</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/five-dysfunctions-of-a-team/">《团队协作的五大障碍》读书笔记：把真实分歧变成共同承诺</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《Flink内核原理与实现》：从执行图、状态与网络到一致性恢复" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《Flink内核原理与实现》：从执行图、状态与网络到一致性恢复
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：19.9k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：71分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AFlink%E5%86%85%E6%A0%B8%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Flink内核原理与实现》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%88%E8%AF%BB%E8%BF%99%E4%B8%80%E9%A1%B5%EF%BC%9A%E5%85%A8%E4%B9%A6%E6%9C%80%E5%80%BC%E5%BE%97%E7%95%99%E4%B8%8B%E7%9A%84%E5%8D%81%E4%BA%8C%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">先读这一页：全书最值得留下的十二件事</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E6%8C%89%E2%80%9C%E8%A6%81%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%E2%80%9D%E6%9D%A5%E8%AF%BB"><span class="post-toc-text">一、全书地图：按“要解决什么问题”来读</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E5%85%88%E9%94%81%E5%AE%9A%E5%93%AA%E4%BA%9B%E6%98%AF%E8%AE%BE%E8%AE%A1%E6%80%9D%E6%83%B3%EF%BC%8C%E5%93%AA%E4%BA%9B%E6%98%AF%E7%89%88%E6%9C%AC%E7%BB%86%E8%8A%82"><span class="post-toc-text">1.1 先锁定哪些是设计思想，哪些是版本细节</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%80%BB%E6%A8%A1%E5%9E%8B%EF%BC%9AFlink%E5%88%B0%E5%BA%95%E5%9C%A8%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4%E4%BB%80%E4%B9%88"><span class="post-toc-text">二、总模型：Flink到底在持续维护什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E6%95%B0%E6%8D%AE%E9%9D%A2%E3%80%81%E6%8E%A7%E5%88%B6%E9%9D%A2%E3%80%81%E6%81%A2%E5%A4%8D%E9%9D%A2%E8%A6%81%E5%88%86%E5%BC%80%E7%9C%8B"><span class="post-toc-text">2.1 数据面、控制面、恢复面要分开看</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%80%E4%B8%AA%E8%B4%AF%E7%A9%BF%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8C%89%E8%B4%A6%E6%88%B7%E8%AE%A1%E7%AE%975%E5%88%86%E9%92%9F%E4%BA%A4%E6%98%93%E9%87%91%E9%A2%9D"><span class="post-toc-text">2.2 一个贯穿案例：按账户计算5分钟交易金额</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%A0%B8%E5%BF%83%E6%8A%BD%E8%B1%A1%EF%BC%9A%E4%B8%8D%E8%A6%81%E6%8A%8A%E5%87%BD%E6%95%B0%E3%80%81%E7%AE%97%E5%AD%90%E3%80%81Task%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88"><span class="post-toc-text">三、核心抽象：不要把函数、算子、Task混为一谈</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E4%BB%8EAPI%E5%88%B0%E8%BF%90%E8%A1%8C%E5%AE%9E%E4%BE%8B%E7%9A%84%E4%BA%94%E5%B1%82%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">3.1 从API到运行实例的五层对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E4%B8%89%E7%A7%8D%E7%8E%AF%E5%A2%83%E5%AF%B9%E8%B1%A1%E7%9A%84%E4%BB%B7%E5%80%BC%E5%9C%A8%E4%BA%8E%E9%9A%94%E7%A6%BB%E8%81%8C%E8%B4%A3"><span class="post-toc-text">3.2 三种环境对象的价值在于隔离职责</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E6%B5%81%E9%87%8C%E9%99%A4%E4%BA%86%E4%B8%9A%E5%8A%A1%E8%AE%B0%E5%BD%95%EF%BC%8C%E8%BF%98%E6%9C%89%E6%8E%A7%E5%88%B6%E5%85%83%E7%B4%A0"><span class="post-toc-text">3.3 流里除了业务记录，还有控制元素</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-%E5%88%86%E5%8C%BA%E7%AD%96%E7%95%A5%E6%94%B9%E5%8F%98%E7%9A%84%E6%98%AF%E6%95%B0%E6%8D%AE%E5%BD%92%E5%B1%9E%E5%92%8C%E8%BF%9E%E6%8E%A5%E6%88%90%E6%9C%AC"><span class="post-toc-text">3.4 分区策略改变的是数据归属和连接成本</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%97%B6%E9%97%B4%E3%80%81%E6%B0%B4%E5%8D%B0%E4%B8%8E%E7%AA%97%E5%8F%A3%EF%BC%9A%E6%AD%A3%E7%A1%AE%E6%80%A7%E4%BB%8E%E8%BF%99%E9%87%8C%E5%BC%80%E5%A7%8B"><span class="post-toc-text">四、时间、水印与窗口：正确性从这里开始</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%89%E7%A7%8D%E6%97%B6%E9%97%B4%E8%A7%A3%E5%86%B3%E4%B8%89%E4%B8%AA%E4%B8%8D%E5%90%8C%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">4.1 三种时间解决三个不同的问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-Watermark%E6%98%AF%E8%BF%9B%E5%BA%A6%E5%A3%B0%E6%98%8E%EF%BC%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E8%BF%9F%E5%88%B0%E6%95%B0%E6%8D%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E5%AD%98%E5%9C%A8%E2%80%9D%E7%9A%84%E4%BF%9D%E8%AF%81"><span class="post-toc-text">4.2 Watermark是进度声明，不是“迟到数据不可能存在”的保证</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E7%AA%97%E5%8F%A3%E7%9C%9F%E6%AD%A3%E7%94%B1%E4%BA%94%E4%BB%B6%E4%BA%8B%E7%BB%84%E6%88%90"><span class="post-toc-text">4.3 窗口真正由五件事组成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E7%AA%97%E5%8F%A3%E7%B1%BB%E5%9E%8B%E8%83%8C%E5%90%8E%E6%98%AF%E4%B8%8D%E5%90%8C%E7%9A%84%E7%8A%B6%E6%80%81%E6%88%90%E6%9C%AC"><span class="post-toc-text">4.4 窗口类型背后是不同的状态成本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-%E5%A2%9E%E9%87%8F%E8%81%9A%E5%90%88%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E4%BB%B7%E5%80%BC%E6%98%AF%E5%B0%91%E5%AD%98%E6%95%B0%E6%8D%AE"><span class="post-toc-text">4.5 增量聚合最重要的价值是少存数据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-6-Timer%E6%98%AF%E5%8F%AF%E6%81%A2%E5%A4%8D%E7%9A%84%E6%97%B6%E9%97%B4%E9%A9%B1%E5%8A%A8%E4%B8%9A%E5%8A%A1%E6%9C%BA%E5%88%B6"><span class="post-toc-text">4.6 Timer是可恢复的时间驱动业务机制</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%BA%8F%E5%88%97%E5%8C%96%EF%BC%9A%E6%97%A2%E6%98%AF%E6%80%A7%E8%83%BD%E8%B7%AF%E5%BE%84%EF%BC%8C%E4%B9%9F%E6%98%AF%E6%81%A2%E5%A4%8D%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">五、类型与序列化：既是性能路径，也是恢复协议</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-Java%E7%B1%BB%E5%9E%8B%E3%80%81Flink%E7%B1%BB%E5%9E%8B%E6%8F%8F%E8%BF%B0%E5%92%8C%E5%AD%97%E8%8A%82%E6%A0%BC%E5%BC%8F%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">5.1 Java类型、Flink类型描述和字节格式不是一回事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BA%8F%E5%88%97%E5%8C%96%E4%BC%9A%E9%99%90%E5%88%B6%E5%8D%87%E7%BA%A7"><span class="post-toc-text">5.2 为什么序列化会限制升级</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%86%85%E5%AD%98%EF%BC%9A%E4%BB%8E%E5%AF%B9%E8%B1%A1%E5%A0%86%E6%80%9D%E7%BB%B4%E8%BD%AC%E5%90%91%E6%9C%89%E9%A2%84%E7%AE%97%E7%9A%84%E5%AD%97%E8%8A%82%E8%B5%84%E6%BA%90"><span class="post-toc-text">六、内存：从对象堆思维转向有预算的字节资源</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%95%E6%93%8E%E4%B8%8D%E6%8A%8A%E4%B8%80%E5%88%87%E9%83%BD%E7%95%99%E7%BB%99JVM%E5%AF%B9%E8%B1%A1%E5%92%8CGC"><span class="post-toc-text">6.1 为什么引擎不把一切都留给JVM对象和GC</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E7%9C%8B%E5%86%85%E5%AD%98%E5%BF%85%E9%A1%BB%E7%9C%8B%E8%BF%9B%E7%A8%8B%E6%80%BB%E8%B4%A6"><span class="post-toc-text">6.2 看内存必须看进程总账</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E5%BC%95%E7%94%A8%E8%AE%A1%E6%95%B0%E6%8A%8A%E2%80%9C%E7%94%A8%E5%AE%8C%E2%80%9D%E5%8F%98%E6%88%90%E4%BA%86%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">6.3 引用计数把“用完”变成了协议</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%8A%B6%E6%80%81%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%AD%98%E4%B8%80%E4%B8%AA%E5%80%BC%E2%80%9D%E5%88%B0%E5%AE%8C%E6%95%B4%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="post-toc-text">七、状态：从“存一个值”到完整生命周期</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E5%85%88%E6%8C%89%E5%BD%92%E5%B1%9E%E5%88%86%E7%B1%BB%EF%BC%8C%E5%86%8D%E9%80%89%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="post-toc-text">7.1 先按归属分类，再选数据结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E7%8A%B6%E6%80%81%E6%8E%A5%E5%8F%A3%E8%A1%A8%E8%BE%BE%E4%B8%8D%E5%90%8C%E7%9A%84%E8%AE%BF%E9%97%AE%E5%92%8C%E8%81%9A%E5%90%88%E6%96%B9%E5%BC%8F"><span class="post-toc-text">7.2 状态接口表达不同的访问和聚合方式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-StateBackend%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%BF%AB%E7%85%A7%E5%AD%98%E6%94%BE%E7%9B%AE%E5%BD%95"><span class="post-toc-text">7.3 StateBackend不等于快照存放目录</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E6%89%A9%E5%AE%B9%E8%BF%81%E7%A7%BB%E7%9A%84%E6%98%AFKey-Group%EF%BC%8C%E4%B8%8D%E6%98%AF%E9%9A%8F%E6%84%8F%E6%8B%86%E5%88%86%E4%B8%80%E4%B8%AA%E7%83%ADKey"><span class="post-toc-text">7.4 扩容迁移的是Key Group，不是随意拆分一个热Key</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-TTL%E5%90%8C%E6%97%B6%E6%98%AF%E8%B5%84%E6%BA%90%E7%AD%96%E7%95%A5%E5%92%8C%E4%B8%9A%E5%8A%A1%E8%AF%AD%E4%B9%89"><span class="post-toc-text">7.5 TTL同时是资源策略和业务语义</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E4%BB%8E%E4%B8%80%E6%AE%B5%E7%A8%8B%E5%BA%8F%E5%88%B0%E4%B8%80%E7%BB%84%E8%BF%90%E8%A1%8C%E4%BB%BB%E5%8A%A1%EF%BC%9A%E5%9B%9B%E5%B1%82%E5%9B%BE%E8%A6%81%E4%B8%B2%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">八、从一段程序到一组运行任务：四层图要串起来</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E6%AF%8F%E4%B8%80%E5%B1%82%E5%9B%BE%E9%83%BD%E5%9B%9E%E7%AD%94%E4%B8%80%E4%B8%AA%E6%9B%B4%E5%85%B7%E4%BD%93%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">8.1 每一层图都回答一个更具体的问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E7%AE%97%E5%AD%90%E9%93%BE%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%AB%EF%BC%8C%E4%B9%9F%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AF%E8%83%BD%E9%9A%BE%E6%8E%92%E6%9F%A5"><span class="post-toc-text">8.2 算子链为什么快，也为什么可能难排查</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E4%B8%80%E6%9D%A1%E4%BA%A4%E6%98%93%E8%AE%B0%E5%BD%95%E7%9A%84%E5%AE%9E%E9%99%85%E6%97%85%E7%A8%8B"><span class="post-toc-text">8.3 一条交易记录的实际旅程</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E8%B5%84%E6%BA%90%E5%92%8C%E8%B0%83%E5%BA%A6%EF%BC%9ASlot%E3%80%81%E7%BA%BF%E7%A8%8B%E4%B8%8ECPU%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%80%E5%AF%B9%E5%BA%94"><span class="post-toc-text">九、资源和调度：Slot、线程与CPU不是一一对应</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E7%BB%84%E4%BB%B6%E8%81%8C%E8%B4%A3%E8%A1%A8%E6%AF%94%E8%AE%B0%E7%BC%A9%E5%86%99%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="post-toc-text">9.1 组件职责表比记缩写更重要</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-Slot%E6%98%AF%E8%B5%84%E6%BA%90%E5%88%86%E9%85%8D%E5%8D%95%E4%BD%8D%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%8B%AC%E5%8D%A0CPU%E6%A0%B8"><span class="post-toc-text">9.2 Slot是资源分配单位，不是独占CPU核</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B5%81%E4%BD%9C%E4%B8%9A%E5%92%8C%E6%89%B9%E4%BD%9C%E4%B8%9A%E7%9A%84%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8D%E5%90%8C"><span class="post-toc-text">9.3 为什么流作业和批作业的调度方式不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E5%A4%B1%E8%B4%A5%E6%81%A2%E5%A4%8D%E4%B8%8D%E5%8F%AA%E6%98%AF%E9%87%8D%E5%90%AF%E9%82%A3%E4%B8%80%E4%B8%AA%E6%8A%A5%E9%94%99%E7%9A%84Task"><span class="post-toc-text">9.4 失败恢复不只是重启那一个报错的Task</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-5-%E7%BB%84%E4%BB%B6%E9%AB%98%E5%8F%AF%E7%94%A8%E4%B8%8E%E5%BA%94%E7%94%A8%E5%AE%B9%E9%94%99%E8%A7%A3%E5%86%B3%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">9.5 组件高可用与应用容错解决不同问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-6-%E4%BB%8ECheckpoint-Lock%E5%88%B0Mailbox%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%BB%9F%E4%B8%80%E6%89%A7%E8%A1%8C%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">9.6 从Checkpoint Lock到Mailbox：为什么要统一执行上下文</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%BD%91%E7%BB%9C%E3%80%81Buffer%E5%92%8C%E8%83%8C%E5%8E%8B%EF%BC%9A%E6%9C%89%E7%95%8C%E8%B5%84%E6%BA%90%E7%B3%BB%E7%BB%9F%E6%80%8E%E6%A0%B7%E4%B8%8D%E8%A2%AB%E5%8E%8B%E5%9E%AE"><span class="post-toc-text">十、网络、Buffer和背压：有界资源系统怎样不被压垮</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E5%85%88%E6%8A%8A%E5%8F%91%E9%80%81%E7%AB%AF%E5%92%8C%E6%8E%A5%E6%94%B6%E7%AB%AF%E5%AF%B9%E5%BA%94%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">10.1 先把发送端和接收端对应起来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-Credit-Based-Flow-Control%EF%BC%9A%E5%85%88%E7%A1%AE%E8%AE%A4%E6%8E%A5%E5%BE%97%E4%BD%8F%EF%BC%8C%E5%86%8D%E5%8F%91%E9%80%81"><span class="post-toc-text">10.2 Credit Based Flow Control：先确认接得住，再发送</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E8%83%8C%E5%8E%8B%E4%BB%8E%E4%B8%8B%E6%B8%B8%E7%93%B6%E9%A2%88%E5%90%91%E4%B8%8A%E6%B8%B8%E4%BC%A0%E6%92%AD"><span class="post-toc-text">10.3 背压从下游瓶颈向上游传播</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E5%BC%82%E6%AD%A5IO%E4%B8%8D%E6%98%AF%E5%8F%96%E6%B6%88%E7%AD%89%E5%BE%85%EF%BC%8C%E8%80%8C%E6%98%AF%E8%AE%A9%E7%AD%89%E5%BE%85%E5%B9%B6%E5%8F%91"><span class="post-toc-text">10.4 异步IO不是取消等待，而是让等待并发</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81Checkpoint%EF%BC%9A%E4%B8%80%E8%87%B4%E6%80%A7%E5%88%87%E9%9D%A2%E6%98%AF%E6%80%8E%E4%B9%88%E5%BB%BA%E7%AB%8B%E7%9A%84"><span class="post-toc-text">十一、Checkpoint：一致性切面是怎么建立的</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E9%A6%96%E5%85%88%E6%BE%84%E6%B8%85%E5%9B%9B%E7%A7%8D%E5%8F%AF%E9%9D%A0%E6%80%A7%E8%AF%AD%E4%B9%89"><span class="post-toc-text">11.1 首先澄清四种可靠性语义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E6%AF%8F%E5%8F%B0%E6%9C%BA%E5%99%A8%E9%83%BD%E5%AD%98%E4%B8%80%E4%BB%BD%E7%8A%B6%E6%80%81%E2%80%9D%E5%8F%AF%E8%83%BD%E4%B8%8D%E4%B8%80%E8%87%B4"><span class="post-toc-text">11.2 为什么“每台机器都存一份状态”可能不一致</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-Barrier%E5%AF%B9%E9%BD%90%E5%88%B0%E5%BA%95%E5%AF%B9%E9%BD%90%E4%BB%80%E4%B9%88"><span class="post-toc-text">11.3 Barrier对齐到底对齐什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E5%90%8C%E6%AD%A5%E5%BB%BA%E7%AB%8B%E8%BE%B9%E7%95%8C%EF%BC%8C%E5%BC%82%E6%AD%A5%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%AE%8C%E5%85%A8%E6%97%A0%E5%81%9C%E9%A1%BF"><span class="post-toc-text">11.4 同步建立边界，异步持久化，不等于完全无停顿</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-5-Checkpoint%E9%87%8C%E8%87%B3%E5%B0%91%E9%9C%80%E8%A6%81%E8%83%BD%E5%9B%9E%E7%AD%94%E4%BB%80%E4%B9%88"><span class="post-toc-text">11.5 Checkpoint里至少需要能回答什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-6-%E6%81%A2%E5%A4%8D%E6%97%B6%E5%8F%91%E7%94%9F%E7%9A%84%E6%98%AF%E2%80%9C%E5%9B%9E%E9%80%80%E5%86%8D%E9%87%8D%E6%94%BE%E2%80%9D"><span class="post-toc-text">11.6 恢复时发生的是“回退再重放”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-7-Checkpoint%E4%B8%8ESavepoint%E8%A6%81%E6%8C%89%E7%94%A8%E9%80%94%E5%8C%BA%E5%88%86"><span class="post-toc-text">11.7 Checkpoint与Savepoint要按用途区分</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AB%AF%E5%88%B0%E7%AB%AFExactly-once%EF%BC%9A%E7%9C%9F%E6%AD%A3%E5%9B%B0%E9%9A%BE%E7%9A%84%E6%98%AF%E5%A4%96%E9%83%A8%E4%B8%96%E7%95%8C"><span class="post-toc-text">十二、端到端Exactly-once：真正困难的是外部世界</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E5%BF%85%E9%A1%BB%E5%88%86%E5%88%AB%E8%AF%81%E6%98%8E%E4%B8%89%E4%B8%AA%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">12.1 必须分别证明三个条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4%E6%8A%8A%E8%BE%93%E5%87%BA%E5%8F%AF%E8%A7%81%E6%80%A7%E7%BB%91%E5%AE%9A%E5%88%B0Checkpoint%E5%86%B3%E8%AE%AE"><span class="post-toc-text">12.2 两阶段提交把输出可见性绑定到Checkpoint决议</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E9%80%90%E4%B8%AA%E6%95%85%E9%9A%9C%E7%AA%97%E5%8F%A3%E6%A3%80%E6%9F%A5%EF%BC%8C%E6%89%8D%E7%9F%A5%E9%81%93%E5%8F%AF%E9%9D%A0%E6%80%A7%E6%9C%89%E6%B2%A1%E6%9C%89%E6%BC%8F%E6%B4%9E"><span class="post-toc-text">12.3 逐个故障窗口检查，才知道可靠性有没有漏洞</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E4%B8%89%E7%A7%8D%E2%80%9C%E6%81%B0%E5%A5%BD%E4%B8%80%E6%AC%A1%E2%80%9D%E8%AF%AF%E7%94%A8"><span class="post-toc-text">12.4 三种“恰好一次”误用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%B5%81SQL%EF%BC%9A%E4%B8%8D%E6%98%AF%E4%B8%8D%E5%81%9C%E6%89%A7%E8%A1%8C%E4%B8%80%E6%AC%A1%E6%80%A7%E6%9F%A5%E8%AF%A2%EF%BC%8C%E8%80%8C%E6%98%AF%E7%BB%B4%E6%8A%A4%E5%8F%98%E5%8C%96%E7%BB%93%E6%9E%9C"><span class="post-toc-text">十三、流SQL：不是不停执行一次性查询，而是维护变化结果</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%8A%A8%E6%80%81%E8%A1%A8%E6%8A%8A%E6%B5%81%E5%92%8C%E5%85%B3%E7%B3%BB%E8%BF%90%E7%AE%97%E8%BF%9E%E6%8E%A5%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">13.1 动态表把流和关系运算连接起来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-GROUP-BY%E6%9C%80%E8%83%BD%E8%AF%B4%E6%98%8E%E2%80%9C%E7%BB%93%E6%9E%9C%E4%B8%8D%E6%98%AF%E8%BF%BD%E5%8A%A0%E2%80%9D"><span class="post-toc-text">13.2 GROUP BY最能说明“结果不是追加”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-SQL%E6%89%A7%E8%A1%8C%E8%B7%AF%E5%BE%84%EF%BC%9A%E8%AF%AD%E4%B9%89%E3%80%81%E8%AE%A1%E5%88%92%E5%92%8C%E6%89%A7%E8%A1%8C%E6%98%AF%E4%B8%89%E5%B1%82%E4%BA%8B"><span class="post-toc-text">13.3 SQL执行路径：语义、计划和执行是三层事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-4-%E4%BC%98%E5%8C%96%E4%B8%8D%E6%98%AF%E9%AD%94%E6%B3%95%EF%BC%9A%E4%B8%80%E5%AE%9A%E8%A6%81%E9%97%AE%E4%BB%A3%E4%BB%B7%E8%A2%AB%E7%A7%BB%E5%88%B0%E5%93%AA%E9%87%8C"><span class="post-toc-text">13.4 优化不是魔法：一定要问代价被移到哪里</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-5-%E6%B5%81Join%E7%9A%84%E9%A6%96%E8%A6%81%E9%97%AE%E9%A2%98%E6%98%AF%E7%8A%B6%E6%80%81%E8%BE%B9%E7%95%8C"><span class="post-toc-text">13.5 流Join的首要问题是状态边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E7%9B%91%E6%8E%A7%EF%BC%9A%E5%88%AB%E8%AE%A9%E4%B8%80%E4%B8%AA%E2%80%9C%E5%BB%B6%E8%BF%9F%E6%8C%87%E6%A0%87%E2%80%9D%E4%BB%A3%E6%9B%BF%E5%85%A8%E9%83%A8%E4%BA%8B%E5%AE%9E"><span class="post-toc-text">十四、监控：别让一个“延迟指标”代替全部事实</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E5%85%88%E7%90%86%E8%A7%A3%E6%8C%87%E6%A0%87%E7%9A%84%E6%95%B0%E5%AD%A6%E5%90%AB%E4%B9%89"><span class="post-toc-text">14.1 先理解指标的数学含义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-LatencyMarker%E6%B5%8B%E4%B8%8D%E5%88%B0%E5%85%A8%E9%83%A8%E4%B8%9A%E5%8A%A1%E5%BB%B6%E8%BF%9F"><span class="post-toc-text">14.2 LatencyMarker测不到全部业务延迟</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E6%8E%92%E9%9A%9C%E7%9F%A9%E9%98%B5%EF%BC%9A%E7%97%87%E7%8A%B6%E5%8F%AA%E6%98%AF%E5%85%A5%E5%8F%A3%EF%BC%8C%E8%AF%81%E6%8D%AE%E6%89%8D%E5%86%B3%E5%AE%9A%E8%A1%8C%E5%8A%A8"><span class="post-toc-text">14.3 排障矩阵：症状只是入口，证据才决定行动</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81RPC%EF%BC%9A%E6%8E%A7%E5%88%B6%E9%9D%A2%E9%9C%80%E8%A6%81%E5%BA%8F%E5%88%97%E5%8C%96%E7%8A%B6%E6%80%81%EF%BC%8C%E4%B8%8D%E9%9C%80%E8%A6%81%E9%98%BB%E5%A1%9E%E4%B8%80%E5%88%87"><span class="post-toc-text">十五、RPC：控制面需要序列化状态，不需要阻塞一切</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E5%9B%9B%E4%B8%AA%E6%8E%A5%E5%8F%A3%E5%B1%82%E6%AC%A1"><span class="post-toc-text">15.1 四个接口层次</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-Endpoint%E4%B8%BB%E7%BA%BF%E7%A8%8B%E6%A8%A1%E5%9E%8B%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E7%8A%B6%E6%80%81%E7%AB%9E%E4%BA%89"><span class="post-toc-text">15.2 Endpoint主线程模型解决的是状态竞争</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-Fencing%E6%98%AF%E6%8B%92%E7%BB%9D%E6%97%A7%E9%A2%86%E5%AF%BC%E8%80%85%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E9%80%89%E5%87%BA%E6%96%B0%E9%A2%86%E5%AF%BC%E8%80%85"><span class="post-toc-text">15.3 Fencing是拒绝旧领导者，不只是选出新领导者</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E4%B8%89%E4%B8%AA%E8%B4%AF%E7%A9%BF%E6%80%A7%E7%9A%84%E5%B7%A5%E7%A8%8B%E6%8E%A8%E5%AF%BC"><span class="post-toc-text">十六、三个贯穿性的工程推导</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BE%93%E5%85%A5%E5%8F%AA%E5%A2%9E%E5%8A%A0%E4%B8%80%E7%82%B9%E7%82%B9%EF%BC%8C%E5%BB%B6%E8%BF%9F%E5%8D%B4%E7%AA%81%E7%84%B6%E5%A4%B1%E6%8E%A7"><span class="post-toc-text">16.1 为什么输入只增加一点点，延迟却突然失控</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-Checkpoint%E9%97%B4%E9%9A%94%E4%B8%8D%E6%98%AF%E2%80%9C%E6%9C%80%E5%A4%9A%E4%B8%A2%E5%A4%9A%E5%B0%91%E4%B8%9A%E5%8A%A1%E2%80%9D%E7%9A%84%E7%AE%80%E5%8D%95%E5%BC%80%E5%85%B3"><span class="post-toc-text">16.2 Checkpoint间隔不是“最多丢多少业务”的简单开关</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-TTL%E3%80%81Exactly-once%E3%80%81%E5%B9%82%E7%AD%89%E5%92%8C%E5%AF%B9%E8%B4%A6%E5%90%84%E4%BF%9D%E6%8A%A4%E5%93%AA%E4%B8%80%E5%B1%82"><span class="post-toc-text">16.3 TTL、Exactly-once、幂等和对账各保护哪一层</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E6%8A%8A%E4%B9%A6%E5%8F%98%E6%88%90%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E4%BA%A4%E4%BB%98%E5%B7%A5%E5%85%B7"><span class="post-toc-text">十七、把书变成可复用的设计与交付工具</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E6%9C%89%E7%8A%B6%E6%80%81%E4%BD%9C%E4%B8%9A%E8%AE%BE%E8%AE%A1%E5%8D%A1"><span class="post-toc-text">17.1 有状态作业设计卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E5%8D%87%E7%BA%A7%E4%B8%8E%E6%89%A9%E5%AE%B9%E6%93%8D%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">17.2 升级与扩容操作卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E6%9C%80%E5%B0%8F%E6%95%85%E9%9A%9C%E6%BC%94%E7%BB%83%E7%9F%A9%E9%98%B5"><span class="post-toc-text">17.3 最小故障演练矩阵</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-4-%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E8%B7%AF%E7%BA%BF%EF%BC%9A%E6%AF%8F%E6%AC%A1%E5%8F%AA%E8%BF%BD%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">17.4 源码阅读路线：每次只追一个问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E5%B8%B8%E8%A7%81%E8%AF%AF%E8%AF%BB%E6%80%BB%E8%A1%A8%EF%BC%9A%E8%AF%BB%E5%86%85%E6%A0%B8%E4%B9%A6%E6%9C%80%E8%A6%81%E9%98%B2%E6%AD%A2%E7%9A%84%E4%BA%8C%E5%8D%81%E4%B8%AA%E6%B7%B7%E6%B7%86"><span class="post-toc-text">十八、常见误读总表：读内核书最要防止的二十个混淆</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95%E4%B8%8E%E5%A4%8D%E4%B9%A0%E9%97%AE%E9%A2%98"><span class="post-toc-text">十九、原书回查索引与复习问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E6%8C%89%E9%97%AE%E9%A2%98%E5%AE%9A%E4%BD%8D%EF%BC%8C%E4%B8%8D%E6%8C%89%E8%AE%B0%E5%BF%86%E7%8C%9C%E7%AB%A0%E8%8A%82"><span class="post-toc-text">19.1 按问题定位，不按记忆猜章节</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E8%83%BD%E5%9B%9E%E7%AD%94%E8%BF%99%E4%BA%9B%E9%97%AE%E9%A2%98%EF%BC%8C%E6%89%8D%E7%AE%97%E7%9C%9F%E6%AD%A3%E6%B6%88%E5%8C%96"><span class="post-toc-text">19.2 能回答这些问题，才算真正消化</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E5%90%8E%EF%BC%9A%E8%BF%99%E6%9C%AC%E4%B9%A6%E6%9C%80%E5%80%BC%E5%BE%97%E8%BF%81%E7%A7%BB%E7%9A%84%E4%B8%8D%E6%98%AF%E7%B1%BB%E5%90%8D%EF%BC%8C%E8%80%8C%E6%98%AF%E8%AE%BE%E8%AE%A1%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">最后：这本书最值得迁移的不是类名，而是设计顺序</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Flink内核原理与实现》读书笔记"><a href="#《Flink内核原理与实现》读书笔记" class="headerlink" title="《Flink内核原理与实现》读书笔记"></a>《Flink内核原理与实现》读书笔记</h1><blockquote>
+<p><strong>书目信息</strong>：冯飞、崔鹏云、陈冠华编著，机械工业出版社，2020年8月第1版，ISBN 978-7-111-66189-4。依据用户提供的本地 PDF，共543个文件页。</p>
+<p><strong>阅读方式</strong>：提取文字层与书签，核对全书16章结构，重点回读执行图、窗口、类型、内存、状态、调度、网络、检查点、SQL及监控正文，抽看内存模型与 Barrier 对齐等原图。不是逐行源码审计，也未实际运行本书示例。部分代码、表格以图片嵌入，不能把文字提取结果当成完整源码。</p>
+<p><strong>版本边界</strong>：前言明确以 <strong>Flink 1.10</strong> 为基础。本文记录这套历史实现的设计价值；DataSet、双 Planner、旧 StateBackend、Akka、Source&#x2F;Sink 接口和配置名都按书中语境解释，<strong>不作为2026年的版本现状或安装指南</strong>。</p>
+<p><strong>内容标记</strong>：<strong>【书中机制】</strong> 是原书的转述与重组；<strong>【理解与推导】</strong> 是由机制得到的解释；<strong>【工程延伸】</strong> 是自拟案例、设计约束和验证方法，不冒充原书结论。除另有说明，页码均为 <strong>PDF 文件页，从1开始</strong>，不是印刷页；末尾附章节与主题回查索引。</p>
+</blockquote>
+<h2 id="先读这一页：全书最值得留下的十二件事"><a href="#先读这一页：全书最值得留下的十二件事" class="headerlink" title="先读这一页：全书最值得留下的十二件事"></a>先读这一页：全书最值得留下的十二件事</h2><ol>
+<li><strong>流计算引擎不是不断执行的 <code>map</code>，而是不断演化的分布式状态机。</strong> 数据、状态、时间、资源、故障与输出提交必须配套设计。</li>
+<li><strong>逻辑算子、运行 Task、执行尝试不是同一个东西。</strong> 理解各层图，才知道并行度、算子链、资源和重启分别改变什么。</li>
+<li><strong>事件时间描述业务发生顺序，Watermark 描述系统愿意推进到的事件时间边界。</strong> Watermark 不是上帝视角的“所有旧事件绝不会再来”。</li>
+<li><strong>窗口是状态的命名空间和生命周期协议，不是一个装数据的容器对象。</strong> 分配、触发、计算、清理是不同职责。</li>
+<li><strong>状态设计至少要回答存取、快照、重分布和清理四个问题。</strong> 只设计 <code>ValueState</code> 的值类型远远不够。</li>
+<li><strong>序列化不仅影响吞吐，也决定状态能否跨版本恢复。</strong> 作业升级是一种持久化数据协议的演进。</li>
+<li><strong>堆外内存不是免费内存，Slot 也不是独占CPU。</strong> JVM堆、网络Buffer、托管内存、原生库、容器限额必须合起来算账。</li>
+<li><strong>背压是有界资源下的保护行为，真正的瓶颈经常在它的下游。</strong> 增加Buffer通常只是延迟暴露处理能力不足。</li>
+<li><strong>Checkpoint保存的是一条可恢复的一致性切面。</strong> 不是任意时刻给各机器各拍一张照片，再拼在一起。</li>
+<li><strong>Exactly-once说的是恢复后的逻辑结果，不是代码只执行一次。</strong> 外部副作用必须另外证明可重试、可恢复、可幂等或可事务提交。</li>
+<li><strong>流SQL输出的是变化过程，不一定是追加记录。</strong> 下游必须理解更新、撤回和主键，否则“每条都成功写入”也会算错。</li>
+<li><strong>可观测性必须区分传输延迟、事件时间进度、业务可见延迟与恢复时间。</strong> 一个绿色面板不能替代业务正确性验收。</li>
+</ol>
+<p>一句话总纲：<strong>先定义数据和状态在故障前后应满足的不变量，再看Flink如何用执行图、时间推进、缓冲流控和分布式快照维护它们。</strong></p>
+<span id="more"></span>
+
+<h2 id="一、全书地图：按“要解决什么问题”来读"><a href="#一、全书地图：按“要解决什么问题”来读" class="headerlink" title="一、全书地图：按“要解决什么问题”来读"></a>一、全书地图：按“要解决什么问题”来读</h2><p>【书中结构；问题与价值为理解重组】原书把1—7章归为基础知识，8—14章归为核心执行，15—16章归为运维管理。更有用的读法，是把目录变成设计问题。</p>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>PDF页范围</th>
+<th>核心问题</th>
+<th>最值得保留的东西</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 入门</td>
+<td>25—38</td>
+<td>为什么用流来统一有界、无界数据？</td>
+<td>流式世界观与架构分层</td>
+</tr>
+<tr>
+<td>2 应用</td>
+<td>39—67</td>
+<td>如何表达业务数据流？</td>
+<td>API层级、数据源、转换、输出、旁路</td>
+</tr>
+<tr>
+<td>3 核心抽象</td>
+<td>68—122</td>
+<td>用户逻辑怎样变成运行逻辑？</td>
+<td>环境、Transformation、Operator、UDF、分区</td>
+</tr>
+<tr>
+<td>4 时间与窗口</td>
+<td>123—155</td>
+<td>无限流什么时候可以产生阶段结果？</td>
+<td>时间语义、Watermark、窗口、Timer</td>
+</tr>
+<tr>
+<td>5 类型与序列化</td>
+<td>156—177</td>
+<td>Java对象如何进入网络与快照？</td>
+<td>TypeInformation、序列化、二进制布局</td>
+</tr>
+<tr>
+<td>6 内存管理</td>
+<td>178—199</td>
+<td>如何控制GC、内存和缓冲成本？</td>
+<td>MemorySegment、页、Buffer、资源池</td>
+</tr>
+<tr>
+<td>7 状态原理</td>
+<td>200—225</td>
+<td>长期运行的状态怎么存、迁、删？</td>
+<td>状态分类、后端、重分布、TTL</td>
+</tr>
+<tr>
+<td>8 作业提交</td>
+<td>226—266</td>
+<td>一个程序如何展开为可部署任务？</td>
+<td>StreamGraph、JobGraph、ExecutionGraph</td>
+</tr>
+<tr>
+<td>9 资源管理</td>
+<td>267—278</td>
+<td>Task去哪里运行，资源如何分配？</td>
+<td>Slot、资源池、共享、选择策略</td>
+</tr>
+<tr>
+<td>10 作业调度</td>
+<td>279—334</td>
+<td>如何部署、停止、失败恢复？</td>
+<td>调度模式、生命周期、FailoverRegion、组件容错</td>
+</tr>
+<tr>
+<td>11 作业执行</td>
+<td>335—355</td>
+<td>工作进程内部到底运行什么？</td>
+<td>Task、StreamTask、OperatorChain、输入输出</td>
+</tr>
+<tr>
+<td>12 数据交换</td>
+<td>356—384</td>
+<td>数据怎样跨Task流动而不耗尽内存？</td>
+<td>ResultPartition、InputGate、Netty、Credit</td>
+</tr>
+<tr>
+<td>13 应用容错</td>
+<td>385—417</td>
+<td>如何回到一个正确的历史位置？</td>
+<td>Barrier、异步快照、恢复、两阶段提交</td>
+</tr>
+<tr>
+<td>14 Flink SQL</td>
+<td>418—509</td>
+<td>SQL如何成为持续计算的执行图？</td>
+<td>动态表、Calcite、优化规则、代码生成</td>
+</tr>
+<tr>
+<td>15 运维监控</td>
+<td>510—516</td>
+<td>怎样解释作业运行状况？</td>
+<td>指标、指标组、Reporter、LatencyMarker</td>
+</tr>
+<tr>
+<td>16 RPC框架</td>
+<td>517—534</td>
+<td>控制面组件怎样安全地交互？</td>
+<td>Gateway、Endpoint、主线程模型、Fencing</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[业务语义：输入 输出 时间 正确性] --&gt; B[API与类型系统]
+    B --&gt; C[逻辑图与作业图]
+    C --&gt; D[执行图与资源调度]
+    D --&gt; E[Task与算子链]
+    E --&gt; F[网络 内存 背压]
+    E --&gt; G[状态 窗口 定时器]
+    F --&gt; H[一致性快照与恢复]
+    G --&gt; H
+    H --&gt; I[外部提交与业务结果]
+    J[RPC与监控] -. 支撑控制和观测 .-&gt; D
+    J -. 支撑控制和观测 .-&gt; H</pre>
+
+<h3 id="1-1-先锁定哪些是设计思想，哪些是版本细节"><a href="#1-1-先锁定哪些是设计思想，哪些是版本细节" class="headerlink" title="1.1 先锁定哪些是设计思想，哪些是版本细节"></a>1.1 先锁定哪些是设计思想，哪些是版本细节</h3><table>
+<thead>
+<tr>
+<th>可长期保留的设计认识</th>
+<th>与1.10实现绑定的内容</th>
+<th>使用笔记时的规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有界数据可看成流的特例</td>
+<td>DataSet、DataStream两套API与执行体系</td>
+<td>不把书中的统一愿景写成所有层已经统一</td>
+</tr>
+<tr>
+<td>查询要经过语义分析和计划优化</td>
+<td>Flink Planner、Blink Planner并存</td>
+<td>阅读历史对比，不据此选现代Planner</td>
+</tr>
+<tr>
+<td>状态访问与快照需要协作</td>
+<td>MemoryStateBackend、FsStateBackend、RocksDBStateBackend</td>
+<td>不原样照抄旧类名和参数</td>
+</tr>
+<tr>
+<td>Source要可重放，Sink要可恢复提交</td>
+<td>旧SourceFunction及TwoPhaseCommitSinkFunction</td>
+<td>学提交协议，不默认旧API仍是首选</td>
+</tr>
+<tr>
+<td>控制面需要串行化状态更新与隔离旧主</td>
+<td>Akka相关类与调用链</td>
+<td>不把Akka实现写成跨版本事实</td>
+</tr>
+<tr>
+<td>一致性需要明确记录与快照的先后关系</td>
+<td>书中基于Barrier对齐的检查点路径</td>
+<td>不扩写成所有版本都只能用这一种路径</td>
+</tr>
+</tbody></table>
+<p>本笔记不补写未在这份PDF中验证的新特性。版本迁移时，应该拿具体目标版本重新核对API、连接器、状态兼容和部署约束，而不是把历史源码笔记当操作手册。</p>
+<h2 id="二、总模型：Flink到底在持续维护什么"><a href="#二、总模型：Flink到底在持续维护什么" class="headerlink" title="二、总模型：Flink到底在持续维护什么"></a>二、总模型：Flink到底在持续维护什么</h2><p>【理解与推导；第1、3、7、13章】可以把一个有状态流作业抽象为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(当前状态, 输入事件, 时间进度) → (新状态, 输出变化, 定时器变化)</span><br></pre></td></tr></table></figure>
+
+<p>这只是帮助理解的模型，并不意味着整个分布式作业真的有一把全局锁、一个全局时钟或一个全局状态对象。</p>
+<h3 id="2-1-数据面、控制面、恢复面要分开看"><a href="#2-1-数据面、控制面、恢复面要分开看" class="headerlink" title="2.1 数据面、控制面、恢复面要分开看"></a>2.1 数据面、控制面、恢复面要分开看</h3><table>
+<thead>
+<tr>
+<th>视角</th>
+<th>主要内容</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据面</td>
+<td>记录读取、分区、传递、计算、状态访问、写出</td>
+<td>把所有耗时都归因于用户函数</td>
+</tr>
+<tr>
+<td>控制面</td>
+<td>提交、资源申请、调度、RPC、心跳、领导权协调</td>
+<td>认为JobMaster会替每条业务记录做路由</td>
+</tr>
+<tr>
+<td>恢复面</td>
+<td>一致性快照、状态句柄、Source位置、外部事务恢复</td>
+<td>认为重启进程就等于恢复业务</td>
+</tr>
+</tbody></table>
+<p>真正有用的排查方式，是先判断问题属于哪一面，再追它与其他面的耦合。例如：Sink慢是数据面问题，却会让Barrier传播变慢，最终损害恢复点新鲜度。</p>
+<h3 id="2-2-一个贯穿案例：按账户计算5分钟交易金额"><a href="#2-2-一个贯穿案例：按账户计算5分钟交易金额" class="headerlink" title="2.2 一个贯穿案例：按账户计算5分钟交易金额"></a>2.2 一个贯穿案例：按账户计算5分钟交易金额</h3><p>【工程延伸：自拟案例，后文反复使用】</p>
+<p>输入字段：<code>eventId</code>、<code>accountId</code>、<code>eventTime</code>、<code>amount</code>、<code>eventType</code>；金额统一使用最小货币单位的整数，避免用浮点近似讨论资金结果。假设数据源可按分区重放，输出目标是按账户、窗口覆盖写入的汇总表。</p>
+<p>在写代码前，先明确：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>本例的设计选择</th>
+<th>不明确会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用哪个时间？</td>
+<td>交易的业务事件时间</td>
+<td>重放后记录可能被分到另一个窗口</td>
+</tr>
+<tr>
+<td>同一业务事件会不会重复？</td>
+<td>可能；保留稳定的<code>eventId</code></td>
+<td>引擎一致性无法自动识别两条相同业务事件</td>
+</tr>
+<tr>
+<td>迟到是否修正结果？</td>
+<td>在约定保留期内修正，之后进入补偿流程</td>
+<td>窗口触发后晚到交易静默丢失</td>
+</tr>
+<tr>
+<td>汇总表的键是什么？</td>
+<td><code>accountId + windowStart + windowEnd</code></td>
+<td>每次更新都新增一行，查询时重复累加</td>
+</tr>
+<tr>
+<td>撤销交易怎么算？</td>
+<td>用明确的业务变更事件处理</td>
+<td>把退款与原交易当两笔正向收入</td>
+</tr>
+<tr>
+<td>怎样验收正确？</td>
+<td>固定输入集离线对账，加故障注入</td>
+<td>只验“作业RUNNING”和输出有数据</td>
+</tr>
+</tbody></table>
+<p><strong>业务幂等、事件时间、引擎恢复和输出更新是四个不同层次，不能相互替代。</strong></p>
+<h2 id="三、核心抽象：不要把函数、算子、Task混为一谈"><a href="#三、核心抽象：不要把函数、算子、Task混为一谈" class="headerlink" title="三、核心抽象：不要把函数、算子、Task混为一谈"></a>三、核心抽象：不要把函数、算子、Task混为一谈</h2><p>【书中机制：第2—3章，PDF39—122】</p>
+<h3 id="3-1-从API到运行实例的五层对象"><a href="#3-1-从API到运行实例的五层对象" class="headerlink" title="3.1 从API到运行实例的五层对象"></a>3.1 从API到运行实例的五层对象</h3><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>解决什么问题</th>
+<th>例子或关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UDF</td>
+<td>用户要执行什么业务逻辑</td>
+<td>一个映射、聚合或处理函数</td>
+</tr>
+<tr>
+<td>Transformation</td>
+<td>逻辑转换依赖谁、如何连接</td>
+<td>上游输入、输出类型、并行度等</td>
+</tr>
+<tr>
+<td>StreamOperator</td>
+<td>运行时如何执行逻辑与管理生命周期</td>
+<td>处理记录、时间事件、状态、快照</td>
+</tr>
+<tr>
+<td>Task &#x2F; StreamTask</td>
+<td>一组运行逻辑如何被部署、启动、取消</td>
+<td>StreamTask承载流计算，Task提供执行外壳</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td>某个并行子任务的一次具体执行尝试</td>
+<td>失败重试会产生新的尝试身份</td>
+</tr>
+</tbody></table>
+<p><code>map</code>写在程序里一次，不意味着运行时只有一个对象；多个可链接算子也可能进入同一个Task。恢复时需要追踪的是哪次执行尝试，而不是只看算子名称。</p>
+<h3 id="3-2-三种环境对象的价值在于隔离职责"><a href="#3-2-三种环境对象的价值在于隔离职责" class="headerlink" title="3.2 三种环境对象的价值在于隔离职责"></a>3.2 三种环境对象的价值在于隔离职责</h3><table>
+<thead>
+<tr>
+<th>环境</th>
+<th>使用场景</th>
+<th>理解重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>StreamExecutionEnvironment</code></td>
+<td>组装、配置、提交流作业</td>
+<td>面向开发入口和计划生成</td>
+</tr>
+<tr>
+<td>运行时<code>Environment</code></td>
+<td>Task运行所需的配置与服务</td>
+<td>连接部署信息、输入输出、状态等运行资源</td>
+</tr>
+<tr>
+<td><code>RuntimeContext</code></td>
+<td>UDF访问当前并行实例的上下文</td>
+<td>访问状态、指标、并行实例信息等</td>
+</tr>
+</tbody></table>
+<p>【理解与推导】不要让“开发时的图构造对象”承担运行时数据服务，也不要用一个静态全局变量替代每个子任务自己的运行时状态。</p>
+<h3 id="3-3-流里除了业务记录，还有控制元素"><a href="#3-3-流里除了业务记录，还有控制元素" class="headerlink" title="3.3 流里除了业务记录，还有控制元素"></a>3.3 流里除了业务记录，还有控制元素</h3><p>书中介绍四类<code>StreamElement</code>：</p>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>作用</th>
+<th>排查价值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>StreamRecord</code></td>
+<td>包装业务值及可选时间戳</td>
+<td>检查业务时间戳有没有被保留</td>
+</tr>
+<tr>
+<td><code>Watermark</code></td>
+<td>推进事件时间边界</td>
+<td>解释窗口和事件时间Timer为何不触发</td>
+</tr>
+<tr>
+<td><code>LatencyMarker</code></td>
+<td>估计传播与排队相关延迟</td>
+<td>不能替代窗口等待和外部提交耗时</td>
+</tr>
+<tr>
+<td><code>StreamStatus</code></td>
+<td>表示流活跃或空闲等状态</td>
+<td>解释空闲输入与时间推进之间的关系</td>
+</tr>
+</tbody></table>
+<p>Checkpoint Barrier在数据交换与容错协议中作为事件传播，<strong>不要为了画统一模型，把它随意列成上述<code>StreamElement</code>类体系中的第五个子类</strong>。</p>
+<h3 id="3-4-分区策略改变的是数据归属和连接成本"><a href="#3-4-分区策略改变的是数据归属和连接成本" class="headerlink" title="3.4 分区策略改变的是数据归属和连接成本"></a>3.4 分区策略改变的是数据归属和连接成本</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>适用目标</th>
+<th>主要代价或边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>keyBy</code></td>
+<td>同Key记录进入同一逻辑分组</td>
+<td>热Key不能仅靠增大整体并行度拆散</td>
+</tr>
+<tr>
+<td><code>rebalance</code></td>
+<td>轮询分散记录</td>
+<td>会打破原有Key归属，不是有状态聚合的替代品</td>
+</tr>
+<tr>
+<td><code>rescale</code></td>
+<td>在上下游局部连接中分发</td>
+<td>分布与并行度关系不同于全局轮询</td>
+</tr>
+<tr>
+<td><code>broadcast</code></td>
+<td>每个下游实例都收到记录</td>
+<td>网络和状态复制成本随接收实例增加</td>
+</tr>
+<tr>
+<td><code>forward</code></td>
+<td>对应实例之间传递</td>
+<td>有上下游并行度等约束</td>
+</tr>
+<tr>
+<td>自定义分区</td>
+<td>业务特殊路由</td>
+<td>需要自己证明均衡、稳定性和扩缩容行为</td>
+</tr>
+</tbody></table>
+<h2 id="四、时间、水印与窗口：正确性从这里开始"><a href="#四、时间、水印与窗口：正确性从这里开始" class="headerlink" title="四、时间、水印与窗口：正确性从这里开始"></a>四、时间、水印与窗口：正确性从这里开始</h2><p>【书中机制：第4章，PDF123—155；边界解释为理解与推导】</p>
+<h3 id="4-1-三种时间解决三个不同的问题"><a href="#4-1-三种时间解决三个不同的问题" class="headerlink" title="4.1 三种时间解决三个不同的问题"></a>4.1 三种时间解决三个不同的问题</h3><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>表示什么</th>
+<th>优点</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Event Time</td>
+<td>事件在业务世界发生的时间</td>
+<td>能按业务时间组织乱序事件</td>
+<td>依赖时间戳质量、水印与迟到策略</td>
+</tr>
+<tr>
+<td>Processing Time</td>
+<td>算子处理时的系统时间</td>
+<td>不需等待业务时间推进</td>
+<td>负载、停顿、重放会改变窗口归属和触发时机</td>
+</tr>
+<tr>
+<td>Ingestion Time</td>
+<td>进入引擎时赋予的时间</td>
+<td>便于在入口统一时间语义</td>
+<td>仍不等于业务发生时间，重放入口时间可能变化</td>
+</tr>
+</tbody></table>
+<p><strong>可恢复不等于结果必然可复现。</strong> 如果UDF读取处理时间、随机值或会变化的外部维表，重放可能产生不同计算结果；Checkpoint并不会把整个外部世界一起冻结。</p>
+<h3 id="4-2-Watermark是进度声明，不是“迟到数据不可能存在”的保证"><a href="#4-2-Watermark是进度声明，不是“迟到数据不可能存在”的保证" class="headerlink" title="4.2 Watermark是进度声明，不是“迟到数据不可能存在”的保证"></a>4.2 Watermark是进度声明，不是“迟到数据不可能存在”的保证</h3><p>书中用“早于某时间的记录已经到达”解释水印。工程上应把它理解为：<strong>系统依据生成策略，允许把事件时间推进到这里；违反该预期的记录要按迟到协议处理。</strong></p>
+<p>【工程延伸：简化例子】某分区目前观察到的最大事件时间为10:05，策略允许2分钟乱序，可以把水印大致理解为推进到10:03附近。实际边界是否减一个时间单位，要看实现；这里不用于推导毫秒级触发条件。</p>
+<p>多输入算子需要考虑各输入的时间进度；通常不能只根据最快输入推进，否则慢输入的数据会被过早判为迟到。</p>
+<pre class="mermaid">flowchart LR
+    A[输入A水印 10:03] --&gt; M[有效活跃输入取最小进度]
+    B[输入B水印 10:01] --&gt; M
+    C[输入C长期空闲] --&gt; Q{是否被正确识别为空闲}
+    Q --&gt;|否：仍阻塞进度| M
+    Q --&gt;|是：不参与当前活跃最小值| I[恢复活跃后仍检查迟到]
+    M --&gt; W[算子事件时间推进]
+    W --&gt; T[满足条件的Timer和窗口触发]</pre>
+
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>需要检查</th>
+<th>不宜直接做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有数据但窗口不出结果</td>
+<td>各分区水印、时间戳单位、最慢输入、空闲状态</td>
+<td>把窗口全部改成处理时间掩盖问题</td>
+</tr>
+<tr>
+<td>整体低流量时窗口停住</td>
+<td>水印生成依赖、空闲输入策略</td>
+<td>认为没有输入时事件时间也必然按墙钟增长</td>
+</tr>
+<tr>
+<td>重放后大量迟到</td>
+<td>历史时间戳、当前水印及迟到策略</td>
+<td>给旧记录强行改成当前业务时间</td>
+</tr>
+<tr>
+<td>窗口早早清理</td>
+<td>时间戳异常跳跃、错误时区&#x2F;单位、超激进水印</td>
+<td>只靠加机器修正时间语义</td>
+</tr>
+</tbody></table>
+<h3 id="4-3-窗口真正由五件事组成"><a href="#4-3-窗口真正由五件事组成" class="headerlink" title="4.3 窗口真正由五件事组成"></a>4.3 窗口真正由五件事组成</h3><p>窗口标识一般只包含边界等元数据；元素或聚合结果保存在State中。更精确地看，有Key窗口的状态往往需要同时区分 <strong>算子、Key、窗口命名空间、状态名称</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>部件</th>
+<th>回答的问题</th>
+<th>常见误解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WindowAssigner</td>
+<td>这一条属于哪个或哪些窗口？</td>
+<td>一条数据只能进一个窗口</td>
+</tr>
+<tr>
+<td>State</td>
+<td>哪些记录或累积值要保留？</td>
+<td>Window对象自己装全部数据</td>
+</tr>
+<tr>
+<td>Trigger</td>
+<td>什么时候计算、是否清除窗口内容？</td>
+<td>到时间才是唯一触发方式</td>
+</tr>
+<tr>
+<td>Evictor</td>
+<td>计算前后要剔除哪些元素？</td>
+<td>配置了它仍总能只保存增量聚合值</td>
+</tr>
+<tr>
+<td>Window Function</td>
+<td>用窗口内的信息算什么结果？</td>
+<td>函数触发就代表窗口永远结束</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[收到记录] --&gt; B[WindowAssigner确定窗口]
+    B --&gt; C[按Key和窗口更新State]
+    C --&gt; D[Trigger检查元素或Timer]
+    D --&gt; E{触发结果}
+    E --&gt;|CONTINUE| F[继续保留状态]
+    E --&gt;|FIRE| G[计算并输出]
+    E --&gt;|PURGE| H[清除窗口内容]
+    E --&gt;|FIRE_AND_PURGE| J[计算输出后清除内容]
+    K[时间推进与清理Timer] --&gt; L[清理过期窗口相关资源]</pre>
+
+<p><strong>触发计算、清除窗口内容、完整清理窗口元数据与Timer并非同一个动作。</strong> 自定义Trigger时，这些责任要分别想清楚，不能把<code>FIRE</code>理解成“以后绝不会再输出”。</p>
+<h3 id="4-4-窗口类型背后是不同的状态成本"><a href="#4-4-窗口类型背后是不同的状态成本" class="headerlink" title="4.4 窗口类型背后是不同的状态成本"></a>4.4 窗口类型背后是不同的状态成本</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>分组规则</th>
+<th>最该注意的事情</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>滚动时间窗口</td>
+<td>不重叠的固定时间区间</td>
+<td>对齐起点、时区、边界归属</td>
+</tr>
+<tr>
+<td>滑动时间窗口</td>
+<td>固定大小，按步长启动</td>
+<td>一条记录可能影响多个窗口</td>
+</tr>
+<tr>
+<td>会话窗口</td>
+<td>相邻活动间隔决定会话</td>
+<td>乱序记录可能把两段会话桥接起来</td>
+</tr>
+<tr>
+<td>计数窗口</td>
+<td>记录数量推动触发</td>
+<td>没新记录时不一定出结果；不等于事件时间窗口</td>
+</tr>
+</tbody></table>
+<p>【理解与推导】窗口长度为<code>W</code>、滑动步长为<code>S</code>时，若采用常见的重叠滑窗分配，单条记录参与窗口的数量大约与<code>W / S</code>同阶。它说明状态和计算存在放大，不是对所有实现的精确内存公式。</p>
+<p>会话合并不仅是改起止时间，还必须一起处理窗口标识、状态和触发器。<strong>不能因为计数窗口也涉及数据生命周期，就把普通计数窗口等同于会话窗口的合并机制。</strong> 原书相关概括需要结合具体实现区分。</p>
+<h3 id="4-5-增量聚合最重要的价值是少存数据"><a href="#4-5-增量聚合最重要的价值是少存数据" class="headerlink" title="4.5 增量聚合最重要的价值是少存数据"></a>4.5 增量聚合最重要的价值是少存数据</h3><p>假设某窗口内有100万条交易，目标只是金额之和：</p>
+<table>
+<thead>
+<tr>
+<th>设计</th>
+<th>保存内容</th>
+<th>资源形态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全量保存后统一求和</td>
+<td>100万条记录</td>
+<td>近似随记录数增长，还受序列化与索引影响</td>
+</tr>
+<tr>
+<td>增量聚合</td>
+<td>当前累积金额及必要元数据</td>
+<td>对单Key、单窗口，可保持较小的累积状态</td>
+</tr>
+<tr>
+<td>使用需要逐元素处理的Evictor</td>
+<td>可能必须保留记录集</td>
+<td>失去“只存一个累积值”的优势</td>
+</tr>
+</tbody></table>
+<p>若窗口函数还需要上下文信息，可思考能否将增量聚合与窗口上下文处理结合，而不是一开始就把全部原始记录留在State。</p>
+<h3 id="4-6-Timer是可恢复的时间驱动业务机制"><a href="#4-6-Timer是可恢复的时间驱动业务机制" class="headerlink" title="4.6 Timer是可恢复的时间驱动业务机制"></a>4.6 Timer是可恢复的时间驱动业务机制</h3><p>书中从定时器服务、Timer及优先队列说明实现。值得记住的是：</p>
+<ul>
+<li>事件时间Timer依赖水印推进，不是操作系统定时器到了墙钟时间就一定触发。</li>
+<li>Keyed Timer回调需要恢复相应Key上下文，不能按普通全局任务理解。</li>
+<li>Timer本身也有状态和快照成本；每条记录注册大量独立时间点，会放大数量。</li>
+<li>Timer触发后若直接调用外部接口，仍然存在重放、副作用和幂等问题。</li>
+</ul>
+<p>【工程延伸】用Timer实现“交易后30分钟未收到结果则告警”，先问30分钟是业务事件时间还是现实等待时间，再决定用哪种Timer；两者表达的是不同业务要求。</p>
+<h2 id="五、类型与序列化：既是性能路径，也是恢复协议"><a href="#五、类型与序列化：既是性能路径，也是恢复协议" class="headerlink" title="五、类型与序列化：既是性能路径，也是恢复协议"></a>五、类型与序列化：既是性能路径，也是恢复协议</h2><p>【书中机制：第5章，PDF156—177】</p>
+<h3 id="5-1-Java类型、Flink类型描述和字节格式不是一回事"><a href="#5-1-Java类型、Flink类型描述和字节格式不是一回事" class="headerlink" title="5.1 Java类型、Flink类型描述和字节格式不是一回事"></a>5.1 Java类型、Flink类型描述和字节格式不是一回事</h3><pre class="mermaid">flowchart LR
+    A[Java或Scala业务类型] --&gt; B[类型提取或显式类型信息]
+    B --&gt; C[TypeInformation等类型描述]
+    C --&gt; D[选择具体Serializer]
+    D --&gt; E[网络传输和State快照字节]
+    E --&gt; F[恢复时按兼容协议读取]
+    G[SQL逻辑类型与内部行表示] --&gt; D</pre>
+
+<table>
+<thead>
+<tr>
+<th>层面</th>
+<th>作用</th>
+<th>失败表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>类型推断</td>
+<td>确认算子输入输出结构</td>
+<td>泛型擦除或复杂类型使推断不充分</td>
+</tr>
+<tr>
+<td>类型信息</td>
+<td>让框架选择执行和序列化方式</td>
+<td>不符合POJO等条件时走到非预期路径</td>
+</tr>
+<tr>
+<td>Serializer</td>
+<td>把对象编码为字节并还原</td>
+<td>吞吐差、对象复制成本高、兼容性问题</td>
+</tr>
+<tr>
+<td>SQL内部表示</td>
+<td>支撑Row、BinaryRow、列式等执行形式</td>
+<td>不能把内部紧凑结构当成普通用户POJO</td>
+</tr>
+</tbody></table>
+<p>书中专门讨论Kryo。应保留的结论不是“Kryo一律不好”，而是 <strong>要知道实际使用了哪个序列化器，不能只凭类定义猜测实际路径</strong>。</p>
+<h3 id="5-2-为什么序列化会限制升级"><a href="#5-2-为什么序列化会限制升级" class="headerlink" title="5.2 为什么序列化会限制升级"></a>5.2 为什么序列化会限制升级</h3><p>【工程延伸】假设旧状态存的是<code>AmountV1</code>，新程序改为<code>AmountV2</code>：编译成功只说明新代码认识新类型，不能证明能读取旧快照。</p>
+<p>需要一起稳定的内容包括：</p>
+<table>
+<thead>
+<tr>
+<th>身份或协议</th>
+<th>改动风险</th>
+<th>升级前的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有状态算子身份</td>
+<td>恢复时找不到原来的状态归属</td>
+<td>显式稳定身份，核对拓扑变化</td>
+</tr>
+<tr>
+<td>状态描述名称</td>
+<td>读取的可能变成新状态而非旧状态</td>
+<td>新旧名称映射与恢复验证</td>
+</tr>
+<tr>
+<td>Key及其序列化</td>
+<td>同一业务Key的状态寻址改变</td>
+<td>固定样本恢复及Key归属验证</td>
+</tr>
+<tr>
+<td>状态值序列化</td>
+<td>字段、类型或格式变更不兼容</td>
+<td>从真实旧保存点恢复新程序</td>
+</tr>
+<tr>
+<td>最大并行度与Key Group布局</td>
+<td>状态切分和重分布条件改变</td>
+<td>明确可支持的并行度与迁移方式</td>
+</tr>
+<tr>
+<td>连接器恢复元数据</td>
+<td>Source位置、事务恢复不兼容</td>
+<td>包含真实连接器的端到端演练</td>
+</tr>
+</tbody></table>
+<p><strong>升级验收的最小单位不是“Jar能启动”，而是“旧状态可恢复、输入可续接、输出不重复且能回滚”。</strong></p>
+<h2 id="六、内存：从对象堆思维转向有预算的字节资源"><a href="#六、内存：从对象堆思维转向有预算的字节资源" class="headerlink" title="六、内存：从对象堆思维转向有预算的字节资源"></a>六、内存：从对象堆思维转向有预算的字节资源</h2><p>【书中机制：第6章，PDF178—199】</p>
+<h3 id="6-1-为什么引擎不把一切都留给JVM对象和GC"><a href="#6-1-为什么引擎不把一切都留给JVM对象和GC" class="headerlink" title="6.1 为什么引擎不把一切都留给JVM对象和GC"></a>6.1 为什么引擎不把一切都留给JVM对象和GC</h3><p>长期、大规模的数据处理若为每条中间数据创建大量对象，会面临对象头开销、碎片、GC扫描和停顿等成本。书中通过内存段、分页、二进制结构及内存池说明Flink如何降低这些成本。</p>
+<table>
+<thead>
+<tr>
+<th>抽象</th>
+<th>意义</th>
+<th>与上层的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MemorySegment</code></td>
+<td>一段受框架管理的字节内存抽象</td>
+<td>底层读写基础，可涉及堆内或堆外</td>
+</tr>
+<tr>
+<td><code>DataInputView / DataOutputView</code></td>
+<td>面向数据格式的读写接口</td>
+<td>屏蔽跨内存页细节</td>
+</tr>
+<tr>
+<td><code>NetworkBuffer</code></td>
+<td>传递数据与事件的缓冲抽象</td>
+<td>包装内存段，具有生命周期管理</td>
+</tr>
+<tr>
+<td><code>BufferBuilder / BufferConsumer</code></td>
+<td>构建与消费缓冲内容</td>
+<td>不等价于“一条记录一个Buffer”</td>
+</tr>
+<tr>
+<td><code>LocalBufferPool</code></td>
+<td>局部缓冲申请与回收</td>
+<td>受TaskManager总体资源约束</td>
+</tr>
+<tr>
+<td><code>NetworkBufferPool</code></td>
+<td>网络内存段总体供给</td>
+<td>控制多个局部池之间的资源预算</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-看内存必须看进程总账"><a href="#6-2-看内存必须看进程总账" class="headerlink" title="6.2 看内存必须看进程总账"></a>6.2 看内存必须看进程总账</h3><pre class="mermaid">flowchart TD
+    A[TaskManager进程内存预算] --&gt; B[Flink内存]
+    A --&gt; C[JVM元空间]
+    A --&gt; D[JVM运行开销]
+    B --&gt; E[框架与Task堆内存]
+    B --&gt; F[框架与Task堆外内存]
+    B --&gt; G[托管内存]
+    B --&gt; H[网络内存]
+    I[容器或操作系统限制] -. 限制总占用 .-&gt; A</pre>
+
+<p>图是对书中1.10模型的概念化重画，不列具体参数、默认比例或推导优先级。</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>为什么可能发生</th>
+<th>验证方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JVM堆不大但进程被杀</td>
+<td>堆外、RocksDB原生内存、线程栈等占用总预算</td>
+<td>看进程RSS、容器限制和原生内存来源</td>
+</tr>
+<tr>
+<td>加大<code>-Xmx</code>后更不稳定</td>
+<td>同一容器总额下挤压其他内存空间</td>
+<td>按总预算重新核对分配</td>
+</tr>
+<tr>
+<td>CPU不高但上游堵塞</td>
+<td>等待Buffer、磁盘、远程IO或信用额度</td>
+<td>线程栈、缓冲池、下游与磁盘指标</td>
+</tr>
+<tr>
+<td>Buffer紧张但网络带宽不满</td>
+<td>消费慢或Buffer不能及时回收</td>
+<td>查生命周期、接收消费和热点</td>
+</tr>
+<tr>
+<td>网络内存越加越多，延迟却变大</td>
+<td>排队变深，处理瓶颈没有消失</td>
+<td>对比吞吐、队列等待与恢复耗时</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-引用计数把“用完”变成了协议"><a href="#6-3-引用计数把“用完”变成了协议" class="headerlink" title="6.3 引用计数把“用完”变成了协议"></a>6.3 引用计数把“用完”变成了协议</h3><p>书中<code>NetworkBuffer</code>依靠引用计数管理复用。它带来两个重要认识：</p>
+<ol>
+<li><strong>释放Java引用不等于资源一定已经正确归还。</strong> 受管Buffer有自己的所有权和回收协议。</li>
+<li><strong>内存复用要求数据使用者尊重生命周期。</strong> 框架可能在消费后复用对象或字节区域，不能无条件长期持有临时对象的引用。</li>
+</ol>
+<p>【工程延伸】排查异步处理中的“数据偶发变成下一条记录”，除业务并发外，也要检查是否把可复用对象交给后台线程后没有安全复制。</p>
+<h2 id="七、状态：从“存一个值”到完整生命周期"><a href="#七、状态：从“存一个值”到完整生命周期" class="headerlink" title="七、状态：从“存一个值”到完整生命周期"></a>七、状态：从“存一个值”到完整生命周期</h2><p>【书中机制：第7章，PDF200—225】</p>
+<h3 id="7-1-先按归属分类，再选数据结构"><a href="#7-1-先按归属分类，再选数据结构" class="headerlink" title="7.1 先按归属分类，再选数据结构"></a>7.1 先按归属分类，再选数据结构</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>选择</th>
+<th>关键区别</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态归属</td>
+<td>Keyed State</td>
+<td>按Key组织，随Key Group重新分配</td>
+</tr>
+<tr>
+<td>状态归属</td>
+<td>Operator State</td>
+<td>归属于算子的并行实例，按约定策略重新分配</td>
+</tr>
+<tr>
+<td>管理方式</td>
+<td>Managed State</td>
+<td>通过框架状态接口访问，框架参与序列化与快照</td>
+</tr>
+<tr>
+<td>管理方式</td>
+<td>Raw State</td>
+<td>自己管理字节组织，框架提供快照读写边界</td>
+</tr>
+<tr>
+<td>特殊模式</td>
+<td>Broadcast State</td>
+<td>规则等数据复制到各实例，用于关联另一条流</td>
+</tr>
+</tbody></table>
+<p><strong>Raw State仍参与快照协议，不是普通成员变量的同义词。</strong> 普通内存中的Map若未被纳入状态快照，重启后不会因为“它属于这个算子”就自动恢复。</p>
+<h3 id="7-2-状态接口表达不同的访问和聚合方式"><a href="#7-2-状态接口表达不同的访问和聚合方式" class="headerlink" title="7.2 状态接口表达不同的访问和聚合方式"></a>7.2 状态接口表达不同的访问和聚合方式</h3><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>适合内容</th>
+<th>易忽略的成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ValueState</code></td>
+<td>单值、上次状态、累计结果</td>
+<td>大对象每次整体读写的序列化成本</td>
+</tr>
+<tr>
+<td><code>ListState</code></td>
+<td>条目列表、待处理集合</td>
+<td>无限追加、整表遍历和重分布成本</td>
+</tr>
+<tr>
+<td><code>MapState</code></td>
+<td>一个业务Key下的多条子记录</td>
+<td>子项总数、遍历、清理策略</td>
+</tr>
+<tr>
+<td><code>ReducingState</code></td>
+<td>同类型增量归约</td>
+<td>用户归约逻辑的正确性与可重放性</td>
+</tr>
+<tr>
+<td><code>AggregatingState</code></td>
+<td>输入、累积与输出类型不同的聚合</td>
+<td>累积器格式及升级兼容</td>
+</tr>
+</tbody></table>
+<p>书中还列出已标记废弃的<code>FoldingState</code>。它的存在是历史知识，不应成为新设计的默认选项。</p>
+<h3 id="7-3-StateBackend不等于快照存放目录"><a href="#7-3-StateBackend不等于快照存放目录" class="headerlink" title="7.3 StateBackend不等于快照存放目录"></a>7.3 StateBackend不等于快照存放目录</h3><p>书中这套旧API把状态访问和快照配置紧密放在StateBackend概念中，阅读时仍需区分两件事：<strong>当前状态怎样高效读写，故障后依赖哪份持久快照恢复。</strong></p>
+<table>
+<thead>
+<tr>
+<th>书中后端</th>
+<th>运行期状态大致在哪里</th>
+<th>应保留的认识</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MemoryStateBackend</td>
+<td>内存状态，快照能力受其历史实现约束</td>
+<td>适用规模与持久性限制要单独确认</td>
+</tr>
+<tr>
+<td>FsStateBackend</td>
+<td>Keyed State在JVM堆，快照写文件系统</td>
+<td>名字有Fs，不代表每次状态访问都直接读远程文件</td>
+</tr>
+<tr>
+<td>RocksDBStateBackend</td>
+<td>Keyed State通过本地RocksDB访问，快照持久化到配置存储</td>
+<td>不等于所有算子状态都自动进入RocksDB</td>
+</tr>
+</tbody></table>
+<p>书中明确区分了Operator State与Keyed State的存储路径。<strong>不能把“用了RocksDB后端”理解为“所有状态和所有内存问题都被RocksDB接管”。</strong></p>
+<p>【理解与推导】增量快照可以复用未变化的不可变文件，减少重复上传；但快照引用的文件集合、共享文件保留和恢复下载成本仍存在。<strong>增量不等于只恢复本次新增数据，也不等于可随意删除旧文件。</strong></p>
+<h3 id="7-4-扩容迁移的是Key-Group，不是随意拆分一个热Key"><a href="#7-4-扩容迁移的是Key-Group，不是随意拆分一个热Key" class="headerlink" title="7.4 扩容迁移的是Key Group，不是随意拆分一个热Key"></a>7.4 扩容迁移的是Key Group，不是随意拆分一个热Key</h3><pre class="mermaid">flowchart TD
+    A[业务Key] --&gt; B[稳定分配到Key Group]
+    B --&gt; C[Key Group总数与最大并行度关联]
+    C --&gt; D[按当前并行度分配给子任务]
+    D --&gt; E[变更并行度]
+    E --&gt; F[重新分配Key Group集合]
+    F --&gt; G[恢复各Key的状态]</pre>
+
+<p>【工程延伸：人为缩小的示意】假设有12个Key Group，原来3个子任务分别持有4组，改成4个子任务后分别持有3组。实际分组映射应以具体实现为准，这里只是说明迁移单位。</p>
+<table>
+<thead>
+<tr>
+<th>状态重分布方式</th>
+<th>行为</th>
+<th>必须检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Operator List State</td>
+<td>合并旧分片，再按列表项重新分配</td>
+<td>单个列表项是否本身就过大或不可拆</td>
+</tr>
+<tr>
+<td>Union List State</td>
+<td>合并后，每个新实例都可得到完整列表</td>
+<td>应用是否再次做归属筛选，内存是否放大</td>
+</tr>
+<tr>
+<td>Broadcast State</td>
+<td>恢复复制状态到新实例</td>
+<td>更新逻辑是否保证各副本一致</td>
+</tr>
+<tr>
+<td>Keyed State</td>
+<td>按Key Group重新归属</td>
+<td>最大并行度、Key编码、算子身份</td>
+</tr>
+</tbody></table>
+<p><strong>广播状态的一致性不等于状态不可变。</strong> 它当然可以更新；关键是不同实例即便看到规则更新的到达次序不同，也应得到一致结果。工程上可用明确规则版本、幂等覆盖及顺序无关的更新设计，而不是只假设每个实例看见完全一样的顺序。</p>
+<h3 id="7-5-TTL同时是资源策略和业务语义"><a href="#7-5-TTL同时是资源策略和业务语义" class="headerlink" title="7.5 TTL同时是资源策略和业务语义"></a>7.5 TTL同时是资源策略和业务语义</h3><table>
+<thead>
+<tr>
+<th>选择</th>
+<th>资源影响</th>
+<th>业务影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建和写入时更新TTL</td>
+<td>不被只读访问无限续期</td>
+<td>频繁读取的旧状态仍可能过期</td>
+</tr>
+<tr>
+<td>读取和写入时更新TTL</td>
+<td>活跃读取可能长期保留状态</td>
+<td>访问行为进入了数据保留语义</td>
+</tr>
+<tr>
+<td>过期即不可见</td>
+<td>避免业务继续读旧值</td>
+<td>不代表物理字节已立即被删除</td>
+</tr>
+<tr>
+<td>允许返回未清理过期值</td>
+<td>可能暂时读到旧值</td>
+<td>业务必须能接受这种边界</td>
+</tr>
+<tr>
+<td>延长TTL</td>
+<td>状态、快照和恢复成本增大</td>
+<td>提高晚到关联或去重覆盖率</td>
+</tr>
+<tr>
+<td>缩短TTL</td>
+<td>资源更可控</td>
+<td>可能丢失关联、重复识别或历史聚合依据</td>
+</tr>
+</tbody></table>
+<p>书中讨论访问时惰性清理、完整快照清理和渐进清理，且指出部分机制对RocksDB增量检查点不适用。<strong>逻辑过期、访问不可见、后台回收和快照缩小是四个不同事件。</strong></p>
+<p>【工程延伸】若去重状态只保留1天，业务重复消息可能在3天后重放，就不能声称该方案实现永久去重。书中SQL状态保留“约1.5天”的实践经验，更不能当所有业务的默认答案。</p>
+<h2 id="八、从一段程序到一组运行任务：四层图要串起来"><a href="#八、从一段程序到一组运行任务：四层图要串起来" class="headerlink" title="八、从一段程序到一组运行任务：四层图要串起来"></a>八、从一段程序到一组运行任务：四层图要串起来</h2><p>【书中机制：第8章，PDF226—266】</p>
+<pre class="mermaid">flowchart TD
+    A[DataStream程序与Transformation] --&gt; B[StreamGraph：逻辑数据流]
+    B --&gt; C[JobGraph：链化后的作业拓扑]
+    C --&gt; D[ExecutionGraph：展开并行实例与执行状态]
+    D --&gt; E[物理执行拓扑：Task部署与网络连接]
+    F[SQL与Table计划] --&gt; G[书中对应Planner转换路径]
+    G --&gt; B
+    G --&gt; C</pre>
+
+<p>图中SQL的两个出口表示书中不同Planner及批流路径的差异，<strong>不是说所有SQL计划都必须先生成同一种StreamGraph</strong>。</p>
+<h3 id="8-1-每一层图都回答一个更具体的问题"><a href="#8-1-每一层图都回答一个更具体的问题" class="headerlink" title="8.1 每一层图都回答一个更具体的问题"></a>8.1 每一层图都回答一个更具体的问题</h3><table>
+<thead>
+<tr>
+<th>层</th>
+<th>代表对象</th>
+<th>主要职责</th>
+<th>容易混淆的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>StreamGraph</td>
+<td>StreamNode、StreamEdge</td>
+<td>描述逻辑算子与数据流</td>
+<td>已有并行度等信息，但尚未展开全部执行实例</td>
+</tr>
+<tr>
+<td>JobGraph</td>
+<td>JobVertex、JobEdge、IntermediateDataSet</td>
+<td>链化与可提交的任务描述</td>
+<td>一个JobVertex可能代表多个链内算子</td>
+</tr>
+<tr>
+<td>ExecutionGraph</td>
+<td>ExecutionJobVertex、ExecutionVertex、Execution</td>
+<td>调度并行子任务与具体执行尝试</td>
+<td>ExecutionVertex和一次Execution不是同一身份</td>
+</tr>
+<tr>
+<td>物理拓扑</td>
+<td>Task、分区、通道、部署位置</td>
+<td>实际在哪些进程中执行与交换数据</td>
+<td>书中不是一个同名Graph类承担全部职责</td>
+</tr>
+</tbody></table>
+<p>书中说ExecutionGraph“加入并行度”，更准确的理解是 <strong>把已有并行配置展开成可独立调度和跟踪的并行实例</strong>，不是此前图里完全没有并行度。</p>
+<h3 id="8-2-算子链为什么快，也为什么可能难排查"><a href="#8-2-算子链为什么快，也为什么可能难排查" class="headerlink" title="8.2 算子链为什么快，也为什么可能难排查"></a>8.2 算子链为什么快，也为什么可能难排查</h3><p>符合链接条件的算子合并到一个Task，在同一执行线程内直接传递数据，减少跨线程、序列化和网络传输成本。链接还受并行度、分区方式、链策略等限制，不是相邻就必然合并。</p>
+<table>
+<thead>
+<tr>
+<th>决策</th>
+<th>获得什么</th>
+<th>付出什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>尽可能链化</td>
+<td>减少边界和数据搬运成本</td>
+<td>慢逻辑阻塞链内其他算子，独立观测更困难</td>
+</tr>
+<tr>
+<td>拆开链</td>
+<td>可分别调并行度、部署与观测</td>
+<td>多一层调度、缓冲及可能的序列化&#x2F;网络成本</td>
+</tr>
+<tr>
+<td>增加并行度</td>
+<td>更多独立子任务处理不同分片</td>
+<td>状态迁移、网络通道、资源和调度开销增加</td>
+</tr>
+</tbody></table>
+<p>【工程延伸】“拆链后性能提高”通常说明获得了并发或隔离，不说明链化本身有问题。应同时比较吞吐、延迟、CPU、网络和快照行为。</p>
+<h3 id="8-3-一条交易记录的实际旅程"><a href="#8-3-一条交易记录的实际旅程" class="headerlink" title="8.3 一条交易记录的实际旅程"></a>8.3 一条交易记录的实际旅程</h3><pre class="mermaid">flowchart LR
+    A[Source产生记录] --&gt; B[链内直接调用]
+    B --&gt; C[分区器选择目标子任务]
+    C --&gt; D[RecordWriter序列化]
+    D --&gt; E[ResultPartition与子分区]
+    E --&gt; F[本地或远端InputChannel]
+    F --&gt; G[InputGate与反序列化]
+    G --&gt; H[StreamTask分发记录]
+    H --&gt; I[算子读取和更新State]
+    I --&gt; J[结果进入下游或Sink]</pre>
+
+<p>这是一条典型跨Task路径，不代表每条记录在每个算子间都经历网络。链内可绕过这些边界，本地Task交换与跨进程交换也不相同。</p>
+<h2 id="九、资源和调度：Slot、线程与CPU不是一一对应"><a href="#九、资源和调度：Slot、线程与CPU不是一一对应" class="headerlink" title="九、资源和调度：Slot、线程与CPU不是一一对应"></a>九、资源和调度：Slot、线程与CPU不是一一对应</h2><p>【书中机制：第9—11章，PDF267—355】</p>
+<h3 id="9-1-组件职责表比记缩写更重要"><a href="#9-1-组件职责表比记缩写更重要" class="headerlink" title="9.1 组件职责表比记缩写更重要"></a>9.1 组件职责表比记缩写更重要</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>管什么</th>
+<th>不替你保证什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dispatcher</td>
+<td>接收提交，管理作业入口相关职责</td>
+<td>不执行每条业务记录</td>
+</tr>
+<tr>
+<td>JobMaster</td>
+<td>一个作业的协调、调度、状态与恢复</td>
+<td>不保存所有业务工作集供UDF直接读写</td>
+</tr>
+<tr>
+<td>ResourceManager</td>
+<td>集群资源与TaskManager、Slot的协调</td>
+<td>不替代外部资源平台管理所有物理资源</td>
+</tr>
+<tr>
+<td>SlotManager &#x2F; SlotPool</td>
+<td>资源申请、匹配、持有与释放的不同环节</td>
+<td>不自动消除数据倾斜</td>
+</tr>
+<tr>
+<td>TaskManager &#x2F; TaskExecutor</td>
+<td>承载并执行Task，管理本地资源与交换</td>
+<td>一个进程中多个任务不天然强隔离</td>
+</tr>
+<tr>
+<td>Task &#x2F; StreamTask</td>
+<td>部署、生命周期与流计算执行</td>
+<td>用户阻塞代码不会因为是流引擎就自动变成异步</td>
+</tr>
+</tbody></table>
+<h3 id="9-2-Slot是资源分配单位，不是独占CPU核"><a href="#9-2-Slot是资源分配单位，不是独占CPU核" class="headerlink" title="9.2 Slot是资源分配单位，不是独占CPU核"></a>9.2 Slot是资源分配单位，不是独占CPU核</h3><p>书中强调Slot与CPU线程不应等同；Slot共享允许同一作业不同任务在受约束的共享组中使用资源。</p>
+<p>【理解与推导】若线性作业三段并行度分别为2、4、4，在相同共享组且其他条件允许时，资源需求不能简单按<code>2 + 4 + 4 = 10</code>个独立物理Slot计算；常见估算会从组内最大并行度4出发。但 <strong>多共享组、资源配置、共置约束、部署与调度实现会改变结果</strong>，这不是任意拓扑的万能公式。</p>
+<table>
+<thead>
+<tr>
+<th>常见说法</th>
+<th>更准确的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>“4个Slot就是4个CPU核”</td>
+<td>不存在这种普遍一一映射，要看实际CPU限额、任务线程与竞争</td>
+</tr>
+<tr>
+<td>“Slot满了就再增加Slot数”</td>
+<td>先确认是缺物理资源，还是配置切分过细、任务过重</td>
+</tr>
+<tr>
+<td>“申请到Slot就代表所有资源够用”</td>
+<td>还要核对内存、网络Buffer、线程和外部系统能力</td>
+</tr>
+<tr>
+<td>“同一个Slot里的任务互不影响”</td>
+<td>共享进程、CPU、内存或连接资源可能产生相互影响</td>
+</tr>
+</tbody></table>
+<h3 id="9-3-为什么流作业和批作业的调度方式不同"><a href="#9-3-为什么流作业和批作业的调度方式不同" class="headerlink" title="9.3 为什么流作业和批作业的调度方式不同"></a>9.3 为什么流作业和批作业的调度方式不同</h3><table>
+<thead>
+<tr>
+<th>数据交换形态</th>
+<th>调度影响</th>
+<th>资源与恢复影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pipelined</td>
+<td>上下游边生产边消费，存在共同运行需求</td>
+<td>队列有限，背压沿图传播；恢复耦合较强</td>
+</tr>
+<tr>
+<td>Blocking</td>
+<td>先产出可消费结果，再调度后续阶段</td>
+<td>可以分阶段复用资源，依赖中间结果保留与可用性</td>
+</tr>
+</tbody></table>
+<p>原书对多种分区类型和调度器做历史介绍。读时应保留“数据可用性决定调度时机”的因果，而不是死记一个调度器类名就代表所有模式。</p>
+<h3 id="9-4-失败恢复不只是重启那一个报错的Task"><a href="#9-4-失败恢复不只是重启那一个报错的Task" class="headerlink" title="9.4 失败恢复不只是重启那一个报错的Task"></a>9.4 失败恢复不只是重启那一个报错的Task</h3><p>FailoverRegion根据任务间的数据交换依赖划分恢复范围。若上游可复用的中间结果仍可用，可能不必重算；如果结果已丢失，或重算会影响下游一致性，就需要扩展重启范围。</p>
+<pre class="mermaid">flowchart TD
+    A[某Task执行失败] --&gt; B[找到所在恢复区域]
+    B --&gt; C{需要的上游结果是否仍可用}
+    C --&gt;|否| D[递归加入必要上游区域]
+    C --&gt;|是| E[尽量复用已有结果]
+    D --&gt; F[检查重算对下游的影响]
+    E --&gt; F
+    F --&gt; G[取消受影响的执行尝试]
+    G --&gt; H[重新申请和部署]
+    H --&gt; I[恢复状态与输入位置]
+    I --&gt; J[追平积压并核验结果]</pre>
+
+<p><strong>不能把“书里说Shuffle边界”机械理解为每个<code>keyBy</code>都是故障隔离墙。</strong> 关键是具体结果分区是否流水、能否重用以及一致性依赖；全流水线流作业可能形成很大的恢复区域。</p>
+<h3 id="9-5-组件高可用与应用容错解决不同问题"><a href="#9-5-组件高可用与应用容错解决不同问题" class="headerlink" title="9.5 组件高可用与应用容错解决不同问题"></a>9.5 组件高可用与应用容错解决不同问题</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>解决的问题</th>
+<th>单独拥有仍不够的原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组件选主、注册、心跳与故障发现</td>
+<td>谁负责继续协调作业</td>
+<td>新主仍需作业元数据和可恢复状态</td>
+</tr>
+<tr>
+<td>持久化Job与Checkpoint元信息</td>
+<td>新协调者知道恢复什么</td>
+<td>状态文件或Source历史可能已丢失</td>
+</tr>
+<tr>
+<td>应用Checkpoint</td>
+<td>Task状态回到一致边界</td>
+<td>外部写入未必能安全重做</td>
+</tr>
+<tr>
+<td>自动重启策略</td>
+<td>失败后尝试恢复</td>
+<td>永久错误可能导致无限失败循环</td>
+</tr>
+<tr>
+<td>业务对账与补偿</td>
+<td>确认外部结果正确</td>
+<td>不是引擎启动后自动完成的职责</td>
+</tr>
+</tbody></table>
+<h3 id="9-6-从Checkpoint-Lock到Mailbox：为什么要统一执行上下文"><a href="#9-6-从Checkpoint-Lock到Mailbox：为什么要统一执行上下文" class="headerlink" title="9.6 从Checkpoint Lock到Mailbox：为什么要统一执行上下文"></a>9.6 从Checkpoint Lock到Mailbox：为什么要统一执行上下文</h3><p>【书中机制：11.3，PDF345；设计解释为理解与推导】记录处理、时间回调、检查点触发都可能接触同一份算子状态。若多个线程随意进入，就可能截到“状态只更新了一半”的快照，或让输入位置与状态变化不再对应。</p>
+<p>书中回顾了检查点锁机制，并引出Mailbox式单线程执行模型：把需要协调的操作放进队列，由任务执行线程按协议处理，降低跨线程共享状态和锁传递的复杂度。</p>
+<p>值得迁移的不是“看到锁就改消息队列”，而是以下设计问题：</p>
+<ul>
+<li><strong>谁拥有状态修改权？</strong> 用户计算、时间服务与快照边界必须有明确的串行化关系。</li>
+<li><strong>哪些操作必须原子地看待？</strong> 对Source而言，进度变化、记录发出与快照边界不能随意拆开。</li>
+<li><strong>哪里可以异步？</strong> 持久化或外部等待可以并发，但结果返回时不能绕过正确执行上下文修改状态。</li>
+<li><strong>谁不能被饿死？</strong> 一次耗时很长的用户计算，仍可能阻塞后续控制动作；队列不会自动抢占任意业务代码。</li>
+</ul>
+<p>这与第16章Endpoint主线程模型形成呼应：<strong>把状态修改串行化，把可独立等待的工作异步化，把结果交还给正确的状态所有者。</strong></p>
+<h2 id="十、网络、Buffer和背压：有界资源系统怎样不被压垮"><a href="#十、网络、Buffer和背压：有界资源系统怎样不被压垮" class="headerlink" title="十、网络、Buffer和背压：有界资源系统怎样不被压垮"></a>十、网络、Buffer和背压：有界资源系统怎样不被压垮</h2><p>【书中机制：第6、12章，PDF185—198、356—384】</p>
+<h3 id="10-1-先把发送端和接收端对应起来"><a href="#10-1-先把发送端和接收端对应起来" class="headerlink" title="10.1 先把发送端和接收端对应起来"></a>10.1 先把发送端和接收端对应起来</h3><table>
+<thead>
+<tr>
+<th>发送端抽象</th>
+<th>接收端抽象</th>
+<th>对应关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ResultPartition</td>
+<td>InputGate</td>
+<td>上游结果与下游输入的组织结构，不必一对一</td>
+</tr>
+<tr>
+<td>ResultSubpartition</td>
+<td>InputChannel</td>
+<td>为目标下游子任务组织的一条逻辑数据通道</td>
+</tr>
+<tr>
+<td>RecordWriter</td>
+<td>记录反序列化及输入处理</td>
+<td>把业务记录转换为字节，又从字节还原</td>
+</tr>
+<tr>
+<td>Buffer与MemorySegment</td>
+<td>接收Buffer及消费</td>
+<td>传输和排队以缓冲块为单位，不是逐对象RPC</td>
+</tr>
+</tbody></table>
+<p>上游并行度为<code>p</code>、下游为<code>q</code>的全连接交换，逻辑通道数可达<code>p × q</code>。<strong>逻辑通道数不等于独立TCP连接数</strong>：底层连接可以复用，所以不能拿这个乘法直接估算Socket数量。</p>
+<h3 id="10-2-Credit-Based-Flow-Control：先确认接得住，再发送"><a href="#10-2-Credit-Based-Flow-Control：先确认接得住，再发送" class="headerlink" title="10.2 Credit Based Flow Control：先确认接得住，再发送"></a>10.2 Credit Based Flow Control：先确认接得住，再发送</h3><pre class="mermaid">sequenceDiagram
+    participant P as 上游子分区
+    participant C as 下游InputChannel
+    participant B as 接收Buffer资源池
+    C-&gt;&gt;B: 申请可用Buffer
+    B--&gt;&gt;C: 获得接收容量
+    C--&gt;&gt;P: 通告Credit
+    P-&gt;&gt;C: 在Credit范围内发送Buffer
+    C-&gt;&gt;C: 消费数据并释放Buffer
+    C-&gt;&gt;B: 回收或获取缓冲资源
+    C--&gt;&gt;P: 更新可接收的Credit</pre>
+
+<p>书中的信用额度表示可接收Buffer数量等传输能力，不是“还可以接受多少条业务记录”。生产者也可报告积压，帮助接收方分配浮动Buffer。</p>
+<p>它把无约束推送变成有容量依据的发送，减少某个慢接收通道把共享连接上的其他流量一起拖死的风险。但信用机制 <strong>不等于CPU、磁盘和业务服务也拥有同样严格的资源隔离</strong>。</p>
+<h3 id="10-3-背压从下游瓶颈向上游传播"><a href="#10-3-背压从下游瓶颈向上游传播" class="headerlink" title="10.3 背压从下游瓶颈向上游传播"></a>10.3 背压从下游瓶颈向上游传播</h3><pre class="mermaid">flowchart RL
+    A[外部数据库写入变慢] --&gt; B[Sink不能及时消费]
+    B --&gt; C[接收容量和Credit减少]
+    C --&gt; D[上游Buffer无法快速释放]
+    D --&gt; E[上游处理与发送受阻]
+    E --&gt; F[Source读取变慢]
+    F --&gt; G[源端积压增加]</pre>
+
+<p>【工程延伸】诊断时从高背压节点向下游追：找到“自己处理很忙或等待外部资源、但不主要受下游阻塞”的位置，再判断CPU、IO、倾斜或锁竞争。<strong>背压最重的节点可能只是受害者。</strong></p>
+<table>
+<thead>
+<tr>
+<th>处理办法</th>
+<th>什么时候有用</th>
+<th>什么时候只是转移风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提高下游并行度</td>
+<td>负载可分片，下游资源也能扩展</td>
+<td>单热Key、外部服务已饱和</td>
+</tr>
+<tr>
+<td>增加网络Buffer</td>
+<td>短时突发或网络流水供给不足</td>
+<td>持续处理能力小于输入能力</td>
+</tr>
+<tr>
+<td>增大批量</td>
+<td>固定请求开销较高</td>
+<td>尾延迟、内存、重试批次成本变大</td>
+</tr>
+<tr>
+<td>降低发送等待</td>
+<td>低流量且追求更低传播延迟</td>
+<td>小包增多、系统调用与吞吐成本提高</td>
+</tr>
+<tr>
+<td>异步IO</td>
+<td>大量时间花在独立远程等待</td>
+<td>远端QPS、连接数或并发限制已满</td>
+</tr>
+<tr>
+<td>热Key拆分</td>
+<td>业务允许局部聚合再合并</td>
+<td>强顺序、不可结合运算或逐Key状态机</td>
+</tr>
+</tbody></table>
+<h3 id="10-4-异步IO不是取消等待，而是让等待并发"><a href="#10-4-异步IO不是取消等待，而是让等待并发" class="headerlink" title="10.4 异步IO不是取消等待，而是让等待并发"></a>10.4 异步IO不是取消等待，而是让等待并发</h3><p>【书中机制：第3章PDF96—100；推导示意】</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+<th>最主要的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序输出</td>
+<td>后来的结果即使先返回，也要等前面的结果</td>
+<td>队头阻塞与尾延迟</td>
+</tr>
+<tr>
+<td>非顺序输出</td>
+<td>可按完成情况更早输出</td>
+<td>业务不能默认原输入顺序；仍受Watermark边界约束</td>
+</tr>
+</tbody></table>
+<p><strong>非顺序不等于Watermark可以越过未完成的旧记录随意前进。</strong> 否则下游可能先被推进时间，再收到本应在边界前处理的数据。</p>
+<p>【工程延伸：容量估算】平均请求耗时<code>L</code>、并发上限<code>C</code>时，理想吞吐上界大约为<code>C / L</code>，前提是请求相互独立、资源充足且远端容量允许。若平均耗时50毫秒、并发100，得到的2000请求&#x2F;秒只是乐观量级，不能当压测结果。</p>
+<p>必须同时约束超时、重试次数、并发、远端限流和积压恢复速度。异步算子的待完成记录可参与状态恢复，但外部请求仍可能重发，因此外部副作用依旧需要幂等。</p>
+<h2 id="十一、Checkpoint：一致性切面是怎么建立的"><a href="#十一、Checkpoint：一致性切面是怎么建立的" class="headerlink" title="十一、Checkpoint：一致性切面是怎么建立的"></a>十一、Checkpoint：一致性切面是怎么建立的</h2><p>【书中机制：第13章，PDF385—417】</p>
+<h3 id="11-1-首先澄清四种可靠性语义"><a href="#11-1-首先澄清四种可靠性语义" class="headerlink" title="11.1 首先澄清四种可靠性语义"></a>11.1 首先澄清四种可靠性语义</h3><table>
+<thead>
+<tr>
+<th>语义</th>
+<th>对恢复后结果的含义</th>
+<th>不包含的承诺</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>At-most-once</td>
+<td>可能丢失，但不以恢复重放来补齐所有记录</td>
+<td>不代表业务一定成功</td>
+</tr>
+<tr>
+<td>At-least-once</td>
+<td>在其前提下允许重放、可能产生重复影响</td>
+<td>不代表自动业务去重</td>
+</tr>
+<tr>
+<td>引擎内Exactly-once</td>
+<td>恢复后框架管理状态与输入进度保持一致</td>
+<td>不代表UDF物理上只被调用一次</td>
+</tr>
+<tr>
+<td>端到端Exactly-once</td>
+<td>定义范围内的外部结果也符合一次性语义</td>
+<td>不自动覆盖邮件、HTTP、多个独立系统的任意副作用</td>
+</tr>
+</tbody></table>
+<p>书中将关闭Checkpoint归为最多一次、非对齐的旧式模式归为至少一次。这些表述要放在 <strong>书中Source、恢复与检查点实现的前提下</strong> 理解，不能脱离数据源和重启行为直接推成万能结论，也不能拿旧式“不对齐”描述所有后来命名相似的机制。</p>
+<h3 id="11-2-为什么“每台机器都存一份状态”可能不一致"><a href="#11-2-为什么“每台机器都存一份状态”可能不一致" class="headerlink" title="11.2 为什么“每台机器都存一份状态”可能不一致"></a>11.2 为什么“每台机器都存一份状态”可能不一致</h3><p>【理解与推导】设上游A已经把记录<code>x</code>发给下游B：</p>
+<ul>
+<li>A的快照认为<code>x</code>已经处理、无需再发。</li>
+<li>B的快照却在收到<code>x</code>之前建立。</li>
+<li>恢复后没有人再提供<code>x</code>，这条影响就丢了。</li>
+</ul>
+<p>反过来，如果A恢复后会再发<code>x</code>，而B的快照已包含<code>x</code>的效果，就可能重复累加。</p>
+<p><strong>一致性快照必须一起约束算子状态、输入位置和通道中的记录归属。</strong> Barrier是把这条边界沿数据流传播的机制。</p>
+<h3 id="11-3-Barrier对齐到底对齐什么"><a href="#11-3-Barrier对齐到底对齐什么" class="headerlink" title="11.3 Barrier对齐到底对齐什么"></a>11.3 Barrier对齐到底对齐什么</h3><p>假设双输入算子，A通道的检查点17屏障先到，B通道的同号屏障后到：</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>A通道</th>
+<th>B通道</th>
+<th>算子的动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t1</td>
+<td>收到Barrier 17</td>
+<td>仍有Barrier前记录</td>
+<td>不再把A屏障后的记录纳入本次切面</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>屏障后记录等待处理</td>
+<td>继续处理Barrier前记录</td>
+<td>等B推进到相同边界</td>
+</tr>
+<tr>
+<td>t3</td>
+<td>已到边界</td>
+<td>收到Barrier 17</td>
+<td>一致边界建立，生成本地快照并向下游传播屏障</td>
+</tr>
+<tr>
+<td>t4</td>
+<td>恢复处理后续记录</td>
+<td>恢复处理后续记录</td>
+<td>状态持久化可按后端能力异步推进</td>
+</tr>
+</tbody></table>
+<p>书中的图把先到通道的屏障后记录画在输入缓冲中。读图时最关键的是 <strong>这些记录不能进入本次快照的逻辑状态</strong>；不要把它扩展成必须无界缓存的实现要求。</p>
+<h3 id="11-4-同步建立边界，异步持久化，不等于完全无停顿"><a href="#11-4-同步建立边界，异步持久化，不等于完全无停顿" class="headerlink" title="11.4 同步建立边界，异步持久化，不等于完全无停顿"></a>11.4 同步建立边界，异步持久化，不等于完全无停顿</h3><pre class="mermaid">sequenceDiagram
+    participant C as CheckpointCoordinator
+    participant S as Source
+    participant O as 中间Task
+    participant K as Sink
+    participant D as 持久快照存储
+    C-&gt;&gt;S: 触发Checkpoint n
+    S-&gt;&gt;S: 记录输入进度与本地状态
+    S-&gt;&gt;O: 在有序流中发送Barrier n
+    O-&gt;&gt;O: 对齐并建立一致状态边界
+    O-&gt;&gt;D: 异步持久化本地快照
+    O-&gt;&gt;K: 向下游传播Barrier n
+    K-&gt;&gt;D: 保存Sink恢复所需状态
+    O--&gt;&gt;C: 本地持久化成功后ACK
+    K--&gt;&gt;C: 本地持久化成功后ACK
+    S--&gt;&gt;C: Source快照成功后ACK
+    C-&gt;&gt;C: 所有必要ACK到齐并完成检查点
+    C--&gt;&gt;K: 通知Checkpoint完成</pre>
+
+<p>图为协议概念化，不规定所有后端持久化启动与Barrier发送之间的微观调用顺序。</p>
+<p><strong>“异步快照”仍可能包含对齐等待、同步准备、复制或冻结状态等成本。</strong> Task仅生成本地文件、写完一部分文件，或向协调者发出一个请求，都不等于整个Checkpoint已经成功。</p>
+<h3 id="11-5-Checkpoint里至少需要能回答什么"><a href="#11-5-Checkpoint里至少需要能回答什么" class="headerlink" title="11.5 Checkpoint里至少需要能回答什么"></a>11.5 Checkpoint里至少需要能回答什么</h3><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>恢复时解决什么问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source位置或分片进度</td>
+<td>从哪里重新读取</td>
+</tr>
+<tr>
+<td>Operator State、Keyed State、窗口等状态</td>
+<td>从哪一份逻辑结果继续计算</td>
+</tr>
+<tr>
+<td>状态句柄与持久存储引用</td>
+<td>快照字节实际到哪里找</td>
+</tr>
+<tr>
+<td>算子身份、子任务及分组相关元数据</td>
+<td>恢复到哪个算子、如何分配</td>
+</tr>
+<tr>
+<td>Timer等受管运行状态</td>
+<td>恢复哪些时间驱动动作</td>
+</tr>
+<tr>
+<td>Sink事务或待提交元数据</td>
+<td>哪些结果要提交、重试或清理</td>
+</tr>
+</tbody></table>
+<p>它不是完整JVM堆转储。连接对象、普通线程池、外部缓存和任意静态变量不会自动成为可恢复快照的一部分。</p>
+<h3 id="11-6-恢复时发生的是“回退再重放”"><a href="#11-6-恢复时发生的是“回退再重放”" class="headerlink" title="11.6 恢复时发生的是“回退再重放”"></a>11.6 恢复时发生的是“回退再重放”</h3><pre class="mermaid">flowchart LR
+    A[选择一个成功完成的Checkpoint] --&gt; B[重新部署Task]
+    B --&gt; C[按算子身份分配状态]
+    C --&gt; D[恢复Keyed与Operator State及Timer]
+    D --&gt; E[Source恢复到对应输入位置]
+    E --&gt; F[重放Checkpoint之后的记录]
+    F --&gt; G[恢复或完成Sink提交]
+    G --&gt; H[追平积压并做业务核验]</pre>
+
+<p>失败前执行过的UDF，恢复后可能再次执行。其逻辑结果之所以不重复，是因为受管状态也回退到同一个边界，而不是引擎记住“这段Java代码已经执行过，所以跳过它”。</p>
+<h3 id="11-7-Checkpoint与Savepoint要按用途区分"><a href="#11-7-Checkpoint与Savepoint要按用途区分" class="headerlink" title="11.7 Checkpoint与Savepoint要按用途区分"></a>11.7 Checkpoint与Savepoint要按用途区分</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Checkpoint</th>
+<th>Savepoint</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首要用途</td>
+<td>持续运行中的自动容错</td>
+<td>有计划的升级、迁移、暂停等操作</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>框架根据配置维护，外部化策略影响保留</td>
+<td>通常需要用户明确管理</td>
+</tr>
+<tr>
+<td>恢复关注点</td>
+<td>最近成功切面、失败后回退</td>
+<td>状态映射、兼容、变更和回滚</td>
+</tr>
+<tr>
+<td>共同前提</td>
+<td>状态字节、元数据、Source历史均可用</td>
+<td>同样如此，还需确认目标程序兼容</td>
+</tr>
+</tbody></table>
+<p>不要简化成“Checkpoint异步、Savepoint同步”，也不要理解成“有Savepoint就可以任意改状态和拓扑”。同步调用入口、执行是否阻塞、快照格式与后端实现是不同维度。</p>
+<h2 id="十二、端到端Exactly-once：真正困难的是外部世界"><a href="#十二、端到端Exactly-once：真正困难的是外部世界" class="headerlink" title="十二、端到端Exactly-once：真正困难的是外部世界"></a>十二、端到端Exactly-once：真正困难的是外部世界</h2><p>【书中机制：第13.8节，PDF410—417；风险矩阵为工程延伸】</p>
+<h3 id="12-1-必须分别证明三个条件"><a href="#12-1-必须分别证明三个条件" class="headerlink" title="12.1 必须分别证明三个条件"></a>12.1 必须分别证明三个条件</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Source可重放且历史仍保留</span><br><span class="line">    + 引擎状态与输入位置一致恢复</span><br><span class="line">    + Sink可恢复地落实一次性结果</span><br><span class="line">    = 在明确范围与故障模型内讨论端到端语义</span><br></pre></td></tr></table></figure>
+
+<p>书中重点讲事务型Sink和两阶段提交。工程上还存在依靠稳定主键与幂等覆盖使最终结果收敛的设计，但必须说明保证范围；<strong>幂等覆盖不能自动等价于多个外部系统的原子可见性</strong>。</p>
+<h3 id="12-2-两阶段提交把输出可见性绑定到Checkpoint决议"><a href="#12-2-两阶段提交把输出可见性绑定到Checkpoint决议" class="headerlink" title="12.2 两阶段提交把输出可见性绑定到Checkpoint决议"></a>12.2 两阶段提交把输出可见性绑定到Checkpoint决议</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>要做什么</th>
+<th>要保存什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开始事务</td>
+<td>为当前批次或检查点周期准备隔离的写入范围</td>
+<td>可识别的事务或临时产物身份</td>
+</tr>
+<tr>
+<td>正常写入</td>
+<td>将结果写入未最终提交的外部范围</td>
+<td>事务上下文</td>
+</tr>
+<tr>
+<td><code>preCommit</code></td>
+<td>确保待提交内容准备完毕，暂不最终暴露</td>
+<td>恢复后可以继续提交的足够元数据</td>
+</tr>
+<tr>
+<td>Checkpoint完成</td>
+<td>协调者形成成功检查点并通知</td>
+<td>持久的恢复依据</td>
+</tr>
+<tr>
+<td><code>commit / recoverAndCommit</code></td>
+<td>最终提交，失败后可重试确认</td>
+<td>能判定已提交、未提交或结果不确定</td>
+</tr>
+<tr>
+<td><code>abort</code>及清理</td>
+<td>清理未获得成功决议的事务或临时数据</td>
+<td>避免残留和误删已提交数据</td>
+</tr>
+</tbody></table>
+<p><strong>提交返回超时首先表示结果不确定。</strong> 可能已经提交，只是响应丢失；恢复逻辑必须允许安全重试或查询状态，而不是换一个新事务盲目重写。</p>
+<h3 id="12-3-逐个故障窗口检查，才知道可靠性有没有漏洞"><a href="#12-3-逐个故障窗口检查，才知道可靠性有没有漏洞" class="headerlink" title="12.3 逐个故障窗口检查，才知道可靠性有没有漏洞"></a>12.3 逐个故障窗口检查，才知道可靠性有没有漏洞</h3><table>
+<thead>
+<tr>
+<th>失败窗口</th>
+<th>可能状态</th>
+<th>正确处理方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通写入后、预提交前</td>
+<td>外部有未提交内容，本次还无成功恢复点</td>
+<td>中止或清理，之后从旧检查点重放</td>
+</tr>
+<tr>
+<td>预提交后、Checkpoint未成功</td>
+<td>待提交产物存在，但本次切面未完成</td>
+<td>不应直接当成已完成结果；由协议处理遗留事务</td>
+</tr>
+<tr>
+<td>Checkpoint成功后、外部提交前</td>
+<td>成功恢复点包含待提交身份</td>
+<td>恢复后继续提交，不能把成功决议丢掉</td>
+</tr>
+<tr>
+<td>外部已提交、确认丢失</td>
+<td>是否成功对客户端不确定</td>
+<td>幂等重提或查状态，禁止重复产生业务效果</td>
+</tr>
+<tr>
+<td>多个Sink实例中部分已提交</td>
+<td>外部可能部分可见</td>
+<td>各实例恢复提交；不自动拥有跨分片瞬时原子可见性</td>
+</tr>
+<tr>
+<td>外部事务超时、Source历史已过期</td>
+<td>引擎缺乏继续恢复的必要条件</td>
+<td>告警并走人工处置、补偿或重建，不能宣称无限可恢复</td>
+</tr>
+</tbody></table>
+<p>书中文件Sink用临时文件和提交时的移动说明协议。<strong>真实实现必须验证具体文件系统的原子性、目标存在时的处理和恢复幂等</strong>，不能把“重命名通常很快”当成分布式提交证明。</p>
+<h3 id="12-4-三种“恰好一次”误用"><a href="#12-4-三种“恰好一次”误用" class="headerlink" title="12.4 三种“恰好一次”误用"></a>12.4 三种“恰好一次”误用</h3><table>
+<thead>
+<tr>
+<th>误用</th>
+<th>为什么不成立</th>
+<th>应该怎样改问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Checkpoint成功，所以HTTP发券不会重复</td>
+<td>HTTP请求通常不参与框架状态回退</td>
+<td>外部业务键和幂等约束是什么？</td>
+</tr>
+<tr>
+<td>一个消费位点只读一次，所以数据库没有重复</td>
+<td>超时重试、Source重放、上游业务重复均可能存在</td>
+<td>逻辑事件身份和提交边界是什么？</td>
+</tr>
+<tr>
+<td>两个事务型Sink都支持Exactly-once，所以同时可见</td>
+<td>两个独立系统不因共同检查点就自动成为一个全局原子事务</td>
+<td>是否需要跨系统原子可见性，怎样协调或对账？</td>
+</tr>
+</tbody></table>
+<p>对交易汇总案例，至少要分开验证：同一<code>eventId</code>的业务去重、状态回退重放、汇总主键覆盖、提交失败重试和迟到修正。</p>
+<h2 id="十三、流SQL：不是不停执行一次性查询，而是维护变化结果"><a href="#十三、流SQL：不是不停执行一次性查询，而是维护变化结果" class="headerlink" title="十三、流SQL：不是不停执行一次性查询，而是维护变化结果"></a>十三、流SQL：不是不停执行一次性查询，而是维护变化结果</h2><p>【书中机制：第14章，PDF418—509】</p>
+<h3 id="13-1-动态表把流和关系运算连接起来"><a href="#13-1-动态表把流和关系运算连接起来" class="headerlink" title="13.1 动态表把流和关系运算连接起来"></a>13.1 动态表把流和关系运算连接起来</h3><pre class="mermaid">flowchart LR
+    A[输入事件流] --&gt; B[逻辑动态表]
+    B --&gt; C[持续关系查询]
+    C --&gt; D[持续变化的结果表]
+    D --&gt; E[追加 撤回 或Upsert形式的变化流]
+    E --&gt; F[匹配语义的Sink]</pre>
+
+<p>动态表是逻辑模型，不代表引擎必然像数据库那样把每张逻辑表完整落成一张实体表。底层仍被转为DAG、算子和状态。</p>
+<h3 id="13-2-GROUP-BY最能说明“结果不是追加”"><a href="#13-2-GROUP-BY最能说明“结果不是追加”" class="headerlink" title="13.2 GROUP BY最能说明“结果不是追加”"></a>13.2 <code>GROUP BY</code>最能说明“结果不是追加”</h3><p>【工程延伸】输入三笔交易：账户A金额10、账户A金额20、账户B金额7。按账户汇总，A的结果先为10，后改为30。</p>
+<table>
+<thead>
+<tr>
+<th>输出解释</th>
+<th>外部会看到什么</th>
+<th>是否符合汇总目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把10、30都当独立事实追加</td>
+<td>A有两行，再求和成40</td>
+<td>错误，重复累计了中间结果</td>
+</tr>
+<tr>
+<td>撤回旧值，再插入新值</td>
+<td>A从10变为30</td>
+<td>下游须正确处理撤回</td>
+</tr>
+<tr>
+<td>以账户为键Upsert</td>
+<td>A的记录由10覆盖为30</td>
+<td>下游须保留键和更新语义</td>
+</tr>
+</tbody></table>
+<p>书中区分Append、Retract、Upsert等表到流的变化方式。具体内部标记与接口随版本而异，但 <strong>下游能否消费更新语义</strong> 是必须保留的判断。</p>
+<h3 id="13-3-SQL执行路径：语义、计划和执行是三层事"><a href="#13-3-SQL执行路径：语义、计划和执行是三层事" class="headerlink" title="13.3 SQL执行路径：语义、计划和执行是三层事"></a>13.3 SQL执行路径：语义、计划和执行是三层事</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要问题</th>
+<th>可能的错误或瓶颈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>解析</td>
+<td>语句结构是否符合语法？</td>
+<td>语法或方言不支持</td>
+</tr>
+<tr>
+<td>校验</td>
+<td>表、字段、函数及类型是否有效？</td>
+<td>Catalog缺失、类型不匹配</td>
+</tr>
+<tr>
+<td>关系计划</td>
+<td>查询表示什么关系运算？</td>
+<td>复杂子查询、相关条件等影响转换</td>
+</tr>
+<tr>
+<td>逻辑与物理优化</td>
+<td>哪种等价执行方式代价更低？</td>
+<td>统计信息、规则与物理属性影响选择</td>
+</tr>
+<tr>
+<td>转为Transformation等执行结构</td>
+<td>如何映射到引擎算子？</td>
+<td>数据交换、并行度、状态、更新语义</td>
+</tr>
+<tr>
+<td>代码生成与运行</td>
+<td>如何降低逐条处理成本？</td>
+<td>生成代码复杂度、运行资源与外部能力</td>
+</tr>
+</tbody></table>
+<p>Calcite提供解析、校验、关系表示和优化基础；Flink&#x2F;Blink还需要补充自己的逻辑、物理规则、执行转换和运行时。<strong>不能把Calcite说成负责存储与实际执行所有数据的数据库，也不能把SQL说成对DataStream调用的一层简单字符串包装。</strong></p>
+<h3 id="13-4-优化不是魔法：一定要问代价被移到哪里"><a href="#13-4-优化不是魔法：一定要问代价被移到哪里" class="headerlink" title="13.4 优化不是魔法：一定要问代价被移到哪里"></a>13.4 优化不是魔法：一定要问代价被移到哪里</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>想减少什么</th>
+<th>审视边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>过滤、投影下推</td>
+<td>尽早减少记录和字段</td>
+<td>连接器能力及语义是否允许</td>
+</tr>
+<tr>
+<td>聚合相关优化</td>
+<td>少传记录，降低状态和网络量</td>
+<td>运算能否分解，热点是否仍集中</td>
+</tr>
+<tr>
+<td>连接策略选择</td>
+<td>降低连接与数据搬运成本</td>
+<td>输入规模、键分布、内存与外部查找代价</td>
+</tr>
+<tr>
+<td>公共子图复用</td>
+<td>避免重复计算</td>
+<td>共享后资源和背压依赖也可能耦合</td>
+</tr>
+<tr>
+<td>基于代价的选择</td>
+<td>从候选计划中选较低成本者</td>
+<td>统计不准时，“估计最优”可能实际较差</td>
+</tr>
+<tr>
+<td>代码生成</td>
+<td>少反射、少装箱、减少抽象调用成本</td>
+<td>不会消除数据倾斜或提高外部数据库容量</td>
+</tr>
+</tbody></table>
+<p>书中还讨论规则优化器与代价优化器、代价计算、公共子图和代码生成。读源码时最好固定一条SQL，逐层看计划如何变，而不是一上来背全部Rule类名。</p>
+<h3 id="13-5-流Join的首要问题是状态边界"><a href="#13-5-流Join的首要问题是状态边界" class="headerlink" title="13.5 流Join的首要问题是状态边界"></a>13.5 流Join的首要问题是状态边界</h3><p>【理解与推导】无界流关联往往需要保存尚有可能匹配的记录；若没有时间范围、清理策略或其他可证明的完结条件，状态可能不断增长。</p>
+<table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>必须作出的选择</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>未来多久还可能匹配？</td>
+<td>业务时间范围或可接受保留期</td>
+</tr>
+<tr>
+<td>对端很晚才来怎么办？</td>
+<td>补偿、回补、忽略或修正</td>
+</tr>
+<tr>
+<td>规则和维表会变化吗？</td>
+<td>查询时态、版本和更新语义</td>
+</tr>
+<tr>
+<td>清理后是否仍声称结果完整？</td>
+<td>显式说明精度与资源之间的取舍</td>
+</tr>
+<tr>
+<td>关联会不会产生多对多膨胀？</td>
+<td>基数、重复Key、输出规模验证</td>
+</tr>
+</tbody></table>
+<p><strong>把TTL调短可以让作业活下来，但可能同时改变业务答案。</strong> 这是产品和数据语义决策，不只是运维参数调整。</p>
+<h2 id="十四、监控：别让一个“延迟指标”代替全部事实"><a href="#十四、监控：别让一个“延迟指标”代替全部事实" class="headerlink" title="十四、监控：别让一个“延迟指标”代替全部事实"></a>十四、监控：别让一个“延迟指标”代替全部事实</h2><p>【书中机制：第15章，PDF510—516】</p>
+<h3 id="14-1-先理解指标的数学含义"><a href="#14-1-先理解指标的数学含义" class="headerlink" title="14.1 先理解指标的数学含义"></a>14.1 先理解指标的数学含义</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>表示什么</th>
+<th>容易误读成</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Counter</td>
+<td>可累加或减少的计数</td>
+<td>自动具有跨重启连续性或全局唯一性</td>
+</tr>
+<tr>
+<td>Gauge</td>
+<td>查询时的一次当前值</td>
+<td>一段时间内的平均情况</td>
+</tr>
+<tr>
+<td>Meter</td>
+<td>速率等时间相关观测</td>
+<td>延迟分位数</td>
+</tr>
+<tr>
+<td>Histogram</td>
+<td>一组数值的分布特征</td>
+<td>无条件等同于精确全量分布</td>
+</tr>
+</tbody></table>
+<p>MetricGroup组织作用域，MetricRegistry协调注册，MetricReporter向外披露；REST等查询接口供外部采集和Web UI使用。应按作业、算子、子任务定位，不能只看集群均值。</p>
+<h3 id="14-2-LatencyMarker测不到全部业务延迟"><a href="#14-2-LatencyMarker测不到全部业务延迟" class="headerlink" title="14.2 LatencyMarker测不到全部业务延迟"></a>14.2 LatencyMarker测不到全部业务延迟</h3><p>书中明确：LatencyMarker直接通过业务算子，不参加普通窗口运算；它能反映部分传播、排队、背压和对齐等待，但 <strong>不能完整代表记录等待窗口触发、实际业务计算及外部结果最终可见的全部耗时</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>延迟或进度</th>
+<th>推荐观察对象</th>
+<th>主要盲点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>源端积压</td>
+<td>分区Lag、最旧未处理事件时间</td>
+<td>不能单独反映下游结果是否可见</td>
+</tr>
+<tr>
+<td>事件时间进度</td>
+<td>各输入&#x2F;算子Watermark及停滞时间</td>
+<td>水印依赖生成策略，不等于实测全链路延迟</td>
+</tr>
+<tr>
+<td>传播排队延迟</td>
+<td>LatencyMarker等框架观测</td>
+<td>不包含全部业务等待和副作用</td>
+</tr>
+<tr>
+<td>Checkpoint耗时</td>
+<td>触发、对齐、同步准备、持久化、成功时间</td>
+<td>一次成功不代表后续都能按时成功</td>
+</tr>
+<tr>
+<td>业务可见延迟</td>
+<td>事件发生到查询可见结果的采样链路</td>
+<td>要定义采样、时钟和事件完成语义</td>
+</tr>
+<tr>
+<td>恢复时间</td>
+<td>故障到业务追平的演练记录</td>
+<td>“进程重启完成”只是其中一段</td>
+</tr>
+</tbody></table>
+<p>时间差跨机器计算还要留意时钟同步与时间戳含义。高粒度延迟跟踪会产生更多指标，原书也提醒其性能开销，不能无差别开启最细粒度。</p>
+<h3 id="14-3-排障矩阵：症状只是入口，证据才决定行动"><a href="#14-3-排障矩阵：症状只是入口，证据才决定行动" class="headerlink" title="14.3 排障矩阵：症状只是入口，证据才决定行动"></a>14.3 排障矩阵：症状只是入口，证据才决定行动</h3><p>【工程延伸】</p>
+<table>
+<thead>
+<tr>
+<th>症状</th>
+<th>优先假设</th>
+<th>至少看哪些证据</th>
+<th>第一类行动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source Lag上涨</td>
+<td>下游背压、输入突增或Source自身受限</td>
+<td>分区Lag、各节点吞吐、背压、线程栈</td>
+<td>先找瓶颈，不先盲目增加Source并行度</td>
+</tr>
+<tr>
+<td>一个子任务特别慢</td>
+<td>热Key、特定外部请求慢或数据形态异常</td>
+<td>子任务分位数、Key分布、慢请求</td>
+<td>对具体热点或数据路径处理</td>
+</tr>
+<tr>
+<td>Watermark停滞</td>
+<td>空闲输入、错误时间戳、慢通道</td>
+<td>分输入水印、分区活跃状态、原始记录</td>
+<td>修正时间与空闲策略</td>
+</tr>
+<tr>
+<td>Checkpoint对齐很久</td>
+<td>输入速度不均、背压、缓冲过深</td>
+<td>通道进度、背压、对齐阶段耗时</td>
+<td>处理慢路径与队列，不只延长超时</td>
+</tr>
+<tr>
+<td>快照写出很久</td>
+<td>状态大、存储慢、并发竞争</td>
+<td>字节量、持久化带宽、文件数、后端指标</td>
+<td>治理状态和持久化瓶颈</td>
+</tr>
+<tr>
+<td>重启后追不上</td>
+<td>恢复慢、积压太多或处理余量不足</td>
+<td>恢复分段时间、输入率、追赶吞吐</td>
+<td>增加有效容量或降低输入压力</td>
+</tr>
+<tr>
+<td>堆不高但OOM或被杀</td>
+<td>原生内存、堆外、容器限额</td>
+<td>RSS、容器退出原因、原生占用</td>
+<td>按总内存模型核查</td>
+</tr>
+<tr>
+<td>输出重复但Checkpoint正常</td>
+<td>业务重复、Sink非事务或更新语义误用</td>
+<td>事件ID、事务、主键、变更流</td>
+<td>修复副作用协议，而非只调Checkpoint</td>
+</tr>
+</tbody></table>
+<h2 id="十五、RPC：控制面需要序列化状态，不需要阻塞一切"><a href="#十五、RPC：控制面需要序列化状态，不需要阻塞一切" class="headerlink" title="十五、RPC：控制面需要序列化状态，不需要阻塞一切"></a>十五、RPC：控制面需要序列化状态，不需要阻塞一切</h2><p>【书中机制：第16章，PDF517—534】</p>
+<h3 id="15-1-四个接口层次"><a href="#15-1-四个接口层次" class="headerlink" title="15.1 四个接口层次"></a>15.1 四个接口层次</h3><table>
+<thead>
+<tr>
+<th>抽象</th>
+<th>作用</th>
+<th>设计价值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RpcGateway</td>
+<td>调用方看到的通信接口</td>
+<td>隐藏消息封装和底层通信</td>
+</tr>
+<tr>
+<td>RpcEndpoint</td>
+<td>被调用组件及其处理逻辑</td>
+<td>维护组件自己的状态与生命周期</td>
+</tr>
+<tr>
+<td>RpcService</td>
+<td>启停服务、建立连接等基础设施</td>
+<td>解耦业务组件与具体通信实现</td>
+</tr>
+<tr>
+<td>RpcServer及底层Actor</td>
+<td>接收、分派和执行消息</td>
+<td>实现生命周期控制与调用调度</td>
+</tr>
+</tbody></table>
+<p>书中实现依靠Akka，通过代理将方法封装为调用消息，接收端再分派执行；需要结果的调用与无返回调用走不同交互方式。</p>
+<h3 id="15-2-Endpoint主线程模型解决的是状态竞争"><a href="#15-2-Endpoint主线程模型解决的是状态竞争" class="headerlink" title="15.2 Endpoint主线程模型解决的是状态竞争"></a>15.2 Endpoint主线程模型解决的是状态竞争</h3><p>【理解与推导】将相关状态更新收敛到同一执行线程，可以降低锁和并发状态机的复杂度，但有两个前提：</p>
+<ol>
+<li>异步回调不能在任意线程里直接修改Endpoint受约束的状态，应回到正确执行上下文。</li>
+<li>耗时IO不能长期阻塞这个线程，否则心跳、资源分配、Checkpoint确认等控制消息也会排队。</li>
+</ol>
+<p>“单线程状态机”与“所有工作都同步阻塞执行”是两种完全不同的设计。</p>
+<h3 id="15-3-Fencing是拒绝旧领导者，不只是选出新领导者"><a href="#15-3-Fencing是拒绝旧领导者，不只是选出新领导者" class="headerlink" title="15.3 Fencing是拒绝旧领导者，不只是选出新领导者"></a>15.3 Fencing是拒绝旧领导者，不只是选出新领导者</h3><p>书中带FencingToken的通信组件用于处理失效领导者消息等问题。应保留的认识是：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>仅选主够不够</th>
+<th>还需要什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新主已经产生，旧主的请求还在网络里</td>
+<td>不够</td>
+<td>接收方识别过期领导权</td>
+</tr>
+<tr>
+<td>旧连接超时后才返回</td>
+<td>不够</td>
+<td>检查结果是否仍属于当前有效执行或领导任期</td>
+</tr>
+<tr>
+<td>外部系统也接受旧主写入</td>
+<td>引擎内部Token未必覆盖外部系统</td>
+<td>外部幂等、版本约束或可执行的隔离协议</td>
+</tr>
+</tbody></table>
+<p><strong>发现新主和阻止旧主继续产生影响，是两个问题。</strong> 这一点可迁移到任务调度、分布式锁和控制服务设计。</p>
+<h2 id="十六、三个贯穿性的工程推导"><a href="#十六、三个贯穿性的工程推导" class="headerlink" title="十六、三个贯穿性的工程推导"></a>十六、三个贯穿性的工程推导</h2><p>以下均为 <strong>【工程延伸】</strong>，不是原书压测结果或推荐默认值。</p>
+<h3 id="16-1-为什么输入只增加一点点，延迟却突然失控"><a href="#16-1-为什么输入只增加一点点，延迟却突然失控" class="headerlink" title="16.1 为什么输入只增加一点点，延迟却突然失控"></a>16.1 为什么输入只增加一点点，延迟却突然失控</h3><p>设输入速率为<code>λ</code>，实际可持续处理能力为<code>μ</code>，积压量为<code>B</code>。忽略复杂波动，可用下式看量级：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">积压增长速度 ≈ max(0, λ - μ)</span><br><span class="line">追赶耗时 ≈ B / (μ - λ)，仅在 μ &gt; λ 时有意义</span><br></pre></td></tr></table></figure>
+
+<p>例如输入每秒8万条，恢复后实际处理能力每秒10万条，积压1200万条，那么净追赶能力每秒2万条，追平约需600秒，即10分钟，而不是用1200万除以10万得出2分钟。</p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平时吞吐刚好等于输入率</td>
+<td>故障后几乎没有追赶余量</td>
+</tr>
+<tr>
+<td>压测只看无状态<code>map</code>极限吞吐</td>
+<td>状态、快照、真实Sink和倾斜加入后能力不同</td>
+</tr>
+<tr>
+<td>只扩Source</td>
+<td>更快把压力送到已饱和下游</td>
+</tr>
+<tr>
+<td>只增加队列</td>
+<td>增大等待、内存和故障后处理范围</td>
+</tr>
+</tbody></table>
+<h3 id="16-2-Checkpoint间隔不是“最多丢多少业务”的简单开关"><a href="#16-2-Checkpoint间隔不是“最多丢多少业务”的简单开关" class="headerlink" title="16.2 Checkpoint间隔不是“最多丢多少业务”的简单开关"></a>16.2 Checkpoint间隔不是“最多丢多少业务”的简单开关</h3><p>健康系统里，失败后通常从最近成功Checkpoint重放，因此间隔主要影响重算范围、开销和恢复点新鲜度；是否真正丢失输入，还取决于Source保留与副作用协议。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">业务恢复耗时 ≈ 故障发现 + 资源与调度 + 状态恢复 + 输入追赶 + 结果提交与核验</span><br></pre></td></tr></table></figure>
+
+<p>把间隔设为1分钟，不意味着“最多停1分钟”或“最多损失1分钟”。连续检查点失败时，最近成功恢复点可能越来越老；状态恢复和追赶也可能远超1分钟。</p>
+<p><strong>应监控“最近一次成功Checkpoint距现在多久”，不只看最近一次尝试耗时。</strong></p>
+<h3 id="16-3-TTL、Exactly-once、幂等和对账各保护哪一层"><a href="#16-3-TTL、Exactly-once、幂等和对账各保护哪一层" class="headerlink" title="16.3 TTL、Exactly-once、幂等和对账各保护哪一层"></a>16.3 TTL、Exactly-once、幂等和对账各保护哪一层</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>主要保护对象</th>
+<th>保护不了的例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态TTL</td>
+<td>状态资源和有效期</td>
+<td>过了保留期才来的重复业务事件</td>
+</tr>
+<tr>
+<td>引擎Exactly-once</td>
+<td>输入位置与受管状态的一致恢复</td>
+<td>没接入提交协议的发券HTTP调用</td>
+</tr>
+<tr>
+<td>Sink事务提交</td>
+<td>一个明确外部写入范围的提交语义</td>
+<td>独立邮件服务已产生的副作用</td>
+</tr>
+<tr>
+<td>业务幂等键</td>
+<td>同一业务事件重复调用的收敛</td>
+<td>错误聚合口径或晚到数据漏算</td>
+</tr>
+<tr>
+<td>对账与补偿</td>
+<td>找出残留差异并恢复业务事实</td>
+<td>无原始事件、无身份、无足够证据的历史缺口</td>
+</tr>
+</tbody></table>
+<p>不要把它们当备选项，更像是分层承担责任的一组机制。</p>
+<h2 id="十七、把书变成可复用的设计与交付工具"><a href="#十七、把书变成可复用的设计与交付工具" class="headerlink" title="十七、把书变成可复用的设计与交付工具"></a>十七、把书变成可复用的设计与交付工具</h2><h3 id="17-1-有状态作业设计卡"><a href="#17-1-有状态作业设计卡" class="headerlink" title="17.1 有状态作业设计卡"></a>17.1 有状态作业设计卡</h3><p>【工程延伸：可以直接用于设计评审】</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>必须填写的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务不变量</td>
+<td>什么算一次成功？哪些重复、遗漏、错序不能接受？</td>
+</tr>
+<tr>
+<td>输入协议</td>
+<td>分区、事件ID、重放能力、历史保留、撤销和更新事件</td>
+</tr>
+<tr>
+<td>时间协议</td>
+<td>事件时间字段、单位、时区、水印、空闲输入、迟到策略</td>
+</tr>
+<tr>
+<td>Key与分区</td>
+<td>Key基数、热点、并行度、最大并行度、扩容方式</td>
+</tr>
+<tr>
+<td>状态目录</td>
+<td>名称、类型、大小估算、访问频率、TTL、清理方式</td>
+</tr>
+<tr>
+<td>恢复协议</td>
+<td>Checkpoint存储、成功点新鲜度、状态兼容、恢复目标</td>
+</tr>
+<tr>
+<td>输出协议</td>
+<td>主键、变更语义、事务或幂等、重试与不确定结果</td>
+</tr>
+<tr>
+<td>外部依赖</td>
+<td>连接数、QPS、超时、重试、恢复期负载</td>
+</tr>
+<tr>
+<td>运维证据</td>
+<td>关键指标、告警、失败演练、回滚点、对账记录</td>
+</tr>
+<tr>
+<td>责任边界</td>
+<td>谁处理迟到补偿、Source过期、事务遗留和状态迁移失败？</td>
+</tr>
+</tbody></table>
+<h3 id="17-2-升级与扩容操作卡"><a href="#17-2-升级与扩容操作卡" class="headerlink" title="17.2 升级与扩容操作卡"></a>17.2 升级与扩容操作卡</h3><pre class="mermaid">flowchart TD
+    A[固定旧版本 配置与数据口径] --&gt; B[获取并验证可恢复保存点]
+    B --&gt; C[核对算子身份 状态类型 Key与连接器]
+    C --&gt; D[在隔离环境恢复目标程序]
+    D --&gt; E[重放固定输入并比对结果]
+    E --&gt; F[注入失败和提交超时]
+    F --&gt; G[核验状态大小 追赶能力和外部负载]
+    G --&gt; H{兼容与结果是否通过}
+    H --&gt;|是| I[受控切换与持续对账]
+    H --&gt;|否| J[修正迁移方案 不带病上线]
+    I --&gt; K[保留经验证的回退路径]</pre>
+
+<p>回退不只是保留旧Jar。若新程序已经改变外部结果、状态格式或输入位置，旧程序未必能无损接回；操作卡必须包含外部数据如何处理。</p>
+<h3 id="17-3-最小故障演练矩阵"><a href="#17-3-最小故障演练矩阵" class="headerlink" title="17.3 最小故障演练矩阵"></a>17.3 最小故障演练矩阵</h3><p>这些是待执行的实验，不是本次已经完成的测试。建议先在隔离环境用固定输入集验证，再讨论生产演练。</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>注入方式</th>
+<th>需要的证据</th>
+<th>验收标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入乱序与迟到</td>
+<td>固定序列交换顺序、延迟部分事件</td>
+<td>原始事件、水印、窗口输出、补偿记录</td>
+<td>窗口归属和迟到处理符合约定</td>
+</tr>
+<tr>
+<td>空闲分区</td>
+<td>停止一个分区，再恢复</td>
+<td>各分区水印和空闲状态</td>
+<td>不无故永久停滞，恢复后迟到有归宿</td>
+</tr>
+<tr>
+<td>Task故障</td>
+<td>在处理中终止一个工作进程</td>
+<td>Checkpoint、重放范围、最终汇总</td>
+<td>固定输入最终结果无遗漏、无重复影响</td>
+</tr>
+<tr>
+<td>提交响应丢失</td>
+<td>外部写成功后模拟返回超时</td>
+<td>事务ID、幂等键、恢复日志</td>
+<td>不因重试重复发放或重复累加</td>
+</tr>
+<tr>
+<td>Checkpoint存储慢</td>
+<td>限制测试存储带宽或增加延迟</td>
+<td>各阶段耗时、最近成功点、积压</td>
+<td>有及时告警，恢复目标仍可验证</td>
+</tr>
+<tr>
+<td>热Key</td>
+<td>让大部分流量集中一个账户</td>
+<td>子任务负载、Key分布、背压</td>
+<td>能识别热点而非误判整集群缺资源</td>
+</tr>
+<tr>
+<td>状态升级</td>
+<td>用旧保存点恢复新状态结构</td>
+<td>兼容检查与恢复结果</td>
+<td>恢复失败可解释；迁移后结果正确</td>
+</tr>
+<tr>
+<td>变更并行度</td>
+<td>从同一保存点按不同并行度恢复</td>
+<td>Key Group归属与输出对账</td>
+<td>状态不丢，输出业务语义不变</td>
+</tr>
+<tr>
+<td>外部依赖变慢</td>
+<td>注入长尾延迟、限流</td>
+<td>并发、超时、重试与队列</td>
+<td>有界等待，不把故障放大成请求风暴</td>
+</tr>
+<tr>
+<td>TTL边界</td>
+<td>测试保留期内外的重放与关联</td>
+<td>状态可见性、物理占用、结果差异</td>
+<td>资源行为与业务语义均符合设计</td>
+</tr>
+</tbody></table>
+<h3 id="17-4-源码阅读路线：每次只追一个问题"><a href="#17-4-源码阅读路线：每次只追一个问题" class="headerlink" title="17.4 源码阅读路线：每次只追一个问题"></a>17.4 源码阅读路线：每次只追一个问题</h3><table>
+<thead>
+<tr>
+<th>要理解的问题</th>
+<th>书中入口</th>
+<th>需要追到的终点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个<code>map</code>怎么运行</td>
+<td>Transformation、StreamGraph、JobGraph</td>
+<td>Task初始化、OperatorChain、UDF调用</td>
+</tr>
+<tr>
+<td>一条记录怎么跨进程</td>
+<td>RecordWriter、ResultPartition</td>
+<td>InputChannel、InputGate、记录分发</td>
+</tr>
+<tr>
+<td>窗口怎么触发</td>
+<td>WindowOperator、Trigger、Timer服务</td>
+<td>水印推进、状态访问、结果输出、清理</td>
+</tr>
+<tr>
+<td>一次快照怎么完成</td>
+<td>CheckpointCoordinator</td>
+<td>Barrier传播、持久化、ACK聚合、完成通知</td>
+</tr>
+<tr>
+<td>一份状态怎么恢复</td>
+<td>Task恢复信息、TaskStateManager</td>
+<td>算子状态初始化、Keyed State、Source和Sink恢复</td>
+</tr>
+<tr>
+<td>一条SQL怎么运行</td>
+<td>TableEnvironment、Operation、RelNode等</td>
+<td>优化计划、Transformation、生成的算子逻辑</td>
+</tr>
+<tr>
+<td>一次控制RPC怎么执行</td>
+<td>RpcGateway、RpcService</td>
+<td>代理封装、Actor接收、Endpoint执行与响应</td>
+</tr>
+</tbody></table>
+<p>每条路线至少记录四件事：<strong>进入条件、所有权、线程上下文、失败后谁收尾</strong>。这比抄一页方法调用栈更容易迁移到自己的系统设计。</p>
+<h2 id="十八、常见误读总表：读内核书最要防止的二十个混淆"><a href="#十八、常见误读总表：读内核书最要防止的二十个混淆" class="headerlink" title="十八、常见误读总表：读内核书最要防止的二十个混淆"></a>十八、常见误读总表：读内核书最要防止的二十个混淆</h2><table>
+<thead>
+<tr>
+<th>容易记错的说法</th>
+<th>应该留下的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>批流统一就是每层API与实现已经相同</td>
+<td>书中1.10仍存在多套API、Planner和运行路径</td>
+</tr>
+<tr>
+<td>Watermark保证再无旧事件</td>
+<td>是进度策略，迟到仍需处理</td>
+</tr>
+<tr>
+<td>窗口一触发就完整删除</td>
+<td>计算、清内容、清元数据和Timer分开看</td>
+</tr>
+<tr>
+<td>窗口对象保存全部元素</td>
+<td>数据通常在State里，窗口主要标识范围</td>
+</tr>
+<tr>
+<td>状态只需要一个Java成员变量</td>
+<td>不纳入快照协议就不能自动恢复</td>
+</tr>
+<tr>
+<td>RocksDB意味着所有状态都在磁盘</td>
+<td>Keyed与Operator路径不同，还存在内存与缓存成本</td>
+</tr>
+<tr>
+<td>TTL一到就立即释放所有字节</td>
+<td>可见性、清理、快照和物理回收分开看</td>
+</tr>
+<tr>
+<td>扩容就能解决热Key</td>
+<td>单Key归属约束仍存在</td>
+</tr>
+<tr>
+<td>ExecutionGraph之前没有并行度</td>
+<td>主要变化是展开成可调度实例</td>
+</tr>
+<tr>
+<td>一个算子等于一个Task等于一个线程</td>
+<td>算子链和执行外壳打破这种简单对应</td>
+</tr>
+<tr>
+<td>Slot等于CPU核</td>
+<td>资源分配抽象不是硬件一一映射</td>
+</tr>
+<tr>
+<td>同机Task间不用网络机制</td>
+<td>还要区分同进程、本地通道与跨进程路径</td>
+</tr>
+<tr>
+<td>逻辑通道数等于TCP连接数</td>
+<td>底层连接可以复用</td>
+</tr>
+<tr>
+<td>背压节点就是根因</td>
+<td>瓶颈常在它下游</td>
+</tr>
+<tr>
+<td>异步IO能无限提高吞吐</td>
+<td>受并发、远端能力和队头阻塞等限制</td>
+</tr>
+<tr>
+<td>异步Checkpoint完全不影响处理</td>
+<td>对齐与同步准备仍有成本</td>
+</tr>
+<tr>
+<td>Exactly-once意味着函数只执行一次</td>
+<td>重放会再次执行，受管状态回退抵消重复影响</td>
+</tr>
+<tr>
+<td>所有Sink支持事务就等于全局同时可见</td>
+<td>跨系统与跨分片可见性仍需单独设计</td>
+</tr>
+<tr>
+<td>SQL查询结果都能直接Append</td>
+<td>需要匹配更新、撤回或Upsert语义</td>
+</tr>
+<tr>
+<td>LatencyMarker就是用户看到结果的延迟</td>
+<td>不覆盖所有窗口、业务与外部提交等待</td>
+</tr>
+</tbody></table>
+<h2 id="十九、原书回查索引与复习问题"><a href="#十九、原书回查索引与复习问题" class="headerlink" title="十九、原书回查索引与复习问题"></a>十九、原书回查索引与复习问题</h2><h3 id="19-1-按问题定位，不按记忆猜章节"><a href="#19-1-按问题定位，不按记忆猜章节" class="headerlink" title="19.1 按问题定位，不按记忆猜章节"></a>19.1 按问题定位，不按记忆猜章节</h3><p>页码为本地543页PDF的文件页。节号依据原书书签和正文核对，范围用于回读，不声称每一页都已逐行精读。</p>
+<table>
+<thead>
+<tr>
+<th>想回查什么</th>
+<th>原书位置</th>
+<th>PDF文件页</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>版本与阅读建议</td>
+<td>前言</td>
+<td>10—11</td>
+</tr>
+<tr>
+<td>API分层与旁路输出</td>
+<td>2.2、2.4</td>
+<td>41—65</td>
+</tr>
+<tr>
+<td>环境、数据流元素</td>
+<td>3.1—3.2</td>
+<td>68—77</td>
+</tr>
+<tr>
+<td>算子、异步IO、函数体系</td>
+<td>3.4—3.5</td>
+<td>84—114</td>
+</tr>
+<tr>
+<td>数据分区、连接器、ID</td>
+<td>3.6—3.8</td>
+<td>115—121</td>
+</tr>
+<tr>
+<td>时间、窗口组件</td>
+<td>4.1—4.3</td>
+<td>124—136</td>
+</tr>
+<tr>
+<td>水印、多输入水印</td>
+<td>4.4</td>
+<td>137—142</td>
+</tr>
+<tr>
+<td>时间服务、会话与计数窗口</td>
+<td>4.5—4.6</td>
+<td>143—154</td>
+</tr>
+<tr>
+<td>类型系统、内部行表示</td>
+<td>5.1—5.2</td>
+<td>157—170</td>
+</tr>
+<tr>
+<td>数据与作业序列化</td>
+<td>5.3</td>
+<td>171—176</td>
+</tr>
+<tr>
+<td>自主管理内存与模型</td>
+<td>6.1—6.2</td>
+<td>178—184</td>
+</tr>
+<tr>
+<td>内存段、页、Buffer与池</td>
+<td>6.3—6.5</td>
+<td>185—198</td>
+</tr>
+<tr>
+<td>状态类型、描述与访问</td>
+<td>7.1—7.4</td>
+<td>201—214</td>
+</tr>
+<tr>
+<td>后端、持久化与重分布</td>
+<td>7.5—7.7</td>
+<td>214—222</td>
+</tr>
+<tr>
+<td>状态过期</td>
+<td>7.8</td>
+<td>222—224</td>
+</tr>
+<tr>
+<td>提交、图转换与算子链</td>
+<td>8.1—8.5</td>
+<td>226—265</td>
+</tr>
+<tr>
+<td>Slot与共享</td>
+<td>第9章，重点9.7</td>
+<td>267—277</td>
+</tr>
+<tr>
+<td>调度、生命周期与核心组件</td>
+<td>10.1—10.6</td>
+<td>279—314</td>
+</tr>
+<tr>
+<td>作业失败调度、组件容错</td>
+<td>10.8—10.9</td>
+<td>316—333</td>
+</tr>
+<tr>
+<td>Task、StreamTask与执行</td>
+<td>第11章</td>
+<td>335—355</td>
+</tr>
+<tr>
+<td>数据交换、通道与Buffer</td>
+<td>12.1—12.4</td>
+<td>356—377</td>
+</tr>
+<tr>
+<td>网络、背压、Credit</td>
+<td>12.5</td>
+<td>378—383</td>
+</tr>
+<tr>
+<td>容错语义、检查点与保存点</td>
+<td>13.1—13.4</td>
+<td>385—390</td>
+</tr>
+<tr>
+<td>Barrier与对齐原图</td>
+<td>13.5；图13-3</td>
+<td>390—394；原图393</td>
+</tr>
+<tr>
+<td>检查点执行、确认与恢复</td>
+<td>13.6—13.7</td>
+<td>394—409</td>
+</tr>
+<tr>
+<td>两阶段提交与文件Sink</td>
+<td>13.8</td>
+<td>410—417</td>
+</tr>
+<tr>
+<td>Calcite、动态表与输出流</td>
+<td>14.1—14.2</td>
+<td>419—431</td>
+</tr>
+<tr>
+<td>Planner抽象与两套执行路径</td>
+<td>14.9—14.16</td>
+<td>454—476</td>
+</tr>
+<tr>
+<td>SQL优化、公共子图</td>
+<td>14.17—14.19</td>
+<td>477—498</td>
+</tr>
+<tr>
+<td>代码生成</td>
+<td>14.20</td>
+<td>499—507</td>
+</tr>
+<tr>
+<td>指标、集成与延迟跟踪</td>
+<td>第15章</td>
+<td>510—516</td>
+</tr>
+<tr>
+<td>RPC组件与请求响应</td>
+<td>16.2—16.4</td>
+<td>522—533</td>
+</tr>
+</tbody></table>
+<h3 id="19-2-能回答这些问题，才算真正消化"><a href="#19-2-能回答这些问题，才算真正消化" class="headerlink" title="19.2 能回答这些问题，才算真正消化"></a>19.2 能回答这些问题，才算真正消化</h3><ol>
+<li>为什么状态快照与Source位置必须属于同一恢复边界？画出错配时的一次丢失或重复。</li>
+<li>为什么某个输入停止发数据，另一个输入继续发数据，窗口仍可能不触发？</li>
+<li>为什么<code>FIRE</code>不等于完整窗口生命周期结束？</li>
+<li>为什么修改状态Java类型、算子拓扑、Key类型和最大并行度，属于不同的升级风险？</li>
+<li>为什么同一热Key增加并行度后仍只能集中在一个子任务？什么业务条件下才能拆分？</li>
+<li>为什么堆不满也会发生进程级内存故障？</li>
+<li>为什么网络Buffer增加后，吞吐不变而延迟、快照与恢复表现变差？</li>
+<li>为什么同一记录的UDF可以执行两次，但受管聚合结果仍只保留一次影响？</li>
+<li>为什么Checkpoint已成功，Sink还需要可恢复提交与幂等确认？</li>
+<li>为什么流SQL汇总的变化结果不能不加区分地追加进明细表？</li>
+<li>为什么LatencyMarker正常，但用户仍要等很久才查得到最终结果？</li>
+<li>为什么“作业已经RUNNING”不能作为故障恢复验收的终点？</li>
+</ol>
+<h2 id="最后：这本书最值得迁移的不是类名，而是设计顺序"><a href="#最后：这本书最值得迁移的不是类名，而是设计顺序" class="headerlink" title="最后：这本书最值得迁移的不是类名，而是设计顺序"></a>最后：这本书最值得迁移的不是类名，而是设计顺序</h2><p>【理解与推导】原书最好的阅读提示在前言：从设计一个批流计算引擎的角度，思考必须解决哪些问题。</p>
+<p>对日常Java开发，这套顺序同样适用：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">定义业务不变量</span><br><span class="line">  → 定义数据、状态与时间</span><br><span class="line">  → 明确所有权和资源预算</span><br><span class="line">  → 设计正常路径</span><br><span class="line">  → 列出每个失败窗口</span><br><span class="line">  → 设计恢复、幂等、清理和回退</span><br><span class="line">  → 用指标、故障实验与对账证明结果</span><br></pre></td></tr></table></figure>
+
+<p>Flink把这些问题做成了框架，但框架不能替业务决定什么算重复、晚到多久仍有效、输出什么时候可见、失败之后怎样证明已经恢复。<strong>真正读懂内核，是知道框架替你承担了哪些责任，也知道哪些责任仍然属于自己的系统。</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/Flink/'>
+                            Flink
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
+                            分布式系统
+                        </a>
+                    
+                        <a href='/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/'>
+                            系统设计
+                        </a>
+                    
+                        <a href='/tags/%E6%B5%81%E8%AE%A1%E7%AE%97/'>
+                            流计算
+                        </a>
+                    
+                        <a href='/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/'>
+                            状态管理
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/finite-and-infinite-games/'>《有限与无限的游戏》读书笔记：不把人生缩成一场必须赢的比赛</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/mongodb-the-definitive-guide-third-edition/">《MongoDB权威指南》第3版读书笔记：从文档建模、查询成本到分布式正确性</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《PostgreSQL-Administration》读书笔记：从维护、恢复到高可用的数据库运维闭环" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《PostgreSQL-Administration》读书笔记：从维护、恢复到高可用的数据库运维闭环
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：19.7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：69分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8APostgreSQL-Administration%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《PostgreSQL-Administration》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E%EF%BC%9A%E8%BF%99%E6%98%AF%E4%B8%80%E9%83%A8%E6%9C%89%E4%BB%B7%E5%80%BC%E3%80%81%E4%BD%86%E4%B8%8D%E8%83%BD%E7%85%A7%E6%8A%84%E7%9A%84%E8%80%81%E4%B9%A6"><span class="post-toc-text">阅读说明：这是一部有价值、但不能照抄的老书</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8A%8A%E5%8D%81%E7%AB%A0%E8%AF%BB%E6%88%90%E4%B8%80%E4%B8%AA%E9%97%AD%E7%8E%AF"><span class="post-toc-text">一、先把十章读成一个闭环</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8D%E6%98%AF%E2%80%9C%E5%AE%89%E8%A3%85%E5%A5%BD%E4%BA%86%E5%B0%B1%E7%BB%93%E6%9D%9F%E2%80%9D%E7%9A%84%E8%BD%AF%E4%BB%B6"><span class="post-toc-text">1.1 数据库不是“安装好了就结束”的软件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-%E5%85%A8%E4%B9%A6%E6%9C%80%E5%80%BC%E5%BE%97%E5%86%85%E5%8C%96%E7%9A%84%E5%8D%81%E4%BA%94%E4%B8%AA%E5%88%A4%E6%96%AD"><span class="post-toc-text">1.2 全书最值得内化的十五个判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-3-%E5%AF%B9-Java-%E5%BC%80%E5%8F%91%E8%80%85%E6%9C%80%E7%9B%B4%E6%8E%A5%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="post-toc-text">1.3 对 Java 开发者最直接的价值</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%AE%89%E8%A3%85%E4%B8%8E%E5%8D%87%E7%BA%A7%EF%BC%9A%E4%BA%A4%E4%BB%98%E4%B8%80%E4%B8%AA%E5%AE%9E%E4%BE%8B%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%AE%89%E8%A3%85%E4%B8%80%E4%B8%AA%E5%8C%85"><span class="post-toc-text">二、安装与升级：交付一个实例，而不是安装一个包</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E4%B8%89%E4%B8%AA%E7%BB%8F%E5%B8%B8%E8%A2%AB%E6%B7%B7%E6%B7%86%E7%9A%84%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">2.1 三个经常被混淆的对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E5%88%9D%E5%A7%8B%E5%8C%96%E6%98%AF%E6%9C%89%E9%95%BF%E6%9C%9F%E5%BD%B1%E5%93%8D%E7%9A%84%E5%86%B3%E7%AD%96%E7%82%B9"><span class="post-toc-text">2.2 初始化是有长期影响的决策点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E5%8D%87%E7%BA%A7%E4%B8%8D%E6%98%AF%E2%80%9C%E6%8D%A2%E4%B8%AA%E5%AE%89%E8%A3%85%E5%8C%85%E2%80%9D"><span class="post-toc-text">2.3 升级不是“换个安装包”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E9%85%8D%E7%BD%AE%EF%BC%9A%E5%85%88%E7%90%86%E8%A7%A3%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%8C%E5%86%8D%E8%AE%A1%E7%AE%97%E4%B9%98%E6%B3%95"><span class="post-toc-text">三、配置：先理解作用域，再计算乘法</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E2%80%9C%E6%88%91%E6%94%B9%E4%BA%86%E9%85%8D%E7%BD%AE%E2%80%9D%E8%87%B3%E5%B0%91%E6%9C%89%E4%BA%94%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">3.1 “我改了配置”至少有五个问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E5%86%85%E5%AD%98%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E6%B1%A0%EF%BC%8C%E8%80%8C%E6%98%AF%E5%87%A0%E4%B8%AA%E4%B8%8D%E5%90%8C%E7%9A%84%E9%A2%84%E7%AE%97"><span class="post-toc-text">3.2 内存不是一个池，而是几个不同的预算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-work-mem-%E7%9A%84%E5%8D%B1%E9%99%A9%E5%9C%A8%E4%B9%98%E6%B3%95"><span class="post-toc-text">3.3 work_mem 的危险在乘法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-WAL%E3%80%81checkpoint-%E4%B8%8E%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%9A%E5%88%AB%E7%94%A8%E5%AE%89%E5%85%A8%E6%80%A7%E6%8D%A2%E6%BC%82%E4%BA%AE%E6%95%B0%E5%AD%97"><span class="post-toc-text">3.4 WAL、checkpoint 与持久化：别用安全性换漂亮数字</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%BB%B4%E6%8A%A4%EF%BC%9AMVCC-%E7%9A%84%E8%B4%A6%E5%8D%95%E9%9C%80%E8%A6%81%E6%8C%81%E7%BB%AD%E6%94%AF%E4%BB%98"><span class="post-toc-text">四、维护：MVCC 的账单需要持续支付</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9B%B4%E6%96%B0%E5%BE%88%E5%A4%9A%EF%BC%8C%E8%A1%A8%E4%BC%9A%E8%B6%8A%E6%9D%A5%E8%B6%8A%E5%A4%A7"><span class="post-toc-text">4.1 为什么更新很多，表会越来越大</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E5%9B%9B%E7%A7%8D%E7%BB%B4%E6%8A%A4%E5%8A%A8%E4%BD%9C%E4%B8%8D%E8%83%BD%E7%9B%B8%E4%BA%92%E6%9B%BF%E4%BB%A3"><span class="post-toc-text">4.2 四种维护动作不能相互替代</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E7%9C%9F%E6%AD%A3%E5%8D%B1%E9%99%A9%E7%9A%84%E6%98%AF%E5%9B%9E%E6%94%B6%E9%80%9F%E5%BA%A6%E8%BF%BD%E4%B8%8D%E4%B8%8A%E7%94%9F%E6%88%90%E9%80%9F%E5%BA%A6"><span class="post-toc-text">4.3 真正危险的是回收速度追不上生成速度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-autovacuum-%E9%98%88%E5%80%BC%E7%9A%84%E6%84%8F%E4%B9%89%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%83%8C%E9%BB%98%E8%AE%A4%E5%80%BC"><span class="post-toc-text">4.4 autovacuum 阈值的意义，不是背默认值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-%E4%BA%8B%E5%8A%A1-ID-%E5%9B%9E%E5%8D%B7%E4%B8%8D%E6%98%AF%E2%80%9C%E8%A1%A8%E5%A4%AA%E5%A4%A7%E2%80%9D%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">4.5 事务 ID 回卷不是“表太大”的问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%A4%87%E4%BB%BD%EF%BC%9A%E5%85%88%E9%97%AE%E8%A6%81%E6%8A%B5%E6%8A%97%E5%93%AA%E4%B8%80%E7%A7%8D%E6%8D%9F%E5%A4%B1"><span class="post-toc-text">五、备份：先问要抵抗哪一种损失</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E5%8E%9F%E4%B9%A6%E6%9C%80%E5%80%BC%E5%BE%97%E5%80%9F%E7%94%A8%E7%9A%84%E4%BA%94%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">5.1 原书最值得借用的五个问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E9%80%BB%E8%BE%91%E5%A4%87%E4%BB%BD%E4%B8%8E%E7%89%A9%E7%90%86%E5%A4%87%E4%BB%BD%EF%BC%9A%E5%AF%B9%E8%B1%A1%E4%B8%8D%E5%90%8C%EF%BC%8C%E6%81%A2%E5%A4%8D%E8%B7%AF%E5%BE%84%E4%B8%8D%E5%90%8C"><span class="post-toc-text">5.2 逻辑备份与物理备份：对象不同，恢复路径不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E5%A4%87%E4%BB%BD%E8%83%BD%E5%8A%9B%E8%87%B3%E5%B0%91%E6%9C%89%E5%9B%9B%E4%B8%AA%E7%BB%B4%E5%BA%A6"><span class="post-toc-text">5.3 备份能力至少有四个维度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E4%B8%8D%E8%A6%81%E6%8A%8A%E5%9C%A8%E7%BA%BF%E7%9B%AE%E5%BD%95%E5%A4%8D%E5%88%B6%E5%BD%93%E6%88%90%E5%A4%A9%E7%84%B6%E4%B8%80%E8%87%B4%E7%9A%84%E7%89%A9%E7%90%86%E5%A4%87%E4%BB%BD"><span class="post-toc-text">5.4 不要把在线目录复制当成天然一致的物理备份</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81WAL-%E5%BD%92%E6%A1%A3%E4%B8%8E-PITR%EF%BC%9A%E6%81%A2%E5%A4%8D%E7%9A%84%E6%98%AF%E4%B8%80%E6%AE%B5%E5%8E%86%E5%8F%B2%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E5%8F%B0%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="post-toc-text">六、WAL 归档与 PITR：恢复的是一段历史，不是一台服务器</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%9F%BA%E7%A1%80%E5%A4%87%E4%BB%BD%E5%8A%A0%E8%BF%9E%E7%BB%AD%E6%97%A5%E5%BF%97%EF%BC%8C%E6%89%8D%E8%83%BD%E5%AE%9A%E4%B9%89%E6%81%A2%E5%A4%8D%E8%B7%AF%E5%BE%84"><span class="post-toc-text">6.1 基础备份加连续日志，才能定义恢复路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E6%97%B6%E9%97%B4%E7%BA%BF%E4%B8%8D%E6%98%AF%E6%96%87%E4%BB%B6%E5%90%8D%E9%87%8C%E7%9A%84%E8%A3%85%E9%A5%B0"><span class="post-toc-text">6.2 时间线不是文件名里的装饰</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AF%AF%E5%88%A0%E5%90%8E%E5%B8%B8%E5%B8%B8%E5%BA%94%E5%85%88%E6%81%A2%E5%A4%8D%E5%88%B0%E6%97%81%E8%B7%AF%E5%AE%9E%E4%BE%8B"><span class="post-toc-text">6.3 为什么误删后常常应先恢复到旁路实例</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%9B%91%E6%8E%A7%EF%BC%9A%E6%8A%8A%E6%95%B0%E5%AD%97%E5%8F%98%E6%88%90%E5%86%B3%E7%AD%96%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%A0%86%E4%B8%80%E9%9D%A2%E4%BB%AA%E8%A1%A8%E7%9B%98"><span class="post-toc-text">七、监控：把数字变成决策，不是堆一面仪表盘</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E5%8E%9F%E4%B9%A6%E7%9A%84%E4%B8%A4%E5%B1%82%E8%A7%86%E8%A7%92%EF%BC%9A%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93%E5%BF%85%E9%A1%BB%E5%AF%B9%E4%B8%8A"><span class="post-toc-text">7.1 原书的两层视角：操作系统与数据库必须对上</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E6%8C%87%E6%A0%87%E8%87%B3%E5%B0%91%E5%88%86%E5%9B%9B%E7%A7%8D"><span class="post-toc-text">7.2 指标至少分四种</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E4%B8%80%E6%9D%A1%E6%9C%89%E8%A1%8C%E5%8A%A8%E4%BB%B7%E5%80%BC%E7%9A%84%E5%91%8A%E8%AD%A6%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7"><span class="post-toc-text">7.3 一条有行动价值的告警长什么样</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E6%8E%92%E6%9F%A5%E9%95%BF%E4%BA%8B%E5%8A%A1%EF%BC%8C%E6%AF%94%E5%8F%AA%E6%89%BE%E6%85%A2-SQL-%E6%9B%B4%E5%AE%8C%E6%95%B4"><span class="post-toc-text">7.4 排查长事务，比只找慢 SQL 更完整</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E4%BF%AE%E5%A4%8D%EF%BC%9A%E5%85%88%E5%88%A4%E6%96%AD%E6%95%85%E9%9A%9C%E7%B1%BB%E5%9E%8B%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E6%98%AF%E5%90%A6%E5%8A%A8%E6%95%B0%E6%8D%AE"><span class="post-toc-text">八、恢复与修复：先判断故障类型，再决定是否动数据</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%B4%A9%E6%BA%83%E3%80%81%E8%AF%AF%E5%88%A0%E3%80%81%E6%8D%9F%E5%9D%8F%E6%98%AF%E4%B8%89%E7%B1%BB%E9%97%AE%E9%A2%98"><span class="post-toc-text">8.1 崩溃、误删、损坏是三类问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E4%B8%80%E5%BC%A0%E6%9B%B4%E5%AE%89%E5%85%A8%E7%9A%84%E6%81%A2%E5%A4%8D%E5%86%B3%E7%AD%96%E5%9B%BE"><span class="post-toc-text">8.2 一张更安全的恢复决策图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E8%83%BD%E5%90%AF%E5%8A%A8%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%B7%B2%E6%81%A2%E5%A4%8D%E6%AD%A3%E7%A1%AE"><span class="post-toc-text">8.3 能启动，不等于已恢复正确</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%AE%89%E5%85%A8%EF%BC%9A%E6%8A%8A%E8%BA%AB%E4%BB%BD%E3%80%81%E6%9D%83%E9%99%90%E4%B8%8E%E4%BC%A0%E8%BE%93%E5%88%86%E5%BC%80%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">九、安全：把身份、权限与传输分开设计</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E4%B8%80%E6%AC%A1%E8%AE%BF%E9%97%AE%E9%80%9A%E8%BF%87%E7%9A%84%E6%98%AF%E5%A4%9A%E9%81%93%E9%97%A8"><span class="post-toc-text">9.1 一次访问通过的是多道门</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E8%A7%92%E8%89%B2%E4%B8%8D%E6%98%AF%E8%B6%8A%E5%B0%91%E8%B6%8A%E7%AE%80%E5%8D%95%EF%BC%8C%E8%80%8C%E6%98%AF%E8%81%8C%E8%B4%A3%E8%A6%81%E5%88%86%E5%BC%80"><span class="post-toc-text">9.2 角色不是越少越简单，而是职责要分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-pg-hba-conf-%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E4%B8%8D%E6%98%AF%E8%AF%AD%E6%B3%95%EF%BC%8C%E8%80%8C%E6%98%AF%E5%8C%B9%E9%85%8D%E8%A7%84%E5%88%99"><span class="post-toc-text">9.3 pg_hba.conf 最重要的不是语法，而是匹配规则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E6%9D%83%E9%99%90%E9%81%97%E6%BC%8F%E5%B8%B8%E5%8F%91%E7%94%9F%E5%9C%A8%E2%80%9C%E6%96%B0%E5%AF%B9%E8%B1%A1%E2%80%9D"><span class="post-toc-text">9.4 权限遗漏常发生在“新对象”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%80%A7%E8%83%BD%EF%BC%9A%E4%BC%98%E5%8C%96%E7%9A%84%E6%98%AF%E5%B7%A5%E4%BD%9C%E9%87%8F%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%8F%82%E6%95%B0%E8%A1%A8"><span class="post-toc-text">十、性能：优化的是工作量，不是参数表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E4%B8%80%E6%9D%A1-SQL-%E7%9A%84%E6%88%90%E6%9C%AC%E5%88%86%E5%B8%83%E5%9C%A8%E6%95%B4%E6%9D%A1%E8%B7%AF%E5%BE%84"><span class="post-toc-text">10.1 一条 SQL 的成本分布在整条路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E7%B4%A2%E5%BC%95%E6%98%AF%E6%9C%89%E6%8C%81%E7%BB%AD%E6%88%90%E6%9C%AC%E7%9A%84%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="post-toc-text">10.2 索引是有持续成本的数据结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E4%B8%80%E4%B8%AA%E8%87%AA%E6%8B%9F%E8%AE%A2%E5%8D%95%E6%9F%A5%E8%AF%A2%EF%BC%9A%E5%85%88%E5%87%8F%E5%B7%A5%E4%BD%9C%EF%BC%8C%E5%86%8D%E8%B0%88%E5%8A%A0%E8%B5%84%E6%BA%90"><span class="post-toc-text">10.3 一个自拟订单查询：先减工作，再谈加资源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92%E8%A6%81%E8%AF%BB%E5%9B%9B%E7%BB%84%E5%85%B3%E7%B3%BB"><span class="post-toc-text">10.4 执行计划要读四组关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-5-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF%E6%98%AF%E4%BC%98%E5%8C%96%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">10.5 为什么统计信息是优化的一部分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-6-%E5%88%86%E5%8C%BA%E6%98%AF%E4%B8%80%E7%A7%8D%E7%BB%84%E7%BB%87%E6%96%B9%E5%BC%8F%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%87%AA%E5%8A%A8%E5%8A%A0%E9%80%9F%E5%99%A8"><span class="post-toc-text">10.6 分区是一种组织方式，不是自动加速器</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%89%B9%E9%87%8F%E5%AF%BC%E5%85%A5%EF%BC%9A%E6%8A%8A%E6%95%B4%E4%B8%AA%E5%AF%BC%E5%85%A5%E7%AA%97%E5%8F%A3%E5%BD%93%E4%BD%9C%E4%B8%80%E4%B8%AA%E7%B3%BB%E7%BB%9F%E4%BB%BB%E5%8A%A1"><span class="post-toc-text">十一、批量导入：把整个导入窗口当作一个系统任务</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E5%8E%9F%E4%B9%A6%E7%9A%84%E6%A0%B8%E5%BF%83%E5%BB%BA%E8%AE%AE%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">11.1 原书的核心建议与边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E4%B8%80%E5%BC%A0%E5%AF%BC%E5%85%A5%E9%AA%8C%E6%94%B6%E8%A1%A8"><span class="post-toc-text">11.2 一张导入验收表</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%A4%8D%E5%88%B6%E4%B8%8E%E9%AB%98%E5%8F%AF%E7%94%A8%EF%BC%9A%E5%85%88%E6%8A%8A%E5%87%A0%E4%B8%AA%E7%9B%AE%E6%A0%87%E6%8B%86%E5%BC%80"><span class="post-toc-text">十二、复制与高可用：先把几个目标拆开</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E5%8E%9F%E4%B9%A6%E5%BC%80%E5%A4%B4%E7%9A%84%E6%9C%AF%E8%AF%AD%E6%BE%84%E6%B8%85%E9%9D%9E%E5%B8%B8%E5%80%BC%E5%BE%97%E4%BF%9D%E7%95%99"><span class="post-toc-text">12.1 原书开头的术语澄清非常值得保留</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E7%AC%AC-9-%E7%AB%A0%E7%9A%84%E5%B7%A5%E5%85%B7%EF%BC%8C%E8%AF%BB%E6%80%9D%E6%83%B3%E8%80%8C%E4%B8%8D%E6%98%AF%E7%85%A7%E8%A3%85"><span class="post-toc-text">12.2 第 9 章的工具，读思想而不是照装</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E8%BF%9E%E6%8E%A5%E6%B1%A0%E6%A8%A1%E5%BC%8F%E5%BD%B1%E5%93%8D%E5%BA%94%E7%94%A8%E8%AF%AD%E4%B9%89"><span class="post-toc-text">12.3 连接池模式影响应用语义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E5%A4%8D%E5%88%B6%E6%88%90%E5%8A%9F%E8%A6%81%E8%AF%B4%E6%98%8E%E5%88%B0%E4%BA%86%E5%93%AA%E4%B8%80%E6%AD%A5"><span class="post-toc-text">12.4 复制成功要说明到了哪一步</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-5-%E9%AB%98%E5%8F%AF%E7%94%A8%E7%9A%84%E5%85%B3%E9%94%AE%E6%98%AF%E9%98%B2%E6%AD%A2%E4%B8%A4%E4%B8%AA%E4%B8%BB%EF%BC%8C%E8%80%8C%E4%B8%8D%E4%BB%85%E6%98%AF%E9%80%89%E5%87%BA%E4%B8%80%E4%B8%AA%E4%B8%BB"><span class="post-toc-text">12.5 高可用的关键是防止两个主，而不仅是选出一个主</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%A1%AC%E4%BB%B6%EF%BC%9A%E4%B8%BA%E8%AE%BF%E9%97%AE%E6%A8%A1%E5%BC%8F%E5%92%8C%E5%8F%AF%E9%9D%A0%E6%80%A7%E4%B9%B0%E5%8D%95"><span class="post-toc-text">十三、硬件：为访问模式和可靠性买单</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%8E%9F%E4%B9%A6%E7%A1%AC%E4%BB%B6%E6%95%B0%E5%AD%97%E4%BC%9A%E8%BF%87%E6%97%B6%EF%BC%8C%E9%97%AE%E9%A2%98%E5%88%86%E8%A7%A3%E4%B8%8D%E4%BC%9A"><span class="post-toc-text">13.1 原书硬件数字会过时，问题分解不会</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-RAID-%E4%B8%8D%E6%98%AF%E5%A4%87%E4%BB%BD%EF%BC%8C%E7%9B%AE%E5%BD%95%E5%88%86%E5%BC%80%E4%B9%9F%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%95%85%E9%9A%9C%E5%9F%9F%E5%88%86%E5%BC%80"><span class="post-toc-text">13.2 RAID 不是备份，目录分开也不等于故障域分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-%E5%AE%B9%E9%87%8F%E9%A2%84%E7%AE%97%E8%A6%81%E6%8A%8A%E2%80%9C%E6%81%A2%E5%A4%8D%E6%97%B6%E9%9C%80%E8%A6%81%E7%9A%84%E7%A9%BA%E9%97%B4%E2%80%9D%E7%AE%97%E8%BF%9B%E5%8E%BB"><span class="post-toc-text">13.3 容量预算要把“恢复时需要的空间”算进去</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-4-%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95%E8%A6%81%E6%B5%8B%E7%B3%BB%E7%BB%9F%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%B5%8B%E4%B8%80%E4%B8%AA%E6%BC%82%E4%BA%AE%E6%95%B0%E5%AD%97"><span class="post-toc-text">13.4 基准测试要测系统，不是测一个漂亮数字</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%8A%8A%E5%87%A0%E4%B8%AA%E4%B8%BB%E9%A2%98%E4%B8%B2%E8%B5%B7%E6%9D%A5%EF%BC%8C%E6%89%8D%E8%83%BD%E7%9C%8B%E8%A7%81%E7%B3%BB%E7%BB%9F%E6%80%A7%E6%95%85%E9%9A%9C"><span class="post-toc-text">十四、把几个主题串起来，才能看见系统性故障</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E9%95%BF%E4%BA%8B%E5%8A%A1%E4%B8%8D%E6%98%AF%E5%8D%95%E7%82%B9%E5%B0%8F%E6%AF%9B%E7%97%85"><span class="post-toc-text">14.1 长事务不是单点小毛病</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E5%BD%92%E6%A1%A3%E5%A4%B1%E8%B4%A5%E4%B9%9F%E4%B8%8D%E5%8F%AA%E6%98%AF%E2%80%9C%E5%B0%91%E4%BA%86%E4%B8%80%E4%BB%BD%E6%97%A5%E5%BF%97%E2%80%9D"><span class="post-toc-text">14.2 归档失败也不只是“少了一份日志”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E8%AF%BB%E5%86%99%E5%88%86%E7%A6%BB%E6%94%B9%E5%8F%98%E7%9A%84%E6%98%AF%E4%B8%9A%E5%8A%A1%E4%B8%80%E8%87%B4%E6%80%A7%E8%BE%B9%E7%95%8C"><span class="post-toc-text">14.3 读写分离改变的是业务一致性边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%97%A7%E4%B9%A6%E5%88%B0%E7%8E%B0%E4%BB%A3%E7%8E%AF%E5%A2%83%EF%BC%9A%E6%98%8E%E7%A1%AE%E7%9A%84%E8%BF%81%E7%A7%BB%E8%BE%B9%E7%95%8C"><span class="post-toc-text">十五、旧书到现代环境：明确的迁移边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E7%BB%BC%E5%90%88%E6%A1%88%E4%BE%8B%EF%BC%9A%E7%BB%99%E4%B8%80%E4%B8%AA%E8%AE%A2%E5%8D%95%E6%A8%A1%E5%9D%97%E5%BB%BA%E7%AB%8B%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BA%A4%E4%BB%98%E9%97%AD%E7%8E%AF"><span class="post-toc-text">十六、综合案例：给一个订单模块建立数据库交付闭环</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E5%9C%BA%E6%99%AF%E4%B8%8E%E7%9B%AE%E6%A0%87"><span class="post-toc-text">16.1 场景与目标</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E8%B0%83%E6%9F%A5%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">16.2 可执行的调查顺序</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E4%B8%80%E4%B8%AA%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E4%BA%A4%E4%BB%98%E5%8C%85%E5%BA%94%E8%AF%A5%E5%8C%85%E5%90%AB%E4%BB%80%E4%B9%88"><span class="post-toc-text">16.3 一个有价值的交付包应该包含什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E4%BA%94%E4%B8%AA%E8%87%AA%E6%8B%9F%E5%AE%9E%E9%AA%8C%EF%BC%9A%E6%8A%8A%E7%90%86%E8%A7%A3%E5%8F%98%E6%88%90%E5%8F%AF%E8%A7%82%E5%AF%9F%E7%9A%84%E7%BB%93%E6%9E%9C"><span class="post-toc-text">十七、五个自拟实验：把理解变成可观察的结果</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%B8%80%EF%BC%9A%E9%95%BF%E4%BA%8B%E5%8A%A1%E4%B8%8E%E6%97%A7%E7%89%88%E6%9C%AC%E6%B8%85%E7%90%86"><span class="post-toc-text">实验一：长事务与旧版本清理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%BA%8C%EF%BC%9A%E5%B1%80%E9%83%A8%E5%B7%A5%E4%BD%9C%E5%86%85%E5%AD%98%E4%B8%8E%E6%8E%92%E5%BA%8F%E8%90%BD%E7%9B%98"><span class="post-toc-text">实验二：局部工作内存与排序落盘</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%B8%89%EF%BC%9A%E5%A4%87%E4%BB%BD%E8%83%BD%E5%90%A6%E5%9C%A8%E8%A7%84%E5%AE%9A%E6%97%B6%E9%97%B4%E6%81%A2%E5%A4%8D"><span class="post-toc-text">实验三：备份能否在规定时间恢复</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%AE%9E%E9%AA%8C%E5%9B%9B%EF%BC%9A%E7%BB%9F%E8%AE%A1%E5%8F%98%E5%8C%96%E4%B8%8E%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92"><span class="post-toc-text">实验四：统计变化与执行计划</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%BA%94%EF%BC%9A%E5%89%AF%E6%9C%AC%E4%B8%8E%E6%95%85%E9%9A%9C%E5%88%87%E6%8D%A2%E7%9A%84%E5%AE%8C%E6%95%B4%E8%AF%AD%E4%B9%89"><span class="post-toc-text">实验五：副本与故障切换的完整语义</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E5%9B%9B%E5%BC%A0%E5%8F%AF%E7%9B%B4%E6%8E%A5%E5%A4%8D%E7%94%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">十八、四张可直接复用的工作卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-A%EF%BC%9A%E5%8F%82%E6%95%B0%E5%8F%98%E6%9B%B4"><span class="post-toc-text">工作卡 A：参数变更</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-B%EF%BC%9A%E6%85%A2-SQL-%E6%85%A2%E6%8E%A5%E5%8F%A3"><span class="post-toc-text">工作卡 B：慢 SQL &#x2F; 慢接口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-C%EF%BC%9A%E6%81%A2%E5%A4%8D%E6%BC%94%E7%BB%83"><span class="post-toc-text">工作卡 C：恢复演练</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-D%EF%BC%9A%E6%95%B0%E6%8D%AE%E4%BA%8B%E6%95%85"><span class="post-toc-text">工作卡 D：数据事故</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E5%8F%8D%E7%9B%B4%E8%A7%89%E4%BD%86%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E7%BB%93%E8%AE%BA"><span class="post-toc-text">十九、反直觉但有价值的结论</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95%E4%B8%8E%E5%BB%BA%E8%AE%AE%E9%98%85%E8%AF%BB%E8%B7%AF%E7%BA%BF"><span class="post-toc-text">二十、原书回查索引与建议阅读路线</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-1-%E5%8D%81%E7%AB%A0%E4%B8%8E%E7%AC%94%E8%AE%B0%E6%98%A0%E5%B0%84"><span class="post-toc-text">20.1 十章与笔记映射</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-2-%E5%93%AA%E4%BA%9B%E9%83%A8%E5%88%86%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E8%AF%BB"><span class="post-toc-text">20.2 哪些部分值得反复读</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E7%8E%B0%E4%BB%A3%E6%A0%A1%E6%AD%A3%E7%9A%84%E5%AE%98%E6%96%B9%E8%B5%84%E6%96%99%E7%B4%A2%E5%BC%95"><span class="post-toc-text">二十一、现代校正的官方资料索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E5%90%8E%EF%BC%9A%E6%8A%8A%E2%80%9C%E7%9F%A5%E9%81%93%E6%95%B0%E6%8D%AE%E5%BA%93%E2%80%9D%E5%8D%87%E7%BA%A7%E6%88%90%E2%80%9C%E8%83%BD%E4%B8%BA%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A1%8C%E4%B8%BA%E8%B4%9F%E8%B4%A3%E2%80%9D"><span class="post-toc-text">最后：把“知道数据库”升级成“能为数据库行为负责”</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《PostgreSQL-Administration》读书笔记"><a href="#《PostgreSQL-Administration》读书笔记" class="headerlink" title="《PostgreSQL-Administration》读书笔记"></a>《PostgreSQL-Administration》读书笔记</h1><blockquote>
+<p>Peter Eisentraut、Bernd Helmle 著，O’Reilly 德文原版，2009 年第一版，ISBN 978-3-89721-777-5。</p>
+<p>最值得带走的一句话：<strong>数据库运维不是让进程一直活着，而是在资源、变更和故障的约束下，持续证明数据正确、服务可用、事故可恢复。</strong></p>
+</blockquote>
+<h2 id="阅读说明：这是一部有价值、但不能照抄的老书"><a href="#阅读说明：这是一部有价值、但不能照抄的老书" class="headerlink" title="阅读说明：这是一部有价值、但不能照抄的老书"></a>阅读说明：这是一部有价值、但不能照抄的老书</h2><p>这份笔记依据用户提供的本地 PDF：共 336 个 PDF 页面，正文十章，印刷页码 1—316。原书是德文，并非英文；前言明确以 <strong>PostgreSQL 8.3</strong> 为基础，付印时版本为 8.3.4。不能因为文件名是英文，就把它当成现代 PostgreSQL 运维指南。</p>
+<p>整理方法是提取全书可检索文本、核对目录，并重点回读配置、维护、备份、监控、恢复、安全、性能、复制和硬件相关段落，按“机制—代价—判断—行动”重组；不是逐句翻译，也不声称逐字精读所有示例。PDF 第 119、120 页重复了印刷第 109 页，接下来是印刷第 111 页；不能把重复页当成完整的第 110 页，相关段落只据可见内容整理。</p>
+<p>本文采用三种标记：</p>
+<table>
+<thead>
+<tr>
+<th>标记</th>
+<th>代表什么</th>
+<th>如何使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>原书主线</strong></td>
+<td>从本书章节提炼出的机制、方法与取舍</td>
+<td>理解为什么，不机械复制历史配置</td>
+</tr>
+<tr>
+<td><strong>现代校正</strong></td>
+<td>依据 PostgreSQL <strong>18 版官方文档</strong>核对的接口与语义</td>
+<td>仍需匹配自己的实际大版本；不是宣称 18 是所有环境的最新版本</td>
+</tr>
+<tr>
+<td><strong>实践延伸</strong></td>
+<td>整理者补充的业务案例、工作卡、算例与实验</td>
+<td>不冒充作者原话；文中数据库实验没有在本机实际执行</td>
+</tr>
+</tbody></table>
+<p>现代校正集中见第十五节及末尾官方资料索引。没有把原书的大段代码、旧工具安装步骤或原图搬进来。</p>
+<p><strong>阅读导航</strong>：第一至三节建立运维、配置模型；第四至八节讲维护、备份、恢复和监控；第九至十三节讲安全、性能、导入、复制及硬件；最后提供版本迁移表、综合案例、实验和可复用工作卡。</p>
+<span id="more"></span>
+
+<h2 id="一、先把十章读成一个闭环"><a href="#一、先把十章读成一个闭环" class="headerlink" title="一、先把十章读成一个闭环"></a>一、先把十章读成一个闭环</h2><h3 id="1-1-数据库不是“安装好了就结束”的软件"><a href="#1-1-数据库不是“安装好了就结束”的软件" class="headerlink" title="1.1 数据库不是“安装好了就结束”的软件"></a>1.1 数据库不是“安装好了就结束”的软件</h3><p>**原书主线：**章节顺序大体对应数据库生命周期：安装 → 配置 → 维护 → 备份 → 监控 → 修复 → 安全 → 性能 → 高可用 → 硬件。硬件虽然放在最后，却不是最后才需要考虑；理解前面各环节，才知道自己到底在为什么买硬件。</p>
+<pre class="mermaid">flowchart TD
+    A[业务约束与数据价值] --&gt; B[部署与初始化]
+    B --&gt; C[配置资源和权限]
+    C --&gt; D[承接真实工作负载]
+    D --&gt; E[监控与基线]
+    E --&gt; F[维护和性能改进]
+    F --&gt; D
+    D --&gt; G[备份与日志归档]
+    G --&gt; H[隔离恢复与验收]
+    H --&gt; I[验证恢复目标]
+    E --&gt; J[事故识别与止损]
+    J --&gt; H
+    I --&gt; A</pre>
+
+<p>这张图的关键不在“每个框都存在”，而在箭头有没有闭合：有告警却没人处理，有备份却没有恢复演练，有优化却没有回归验证，都只是半套系统。</p>
+<h3 id="1-2-全书最值得内化的十五个判断"><a href="#1-2-全书最值得内化的十五个判断" class="headerlink" title="1.2 全书最值得内化的十五个判断"></a>1.2 全书最值得内化的十五个判断</h3><ol>
+<li>**先定义风险，再选技术。**磁盘损坏、误删、静默损坏、机房故障、恶意破坏，不是同一种恢复问题。</li>
+<li>**配置是分配资源和风险，不是收集推荐值。**资源大小必须和并发、查询形态、维护负载一起看。</li>
+<li>**MVCC 不是免费并发。**读写冲突的一部分代价，转成旧版本、空间回收与事务年龄管理。</li>
+<li>**长事务会把局部问题变成全库问题。**SQL 已经结束，也可能仍持有事务、锁或旧快照。</li>
+<li>**空间可复用不等于文件缩小。**把这两件事混为一谈，会把正常维护误判成失败。</li>
+<li>**ANALYZE 是维护优化器对现实的认识。**数据分布变了，原来合理的计划就可能失效。</li>
+<li>**备份完成不等于恢复成功。**真正产品是满足时间和正确性目标的恢复能力。</li>
+<li>**复制不是备份。**错误写入可能被非常可靠地复制到所有节点。</li>
+<li>**崩溃不自动意味着数据损坏。**事务与 WAL 的目的之一，就是处理非正常终止。</li>
+<li>**恢复到过去，不等于只撤销一笔错误。**直接回滚整库可能同时丢掉正确业务。</li>
+<li>**认证、授权、加密是三层控制。**知道“你是谁”，不等于允许“你做什么”。</li>
+<li>**索引的价值是减少总工作量。**不是执行计划里出现了 Index Scan 就获胜。</li>
+<li>**连接池解决连接复用，不创造数据库执行能力。**增加并发可能只是增加排队和内存争抢。</li>
+<li>**高可用必须处理旧主。**只让备库接管，不保证旧主失去写入资格，就没有解决脑裂。</li>
+<li>**性能建立在可靠性契约之上。**拿关闭持久化换来的速度，不能和正常可靠配置直接比较。</li>
+</ol>
+<h3 id="1-3-对-Java-开发者最直接的价值"><a href="#1-3-对-Java-开发者最直接的价值" class="headerlink" title="1.3 对 Java 开发者最直接的价值"></a>1.3 对 Java 开发者最直接的价值</h3><p>**实践延伸：**这本书不只是 DBA 的书。接口设计、事务边界、连接池和重试策略，都会改变数据库的维护成本与故障形态。</p>
+<table>
+<thead>
+<tr>
+<th>开发决策</th>
+<th>数据库侧后果</th>
+<th>模块 owner 应拿出的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>在事务里调用远程服务</td>
+<td>持锁、占连接、延长快照生命周期</td>
+<td>事务时长分布；远程调用是否在事务外</td>
+</tr>
+<tr>
+<td>一次读取超大结果集</td>
+<td>网络、服务端执行和客户端消费互相牵制</td>
+<td>返回行数、字节数、流式消费方式</td>
+</tr>
+<tr>
+<td>所有副本都按主库一致性使用</td>
+<td>刚写的数据可能查不到</td>
+<td>读路由、延迟窗口、写后读策略</td>
+</tr>
+<tr>
+<td>多服务各开大连接池</td>
+<td>实例级连接与并发成倍放大</td>
+<td>总连接预算、峰值活跃数和等待时间</td>
+</tr>
+<tr>
+<td>用表所有者账号运行应用</td>
+<td>应用漏洞可以升级成结构破坏</td>
+<td>账号分层及反向权限测试</td>
+</tr>
+<tr>
+<td>批量任务失败后无限重试</td>
+<td>WAL、锁等待、I&#x2F;O 压力被二次放大</td>
+<td>重试上限、退避、幂等与止损开关</td>
+</tr>
+</tbody></table>
+<h2 id="二、安装与升级：交付一个实例，而不是安装一个包"><a href="#二、安装与升级：交付一个实例，而不是安装一个包" class="headerlink" title="二、安装与升级：交付一个实例，而不是安装一个包"></a>二、安装与升级：交付一个实例，而不是安装一个包</h2><p>来源：第 1 章，印刷页 1—18。</p>
+<h3 id="2-1-三个经常被混淆的对象"><a href="#2-1-三个经常被混淆的对象" class="headerlink" title="2.1 三个经常被混淆的对象"></a>2.1 三个经常被混淆的对象</h3><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>含义</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>软件安装</td>
+<td>可执行文件、库、扩展和服务脚本</td>
+<td>装完包就认为数据实例已配置妥当</td>
+</tr>
+<tr>
+<td>数据库集簇，database cluster</td>
+<td>由一个服务器实例管理的一组数据库及共享对象</td>
+<td>把这个词自动理解成多机高可用集群</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>集簇中的逻辑数据库</td>
+<td>以为一个数据库备份天然包含所有角色和全局对象</td>
+</tr>
+</tbody></table>
+<p>原书中的“cluster”经常是第二种意思。阅读复制章节时，要先确认讨论的是“实例内部的数据集簇”，还是“多节点系统”。</p>
+<h3 id="2-2-初始化是有长期影响的决策点"><a href="#2-2-初始化是有长期影响的决策点" class="headerlink" title="2.2 初始化是有长期影响的决策点"></a>2.2 初始化是有长期影响的决策点</h3><p>原书关注数据目录、系统账号、编码、locale、启动与停止方式。这些看似基础，却决定故障时能否找到正确实例、能否用正确工具操作，以及排序和字符处理是否符合预期。</p>
+<p><strong>实践延伸：初始化交付表。</strong></p>
+<table>
+<thead>
+<tr>
+<th>必须明确的事项</th>
+<th>为什么不能留到事故再查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>二进制版本、数据目录、配置目录</td>
+<td>多版本共存时容易启错实例、用错工具</td>
+</tr>
+<tr>
+<td>数据、WAL、表空间的实际位置</td>
+<td>备份与恢复必须覆盖真实依赖</td>
+</tr>
+<tr>
+<td>编码与排序规则</td>
+<td>影响字符行为、排序和某些索引使用条件</td>
+</tr>
+<tr>
+<td>系统用户及目录权限</td>
+<td>防止越权，也防止服务因权限不对无法启动</td>
+</tr>
+<tr>
+<td>开机启动、挂载顺序与启动检查</td>
+<td>数据盘没挂载时，不能误把空路径当成新实例</td>
+</tr>
+<tr>
+<td>日志位置与轮转规则</td>
+<td>事故现场必须能找到证据，不能先把磁盘写满</td>
+</tr>
+<tr>
+<td>停止方式与连接排空策略</td>
+<td>“停止了”不等于业务已无中断、事务已完成</td>
+</tr>
+</tbody></table>
+<p>原书举过一个很实用的风险：某些发行版脚本会在“找不到数据目录”时自动初始化。若真实原因是共享存储尚未挂载，就可能在错误位置启动一个新实例。<strong>需要迁移的是这类启动前置条件意识，而不是照搬当年的 init 脚本。</strong></p>
+<h3 id="2-3-升级不是“换个安装包”"><a href="#2-3-升级不是“换个安装包”" class="headerlink" title="2.3 升级不是“换个安装包”"></a>2.3 升级不是“换个安装包”</h3><p>原书把大版本与小版本升级分开。这个区分仍然有价值，但 2009 年书中的升级工具生态不能直接代表今天。</p>
+<p><strong>实践延伸：现代升级检查卡。</strong></p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>需要完成的工作</th>
+<th>完成标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>盘点</td>
+<td>数据规模、扩展、驱动、复制拓扑、外部依赖</td>
+<td>依赖清单可复现，不靠个人记忆</td>
+</tr>
+<tr>
+<td>选路径</td>
+<td>对比逻辑迁移、适用版本的升级工具、复制迁移等路径</td>
+<td>明确停机窗口、额外空间和回退限制</td>
+</tr>
+<tr>
+<td>排练</td>
+<td>用接近生产规模的副本执行完整流程</td>
+<td>实测耗时、错误清单、业务校验结果</td>
+</tr>
+<tr>
+<td>切换</td>
+<td>控制写入、验证同步点、切客户端</td>
+<td>新旧端点和流量归属无歧义</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>数据、权限、扩展、计划、延迟、后台维护</td>
+<td>不只验证“能连上、能 select 1”</td>
+</tr>
+<tr>
+<td>回退</td>
+<td>明确新版本已接受写入后如何处置</td>
+<td>不把旧目录仍存在当成可无损回退</td>
+</tr>
+</tbody></table>
+<p>本文没有给出跨所有版本通用的升级命令；具体路径必须按源、目标版本单独验证。</p>
+<h2 id="三、配置：先理解作用域，再计算乘法"><a href="#三、配置：先理解作用域，再计算乘法" class="headerlink" title="三、配置：先理解作用域，再计算乘法"></a>三、配置：先理解作用域，再计算乘法</h2><p>来源：第 2 章，印刷页 19—61。</p>
+<h3 id="3-1-“我改了配置”至少有五个问题"><a href="#3-1-“我改了配置”至少有五个问题" class="headerlink" title="3.1 “我改了配置”至少有五个问题"></a>3.1 “我改了配置”至少有五个问题</h3><pre class="mermaid">flowchart TD
+    A[修改一个参数] --&gt; B{这个版本是否支持}
+    B -- 否 --&gt; X[停止并查版本文档]
+    B -- 是 --&gt; C{允许在哪个作用域修改}
+    C --&gt; D[确认文件 角色 数据库 会话或事务]
+    D --&gt; E{需要 reload 还是 restart}
+    E --&gt; F[按变更流程生效]
+    F --&gt; G[在目标连接读取当前值和来源]
+    G --&gt; H[比较负载和风险指标]
+    H --&gt; I{达到目标且无回归}
+    I -- 否 --&gt; J[回退并保留证据]
+    I -- 是 --&gt; K[记录基线和适用条件]</pre>
+
+<p>原书列举配置文件、服务器启动参数、<code>PGOPTIONS</code>、数据库&#x2F;角色默认值以及 <code>SET</code>。最重要的启发是：<strong>看到一个文件里的值，并不等于知道当前业务连接的有效值。</strong></p>
+<p>**现代校正：**不要照抄原书印刷第 26 页的配置优先级清单作为现代规则。现代环境还存在 <code>ALTER SYSTEM</code> 写入的 <code>postgresql.auto.conf</code>、角色在特定数据库下的设置等来源。直接检查目标连接的 <code>pg_settings</code>，比背诵旧排序安全。[M1]</p>
+<p>下面是现代 PostgreSQL 的<strong>只读排查示例</strong>；部分来源字段的可见性取决于权限：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> name,</span><br><span class="line">       setting,</span><br><span class="line">       unit,</span><br><span class="line">       source,</span><br><span class="line">       context,</span><br><span class="line">       pending_restart,</span><br><span class="line">       sourcefile,</span><br><span class="line">       sourceline</span><br><span class="line"><span class="keyword">FROM</span> pg_settings</span><br><span class="line"><span class="keyword">WHERE</span> name <span class="keyword">IN</span> (</span><br><span class="line">    <span class="string">&#x27;max_connections&#x27;</span>,</span><br><span class="line">    <span class="string">&#x27;shared_buffers&#x27;</span>,</span><br><span class="line">    <span class="string">&#x27;work_mem&#x27;</span>,</span><br><span class="line">    <span class="string">&#x27;maintenance_work_mem&#x27;</span></span><br><span class="line">)</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> name;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先排查</th>
+<th>不要做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文件已改，值没变</td>
+<td>修改了哪个文件、是否解析成功、是否需重启、是否被覆盖</td>
+<td>反复 reload 直到“感觉生效”</td>
+</tr>
+<tr>
+<td>新连接正常，旧连接不同</td>
+<td>数据库&#x2F;角色默认值、连接池存量会话、会话级设置</td>
+<td>只开一个管理员连接就宣布完成</td>
+</tr>
+<tr>
+<td>只有某个任务异常</td>
+<td>会话设置、事务设置、启动参数和调用路径</td>
+<td>马上提高全局配置</td>
+</tr>
+<tr>
+<td>reload 后程序仍有差异</td>
+<td>应用是否持有旧连接、客户端是否另行设置</td>
+<td>把所有差异归结为 PostgreSQL 缓存</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-内存不是一个池，而是几个不同的预算"><a href="#3-2-内存不是一个池，而是几个不同的预算" class="headerlink" title="3.2 内存不是一个池，而是几个不同的预算"></a>3.2 内存不是一个池，而是几个不同的预算</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>原书希望建立的认识</th>
+<th>最容易误用的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>shared_buffers</code></td>
+<td>实例共享的数据页缓存</td>
+<td>认为越接近全部物理内存越好</td>
+</tr>
+<tr>
+<td>操作系统文件缓存</td>
+<td>PostgreSQL 外还有一层缓存</td>
+<td>把 OS cache 视为无用内存</td>
+</tr>
+<tr>
+<td><code>work_mem</code></td>
+<td>排序、哈希等执行操作的工作内存基准</td>
+<td>当成全实例上限或每连接固定配额</td>
+</tr>
+<tr>
+<td><code>maintenance_work_mem</code></td>
+<td>部分维护操作可使用的内存预算</td>
+<td>忽略多个维护任务的叠加及独立配置</td>
+</tr>
+<tr>
+<td><code>temp_buffers</code></td>
+<td>会话临时表相关缓存</td>
+<td>误以为控制所有排序落盘</td>
+</tr>
+<tr>
+<td><code>effective_cache_size</code></td>
+<td>优化器估计可利用缓存的参考量</td>
+<td>误以为设大就真的分配了内存</td>
+</tr>
+</tbody></table>
+<p>**原书主线：**参数必须放在应用、数据库、操作系统、硬件的共同模型里解释。这里不存在一个脱离查询和并发的万能比例。</p>
+<h3 id="3-3-work-mem-的危险在乘法"><a href="#3-3-work-mem-的危险在乘法" class="headerlink" title="3.3 work_mem 的危险在乘法"></a>3.3 <code>work_mem</code> 的危险在乘法</h3><p><strong>实践延伸，简化容量算例：</strong></p>
+<p>假设峰值有 40 个活跃查询，每个查询同时存在 3 个接近预算的排序工作节点，<code>work_mem = 64 MiB</code>，仅这些操作的粗略规模就是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">40 × 3 × 64 MiB = 7,680 MiB = 7.5 GiB</span><br></pre></td></tr></table></figure>
+
+<p>这还没有加共享缓存、进程开销、维护操作和操作系统所需空间。它不是精确 RSS 公式，也不是说所有节点都必然同时用满。</p>
+<p>**现代校正：**哈希操作还涉及 <code>hash_mem_multiplier</code>；并行查询可能在多个进程中使用资源。因此“连接数 × work_mem”既不是准确用量，也不是可靠硬上限。[M2]</p>
+<pre class="mermaid">flowchart LR
+    A[实例内存压力] --&gt; B[共享缓存]
+    A --&gt; C[活跃查询数]
+    C --&gt; D[每个查询的执行节点]
+    D --&gt; E[排序与哈希预算]
+    C --&gt; F[并行执行进程]
+    A --&gt; G[维护任务和后台进程]
+    A --&gt; H[操作系统与其他服务]</pre>
+
+<p>因此，更合理的顺序是：先确认是否真的发生排序或哈希落盘，再在受控任务内调整局部预算，最后才考虑全局修改。事务级 <code>SET LOCAL</code> 能限制影响范围，但也需要验证连接池与事务使用方式。[M1][M2]</p>
+<h3 id="3-4-WAL、checkpoint-与持久化：别用安全性换漂亮数字"><a href="#3-4-WAL、checkpoint-与持久化：别用安全性换漂亮数字" class="headerlink" title="3.4 WAL、checkpoint 与持久化：别用安全性换漂亮数字"></a>3.4 WAL、checkpoint 与持久化：别用安全性换漂亮数字</h3><p>**原书主线：**提交时不必把所有脏数据页都写完；WAL 提供了把修改恢复出来的依据。checkpoint 则缩短恢复需要追赶的范围，同时带来写盘工作。</p>
+<pre class="mermaid">flowchart TD
+    A[事务修改数据] --&gt; B[内存中的数据页变化]
+    A --&gt; C[产生 WAL]
+    C --&gt; D[按提交策略等待日志持久化]
+    D --&gt; E[向客户端确认提交]
+    B --&gt; F[后台刷脏与 checkpoint]
+    F --&gt; G[持久化数据页]
+    C --&gt; H[崩溃后的重放依据]
+    G --&gt; H</pre>
+
+<p>图是概念关系，不代表每次修改、刷盘、提交都严格按同一串行顺序发生。核心约束是：相关 WAL 必须先满足写前日志协议，不能让数据页持久化绕开所需 WAL。</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>可获得什么</th>
+<th>同时承担什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>更频繁 checkpoint</td>
+<td>通常减少崩溃后需要重放的工作</td>
+<td>更频繁的写盘及相关写放大</td>
+</tr>
+<tr>
+<td>延长 checkpoint 间隔、放宽相关 WAL 预算</td>
+<td>可能缓解频繁 checkpoint</td>
+<td>更高 WAL 空间需求及恢复时间风险</td>
+</tr>
+<tr>
+<td>增大缓存</td>
+<td>可能减少部分读写压力</td>
+<td>内存占用增加；不自动解决存储延迟</td>
+</tr>
+<tr>
+<td>关闭持久化相关保障</td>
+<td>某些测试中看似更快</td>
+<td>可靠性语义变化，甚至可能损坏数据库</td>
+</tr>
+</tbody></table>
+<p><strong>现代校正：</strong><code>fsync = off</code> 与 <code>synchronous_commit = off</code> 不可混为一谈。前者可能破坏崩溃安全性；在其他持久化前提正常时，后者主要改变提交确认等待，可在崩溃时丢失部分已确认事务，不因此等同于关闭 <code>fsync</code>。[M3]</p>
+<p>原书反复提醒：操作系统、控制器、磁盘如果对持久化完成“撒谎”，数据库层的协议会失去基础。今天也不应把“存储返回成功”无条件等同于“断电后仍在”。</p>
+<h2 id="四、维护：MVCC-的账单需要持续支付"><a href="#四、维护：MVCC-的账单需要持续支付" class="headerlink" title="四、维护：MVCC 的账单需要持续支付"></a>四、维护：MVCC 的账单需要持续支付</h2><p>来源：第 3 章，印刷页 63—84。</p>
+<h3 id="4-1-为什么更新很多，表会越来越大"><a href="#4-1-为什么更新很多，表会越来越大" class="headerlink" title="4.1 为什么更新很多，表会越来越大"></a>4.1 为什么更新很多，表会越来越大</h3><p>**原书主线：**PostgreSQL 使用多版本机制；更新通常形成新的行版本，删除也不会立刻把旧版本的物理空间交还操作系统。旧版本必须在不再被任何相关快照需要时，才可以清理。</p>
+<pre class="mermaid">flowchart TD
+    A[更新或删除] --&gt; B[产生旧版本]
+    B --&gt; C{是否仍被某些快照需要}
+    C -- 是 --&gt; D[暂不能回收]
+    D --&gt; E[事务结束或保留条件解除]
+    E --&gt; C
+    C -- 否 --&gt; F[VACUUM 清理可回收版本]
+    F --&gt; G[空间供后续写入复用]
+    G --&gt; H[文件不一定明显缩小]</pre>
+
+<p>这解释了一个常见误会：表大小没变，不说明 VACUUM 无效。数据库把空间留作内部复用，可能正是最经济的行为。</p>
+<h3 id="4-2-四种维护动作不能相互替代"><a href="#4-2-四种维护动作不能相互替代" class="headerlink" title="4.2 四种维护动作不能相互替代"></a>4.2 四种维护动作不能相互替代</h3><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>主要解决什么</th>
+<th>不保证什么</th>
+<th>操作边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通 <code>VACUUM</code></td>
+<td>可回收旧版本、空间复用、冻结相关维护</td>
+<td>不保证大幅缩小文件，不修正全部计划问题</td>
+<td>可以与普通读写并行，但并非完全无锁、无 I&#x2F;O 成本</td>
+</tr>
+<tr>
+<td><code>ANALYZE</code></td>
+<td>更新规划器使用的统计信息</td>
+<td>不清空全部死元组，不直接缩小表</td>
+<td>大规模导入和分布变化后尤其值得检查</td>
+</tr>
+<tr>
+<td><code>VACUUM FULL</code></td>
+<td>重写压缩表，向 OS 归还空间</td>
+<td>不是低成本、日常在线维护手段</td>
+<td>需要强锁、额外空间和明确窗口</td>
+</tr>
+<tr>
+<td><code>REINDEX</code></td>
+<td>重建索引结构</td>
+<td>不修复任意堆表数据损坏</td>
+<td>锁、额外空间及并发能力按版本和模式核对</td>
+</tr>
+</tbody></table>
+<p>**现代校正：**现代 <code>VACUUM FULL</code> 使用重写方式；不能沿用 8.3 时代关于移动行与索引后续处理的实现解释。普通 VACUUM 在条件允许时也可能截断表尾，所以“不一定缩小”比“绝对不缩小”准确。[M4]</p>
+<h3 id="4-3-真正危险的是回收速度追不上生成速度"><a href="#4-3-真正危险的是回收速度追不上生成速度" class="headerlink" title="4.3 真正危险的是回收速度追不上生成速度"></a>4.3 真正危险的是回收速度追不上生成速度</h3><p><strong>实践延伸：</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">积压变化 ≈ 新增可清理工作量 − 实际完成清理工作量</span><br></pre></td></tr></table></figure>
+
+<p>这只是理解维护债务的模型，不是精确的死元组统计公式。若持续为正，调大一次清理任务并不能保证长期稳定。</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>表面现象</th>
+<th>更深层原因</th>
+<th>合理方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>热点表频繁更新</td>
+<td>死元组及文件持续增长</td>
+<td>产生速度超过维护能力</td>
+<td>表级调参、资源预算、减少无效更新</td>
+</tr>
+<tr>
+<td>清理跑了但收效有限</td>
+<td>旧版本仍无法清理</td>
+<td>长事务、旧快照或其他保留条件</td>
+<td>找到并解除保留者，而非只加 worker</td>
+</tr>
+<tr>
+<td>大表长期未触发维护</td>
+<td>高变化绝对量仍未达到比例阈值</td>
+<td>阈值模型与表规模不匹配</td>
+<td>以可接受积压量设置表级策略</td>
+</tr>
+<tr>
+<td>维护影响在线延迟</td>
+<td>I&#x2F;O 抖动和竞争</td>
+<td>清理能力与在线请求抢资源</td>
+<td>速率、窗口、存储能力与维护并发共同治理</td>
+</tr>
+<tr>
+<td>只盯死元组，不看年龄</td>
+<td>某些表似乎“不需要维护”</td>
+<td>忽略事务 ID 冻结与防回卷需求</td>
+<td>把年龄监测作为独立安全维度</td>
+</tr>
+</tbody></table>
+<h3 id="4-4-autovacuum-阈值的意义，不是背默认值"><a href="#4-4-autovacuum-阈值的意义，不是背默认值" class="headerlink" title="4.4 autovacuum 阈值的意义，不是背默认值"></a>4.4 autovacuum 阈值的意义，不是背默认值</h3><p>原书用“固定阈值 + 表规模 × 比例”解释普通 vacuum 与 analyze 的触发思路。最有价值的是把比例转换成绝对量。</p>
+<p><strong>实践延伸，示意算例：</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">假设某表估计有 100,000,000 行</span><br><span class="line">假设固定阈值 = 50，比例 = 0.2</span><br><span class="line">普通更新/删除触发量的简化估算：</span><br><span class="line">50 + 0.2 × 100,000,000 = 20,000,050</span><br></pre></td></tr></table></figure>
+
+<p>这个例子不是推荐值，也不是 PostgreSQL 18 全部触发规则的精确复刻。现代版本还存在其他触发条件与限制；必须查对应大版本文档。[M4]</p>
+<p>值得提出的问题是：<strong>业务和存储能不能接受在触发前累积这么多变化？触发以后能否及时清完？</strong></p>
+<p>现代按表设置可使用表存储参数，不应照抄原书直接写 <code>pg_autovacuum</code> 系统表的做法。下面只是形式示意，不是生产推荐配置：[M5]</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">ALTER TABLE</span> public.orders <span class="keyword">SET</span> (</span><br><span class="line">    autovacuum_vacuum_scale_factor <span class="operator">=</span> <span class="number">0.02</span>,</span><br><span class="line">    autovacuum_analyze_scale_factor <span class="operator">=</span> <span class="number">0.01</span></span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-5-事务-ID-回卷不是“表太大”的问题"><a href="#4-5-事务-ID-回卷不是“表太大”的问题" class="headerlink" title="4.5 事务 ID 回卷不是“表太大”的问题"></a>4.5 事务 ID 回卷不是“表太大”的问题</h3><p>原书把冻结和事务 ID 的循环空间放在维护章，是很重要的安排：即使数据本身变化不大，事务年龄也不能无限增长。</p>
+<p>**应保留的概念链：**事务 ID 可用比较范围有限 → 旧版本的事务标识不能永远按普通事务 ID 保留 → 必须及时冻结和维护 → 需要监控年龄及阻碍维护的因素。</p>
+<p>不要把“几十亿事务”“某个默认阈值”当作永久安全承诺。事务消耗速度、数据库&#x2F;关系年龄、长事务和维护进度，必须结合起来看。[M4]</p>
+<p>只读观察示例，结果用于排查而非自动采取破坏性操作：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> datname,</span><br><span class="line">       age(datfrozenxid) <span class="keyword">AS</span> xid_age</span><br><span class="line"><span class="keyword">FROM</span> pg_database</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> xid_age <span class="keyword">DESC</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">SELECT</span> relid::regclass <span class="keyword">AS</span> relation_name,</span><br><span class="line">       n_live_tup,</span><br><span class="line">       n_dead_tup,</span><br><span class="line">       last_autovacuum,</span><br><span class="line">       last_autoanalyze</span><br><span class="line"><span class="keyword">FROM</span> pg_stat_user_tables</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> n_dead_tup <span class="keyword">DESC</span></span><br><span class="line">LIMIT <span class="number">20</span>;</span><br></pre></td></tr></table></figure>
+
+<p>其中活&#x2F;死元组数是统计估计，不是实时精确审计计数。单个高值需要结合变化速率、事务和维护活动解释。[M6]</p>
+<h2 id="五、备份：先问要抵抗哪一种损失"><a href="#五、备份：先问要抵抗哪一种损失" class="headerlink" title="五、备份：先问要抵抗哪一种损失"></a>五、备份：先问要抵抗哪一种损失</h2><p>来源：第 4 章，印刷页 85—109 的可见内容。</p>
+<h3 id="5-1-原书最值得借用的五个问题"><a href="#5-1-原书最值得借用的五个问题" class="headerlink" title="5.1 原书最值得借用的五个问题"></a>5.1 原书最值得借用的五个问题</h3><p>原书把备份放在风险管理框架里，而不从命令开始：</p>
+<ol>
+<li>要保护什么资产？</li>
+<li>资产面对哪些风险？</li>
+<li>所选措施如何减少这些风险？</li>
+<li>措施本身又引入什么风险？</li>
+<li>要付出哪些成本和妥协？</li>
+</ol>
+<p><strong>实践延伸：把这五问变成备份设计。</strong></p>
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>仅有一份实时副本是否足够</th>
+<th>还需要什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单盘或单机损坏</td>
+<td>可能降低中断，但仍看副本独立性和复制状态</td>
+<td>独立备份、切换与恢复验证</td>
+</tr>
+<tr>
+<td>误删、错误批量更新</td>
+<td>不够，错误通常会被复制</td>
+<td>历史版本、足够保留期、时间点恢复或逻辑补救</td>
+</tr>
+<tr>
+<td>很久之后才发现数据不对</td>
+<td>不够，当前副本也可能已污染</td>
+<td>多个历史恢复点、业务对账与定位能力</td>
+</tr>
+<tr>
+<td>机房不可用</td>
+<td>同机房副本不够</td>
+<td>异地数据、可用计算资源、凭证和网络预案</td>
+</tr>
+<tr>
+<td>管理员账号被攻破</td>
+<td>同权限域备份可能一起被删除</td>
+<td>权限隔离、受保护保留、独立恢复凭证</td>
+</tr>
+<tr>
+<td>主存储被写满</td>
+<td>备份也可能失败或挤占空间</td>
+<td>独立容量预算、失败告警、清理策略</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-逻辑备份与物理备份：对象不同，恢复路径不同"><a href="#5-2-逻辑备份与物理备份：对象不同，恢复路径不同" class="headerlink" title="5.2 逻辑备份与物理备份：对象不同，恢复路径不同"></a>5.2 逻辑备份与物理备份：对象不同，恢复路径不同</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>逻辑备份</th>
+<th>物理备份与 WAL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保存的主要对象</td>
+<td>对象定义与逻辑数据</td>
+<td>集簇物理状态及恢复所需日志</td>
+</tr>
+<tr>
+<td>典型优势</td>
+<td>选择性恢复、检查对象、逻辑迁移</td>
+<td>大规模恢复及时间点恢复的基础</td>
+</tr>
+<tr>
+<td>主要恢复成本</td>
+<td>重建对象、装载数据、建立索引及约束</td>
+<td>恢复文件、重放日志、完成一致性检查</td>
+</tr>
+<tr>
+<td>兼容性</td>
+<td>跨版本&#x2F;平台更灵活，但不等于无约束</td>
+<td>与版本、平台及备份方法紧密相关</td>
+</tr>
+<tr>
+<td>常见遗漏</td>
+<td>全局角色、表空间、对象所有者、依赖与外部文件</td>
+<td>WAL 缺口、表空间、配置、密钥和扩展依赖</td>
+</tr>
+<tr>
+<td>需要验证的结果</td>
+<td>能恢复且业务数据完整</td>
+<td>能重放至目标状态且业务可用</td>
+</tr>
+</tbody></table>
+<p>原书并不是说“物理一定高级，逻辑一定落后”。选型取决于数据量、恢复粒度、恢复时间、迁移需求和运维能力。</p>
+<p><strong>现代校正：</strong><code>pg_dump</code> 针对单个数据库提供一致性导出；不要据此声称多个独立 dump 在全实例范围天然共享同一业务时刻。角色和表空间等全局对象需要另行考虑，例如 <code>pg_dumpall --globals-only</code> 的适用场景。[M7]</p>
+<h3 id="5-3-备份能力至少有四个维度"><a href="#5-3-备份能力至少有四个维度" class="headerlink" title="5.3 备份能力至少有四个维度"></a>5.3 备份能力至少有四个维度</h3><p><strong>实践延伸：</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>应明确的问题</th>
+<th>验收证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RPO：能接受丢多少数据</td>
+<td>相对故障前，最多丢失多长时间或哪些已确认事务</td>
+<td>归档&#x2F;复制状态与恢复后业务对账</td>
+</tr>
+<tr>
+<td>RTO：多久恢复到可用</td>
+<td>从何时起计时，到什么业务状态结束</td>
+<td>演练完整时间线，不仅是数据库启动时长</td>
+</tr>
+<tr>
+<td>保留窗口</td>
+<td>最晚多久能发现错误并回到足够早的状态</td>
+<td>可用恢复点与过期策略检查</td>
+</tr>
+<tr>
+<td>恢复粒度</td>
+<td>恢复整库、单表还是若干业务对象</td>
+<td>对象依赖和合并方案</td>
+</tr>
+</tbody></table>
+<p>“每晚备份一次”只描述一个动作，没有回答这四个问题。</p>
+<h3 id="5-4-不要把在线目录复制当成天然一致的物理备份"><a href="#5-4-不要把在线目录复制当成天然一致的物理备份" class="headerlink" title="5.4 不要把在线目录复制当成天然一致的物理备份"></a>5.4 不要把在线目录复制当成天然一致的物理备份</h3><p>**原书主线：**停机复制、文件系统一致性快照、配合 WAL 的在线基础备份，各自有成立条件。在线直接复制一个不断变化的数据目录，不会因为 <code>cp</code> 没报错就变成可恢复备份。</p>
+<p>尤其要注意：数据、WAL、表空间分布在多个存储位置时，快照之间是否一致；备份工具是否遵守对应版本协议；恢复所需的日志是否真的可取得。</p>
+<pre class="mermaid">flowchart TD
+    A[一次备份任务完成] --&gt; B{文件和必要对象齐全}
+    B -- 否 --&gt; X[不能验收]
+    B -- 是 --&gt; C{恢复所需 WAL 连续可用}
+    C -- 否 --&gt; X
+    C -- 是 --&gt; D[在隔离环境恢复]
+    D --&gt; E[检查目标时间与时间线]
+    E --&gt; F[数据完整性和业务对账]
+    F --&gt; G[验证权限 扩展 配置和连接]
+    G --&gt; H[记录总恢复时间]
+    H --&gt; I[才得到一次恢复能力证据]</pre>
+
+<p>这张图主要针对需要 WAL 的物理恢复路径；纯逻辑备份不套用其中 WAL 连续性的检查，而要验证逻辑对象和依赖完整性。</p>
+<h2 id="六、WAL-归档与-PITR：恢复的是一段历史，不是一台服务器"><a href="#六、WAL-归档与-PITR：恢复的是一段历史，不是一台服务器" class="headerlink" title="六、WAL 归档与 PITR：恢复的是一段历史，不是一台服务器"></a>六、WAL 归档与 PITR：恢复的是一段历史，不是一台服务器</h2><h3 id="6-1-基础备份加连续日志，才能定义恢复路径"><a href="#6-1-基础备份加连续日志，才能定义恢复路径" class="headerlink" title="6.1 基础备份加连续日志，才能定义恢复路径"></a>6.1 基础备份加连续日志，才能定义恢复路径</h3><p>**原书主线：**基础备份提供起点，WAL 让系统沿历史推进。恢复范围受可用日志链约束，不是任意输入一个时间就都能恢复。</p>
+<pre class="mermaid">flowchart LR
+    A[基础备份] --&gt; B[WAL 段一]
+    B --&gt; C[WAL 段二]
+    C --&gt; D[WAL 段三]
+    D --&gt; E[目标恢复位置]
+    C -. 缺失将阻断此链条 .-&gt; F[无法越过缺口重放]
+    E --&gt; G[验证后选择新的运行分支]</pre>
+
+<table>
+<thead>
+<tr>
+<th>容易忽略的点</th>
+<th>后果</th>
+<th>应有控制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有基础备份，没有必要 WAL</td>
+<td>不能恢复到要求的位置，甚至不能完成一致恢复</td>
+<td>一起验证基础备份与所需日志</td>
+</tr>
+<tr>
+<td>归档持续失败</td>
+<td>恢复点落后；本地 WAL 可能持续堆积</td>
+<td>归档失败、最近成功时间、磁盘余量告警</td>
+</tr>
+<tr>
+<td>归档脚本错误覆盖同名文件</td>
+<td>历史记录遭到破坏</td>
+<td>对成功条件与覆盖行为做专门测试</td>
+</tr>
+<tr>
+<td>保留策略只看文件日期</td>
+<td>可能删掉某份基础备份仍需要的日志</td>
+<td>以恢复依赖链管理生命周期</td>
+</tr>
+<tr>
+<td>故障时才找密钥和工具</td>
+<td>数据有备份，却无法解密或启动</td>
+<td>恢复环境、工具、权限与密钥一同演练</td>
+</tr>
+</tbody></table>
+<p>**现代校正：**这里保留归档协议思想，不复用原书 <code>pg_start_backup</code>、<code>pg_stop_backup</code> 和 <code>recovery.conf</code> 的旧教程。PostgreSQL 18 的恢复参数、信号文件以及备份工具按现代文档使用。[M8]</p>
+<h3 id="6-2-时间线不是文件名里的装饰"><a href="#6-2-时间线不是文件名里的装饰" class="headerlink" title="6.2 时间线不是文件名里的装饰"></a>6.2 时间线不是文件名里的装饰</h3><p>原书解释了恢复后时间线分叉，以及 <code>.history</code> 文件的重要性。一个实用理解是：</p>
+<pre class="mermaid">flowchart LR
+    A[原始历史] --&gt; B[恢复目标之前]
+    B --&gt; C[原主后续历史]
+    B --&gt; D[恢复并提升后的新时间线]
+    D --&gt; E[新的业务写入]</pre>
+
+<p>**应保留的判断：**同一个历史位置之后，可以有不同的未来。做重复恢复、节点接管或恢复目标选择时，必须说清楚使用哪一条历史分支。时间线让历史可区分，但不自动合并两个分支，也不保证可以无条件“回到原来继续写”。</p>
+<h3 id="6-3-为什么误删后常常应先恢复到旁路实例"><a href="#6-3-为什么误删后常常应先恢复到旁路实例" class="headerlink" title="6.3 为什么误删后常常应先恢复到旁路实例"></a>6.3 为什么误删后常常应先恢复到旁路实例</h3><p>原书印刷第 109 页提出一个非常务实的限制：PITR 能回到某个时间点，却不是“恢复所有事情，唯独排除那一次错误”。</p>
+<p><strong>实践延伸：</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">10:00 误删客户 A 的订单</span><br><span class="line">10:01 客户 B 下单成功</span><br><span class="line">10:02 客户 C 支付成功</span><br><span class="line">10:10 发现误删</span><br></pre></td></tr></table></figure>
+
+<p>把生产整库直接退回 09:59，会连 B、C 的正确交易一起丢掉。更合理的候选流程通常是：</p>
+<ol>
+<li>阻止错误继续发生，保存审计、SQL、业务单号和时间证据。</li>
+<li>在隔离实例恢复到误删前的合适位置。</li>
+<li>定位受影响业务对象及依赖，不只看单张表。</li>
+<li>对比现网后续变化，设计可审核、可幂等、可回滚的补偿。</li>
+<li>小批量回灌并对账，业务验收后再放开。</li>
+</ol>
+<p>这不是所有事故的唯一方案。关键是先判断<strong>整库回退的二次损失</strong>，再决定恢复粒度。</p>
+<h2 id="七、监控：把数字变成决策，不是堆一面仪表盘"><a href="#七、监控：把数字变成决策，不是堆一面仪表盘" class="headerlink" title="七、监控：把数字变成决策，不是堆一面仪表盘"></a>七、监控：把数字变成决策，不是堆一面仪表盘</h2><p>来源：第 5 章，印刷页 111—134。</p>
+<h3 id="7-1-原书的两层视角：操作系统与数据库必须对上"><a href="#7-1-原书的两层视角：操作系统与数据库必须对上" class="headerlink" title="7.1 原书的两层视角：操作系统与数据库必须对上"></a>7.1 原书的两层视角：操作系统与数据库必须对上</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>观察什么</th>
+<th>能回答什么</th>
+<th>单独不能回答什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>操作系统</td>
+<td>CPU、运行队列、内存、swap、磁盘、网络</td>
+<td>哪类资源紧张、是否有系统性异常</td>
+<td>哪条业务 SQL 和哪类事务导致</td>
+</tr>
+<tr>
+<td>数据库会话</td>
+<td>活跃查询、事务、等待、连接</td>
+<td>谁在做什么、等什么、持续多久</td>
+<td>用户到底受了多大影响</td>
+</tr>
+<tr>
+<td>表与索引</td>
+<td>扫描、读写、大小、维护统计</td>
+<td>哪些对象最热、维护是否跟上</td>
+<td>是否应该立刻删除索引或重写表</td>
+</tr>
+<tr>
+<td>日志</td>
+<td>错误、慢查询、死锁、维护和恢复事件</td>
+<td>事件经过与异常语义</td>
+<td>没有采集的历史无法凭空补出来</td>
+</tr>
+<tr>
+<td>业务，实践补充</td>
+<td>请求延迟、错误率、对账、任务积压</td>
+<td>技术问题是否已影响交付</td>
+<td>具体根因仍需下钻</td>
+</tr>
+</tbody></table>
+<p>**原书主线：**熟悉 <code>ps</code>、<code>top</code>、<code>vmstat</code> 等工具，同时理解 PostgreSQL 的系统视图，才能避免只在某一层猜测。</p>
+<h3 id="7-2-指标至少分四种"><a href="#7-2-指标至少分四种" class="headerlink" title="7.2 指标至少分四种"></a>7.2 指标至少分四种</h3><p><strong>实践延伸：</strong></p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>正确读法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>瞬时状态</td>
+<td>当前连接、当前等待</td>
+<td>是采样时刻的快照，要结合持续时间</td>
+</tr>
+<tr>
+<td>累计计数</td>
+<td>提交次数、扫描次数、块读次数</td>
+<td>先看统计重置，再算时间窗口增量</td>
+</tr>
+<tr>
+<td>比率</td>
+<td>缓存命中率、错误率</td>
+<td>分子分母及工作负载要一致，关注绝对量</td>
+</tr>
+<tr>
+<td>预测量</td>
+<td>磁盘剩余时间、维护积压趋势</td>
+<td>假设增长速率适用；不能当成确定未来</td>
+</tr>
+</tbody></table>
+<p>例如，99% 缓存命中率未必说明系统健康：剩下 1% 如果对应巨量随机读取，仍可能打满存储。数据库缓存未命中也不等于一定发生真实物理盘读取，OS 仍可能缓存。</p>
+<h3 id="7-3-一条有行动价值的告警长什么样"><a href="#7-3-一条有行动价值的告警长什么样" class="headerlink" title="7.3 一条有行动价值的告警长什么样"></a>7.3 一条有行动价值的告警长什么样</h3><pre class="mermaid">flowchart TD
+    A[用户延迟或错误异常] --&gt; B[确认影响范围和开始时间]
+    B --&gt; C[对齐业务 SQL 会话与系统时间线]
+    C --&gt; D{主要瓶颈在哪里}
+    D --&gt; E[连接池排队]
+    D --&gt; F[锁和长事务]
+    D --&gt; G[执行计划与读写量]
+    D --&gt; H[存储或系统资源]
+    E --&gt; I[针对性止损并验证]
+    F --&gt; I
+    G --&gt; I
+    H --&gt; I
+    I --&gt; J[恢复确认与后续根因分析]</pre>
+
+<p>告警描述至少应包含：观测窗口、异常阈值、业务影响、可能原因、首个排查入口、负责人、升级条件。不要让告警只有“数据库负载高，请关注”。</p>
+<h3 id="7-4-排查长事务，比只找慢-SQL-更完整"><a href="#7-4-排查长事务，比只找慢-SQL-更完整" class="headerlink" title="7.4 排查长事务，比只找慢 SQL 更完整"></a>7.4 排查长事务，比只找慢 SQL 更完整</h3><p>**现代只读示例：**字段与权限依据 PostgreSQL 18 统计视图；普通角色可能看不到其他会话的完整信息。[M6]</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> pid,</span><br><span class="line">       usename,</span><br><span class="line">       application_name,</span><br><span class="line">       state,</span><br><span class="line">       now() <span class="operator">-</span> xact_start <span class="keyword">AS</span> transaction_age,</span><br><span class="line">       now() <span class="operator">-</span> query_start <span class="keyword">AS</span> query_age,</span><br><span class="line">       wait_event_type,</span><br><span class="line">       wait_event,</span><br><span class="line">       pg_blocking_pids(pid) <span class="keyword">AS</span> blocking_pids,</span><br><span class="line">       <span class="keyword">left</span>(query, <span class="number">300</span>) <span class="keyword">AS</span> query_sample</span><br><span class="line"><span class="keyword">FROM</span> pg_stat_activity</span><br><span class="line"><span class="keyword">WHERE</span> datname <span class="operator">=</span> current_database()</span><br><span class="line">  <span class="keyword">AND</span> pid <span class="operator">&lt;&gt;</span> pg_backend_pid()</span><br><span class="line">  <span class="keyword">AND</span> xact_start <span class="keyword">IS</span> <span class="keyword">NOT NULL</span></span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> xact_start;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>看到什么</th>
+<th>不能直接得出的结论</th>
+<th>接下来要确认</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>idle in transaction</code> 很久</td>
+<td>一定是恶意或一定可以杀掉</td>
+<td>来源、业务事务边界、锁、快照与回滚代价</td>
+</tr>
+<tr>
+<td>查询等待锁</td>
+<td>等待者就是根因</td>
+<td>阻塞链最上游，以及它为什么不结束</td>
+</tr>
+<tr>
+<td>一个 UPDATE 已运行很久</td>
+<td>一定是扫描慢</td>
+<td>可能在等锁，也可能已做了大量工作</td>
+</tr>
+<tr>
+<td>连接很多但 active 不多</td>
+<td>加大连接数就会改善</td>
+<td>池内排队、事务占用、应用线程和流量</td>
+</tr>
+</tbody></table>
+<p>原书第 5 章认为 MVCC 降低了某些传统锁问题的重要性。**不能把这句话扩大成现代线上无需监控锁等待。**DDL、行锁、长事务和应用事务设计仍然可能制造严重事故。</p>
+<h2 id="八、恢复与修复：先判断故障类型，再决定是否动数据"><a href="#八、恢复与修复：先判断故障类型，再决定是否动数据" class="headerlink" title="八、恢复与修复：先判断故障类型，再决定是否动数据"></a>八、恢复与修复：先判断故障类型，再决定是否动数据</h2><p>来源：第 6 章，印刷页 135—151。</p>
+<h3 id="8-1-崩溃、误删、损坏是三类问题"><a href="#8-1-崩溃、误删、损坏是三类问题" class="headerlink" title="8.1 崩溃、误删、损坏是三类问题"></a>8.1 崩溃、误删、损坏是三类问题</h3><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>典型机制</th>
+<th>初始策略</th>
+<th>危险误操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>客户端崩溃、连接断开</td>
+<td>未提交事务不能按正常成功交易看待</td>
+<td>结合日志、连接和事务结果判断</td>
+<td>认为断连就一定已回滚或一定已提交</td>
+</tr>
+<tr>
+<td>服务进程或 OS 非正常停止</td>
+<td>按 WAL 等机制进行恢复</td>
+<td>保存日志，确认存储与版本，观察恢复</td>
+<td>一见恢复日志就删 WAL 或重建实例</td>
+</tr>
+<tr>
+<td>误删表、误改业务数据</td>
+<td>逻辑操作本身被正常提交</td>
+<td>历史恢复、旁路分析与业务补偿</td>
+<td>指望普通重启恢复被提交的 DELETE</td>
+</tr>
+<tr>
+<td>索引问题</td>
+<td>索引结构异常，不一定是堆数据异常</td>
+<td>先确认范围和底层存储，再评估重建</td>
+<td>盲目删唯一索引，失去约束保护</td>
+</tr>
+<tr>
+<td>数据页或控制信息损坏</td>
+<td>故障范围可能未知</td>
+<td>冻结现场副本，评估可靠恢复来源</td>
+<td>在唯一生产副本上直接试各种修复开关</td>
+</tr>
+</tbody></table>
+<p>**实践延伸：提交结果未知。**客户端发送 COMMIT 后断连，客户端不知道结果，不意味着数据库一定没提交。应用侧需要幂等键、业务查询或对账来确认，而不是无条件重复整个交易。</p>
+<h3 id="8-2-一张更安全的恢复决策图"><a href="#8-2-一张更安全的恢复决策图" class="headerlink" title="8.2 一张更安全的恢复决策图"></a>8.2 一张更安全的恢复决策图</h3><pre class="mermaid">flowchart TD
+    A[数据库异常] --&gt; B[控制写入并保存现场证据]
+    B --&gt; C{属于哪一类}
+    C --&gt; D[正常崩溃恢复路径]
+    C --&gt; E[已提交的逻辑错误]
+    C --&gt; F[疑似物理损坏]
+    D --&gt; G[检查恢复进度和底层资源]
+    E --&gt; H[隔离恢复并设计补偿]
+    F --&gt; I[复制现场并查可靠备份]
+    I --&gt; J{能从可靠来源恢复}
+    J -- 是 --&gt; K[重建并业务验收]
+    J -- 否 --&gt; L[专家评估最后手段的数据抢救]
+    L --&gt; M[导出可读数据并重建新实例]
+    G --&gt; N[验证业务一致性和服务]
+    H --&gt; N
+    K --&gt; N
+    M --&gt; N</pre>
+
+<h3 id="8-3-能启动，不等于已恢复正确"><a href="#8-3-能启动，不等于已恢复正确" class="headerlink" title="8.3 能启动，不等于已恢复正确"></a>8.3 能启动，不等于已恢复正确</h3><p>原书介绍 <code>pg_resetxlog</code> 等应急工具时，明确强调其危险及后续导出重建的重要性。应提取的是<strong>最后手段必须附带数据可信度降级</strong>，而不是收藏一条“起死回生命令”。</p>
+<p>**现代校正：**相应工具现名 <code>pg_resetwal</code>。官方明确它是最后手段；重置 WAL 或控制信息可能留下不一致数据，之后应尽快导出、重新初始化并恢复，不能把原实例重新启动当成修复验收。本文故意不提供可直接复制执行的强制重置命令。[M9]</p>
+<table>
+<thead>
+<tr>
+<th>验收层</th>
+<th>要问的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>物理层</td>
+<td>文件、页、索引和存储问题是否仍存在</td>
+</tr>
+<tr>
+<td>数据库层</td>
+<td>对象、约束、扩展、角色与配置是否完整</td>
+</tr>
+<tr>
+<td>业务层</td>
+<td>订单金额、支付状态、库存和引用关系是否对得上</td>
+</tr>
+<tr>
+<td>服务层</td>
+<td>应用端点、任务、缓存和下游是否接到正确实例</td>
+</tr>
+<tr>
+<td>运行层</td>
+<td>备份、归档、复制、监控是否恢复正常</td>
+</tr>
+</tbody></table>
+<p>事故后还要追查诱因。只重建索引却不调查底层存储，可能只是把下一次损坏往后推。</p>
+<h2 id="九、安全：把身份、权限与传输分开设计"><a href="#九、安全：把身份、权限与传输分开设计" class="headerlink" title="九、安全：把身份、权限与传输分开设计"></a>九、安全：把身份、权限与传输分开设计</h2><p>来源：第 7 章，印刷页 153—197。</p>
+<h3 id="9-1-一次访问通过的是多道门"><a href="#9-1-一次访问通过的是多道门" class="headerlink" title="9.1 一次访问通过的是多道门"></a>9.1 一次访问通过的是多道门</h3><pre class="mermaid">flowchart LR
+    A[客户端] --&gt; B[网络边界与监听范围]
+    B --&gt; C[pg_hba 选择认证规则]
+    C --&gt; D[验证客户端身份]
+    D --&gt; E[数据库和 schema 权限]
+    E --&gt; F[表 序列 函数等对象权限]
+    F --&gt; G[允许的业务操作]
+    A -. 传输还需加密与服务端身份校验 .-&gt; G</pre>
+
+<table>
+<thead>
+<tr>
+<th>控制</th>
+<th>回答什么</th>
+<th>不自动提供什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网络边界</td>
+<td>谁能够接近服务</td>
+<td>SQL 对象级最小权限</td>
+</tr>
+<tr>
+<td>认证</td>
+<td>连进来的身份是谁</td>
+<td>业务操作是否合法</td>
+</tr>
+<tr>
+<td>授权</td>
+<td>身份能访问哪些对象、执行哪些动作</td>
+<td>通道加密</td>
+</tr>
+<tr>
+<td>TLS 与服务端校验</td>
+<td>通道是否受保护、连到的是否是真服务器</td>
+<td>防止合法高权限账号误删</td>
+</tr>
+<tr>
+<td>备份</td>
+<td>数据丢失后能否恢复</td>
+<td>阻止泄露和越权读取</td>
+</tr>
+</tbody></table>
+<h3 id="9-2-角色不是越少越简单，而是职责要分开"><a href="#9-2-角色不是越少越简单，而是职责要分开" class="headerlink" title="9.2 角色不是越少越简单，而是职责要分开"></a>9.2 角色不是越少越简单，而是职责要分开</h3><p>原书建议把对象所有者和应用运行账号分开。这是本章对业务系统最有直接收益的设计。</p>
+<p><strong>实践延伸：角色分层示意。</strong></p>
+<table>
+<thead>
+<tr>
+<th>身份</th>
+<th>应做什么</th>
+<th>不应默认能做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平台管理员</td>
+<td>管理实例及紧急操作</td>
+<td>作为日常应用账号运行</td>
+</tr>
+<tr>
+<td>对象所有者</td>
+<td>持有 schema、表等对象所有权</td>
+<td>被普通服务直接登录使用</td>
+</tr>
+<tr>
+<td>发布迁移身份</td>
+<td>在审批和窗口内执行结构变更</td>
+<td>无限期持有所有运维能力</td>
+</tr>
+<tr>
+<td>应用运行身份</td>
+<td>指定业务表的必要读写</td>
+<td>任意 DDL、任意跨库访问</td>
+</tr>
+<tr>
+<td>只读与报表身份</td>
+<td>经授权的数据查询</td>
+<td>修改线上数据或读取无关敏感表</td>
+</tr>
+<tr>
+<td>备份身份</td>
+<td>按选定备份路径访问必要数据</td>
+<td>兼任不相关业务管理员</td>
+</tr>
+</tbody></table>
+<p>这不是一套可以不看环境就执行的 GRANT 脚本；对象所有权、继承、角色成员资格、默认权限和扩展都可能改变实际能力。必须做反向测试：<strong>应该禁止的操作是否真的失败？</strong></p>
+<h3 id="9-3-pg-hba-conf-最重要的不是语法，而是匹配规则"><a href="#9-3-pg-hba-conf-最重要的不是语法，而是匹配规则" class="headerlink" title="9.3 pg_hba.conf 最重要的不是语法，而是匹配规则"></a>9.3 <code>pg_hba.conf</code> 最重要的不是语法，而是匹配规则</h3><p>**原书主线，现代仍成立：**按连接类型、来源、数据库、用户等条件，从上向下选择第一个匹配记录。匹配记录的认证失败，不会继续向下找另一条更宽松的规则。[M10]</p>
+<table>
+<thead>
+<tr>
+<th>错误想法</th>
+<th>实际风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把精确规则写在宽泛规则下面也一样</td>
+<td>宽泛规则可能已经先匹配</td>
+</tr>
+<tr>
+<td><code>host</code> 只匹配未加密 TCP</td>
+<td>它也可能匹配加密连接，须正确安排 <code>hostssl</code> 等规则</td>
+</tr>
+<tr>
+<td>改好了 HBA 就完成全部授权</td>
+<td>HBA 不替代表、schema、函数的权限</td>
+</tr>
+<tr>
+<td><code>trust</code> 只是省去输入密码</td>
+<td>实质是信任匹配连接自称的数据库身份</td>
+</tr>
+<tr>
+<td>开了 SSL 就不会连错服务器</td>
+<td>客户端还需要正确校验服务端身份</td>
+</tr>
+</tbody></table>
+<p>原书中“测试环境放宽地址并使用 trust”等示例，不应直接复用到共享网络或生产。临时环境也有真实网络边界和真实数据风险。</p>
+<h3 id="9-4-权限遗漏常发生在“新对象”"><a href="#9-4-权限遗漏常发生在“新对象”" class="headerlink" title="9.4 权限遗漏常发生在“新对象”"></a>9.4 权限遗漏常发生在“新对象”</h3><p>**现代补充：**给现有表授权，不等于以后新建的表会自动具有相同权限；<code>ALTER DEFAULT PRIVILEGES</code> 作用于指定创建者后续创建对象的默认权限，不能当成追溯修改所有现存对象的命令。[M11]</p>
+<p>因此发布验收至少应覆盖：已有对象、新建对象、序列、函数、schema、迁移身份与运行身份的差异。不要用超级用户把所有测试跑通后，就宣布应用账号没有问题。</p>
+<p>**现代校正：**原书的 MD5 认证、旧 SSL 选项属于历史背景。PostgreSQL 18 文档已标注 MD5 密码支持弃用；现代方案应核对 SCRAM、客户端兼容性以及凭证迁移方式，不是只改一行认证方法就结束。[M12]</p>
+<h2 id="十、性能：优化的是工作量，不是参数表"><a href="#十、性能：优化的是工作量，不是参数表" class="headerlink" title="十、性能：优化的是工作量，不是参数表"></a>十、性能：优化的是工作量，不是参数表</h2><p>来源：第 8 章，印刷页 199—243。</p>
+<h3 id="10-1-一条-SQL-的成本分布在整条路径"><a href="#10-1-一条-SQL-的成本分布在整条路径" class="headerlink" title="10.1 一条 SQL 的成本分布在整条路径"></a>10.1 一条 SQL 的成本分布在整条路径</h3><pre class="mermaid">flowchart LR
+    A[连接获取与认证] --&gt; B[解析与语义分析]
+    B --&gt; C[重写]
+    C --&gt; D[优化与选择计划]
+    D --&gt; E[执行与等待]
+    E --&gt; F[结果传输]
+    F --&gt; G[客户端消费]</pre>
+
+<p>原书解释解析、重写、规划、执行等阶段，是为了让优化回到问题发生的位置：SQL 执行快，并不证明接口快；连接池等待、网络和客户端消费都可能在数据库执行计划之外。</p>
+<p>**实践延伸：**对慢接口先拆三段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">应用获取数据库连接的时间</span><br><span class="line">数据库交互与结果读取的时间</span><br><span class="line">应用映射、序列化及后续处理的时间</span><br></pre></td></tr></table></figure>
+
+<p>这些边界依赖驱动和采样方式，不能把互相重叠的时间机械相加。目标是避免拿一个“接口耗时”直接指导数据库调参。</p>
+<h3 id="10-2-索引是有持续成本的数据结构"><a href="#10-2-索引是有持续成本的数据结构" class="headerlink" title="10.2 索引是有持续成本的数据结构"></a>10.2 索引是有持续成本的数据结构</h3><table>
+<thead>
+<tr>
+<th>读侧收益</th>
+<th>写侧与运维成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>减少某些条件下访问的数据量</td>
+<td>插入、删除、部分更新需要维护相关索引</td>
+</tr>
+<tr>
+<td>支持某些排序与访问路径</td>
+<td>占用缓存、存储和备份空间</td>
+</tr>
+<tr>
+<td>支持唯一性等约束</td>
+<td>索引创建与重建需要资源、时间和锁管理</td>
+</tr>
+<tr>
+<td>多列、表达式、部分索引适配特定请求</td>
+<td>对查询形态、数据分布及谓词存在适用条件</td>
+</tr>
+</tbody></table>
+<p>原书讨论 B-tree、GiST、GIN 等索引以及多列、表达式和部分索引。最有迁移价值的是：**先知道查询模式，再选择访问结构。**书中关于当年某类索引的限制、性能和可靠性评价，不当作现代结论。</p>
+<h3 id="10-3-一个自拟订单查询：先减工作，再谈加资源"><a href="#10-3-一个自拟订单查询：先减工作，再谈加资源" class="headerlink" title="10.3 一个自拟订单查询：先减工作，再谈加资源"></a>10.3 一个自拟订单查询：先减工作，再谈加资源</h3><p><strong>实践延伸，假设场景：</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id, created_at, total_amount</span><br><span class="line"><span class="keyword">FROM</span> public.orders</span><br><span class="line"><span class="keyword">WHERE</span> tenant_id <span class="operator">=</span> <span class="number">42</span></span><br><span class="line">  <span class="keyword">AND</span> status <span class="operator">=</span> <span class="string">&#x27;PAID&#x27;</span></span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> created_at <span class="keyword">DESC</span></span><br><span class="line">LIMIT <span class="number">50</span>;</span><br></pre></td></tr></table></figure>
+
+<p>可能值得评估的方向包括：</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>为什么可能有效</th>
+<th>为什么不能直接拍板</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>匹配过滤与排序的多列索引</td>
+<td>减少候选扫描与额外排序</td>
+<td>取决于数据分布、列顺序、写成本</td>
+</tr>
+<tr>
+<td>只覆盖特定状态的部分索引</td>
+<td>缩小索引范围</td>
+<td>谓词匹配、状态比例、参数化计划需验证</td>
+</tr>
+<tr>
+<td>减少返回列与结果数</td>
+<td>降低传输和客户端处理量</td>
+<td>不能为了性能破坏必要业务字段</td>
+</tr>
+<tr>
+<td>修正统计与查询写法</td>
+<td>帮助选择更合理计划</td>
+<td>数据相关性不总能靠普通统计充分描述</td>
+</tr>
+<tr>
+<td>增加内存或调整成本参数</td>
+<td>某些计划可能获益</td>
+<td>可能掩盖差查询，伤害其他工作负载</td>
+</tr>
+</tbody></table>
+<p>本文不直接给这条 SQL 配一个“必胜索引”，因为真实优化必须同时检查租户倾斜、状态比例、热点时间段、查询频率、参数化和写入压力。</p>
+<h3 id="10-4-执行计划要读四组关系"><a href="#10-4-执行计划要读四组关系" class="headerlink" title="10.4 执行计划要读四组关系"></a>10.4 执行计划要读四组关系</h3><table>
+<thead>
+<tr>
+<th>关系</th>
+<th>要看什么</th>
+<th>常见误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>估算与实际</td>
+<td>估算行数与实际输出差多少</td>
+<td>只看 cost 最大的行，不看错误从哪一层开始</td>
+</tr>
+<tr>
+<td>一次与多次</td>
+<td><code>loops</code> 放大后的工作量</td>
+<td>把每次平均耗时当成节点全部耗时</td>
+</tr>
+<tr>
+<td>过滤前与过滤后</td>
+<td>为拿到少量结果做了多少扫描、过滤</td>
+<td>返回 10 行，就认为只读取了 10 行</td>
+</tr>
+<tr>
+<td>节点与整树</td>
+<td>父子节点、阻塞操作、重复执行关系</td>
+<td>把所有节点时间相加，重复计时</td>
+</tr>
+</tbody></table>
+<p><strong>现代校正：</strong><code>EXPLAIN ANALYZE</code> 会真正执行语句。对修改语句尤其要谨慎；即使使用事务后回滚，也可能有执行负载、锁以及不随普通回滚撤销的副作用。优先在隔离环境分析，不能把它当纯只读解释器。[M13]</p>
+<p>现代诊断常见 <code>EXPLAIN (ANALYZE, BUFFERS)</code>，但本文不把任意生产写 SQL 包装成可直接运行的样例。</p>
+<h3 id="10-5-为什么统计信息是优化的一部分"><a href="#10-5-为什么统计信息是优化的一部分" class="headerlink" title="10.5 为什么统计信息是优化的一部分"></a>10.5 为什么统计信息是优化的一部分</h3><p>原书解释 <code>pg_stats</code> 的空值比例、不同值数量、常见值、直方图和相关性等信息。值得建立以下因果链：</p>
+<pre class="mermaid">flowchart TD
+    A[数据量和分布变化] --&gt; B[统计描述可能过时]
+    B --&gt; C[选择率与行数估算偏差]
+    C --&gt; D[连接顺序和访问路径可能不合适]
+    D --&gt; E[重复扫描 排序或随机读取放大]
+    E --&gt; F[执行延迟和资源消耗上升]</pre>
+
+<p>先问“为什么估错”，再问“怎么强迫走我想要的计划”。可能原因包括：统计过旧、采样粒度不足、数据倾斜、列间相关性、谓词表达方式、参数取值差异。关闭某类扫描只能作为受控诊断手段，不应成为默认永久修复。</p>
+<h3 id="10-6-分区是一种组织方式，不是自动加速器"><a href="#10-6-分区是一种组织方式，不是自动加速器" class="headerlink" title="10.6 分区是一种组织方式，不是自动加速器"></a>10.6 分区是一种组织方式，不是自动加速器</h3><p>原书第 8 章使用继承、约束和触发器组织分区。这是历史实现，不能当成今天声明式分区的教程。</p>
+<p>**原书可迁移思想：**按时间或其他键拆分数据后，查询若能排除不相关分区，可少做工作；按分区管理数据生命周期，也可能比逐行删除经济。</p>
+<p><strong>实践延伸：分区前的四问。</strong></p>
+<ol>
+<li>高频请求是否携带有效分区条件？</li>
+<li>单分区规模、分区总数及维护操作是否可控？</li>
+<li>唯一性、索引、外键和更新路径如何处理？</li>
+<li>留存、归档、删除的主要成本是否真的因此下降？</li>
+</ol>
+<p>分区键选错，可能把原来一张表的问题变成很多张表共同的问题。现代语法与约束应另查目标版本，不照抄本书触发器路由代码。</p>
+<h2 id="十一、批量导入：把整个导入窗口当作一个系统任务"><a href="#十一、批量导入：把整个导入窗口当作一个系统任务" class="headerlink" title="十一、批量导入：把整个导入窗口当作一个系统任务"></a>十一、批量导入：把整个导入窗口当作一个系统任务</h2><p>来源：第 8 章“Befüllen der Datenbank”，印刷页 239—243。</p>
+<h3 id="11-1-原书的核心建议与边界"><a href="#11-1-原书的核心建议与边界" class="headerlink" title="11.1 原书的核心建议与边界"></a>11.1 原书的核心建议与边界</h3><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>减少什么成本</th>
+<th>必须权衡什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>批量事务</td>
+<td>减少逐条提交开销</td>
+<td>事务过大会增加锁、回滚、重试和维护压力</td>
+</tr>
+<tr>
+<td><code>COPY</code></td>
+<td>降低大量数据逐条导入的协议与执行开销</td>
+<td>格式、错误处理、权限、约束及数据质量</td>
+</tr>
+<tr>
+<td>合理安排索引创建</td>
+<td>空表装载后统一建索引可能更经济</td>
+<td>期间查询能力、唯一性检查和额外空间</td>
+</tr>
+<tr>
+<td>安排外键等检查</td>
+<td>改变验证工作发生的时机</td>
+<td>不能让未验证数据悄悄成为正式业务状态</td>
+</tr>
+<tr>
+<td>合理使用维护内存</td>
+<td>加快适用维护操作</td>
+<td>同时运行任务的内存总量</td>
+</tr>
+<tr>
+<td>导入后更新统计</td>
+<td>让优化器认识新数据</td>
+<td>验收不能只看导入成功条数</td>
+</tr>
+</tbody></table>
+<p>原书也讨论在受控重建场景改变归档等设置的取舍。**不能把它读成生产导入时随意关闭恢复保障的许可。**一次短时提速可能让复制、备份链和恢复能力失效，必须有明确重建和重新建立保障的方案。</p>
+<h3 id="11-2-一张导入验收表"><a href="#11-2-一张导入验收表" class="headerlink" title="11.2 一张导入验收表"></a>11.2 一张导入验收表</h3><p><strong>实践延伸：</strong></p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>检查项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>导入前</td>
+<td>总量、文件校验、字段映射、幂等规则、空间、业务窗口</td>
+</tr>
+<tr>
+<td>导入中</td>
+<td>吞吐、错误分布、锁、WAL、复制延迟、磁盘余量、在线延迟</td>
+</tr>
+<tr>
+<td>导入后</td>
+<td>行数与金额对账、约束验证、索引、统计、任务状态、备份和归档</td>
+</tr>
+<tr>
+<td>失败时</td>
+<td>失败批次定位、已提交范围、可安全重试范围、清理与回滚路径</td>
+</tr>
+</tbody></table>
+<p>“失败重跑”必须回答：重跑会不会产生重复、覆盖正确数据或触发重复副作用？这不是 <code>COPY</code> 命令能替你决定的。</p>
+<h2 id="十二、复制与高可用：先把几个目标拆开"><a href="#十二、复制与高可用：先把几个目标拆开" class="headerlink" title="十二、复制与高可用：先把几个目标拆开"></a>十二、复制与高可用：先把几个目标拆开</h2><p>来源：第 9 章，印刷页 245—297。</p>
+<h3 id="12-1-原书开头的术语澄清非常值得保留"><a href="#12-1-原书开头的术语澄清非常值得保留" class="headerlink" title="12.1 原书开头的术语澄清非常值得保留"></a>12.1 原书开头的术语澄清非常值得保留</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>解决的主要问题</th>
+<th>不自动解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连接池</td>
+<td>连接复用、限制后端连接资源</td>
+<td>慢查询、数据冗余、故障恢复</td>
+</tr>
+<tr>
+<td>负载均衡</td>
+<td>把适当流量分散出去</td>
+<td>写后读一致性、热点写入、数据正确性</td>
+</tr>
+<tr>
+<td>复制</td>
+<td>把数据或变更传到其他节点</td>
+<td>自动接管、历史备份、避免逻辑错误</td>
+</tr>
+<tr>
+<td>故障切换</td>
+<td>主节点不可用后恢复服务</td>
+<td>无损、无脑裂、客户端无需调整</td>
+</tr>
+<tr>
+<td>分片</td>
+<td>分布数据和工作负载</td>
+<td>跨片事务、全局约束、迁移复杂度</td>
+</tr>
+<tr>
+<td>多主</td>
+<td>多点接受写入</td>
+<td>冲突、全局顺序、网络分区取舍</td>
+</tr>
+</tbody></table>
+<p>“数据库集群”这个词信息量太低。设计时应该逐项说清楚需要哪种能力，以及承诺到什么边界。</p>
+<h3 id="12-2-第-9-章的工具，读思想而不是照装"><a href="#12-2-第-9-章的工具，读思想而不是照装" class="headerlink" title="12.2 第 9 章的工具，读思想而不是照装"></a>12.2 第 9 章的工具，读思想而不是照装</h3><table>
+<thead>
+<tr>
+<th>书中工具&#x2F;方式</th>
+<th>书中的用途</th>
+<th>今天读它最值得提炼什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>pgpool-II</td>
+<td>连接池、代理及相关复制&#x2F;分流能力</td>
+<td>代理能做什么、解析与路由有哪些边界</td>
+</tr>
+<tr>
+<td>PgBouncer</td>
+<td>轻量连接复用，多种池模式</td>
+<td>连接生命周期与会话语义是否一致</td>
+</tr>
+<tr>
+<td>PL&#x2F;Proxy</td>
+<td>通过函数接口将请求分发到分区节点</td>
+<td>扩展能力与应用侵入性的交换</td>
+</tr>
+<tr>
+<td>Slony-I</td>
+<td>触发器等机制支持的逻辑复制</td>
+<td>数据选择、DDL、序列、运维控制的边界</td>
+</tr>
+<tr>
+<td><code>pg_standby</code> 与 WAL 传送</td>
+<td>通过归档日志维持备用节点</td>
+<td>日志连续性、追赶和提升前提</td>
+</tr>
+<tr>
+<td>DRBD 与集群管理</td>
+<td>块设备复制与资源接管</td>
+<td>共享&#x2F;复制存储不替代节点隔离和脑裂治理</td>
+</tr>
+</tbody></table>
+<p>这张表是对<strong>书中方案的历史定位</strong>，不是当前产品功能评测，也不是推荐搭建这些历史版本。现代内置复制生态已有显著变化；不能因为本书很重视 Slony-I，就把它当成今天的默认选择。</p>
+<h3 id="12-3-连接池模式影响应用语义"><a href="#12-3-连接池模式影响应用语义" class="headerlink" title="12.3 连接池模式影响应用语义"></a>12.3 连接池模式影响应用语义</h3><p>原书区分 session、transaction、statement pooling。共同问题是：一个逻辑客户端能在多长时间里稳定对应同一个数据库后端？</p>
+<pre class="mermaid">flowchart TD
+    A[选择池模式] --&gt; B[会话级绑定]
+    A --&gt; C[事务级绑定]
+    A --&gt; D[语句级绑定]
+    B --&gt; E[后端关系较稳定 复用粒度较粗]
+    C --&gt; F[跨事务不应假定同一后端]
+    D --&gt; G[更强语义约束 需核对事务支持]
+    F --&gt; H[检查会话状态 临时对象 锁和驱动特性]</pre>
+
+<p>**实践延伸：**把 Java 连接池接到代理后，至少核查会话级 <code>SET</code>、临时表、会话锁、预处理相关行为、事务边界和驱动配置。具体支持矩阵必须按所用代理与驱动版本验证，不能把 2009 年的限制永久化，也不能默认全部兼容。</p>
+<h3 id="12-4-复制成功要说明到了哪一步"><a href="#12-4-复制成功要说明到了哪一步" class="headerlink" title="12.4 复制成功要说明到了哪一步"></a>12.4 复制成功要说明到了哪一步</h3><p>**现代补充：**原书早于今天常用的内置流复制体系。以下是现代概念补充，不归到原书名下。[M3][M14]</p>
+<pre class="mermaid">flowchart LR
+    A[主库产生 WAL] --&gt; B[主库持久化]
+    B --&gt; C[备库接收]
+    C --&gt; D[备库写入]
+    D --&gt; E[备库持久化]
+    E --&gt; F[备库重放]
+    F --&gt; G[新查询可看到对应数据]</pre>
+
+<p>这是一条检查阶段的概念链，不表示所有物理动作严格不重叠。不要用“已同步”同时指代接收、写入、持久化和重放。</p>
+<table>
+<thead>
+<tr>
+<th>提交相关模式，现代 PostgreSQL</th>
+<th>核心等待边界</th>
+<th>不能扩大成什么承诺</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>synchronous_commit = off</code></td>
+<td>不等待本地 WAL 刷盘确认</td>
+<td>不能承诺故障后保留所有已确认事务</td>
+</tr>
+<tr>
+<td><code>local</code></td>
+<td>等待本地 WAL 持久化，不等待同步备库</td>
+<td>不能承诺主机损失时备库必然具备该事务</td>
+</tr>
+<tr>
+<td><code>on</code></td>
+<td>配置同步复制时，等待相应同步备库持久化；没有同步备库配置时按本地语义</td>
+<td>不等于备库已重放并对读可见</td>
+</tr>
+<tr>
+<td><code>remote_write</code></td>
+<td>配置同步复制时，等待相应备库写到其文件系统</td>
+<td>不等于备库已经持久化，不能覆盖备库 OS 崩溃风险</td>
+</tr>
+<tr>
+<td><code>remote_apply</code></td>
+<td>配置同步复制时，等待相应备库重放提交记录</td>
+<td>不等于任意路由节点、任意旧快照都能立即读到</td>
+</tr>
+</tbody></table>
+<p>“同步”必须连同同步节点选择、提交模式、故障模型一起说明。业务写后读还需要匹配读取节点和快照时机。[M3][M14]</p>
+<h3 id="12-5-高可用的关键是防止两个主，而不仅是选出一个主"><a href="#12-5-高可用的关键是防止两个主，而不仅是选出一个主" class="headerlink" title="12.5 高可用的关键是防止两个主，而不仅是选出一个主"></a>12.5 高可用的关键是防止两个主，而不仅是选出一个主</h3><p>原书在 DRBD、Heartbeat 等案例中强调 split-brain 和 fencing。工具可以变，这个原则不能丢。</p>
+<pre class="mermaid">flowchart TD
+    A[怀疑主库故障] --&gt; B[结合多源证据和仲裁判断]
+    B --&gt; C[确保旧主失去写入资格]
+    C --&gt; D[评估候选备库状态与数据损失]
+    D --&gt; E[提升选定节点]
+    E --&gt; F[切换客户端与后台任务]
+    F --&gt; G[核对业务和复制状态]
+    G --&gt; H[旧主按重新加入流程处理]</pre>
+
+<p>**实践延伸：**这里是决策依赖，不是所有 HA 产品都机械按图中步骤执行。无论实现如何，都必须证明故障域内不会出现两个未经协调的写主。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>若只靠“连不上主库”判断</th>
+<th>必须补充的考虑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有监控到主库的网络断了</td>
+<td>可能错误提升备库</td>
+<td>多源判断、仲裁和隔离</td>
+</tr>
+<tr>
+<td>主库恢复上线</td>
+<td>可能继续接受旧客户端写入</td>
+<td>旧主隔离、重新同步与重新加入</td>
+</tr>
+<tr>
+<td>主库不可用但备库落后</td>
+<td>恢复服务可能丢已确认数据</td>
+<td>明确 RPO 与人工决策边界</td>
+</tr>
+<tr>
+<td>数据库已提升，应用没切</td>
+<td>数据库看似可用，业务仍失败</td>
+<td>地址、DNS、池内旧连接、定时任务</td>
+</tr>
+</tbody></table>
+<h2 id="十三、硬件：为访问模式和可靠性买单"><a href="#十三、硬件：为访问模式和可靠性买单" class="headerlink" title="十三、硬件：为访问模式和可靠性买单"></a>十三、硬件：为访问模式和可靠性买单</h2><p>来源：第 10 章，印刷页 299—316。</p>
+<h3 id="13-1-原书硬件数字会过时，问题分解不会"><a href="#13-1-原书硬件数字会过时，问题分解不会" class="headerlink" title="13.1 原书硬件数字会过时，问题分解不会"></a>13.1 原书硬件数字会过时，问题分解不会</h3><table>
+<thead>
+<tr>
+<th>负载特征</th>
+<th>首先关注</th>
+<th>不要只看</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大量随机读取</td>
+<td>热数据集、缓存、随机读延迟与 IOPS</td>
+<td>磁盘标称顺序带宽</td>
+</tr>
+<tr>
+<td>提交密集</td>
+<td>WAL 持久化延迟与可靠性</td>
+<td>单纯的写吞吐峰值</td>
+</tr>
+<tr>
+<td>大扫描、排序、批任务</td>
+<td>顺序带宽、工作内存、临时空间、并发</td>
+<td>CPU 核数</td>
+</tr>
+<tr>
+<td>高并发 OLTP</td>
+<td>CPU、锁、连接、内存、I&#x2F;O 的共同瓶颈</td>
+<td>连接数上限</td>
+</tr>
+<tr>
+<td>备份与恢复</td>
+<td>读写带宽、网络、日志重放、索引重建</td>
+<td>只测在线查询 QPS</td>
+</tr>
+</tbody></table>
+<p>原书比较存储连接方式、RAID、内存、CPU 与布局。对现代 NVMe、云盘或托管数据库，不应复用其磁盘时代的固定性能判断；仍然应分别测容量、带宽、IOPS、尾延迟和持久化行为。</p>
+<h3 id="13-2-RAID-不是备份，目录分开也不等于故障域分开"><a href="#13-2-RAID-不是备份，目录分开也不等于故障域分开" class="headerlink" title="13.2 RAID 不是备份，目录分开也不等于故障域分开"></a>13.2 RAID 不是备份，目录分开也不等于故障域分开</h3><p>**原书主线：**RAID 等技术能降低某些设备故障影响，但误删、恶意修改、控制器问题、机房故障和逻辑损坏，不会因为有 RAID 就消失。</p>
+<p>**实践延伸：**两个目录在同一块底层存储上，并没有形成真正的 I&#x2F;O 隔离；两台虚拟机共用同一存储或同一可用区，也不能直接算两个独立故障域。</p>
+<h3 id="13-3-容量预算要把“恢复时需要的空间”算进去"><a href="#13-3-容量预算要把“恢复时需要的空间”算进去" class="headerlink" title="13.3 容量预算要把“恢复时需要的空间”算进去"></a>13.3 容量预算要把“恢复时需要的空间”算进去</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">数据表与索引</span><br><span class="line">+ 正常 WAL 与异常保留空间</span><br><span class="line">+ 临时文件与批任务峰值</span><br><span class="line">+ 重建和重写所需额外空间</span><br><span class="line">+ 备份暂存或恢复工作区</span><br><span class="line">+ 增长和异常处置余量</span><br></pre></td></tr></table></figure>
+
+<p>这是分类清单，不能无脑逐项取历史最大值相加，也不能只以当前数据文件大小申请磁盘。</p>
+<p>一个非常实用的容量问题是：**空间已经紧张时，还够不够完成必要的重建、恢复和回退？**如果答案是否定的，“当前还能写入”也不意味着容量安全。</p>
+<h3 id="13-4-基准测试要测系统，不是测一个漂亮数字"><a href="#13-4-基准测试要测系统，不是测一个漂亮数字" class="headerlink" title="13.4 基准测试要测系统，不是测一个漂亮数字"></a>13.4 基准测试要测系统，不是测一个漂亮数字</h3><p>原书介绍 <code>pgbench</code>，也明确提醒合成负载不等于真实应用。真正有意义的测试要覆盖请求组合、数据规模、冷热分布、并发、事务长度和运行时间。</p>
+<p><strong>实践延伸：性能报告最小结构。</strong></p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>条件</td>
+<td>软件版本、机器、存储、配置、数据规模、可靠性选项</td>
+</tr>
+<tr>
+<td>负载</td>
+<td>请求比例、参数分布、并发、连接复用、任务混跑</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>吞吐、p50&#x2F;p95&#x2F;p99、错误率、资源和等待</td>
+</tr>
+<tr>
+<td>长稳</td>
+<td>是否跨越 checkpoint、维护、备份、缓存变化</td>
+</tr>
+<tr>
+<td>正确性</td>
+<td>交易对账、约束、丢失或重复情况</td>
+</tr>
+<tr>
+<td>结论</td>
+<td>适用范围、瓶颈、回归与未覆盖场景</td>
+</tr>
+</tbody></table>
+<p>关闭可靠性参数跑出的 QPS，必须明确标记不同语义，不能拿来证明生产配置“优化成功”。</p>
+<h2 id="十四、把几个主题串起来，才能看见系统性故障"><a href="#十四、把几个主题串起来，才能看见系统性故障" class="headerlink" title="十四、把几个主题串起来，才能看见系统性故障"></a>十四、把几个主题串起来，才能看见系统性故障</h2><h3 id="14-1-长事务不是单点小毛病"><a href="#14-1-长事务不是单点小毛病" class="headerlink" title="14.1 长事务不是单点小毛病"></a>14.1 长事务不是单点小毛病</h3><p><strong>实践延伸，因果假设图：</strong></p>
+<pre class="mermaid">flowchart TD
+    A[应用事务迟迟不结束] --&gt; B[连接长期占用]
+    A --&gt; C[可能持有锁或旧快照]
+    B --&gt; D[池等待和请求排队]
+    C --&gt; E[阻塞其他操作或延迟旧版本回收]
+    E --&gt; F[表和索引工作集增大]
+    F --&gt; G[更多读写与维护压力]
+    G --&gt; H[请求变慢]
+    H --&gt; D
+    D --&gt; I[重试可能放大负载]
+    I --&gt; G</pre>
+
+<p>不是所有长事务都会触发图中每个结果。图的意义是指导取证：连接等待、阻塞关系、快照年龄、死元组和 I&#x2F;O 是否在同一时间线中变化？</p>
+<h3 id="14-2-归档失败也不只是“少了一份日志”"><a href="#14-2-归档失败也不只是“少了一份日志”" class="headerlink" title="14.2 归档失败也不只是“少了一份日志”"></a>14.2 归档失败也不只是“少了一份日志”</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">归档失败</span><br><span class="line">→ 最近可依赖的恢复进度落后</span><br><span class="line">→ 本地 WAL 可能持续保留</span><br><span class="line">→ 磁盘余量下降</span><br><span class="line">→ 服务可能受影响</span><br><span class="line">→ 正在需要恢复能力时，恢复保障反而最弱</span><br></pre></td></tr></table></figure>
+
+<p><strong>现代校正：</strong><code>max_wal_size</code> 是 checkpoint 管理相关的软上限，不是 <code>pg_wal</code> 的绝对容量保险。归档失败、保留需求等情形可以使实际占用超出它。[M3]</p>
+<p>因此不能把“设置了 max_wal_size”当成“不需要 WAL 磁盘告警”。</p>
+<h3 id="14-3-读写分离改变的是业务一致性边界"><a href="#14-3-读写分离改变的是业务一致性边界" class="headerlink" title="14.3 读写分离改变的是业务一致性边界"></a>14.3 读写分离改变的是业务一致性边界</h3><table>
+<thead>
+<tr>
+<th>业务动作</th>
+<th>若随意读副本</th>
+<th>更稳妥的设计问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>下单后立即查看订单</td>
+<td>可能暂时读不到</td>
+<td>是否路由主库或具备可验证的同步边界</td>
+</tr>
+<tr>
+<td>支付回调后查询状态</td>
+<td>可能误判未支付并重复处理</td>
+<td>是否有幂等与主库确认策略</td>
+</tr>
+<tr>
+<td>库存判断后扣减</td>
+<td>旧读可能导致错误决策</td>
+<td>是否由事务和约束保障最终写入正确性</td>
+</tr>
+<tr>
+<td>日报和历史分析</td>
+<td>可能能接受一定落后</td>
+<td>可接受延迟、截止时间与迟到修订规则</td>
+</tr>
+</tbody></table>
+<p>副本不是“便宜的同一个数据库”。它有独立的进度、快照、故障和读取语义。</p>
+<h2 id="十五、旧书到现代环境：明确的迁移边界"><a href="#十五、旧书到现代环境：明确的迁移边界" class="headerlink" title="十五、旧书到现代环境：明确的迁移边界"></a>十五、旧书到现代环境：明确的迁移边界</h2><p>本节依据已核对的 PostgreSQL 18 官方文档，并对原书可见的历史接口作区分。它不是从 8.3 到 18 的完整迁移指南，也不意味着可以跳过中间版本的兼容性检查。</p>
+<table>
+<thead>
+<tr>
+<th>书中内容</th>
+<th>应保留的理解</th>
+<th>不该照抄的部分&#x2F;现代处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>max_fsm_pages</code> 等 FSM 手工容量参数</td>
+<td>追踪可复用空间很重要</td>
+<td>历史参数不套用于现代实例；按目标版本管理维护</td>
+</tr>
+<tr>
+<td>直接写 <code>pg_autovacuum</code></td>
+<td>热点表应有差异化策略</td>
+<td>现代使用受支持的表存储参数等接口，不直接改旧系统表 [M5]</td>
+</tr>
+<tr>
+<td><code>checkpoint_segments</code></td>
+<td>checkpoint 与 WAL、I&#x2F;O、恢复时间有取舍</td>
+<td>现代使用相应 WAL&#x2F;checkpoint 参数，不做旧数字的一对一替换 [M3]</td>
+</tr>
+<tr>
+<td><code>pg_xlog</code></td>
+<td>WAL 是恢复关键数据，不可随意清理</td>
+<td>现代目录名是 <code>pg_wal</code>；不能沿用旧路径清理脚本 [M8]</td>
+</tr>
+<tr>
+<td><code>recovery.conf</code></td>
+<td>恢复行为需要明确配置</td>
+<td>现代配置恢复参数并使用 <code>recovery.signal</code>&#x2F;<code>standby.signal</code> 等相应机制 [M8][M14]</td>
+</tr>
+<tr>
+<td><code>pg_start_backup</code>、<code>pg_stop_backup</code> 旧流程</td>
+<td>在线基础备份必须遵守协议</td>
+<td>使用目标版本支持的工具或备份接口，不抄旧脚本 [M8]</td>
+</tr>
+<tr>
+<td><code>pg_resetxlog</code></td>
+<td>某些损坏只能做最后手段抢救</td>
+<td>现代工具 <code>pg_resetwal</code>；不提供普通修复保障 [M9]</td>
+</tr>
+<tr>
+<td><code>procpid</code>、<code>current_query</code> 等旧视图字段</td>
+<td>应观察会话、事务与等待</td>
+<td>按现代 <code>pid</code>、<code>query</code>、<code>state</code>、<code>wait_event</code> 等字段调整 [M6]</td>
+</tr>
+<tr>
+<td>MD5 密码示例</td>
+<td>认证必须与网络、权限一起设计</td>
+<td>PostgreSQL 18 已弃用 MD5 密码支持，规划 SCRAM 兼容迁移 [M12]</td>
+</tr>
+<tr>
+<td>历史 <code>VACUUM FULL</code> 实现说明</td>
+<td>归还空间有锁和运维代价</td>
+<td>现代使用重写，按现代锁与空间模型评估 [M4]</td>
+</tr>
+<tr>
+<td>继承与触发器分区</td>
+<td>数据裁剪与生命周期管理</td>
+<td>不当作现代声明式分区教程，另查版本语法和限制</td>
+</tr>
+<tr>
+<td>Slony-I、<code>pg_standby</code>、DRBD 组合</td>
+<td>复制层、接管层、隔离层要分清</td>
+<td>不是现代 PostgreSQL 默认 HA 架构推荐</td>
+</tr>
+<tr>
+<td>内存比例与磁盘吞吐经验值</td>
+<td>配置必须匹配机器与负载</td>
+<td>不把老硬件、老默认值当成现代容量公式</td>
+</tr>
+<tr>
+<td>各类外部工具支持限制</td>
+<td>代理和客户端语义有边界</td>
+<td>按当前使用的确切版本测试，不套用历史支持矩阵</td>
+</tr>
+</tbody></table>
+<p>**最重要的迁移原则：**保留问题定义和因果关系，替换接口与默认值，重新验证性能和失败语义。</p>
+<h2 id="十六、综合案例：给一个订单模块建立数据库交付闭环"><a href="#十六、综合案例：给一个订单模块建立数据库交付闭环" class="headerlink" title="十六、综合案例：给一个订单模块建立数据库交付闭环"></a>十六、综合案例：给一个订单模块建立数据库交付闭环</h2><p><strong>以下全部为实践延伸，不是原书案例。</strong></p>
+<h3 id="16-1-场景与目标"><a href="#16-1-场景与目标" class="headerlink" title="16.1 场景与目标"></a>16.1 场景与目标</h3><p>一个 Java 订单服务，有 API、支付回调、夜间补偿和报表任务，共享一个 PostgreSQL 主库，并准备加只读副本。已有问题：接口偶发慢、订单表增长快、备份脚本显示成功，但没人确认恢复耗时。</p>
+<p>第一步不是立即加索引、加连接或加副本，而是定义交付目标：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>需要业务确认的内容</th>
+<th>数据库侧证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正确性</td>
+<td>订单&#x2F;支付不能重复、金额可对账</td>
+<td>唯一约束、幂等、事务边界、对账结果</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td>哪些接口的哪个分位数、在多大负载下</td>
+<td>链路分段、SQL 计划、等待与资源</td>
+</tr>
+<tr>
+<td>可恢复</td>
+<td>可以丢多少、多久恢复、恢复哪些对象</td>
+<td>备份链和恢复演练</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>什么故障下要自动&#x2F;人工接管</td>
+<td>隔离、候选状态、客户端切换演练</td>
+</tr>
+<tr>
+<td>可维护</td>
+<td>增长、清理和发布能否持续</td>
+<td>vacuum&#x2F;analyze、年龄、空间和 DDL 风险</td>
+</tr>
+</tbody></table>
+<h3 id="16-2-可执行的调查顺序"><a href="#16-2-可执行的调查顺序" class="headerlink" title="16.2 可执行的调查顺序"></a>16.2 可执行的调查顺序</h3><ol>
+<li>**盘点身份和连接。**哪些服务、多少副本实例、每个池多大，是否混用对象所有者身份？</li>
+<li>**画事务边界。**支付远程调用、消息发送和大结果处理，是否被包在长事务里？</li>
+<li>**对齐慢请求时间线。**慢在拿连接、等锁、执行 SQL、传输，还是应用映射？</li>
+<li>**查表级维护。**增长与插入、更新、死元组、长事务和 autovacuum 是否吻合？</li>
+<li>**查 SQL 及统计。**高频查询的工作量、估算偏差、参数分布和索引成本分别如何？</li>
+<li>**做隔离恢复。**从最近一次备份加所需 WAL 恢复到目标位置，验证业务链路。</li>
+<li>**最后设计副本读路由。**明确哪些读接受延迟，哪些写后读必须有更严格边界。</li>
+</ol>
+<h3 id="16-3-一个有价值的交付包应该包含什么"><a href="#16-3-一个有价值的交付包应该包含什么" class="headerlink" title="16.3 一个有价值的交付包应该包含什么"></a>16.3 一个有价值的交付包应该包含什么</h3><table>
+<thead>
+<tr>
+<th>产物</th>
+<th>内容</th>
+<th>为什么有用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实例拓扑图</td>
+<td>数据流、角色、连接池、日志、备份、故障域</td>
+<td>交接和故障时不靠问人</td>
+</tr>
+<tr>
+<td>参数台账</td>
+<td>值、来源、作用域、理由、验证、回退</td>
+<td>防止参数变成迷信和历史遗迹</td>
+</tr>
+<tr>
+<td>SQL 基线</td>
+<td>真实参数分布、执行计划、工作量、耗时</td>
+<td>变更后能判断是否回归</td>
+</tr>
+<tr>
+<td>维护基线</td>
+<td>热表、增长、vacuum&#x2F;analyze、事务年龄</td>
+<td>预防慢性退化与安全风险</td>
+</tr>
+<tr>
+<td>恢复报告</td>
+<td>备份标识、目标、耗时、对账、缺陷</td>
+<td>证明备份真正有用</td>
+</tr>
+<tr>
+<td>事故工作卡</td>
+<td>止损、取证、升级、禁止动作</td>
+<td>降低人在压力下的二次破坏</td>
+</tr>
+</tbody></table>
+<p>这比“完成一轮数据库调优”更接近可交付的模块 ownership：结论可复核，风险有边界，别人能继续维护。</p>
+<h2 id="十七、五个自拟实验：把理解变成可观察的结果"><a href="#十七、五个自拟实验：把理解变成可观察的结果" class="headerlink" title="十七、五个自拟实验：把理解变成可观察的结果"></a>十七、五个自拟实验：把理解变成可观察的结果</h2><p>全部在隔离测试环境执行；没有生产流量、没有真实敏感数据。本文仅给实验设计，<strong>尚未实际执行这些数据库实验</strong>。不要因为笔记里的预期现象就跳过结果核查。</p>
+<h3 id="实验一：长事务与旧版本清理"><a href="#实验一：长事务与旧版本清理" class="headerlink" title="实验一：长事务与旧版本清理"></a>实验一：长事务与旧版本清理</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题</td>
+<td>为什么 UPDATE 已提交，空间仍无法按预期清理？</td>
+</tr>
+<tr>
+<td>步骤</td>
+<td>建小表；会话 A 用可重复读事务建立并保持快照；会话 B 多次更新并提交；观察维护输出和统计；结束 A 后再观察</td>
+</tr>
+<tr>
+<td>观察</td>
+<td>版本可见性、可清理情况、事务年龄、表大小和统计变化</td>
+</tr>
+<tr>
+<td>控制组</td>
+<td>没有长期保留快照，其他负载尽量相同</td>
+</tr>
+<tr>
+<td>注意</td>
+<td>普通读已提交事务在语句间不一定维持旧快照，不能只写一个 BEGIN 就保证复现；统计有时延</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>能解释“需要保留”与“已经无用”的区别，而不是只看到一次文件大小</td>
+</tr>
+</tbody></table>
+<h3 id="实验二：局部工作内存与排序落盘"><a href="#实验二：局部工作内存与排序落盘" class="headerlink" title="实验二：局部工作内存与排序落盘"></a>实验二：局部工作内存与排序落盘</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题</td>
+<td>提高 <code>work_mem</code> 何时有效，何时危险？</td>
+</tr>
+<tr>
+<td>步骤</td>
+<td>对合成数据构造排序查询，在受控事务内改变局部设置，记录执行计划；逐步改变并发</td>
+</tr>
+<tr>
+<td>观察</td>
+<td>排序方式、临时文件、延迟、进程内存与系统压力</td>
+</tr>
+<tr>
+<td>控制组</td>
+<td>SQL、数据、缓存条件尽量一致，分开冷暖运行</td>
+</tr>
+<tr>
+<td>注意</td>
+<td>并发、多个节点和哈希预算会放大内存；不以单连接成功推导生产安全</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>同时给出单查询收益与实例峰值风险，而非只报告“快了多少”</td>
+</tr>
+</tbody></table>
+<h3 id="实验三：备份能否在规定时间恢复"><a href="#实验三：备份能否在规定时间恢复" class="headerlink" title="实验三：备份能否在规定时间恢复"></a>实验三：备份能否在规定时间恢复</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题</td>
+<td>现有备份方案的 RTO 到底是多少？</td>
+</tr>
+<tr>
+<td>步骤</td>
+<td>记录备份标识；在新环境按既定手册恢复；恢复业务访问；完成对账</td>
+</tr>
+<tr>
+<td>观察</td>
+<td>下载、准备环境、文件恢复、日志重放、启动、业务验收各自耗时</td>
+</tr>
+<tr>
+<td>故障注入</td>
+<td>在复制出来的测试备份中模拟缺失 WAL、缺少角色或扩展；确认能报警并定位</td>
+</tr>
+<tr>
+<td>注意</td>
+<td>不修改唯一备份，不让测试实例误连生产下游</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>可重复的恢复报告、已验证恢复点、数据校验结果和问题清单</td>
+</tr>
+</tbody></table>
+<h3 id="实验四：统计变化与执行计划"><a href="#实验四：统计变化与执行计划" class="headerlink" title="实验四：统计变化与执行计划"></a>实验四：统计变化与执行计划</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题</td>
+<td>同一 SQL 为什么随数据分布变慢？</td>
+</tr>
+<tr>
+<td>步骤</td>
+<td>构造均匀与倾斜两种数据；记录估算与实际；改变分布后比较统计更新前后</td>
+</tr>
+<tr>
+<td>观察</td>
+<td>行数估算、访问路径、连接算法、loops、缓存条件</td>
+</tr>
+<tr>
+<td>控制组</td>
+<td>单独改变一个因素，避免同时加索引、加内存又改 SQL</td>
+</tr>
+<tr>
+<td>注意</td>
+<td>不预设 ANALYZE 必定得到某个计划；计划受版本与成本模型影响</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>找到估算偏差来源，并解释它如何放大实际工作</td>
+</tr>
+</tbody></table>
+<h3 id="实验五：副本与故障切换的完整语义"><a href="#实验五：副本与故障切换的完整语义" class="headerlink" title="实验五：副本与故障切换的完整语义"></a>实验五：副本与故障切换的完整语义</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题</td>
+<td>主库断开后，应用是否真正无歧义地恢复？</td>
+</tr>
+<tr>
+<td>步骤</td>
+<td>搭隔离主备与应用；记录写入标识；受控注入断连；按预案隔离、提升、切换与验证</td>
+</tr>
+<tr>
+<td>观察</td>
+<td>写入丢失&#x2F;重复、已确认事务、读延迟、连接池旧连接、旧主重新上线行为</td>
+</tr>
+<tr>
+<td>控制组</td>
+<td>区分真实主机故障、单向网络故障与监控节点隔离</td>
+</tr>
+<tr>
+<td>注意</td>
+<td>不在会影响生产的网络上做注入；没有隔离方案就不要随意自动提升</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>能说明 RPO&#x2F;RTO、客户端恢复与旧主处理，而非只证明备库可以启动</td>
+</tr>
+</tbody></table>
+<h2 id="十八、四张可直接复用的工作卡"><a href="#十八、四张可直接复用的工作卡" class="headerlink" title="十八、四张可直接复用的工作卡"></a>十八、四张可直接复用的工作卡</h2><h3 id="工作卡-A：参数变更"><a href="#工作卡-A：参数变更" class="headerlink" title="工作卡 A：参数变更"></a>工作卡 A：参数变更</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">变更对象与版本：</span><br><span class="line">希望改善的具体问题：</span><br><span class="line">当前值、有效来源、作用域：</span><br><span class="line">证据与基线：</span><br><span class="line">新值的假设及资源预算：</span><br><span class="line">是否 reload / restart，是否影响存量连接：</span><br><span class="line">验证窗口与成功标准：</span><br><span class="line">对延迟、错误率、内存、I/O、维护和恢复的观察：</span><br><span class="line">回退条件、步骤和负责人：</span><br><span class="line">最终结果及适用边界：</span><br></pre></td></tr></table></figure>
+
+<h3 id="工作卡-B：慢-SQL-慢接口"><a href="#工作卡-B：慢-SQL-慢接口" class="headerlink" title="工作卡 B：慢 SQL &#x2F; 慢接口"></a>工作卡 B：慢 SQL &#x2F; 慢接口</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">业务场景、请求标识、开始时间：</span><br><span class="line">影响范围与错误率：</span><br><span class="line">连接池等待 / 数据库交互 / 客户端消费：</span><br><span class="line">SQL、真实参数分布、调用频率：</span><br><span class="line">事务是否结束，等待谁，阻塞谁：</span><br><span class="line">执行计划的估算、实际、loops、过滤与临时 I/O：</span><br><span class="line">系统 CPU、内存、存储、网络证据：</span><br><span class="line">最小改动与假设：</span><br><span class="line">验证结果、写入成本、回归与回退：</span><br></pre></td></tr></table></figure>
+
+<h3 id="工作卡-C：恢复演练"><a href="#工作卡-C：恢复演练" class="headerlink" title="工作卡 C：恢复演练"></a>工作卡 C：恢复演练</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">保护资产与故障场景：</span><br><span class="line">RPO / RTO / 保留窗口 / 恢复粒度：</span><br><span class="line">基础备份或逻辑备份标识：</span><br><span class="line">WAL 及时间线依赖，或逻辑对象依赖：</span><br><span class="line">恢复环境、版本、扩展、密钥和权限：</span><br><span class="line">目标恢复位置及确认办法：</span><br><span class="line">各阶段耗时：</span><br><span class="line">数据与业务校验结果：</span><br><span class="line">是否误触生产消息、支付、通知等下游：</span><br><span class="line">归档、复制、备份与监控是否重新建立：</span><br><span class="line">缺陷、负责人和下次验证日期：</span><br></pre></td></tr></table></figure>
+
+<h3 id="工作卡-D：数据事故"><a href="#工作卡-D：数据事故" class="headerlink" title="工作卡 D：数据事故"></a>工作卡 D：数据事故</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">事故类型：崩溃 / 逻辑错误 / 疑似物理损坏 / 未知</span><br><span class="line">已确认事实与仍待验证假设：</span><br><span class="line">写入与扩散是否需要暂停：</span><br><span class="line">已保存的日志、文件副本、SQL、时间和业务标识：</span><br><span class="line">可靠恢复来源与恢复点：</span><br><span class="line">整库回退会丢掉哪些正确业务：</span><br><span class="line">旁路恢复与补偿方案：</span><br><span class="line">拟执行动作、不可逆性、审批与回退：</span><br><span class="line">禁止动作：在唯一副本上试修、随意删 WAL、凭感觉强制重置</span><br><span class="line">技术验收、业务对账、下游恢复、最终确认人：</span><br></pre></td></tr></table></figure>
+
+<h2 id="十九、反直觉但有价值的结论"><a href="#十九、反直觉但有价值的结论" class="headerlink" title="十九、反直觉但有价值的结论"></a>十九、反直觉但有价值的结论</h2><table>
+<thead>
+<tr>
+<th>常见直觉</th>
+<th>更完整的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文件不缩小，VACUUM 没用</td>
+<td>内部空间复用本来就是普通维护的重要目标</td>
+</tr>
+<tr>
+<td>看起来只查几行，成本应该很小</td>
+<td>输出小不代表扫描、过滤、排序和循环少</td>
+</tr>
+<tr>
+<td>连接多一点，吞吐会更高</td>
+<td>过度并发可能让每个请求更慢、内存更危险</td>
+</tr>
+<tr>
+<td>有实时副本，误删也不怕</td>
+<td>实时副本可能同步拥有同一份错误</td>
+</tr>
+<tr>
+<td>主库提交成功，任意备库就应读到</td>
+<td>接收、持久化、重放、读取快照是不同边界</td>
+</tr>
+<tr>
+<td>备份脚本返回零，数据就安全</td>
+<td>需要验证对象、日志链、凭证及恢复后的业务</td>
+</tr>
+<tr>
+<td>机器重启后数据库能启动，事故结束</td>
+<td>数据、权限、下游、归档和复制仍需验收</td>
+</tr>
+<tr>
+<td>强制修复工具让库启动，就是救回来了</td>
+<td>可能只是让不一致状态可读，仍需抢救、重建和对账</td>
+</tr>
+<tr>
+<td>用超级用户跑通发布最省事</td>
+<td>会掩盖真实权限问题，并放大应用漏洞影响</td>
+</tr>
+<tr>
+<td>新硬件一定能解决性能问题</td>
+<td>如果瓶颈是锁、工作量或坏事务设计，硬件收益可能有限</td>
+</tr>
+</tbody></table>
+<h2 id="二十、原书回查索引与建议阅读路线"><a href="#二十、原书回查索引与建议阅读路线" class="headerlink" title="二十、原书回查索引与建议阅读路线"></a>二十、原书回查索引与建议阅读路线</h2><h3 id="20-1-十章与笔记映射"><a href="#20-1-十章与笔记映射" class="headerlink" title="20.1 十章与笔记映射"></a>20.1 十章与笔记映射</h3><p>以下优先使用<strong>印刷页码</strong>。大部分正文可用“PDF 页 &#x3D; 印刷页 + 10”定位；但重复页等异常应以页面实际印刷数字为准。</p>
+<table>
+<thead>
+<tr>
+<th>原书章节</th>
+<th>印刷页码</th>
+<th>回读关键词</th>
+<th>对应笔记</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 Installation</td>
+<td>1—18</td>
+<td>软件&#x2F;数据目录、初始化、启动、升级</td>
+<td>第二节</td>
+</tr>
+<tr>
+<td>2 Konfiguration</td>
+<td>19—61</td>
+<td>配置来源、内存、WAL、日志、系统参数</td>
+<td>第三节</td>
+</tr>
+<tr>
+<td>3 Wartung</td>
+<td>63—84</td>
+<td>VACUUM、ANALYZE、冻结、autovacuum、维护策略</td>
+<td>第四节</td>
+</tr>
+<tr>
+<td>4 Datensicherung</td>
+<td>85—110，末页有文件缺陷</td>
+<td>风险五问、备份方法、归档、PITR、时间线</td>
+<td>第五、六节</td>
+</tr>
+<tr>
+<td>5 Überwachung</td>
+<td>111—134</td>
+<td>OS 工具、会话、对象统计、大小、监控工具</td>
+<td>第七节</td>
+</tr>
+<tr>
+<td>6 Wiederherstellung, Reparatur und Vorsorge</td>
+<td>135—151</td>
+<td>崩溃、误删、损坏、抢救、预防</td>
+<td>第八节</td>
+</tr>
+<tr>
+<td>7 Sicherheit, Rechteverwaltung, Authentifizierung</td>
+<td>153—197</td>
+<td>角色、账号分层、HBA、权限、加密</td>
+<td>第九节</td>
+</tr>
+<tr>
+<td>8 Performance Tuning</td>
+<td>199—243</td>
+<td>执行阶段、瓶颈、索引、计划、分区、导入</td>
+<td>第十、十一节</td>
+</tr>
+<tr>
+<td>9 Replikation und Hochverfügbarkeit</td>
+<td>245—297</td>
+<td>池模式、代理、复制、备用、脑裂</td>
+<td>第十二节</td>
+</tr>
+<tr>
+<td>10 Hardware</td>
+<td>299—316</td>
+<td>存储、RAID、内存、CPU、布局、基准测试</td>
+<td>第十三节</td>
+</tr>
+</tbody></table>
+<h3 id="20-2-哪些部分值得反复读"><a href="#20-2-哪些部分值得反复读" class="headerlink" title="20.2 哪些部分值得反复读"></a>20.2 哪些部分值得反复读</h3><table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>内容</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>先读</td>
+<td>第 4 章风险与备份策略；第 6 章故障分类</td>
+<td>先搞清楚自己究竟在承诺什么</td>
+</tr>
+<tr>
+<td>再读</td>
+<td>第 3 章维护；第 5 章监控</td>
+<td>形成长期稳定运行与证据采集能力</td>
+</tr>
+<tr>
+<td>深读</td>
+<td>第 2、8 章</td>
+<td>把参数、资源、计划与真实工作量连起来</td>
+</tr>
+<tr>
+<td>结合业务读</td>
+<td>第 7、9 章</td>
+<td>权限和高可用必须结合应用语义</td>
+</tr>
+<tr>
+<td>按需回查</td>
+<td>第 1、10 章及外部工具具体配置</td>
+<td>部署与硬件原则仍有价值，历史操作需大量替换</td>
+</tr>
+</tbody></table>
+<h2 id="二十一、现代校正的官方资料索引"><a href="#二十一、现代校正的官方资料索引" class="headerlink" title="二十一、现代校正的官方资料索引"></a>二十一、现代校正的官方资料索引</h2><p>以下均为 PostgreSQL <strong>18</strong> 版官方手册，核对日期：<strong>2026-12-03</strong>。这里选择固定大版本，避免 <code>current</code> 链接随时间切换含义。它们用于校正明确的版本接口和语义，不代表已完成所有版本差异的全面审计。</p>
+<table>
+<thead>
+<tr>
+<th>编号</th>
+<th>官方资料</th>
+<th>本文用于核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M1</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/config-setting.html">Setting Parameters</a></td>
+<td>配置来源、会话设置、<code>ALTER SYSTEM</code> 和查看有效值</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/runtime-config-resource.html">Resource Consumption</a></td>
+<td><code>work_mem</code> 的多操作、多会话、哈希与并行资源语义</td>
+</tr>
+<tr>
+<td>M3</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/runtime-config-wal.html">Write Ahead Log</a></td>
+<td><code>fsync</code>、提交等待、checkpoint、<code>max_wal_size</code> 软上限</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/routine-vacuuming.html">Routine Vacuuming</a></td>
+<td>普通 VACUUM、FULL、冻结、维护与触发边界</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/sql-altertable.html">ALTER TABLE</a></td>
+<td>表级 autovacuum 存储参数等受支持接口</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/monitoring-stats.html">The Cumulative Statistics System</a></td>
+<td>现代会话字段、统计估计及可见性</td>
+</tr>
+<tr>
+<td>M7</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/backup-dump.html">SQL Dump</a></td>
+<td>单库导出的一致性及全局对象</td>
+</tr>
+<tr>
+<td>M8</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/continuous-archiving.html">Continuous Archiving and Point-in-Time Recovery</a></td>
+<td>基础备份、归档、恢复配置、信号文件与日志依赖</td>
+</tr>
+<tr>
+<td>M9</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/app-pgresetwal.html">pg_resetwal</a></td>
+<td>最后手段、数据不一致风险与重建建议</td>
+</tr>
+<tr>
+<td>M10</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/auth-pg-hba-conf.html">The pg_hba.conf File</a></td>
+<td>首个匹配记录、认证失败不继续回退等规则</td>
+</tr>
+<tr>
+<td>M11</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/sql-alterdefaultprivileges.html">ALTER DEFAULT PRIVILEGES</a></td>
+<td>创建者后续对象的默认权限作用范围</td>
+</tr>
+<tr>
+<td>M12</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/auth-password.html">Password Authentication</a></td>
+<td>SCRAM、MD5 弃用及客户端迁移考虑</td>
+</tr>
+<tr>
+<td>M13</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/using-explain.html">Using EXPLAIN</a></td>
+<td>估算、actual、loops 与 ANALYZE 真正执行的风险</td>
+</tr>
+<tr>
+<td>M14</td>
+<td><a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/18/warm-standby.html">Log-Shipping Standby Servers</a></td>
+<td>备用节点、流复制、同步等待和接管边界</td>
+</tr>
+</tbody></table>
+<h2 id="最后：把“知道数据库”升级成“能为数据库行为负责”"><a href="#最后：把“知道数据库”升级成“能为数据库行为负责”" class="headerlink" title="最后：把“知道数据库”升级成“能为数据库行为负责”"></a>最后：把“知道数据库”升级成“能为数据库行为负责”</h2><p>这本老书最值得保留的，不是 PostgreSQL 8.3 的参数清单，也不是当年的高可用工具组合，而是一种完整的工作方式：</p>
+<p><strong>从风险定义出发，以内部机制解释现象，用监控收集证据，用维护控制长期退化，用恢复演练证明承诺，再把性能优化放进正确性与可用性的边界里。</strong></p>
+<p>真正读懂它，可以表现为能够清楚回答：</p>
+<ul>
+<li>这个模块的数据库最可能先在哪里出问题，有什么证据？</li>
+<li>这个参数为什么是这个值，在什么并发和数据规模下成立？</li>
+<li>为什么这张表需要这种维护策略，清理积压和事务年龄由谁负责？</li>
+<li>如果刚发生一次误删，哪些操作会造成二次损失，恢复粒度如何选择？</li>
+<li>哪份备份、哪些日志、什么环境，可以在多长时间内恢复出什么状态？</li>
+<li>主库失联时，谁能决定接管，谁来保证旧主不能继续写？</li>
+<li>优化后除了速度，正确性、写入成本、维护成本和恢复能力有没有退步？</li>
+</ul>
+<p>能用可复核的材料回答这些问题，才算把读书所得变成了工程能力。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/'>
+                            性能优化
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/'>
+                            数据库
+                        </a>
+                    
+                        <a href='/tags/PostgreSQL/'>
+                            PostgreSQL
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%90%E7%BB%B4/'>
+                            数据库运维
+                        </a>
+                    
+                        <a href='/tags/%E5%A4%87%E4%BB%BD%E6%81%A2%E5%A4%8D/'>
+                            备份恢复
+                        </a>
+                    
+                        <a href='/tags/%E9%AB%98%E5%8F%AF%E7%94%A8/'>
+                            高可用
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/ai-agents-and-applications/'>《AI Agents and Applications》读书笔记：从提示词、RAG到可控Agent系统</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/serverless-architectures-on-aws/">阅读笔记——《Serverless架构：无服务器应用与AWS Lambda》：从函数拼装到可运行的事件系统</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

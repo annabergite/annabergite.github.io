@@ -1,0 +1,3264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Fundamentals of Software Architecture》读书笔记：把架构从技术选型变成可验证的取舍" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Fundamentals of Software Architecture》读书笔记：把架构从技术选型变成可验证的取舍
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：21.6k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：75分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AFundamentals-of-Software-Architecture%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Fundamentals of Software Architecture》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="post-toc-text">阅读依据与使用方式</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E7%9A%84%E4%B8%BB%E8%BD%B4%EF%BC%9A%E5%85%88%E8%A7%A3%E9%87%8A%E6%88%90%E5%8A%9F%E6%9D%A1%E4%BB%B6%EF%BC%8C%E5%86%8D%E9%80%89%E6%8B%A9%E7%BB%93%E6%9E%84"><span class="post-toc-text">一、全书的主轴：先解释成功条件，再选择结构</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E6%9E%B6%E6%9E%84%E4%B8%8D%E6%98%AF%E4%B8%80%E5%BC%A0%E9%83%A8%E7%BD%B2%E5%9B%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E5%9B%9B%E4%B8%AA%E7%9B%B8%E4%BA%92%E7%BA%A6%E6%9D%9F%E7%9A%84%E9%83%A8%E5%88%86"><span class="post-toc-text">1.1 架构不是一张部署图，而是四个相互约束的部分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-%E4%B8%A4%E6%9D%A1%E5%AE%9A%E5%BE%8B%EF%BC%9A%E4%B8%80%E5%88%87%E9%83%BD%E6%9C%89%E5%8F%96%E8%88%8D%EF%BC%8C%E7%90%86%E7%94%B1%E6%AF%94%E7%BB%93%E6%9E%9C%E6%9B%B4%E5%80%BC%E5%BE%97%E4%BF%9D%E7%95%99"><span class="post-toc-text">1.2 两条定律：一切都有取舍，理由比结果更值得保留</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%9E%B6%E6%9E%84%E6%80%9D%E7%BB%B4%EF%BC%9A%E4%BB%8E%E2%80%9C%E6%8A%8A%E5%8A%9F%E8%83%BD%E5%86%99%E5%87%BA%E6%9D%A5%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E8%AE%A9%E9%80%89%E6%8B%A9%E5%9C%A8%E5%85%A8%E5%B1%80%E6%88%90%E7%AB%8B%E2%80%9D"><span class="post-toc-text">二、架构思维：从“把功能写出来”转向“让选择在全局成立”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E6%9E%B6%E6%9E%84%E5%92%8C%E8%AE%BE%E8%AE%A1%E4%B9%8B%E9%97%B4%E4%B8%8D%E8%83%BD%E5%8F%AA%E5%89%A9%E4%BA%A4%E6%8E%A5"><span class="post-toc-text">2.1 架构和设计之间不能只剩交接</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E6%8A%80%E6%9C%AF%E5%B9%BF%E5%BA%A6%E7%9A%84%E6%84%8F%E4%B9%89%EF%BC%9A%E7%9F%A5%E9%81%93%E4%BD%95%E6%97%B6%E8%AF%A5%E6%89%BE%E5%8F%A6%E4%B8%80%E7%A7%8D%E8%A7%A3%E6%B3%95"><span class="post-toc-text">2.2 技术广度的意义：知道何时该找另一种解法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E4%BF%9D%E6%8C%81%E7%BC%96%E7%A0%81%EF%BC%8C%E4%BD%86%E4%B8%8D%E8%A6%81%E5%8D%A0%E4%BD%8F%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84"><span class="post-toc-text">2.3 保持编码，但不要占住关键路径</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%8A%8A%E4%B8%9A%E5%8A%A1%E8%AF%AD%E8%A8%80%E7%BF%BB%E8%AF%91%E6%88%90%E6%9E%B6%E6%9E%84%E7%89%B9%E6%80%A7"><span class="post-toc-text">三、把业务语言翻译成架构特性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E4%B8%8D%E6%98%AF%E6%89%80%E6%9C%89%E5%A5%BD%E5%93%81%E8%B4%A8%E9%83%BD%E5%BA%94%E6%88%90%E4%B8%BA%E6%9C%AC%E8%BD%AE%E6%9E%B6%E6%9E%84%E9%A9%B1%E5%8A%A8%E5%8A%9B"><span class="post-toc-text">3.1 不是所有好品质都应成为本轮架构驱动力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E6%98%BE%E5%BC%8F%E8%A6%81%E6%B1%82%E4%B9%8B%E5%A4%96%EF%BC%8C%E8%BF%98%E8%A6%81%E8%AF%86%E5%88%AB%E9%9A%90%E5%BC%8F%E7%89%B9%E6%80%A7"><span class="post-toc-text">3.2 显式要求之外，还要识别隐式特性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E6%98%93%E6%B7%B7%E6%A6%82%E5%BF%B5%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80"><span class="post-toc-text">3.3 易混概念必须分开</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%A8%A1%E5%9D%97%E5%8C%96%EF%BC%9A%E8%BE%B9%E7%95%8C%E5%BA%94%E9%9A%94%E7%A6%BB%E5%8F%98%E5%8C%96%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E9%9A%94%E7%A6%BB%E6%96%87%E4%BB%B6"><span class="post-toc-text">四、模块化：边界应隔离变化，而不是隔离文件</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E6%A8%A1%E5%9D%97%E3%80%81%E7%BB%84%E4%BB%B6%E5%92%8C%E9%83%A8%E7%BD%B2%E5%8D%95%E5%85%83%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">4.1 模块、组件和部署单元不是一回事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E5%86%85%E8%81%9A%E4%B8%8D%E6%98%AF%E2%80%9C%E6%8A%8A%E5%90%8C%E4%B8%80%E7%A7%8D%E6%8A%80%E6%9C%AF%E6%94%BE%E4%B8%80%E8%B5%B7%E2%80%9D"><span class="post-toc-text">4.2 内聚不是“把同一种技术放一起”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E7%94%A8%E6%8C%87%E6%A0%87%E6%89%BE%E7%96%91%E7%82%B9%EF%BC%8C%E4%B8%8D%E8%83%BD%E8%AE%A9%E6%8C%87%E6%A0%87%E6%9B%BF%E4%BB%A3%E5%88%A4%E6%96%AD"><span class="post-toc-text">4.3 用指标找疑点，不能让指标替代判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E4%B8%A4%E4%B8%AA%E5%8D%B1%E9%99%A9%E5%8C%BA%E5%9F%9F"><span class="post-toc-text">4.4 两个危险区域</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81Connascence%EF%BC%9A%E6%AF%94%E2%80%9C%E8%80%A6%E5%90%88%E9%AB%98%E2%80%9D%E6%9B%B4%E7%B2%BE%E7%A1%AE%E7%9A%84%E8%AF%8A%E6%96%AD%E8%AF%AD%E8%A8%80"><span class="post-toc-text">五、Connascence：比“耦合高”更精确的诊断语言</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E9%9D%99%E6%80%81%E5%85%B1%E5%8F%98%EF%BC%9A%E5%A4%A7%E5%A4%9A%E8%83%BD%E4%BB%8E%E4%BB%A3%E7%A0%81%E5%92%8C%E5%A5%91%E7%BA%A6%E7%9C%8B%E5%88%B0"><span class="post-toc-text">5.1 静态共变：大多能从代码和契约看到</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%8A%A8%E6%80%81%E5%85%B1%E5%8F%98%EF%BC%9A%E4%B8%8D%E7%9C%8B%E6%89%A7%E8%A1%8C%E8%BF%87%E7%A8%8B%E5%B0%B1%E4%B8%8D%E5%AE%B9%E6%98%93%E5%8F%91%E7%8E%B0"><span class="post-toc-text">5.2 动态共变：不看执行过程就不容易发现</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E8%AF%84%E4%BB%B7%E5%85%B1%E5%8F%98%E7%9A%84%E4%B8%89%E4%B8%AA%E7%BB%B4%E5%BA%A6"><span class="post-toc-text">5.3 评价共变的三个维度</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E6%9E%B6%E6%9E%84%E9%87%8F%E5%AD%90%EF%BC%9A%E9%83%A8%E7%BD%B2%E5%88%86%E5%BC%80%E4%BA%86%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E8%B4%A8%E9%87%8F%E7%9B%AE%E6%A0%87%E5%8F%AF%E4%BB%A5%E7%8B%AC%E7%AB%8B%E4%BF%9D%E8%AF%81"><span class="post-toc-text">六、架构量子：部署分开了，不代表质量目标可以独立保证</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E7%AC%AC%E4%B8%80%E7%89%88%E7%9A%84%E5%AE%9A%E4%B9%89%E4%B8%8E%E4%BB%B7%E5%80%BC"><span class="post-toc-text">6.1 第一版的定义与价值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%90%8C%E4%B8%80%E7%B3%BB%E7%BB%9F%E4%B8%AD%E7%9A%84%E4%B8%8D%E5%90%8C%E8%83%BD%E5%8A%9B%EF%BC%8C%E4%B8%8D%E9%9C%80%E8%A6%81%E7%9B%B8%E5%90%8C%E8%B4%A8%E9%87%8F%E7%9B%AE%E6%A0%87"><span class="post-toc-text">6.2 同一系统中的不同能力，不需要相同质量目标</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E8%87%AA%E6%8B%9F%E6%BC%94%E7%AE%97%EF%BC%9A%E5%90%8C%E6%AD%A5%E9%93%BE%E8%B7%AF%E7%9A%84%E4%BE%9D%E8%B5%96%E4%BC%9A%E7%B4%AF%E7%A7%AF"><span class="post-toc-text">6.3 自拟演算：同步链路的依赖会累积</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%BB%84%E4%BB%B6%E8%AF%86%E5%88%AB%EF%BC%9A%E4%B8%8D%E8%A6%81%E6%8A%8A%E6%95%B0%E6%8D%AE%E5%BA%93%E5%AE%9E%E4%BD%93%E7%9B%B4%E6%8E%A5%E5%8F%98%E6%88%90%E6%9E%B6%E6%9E%84"><span class="post-toc-text">七、组件识别：不要把数据库实体直接变成架构</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E9%A1%B6%E5%B1%82%E6%8C%89%E6%8A%80%E6%9C%AF%E5%88%86%EF%BC%8C%E8%BF%98%E6%98%AF%E6%8C%89%E9%A2%86%E5%9F%9F%E5%88%86%EF%BC%9F"><span class="post-toc-text">7.1 顶层按技术分，还是按领域分？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%8E%9F%E4%B9%A6%E7%9A%84%E7%BB%84%E4%BB%B6%E8%AF%86%E5%88%AB%E8%BF%AD%E4%BB%A3"><span class="post-toc-text">7.2 原书的组件识别迭代</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E2%80%9C%E5%AE%9E%E4%BD%93%E9%99%B7%E9%98%B1%E2%80%9D%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8D%B1%E9%99%A9"><span class="post-toc-text">7.3 “实体陷阱”为什么危险</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%88%86%E5%B8%83%E5%BC%8F%E4%B8%8D%E6%98%AF%E5%85%8D%E8%B4%B9%E5%8D%87%E7%BA%A7%EF%BC%9A%E5%85%AB%E4%B8%AA%E8%B0%AC%E8%AF%AF%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%90%8E%E6%9E%9C"><span class="post-toc-text">八、分布式不是免费升级：八个谬误的工程后果</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E6%9E%B6%E6%9E%84%E9%A3%8E%E6%A0%BC%E6%80%BB%E8%A7%88%EF%BC%9A%E4%B8%8D%E6%98%AF%E8%BF%9B%E5%8C%96%E9%98%B6%E6%A2%AF%EF%BC%8C%E8%80%8C%E6%98%AF%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BB%A3%E4%BB%B7%E7%BB%84%E5%90%88"><span class="post-toc-text">九、架构风格总览：不是进化阶梯，而是不同的代价组合</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%88%86%E5%B1%82%E3%80%81%E7%AE%A1%E9%81%93%E5%92%8C%E5%BE%AE%E5%86%85%E6%A0%B8%EF%BC%9A%E4%B8%89%E7%A7%8D%E5%BE%88%E5%AE%9E%E7%94%A8%E7%9A%84%E5%B1%80%E9%83%A8%E7%BB%93%E6%9E%84"><span class="post-toc-text">十、分层、管道和微内核：三种很实用的局部结构</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E5%88%86%E5%B1%82%EF%BC%9A%E9%9A%94%E7%A6%BB%E5%8F%98%E5%8C%96%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%BB%99%E6%AF%8F%E4%B8%AA%E8%AF%B7%E6%B1%82%E5%A2%9E%E5%8A%A0%E6%89%8B%E7%BB%AD"><span class="post-toc-text">10.1 分层：隔离变化，不是给每个请求增加手续</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E7%AE%A1%E9%81%93%EF%BC%9A%E6%8A%8A%E8%BD%AC%E6%8D%A2%E6%8B%86%E6%88%90%E5%8F%AF%E4%BB%A5%E7%BB%84%E5%90%88%E7%9A%84%E5%A4%84%E7%90%86%E9%98%B6%E6%AE%B5"><span class="post-toc-text">10.2 管道：把转换拆成可以组合的处理阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E5%BE%AE%E5%86%85%E6%A0%B8%EF%BC%9A%E6%8A%8A%E7%A8%B3%E5%AE%9A%E4%B8%BB%E5%B9%B2%E4%B8%8E%E6%98%93%E5%8F%98%E6%89%A9%E5%B1%95%E5%88%86%E7%A6%BB"><span class="post-toc-text">10.3 微内核：把稳定主干与易变扩展分离</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81Service-Based%EF%BC%9A%E5%9C%A8%E5%B7%A8%E5%9E%8B%E5%8D%95%E4%BD%93%E4%B8%8E%E7%BB%86%E7%B2%92%E5%BA%A6%E5%BE%AE%E6%9C%8D%E5%8A%A1%E4%B9%8B%E9%97%B4%E4%BF%9D%E7%95%99%E4%B8%80%E4%B8%AA%E9%80%89%E9%A1%B9"><span class="post-toc-text">十一、Service-Based：在巨型单体与细粒度微服务之间保留一个选项</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%AE%83%E5%80%BC%E5%BE%97%E5%8D%95%E7%8B%AC%E8%AE%A4%E8%AF%86"><span class="post-toc-text">11.1 为什么它值得单独认识</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8D%E6%98%AF%E2%80%9C%E4%B8%8D%E7%94%A8%E8%AE%BE%E8%AE%A1%E8%BE%B9%E7%95%8C%E2%80%9D"><span class="post-toc-text">11.2 共享数据库不是“不用设计边界”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E4%BA%8B%E4%BB%B6%E9%A9%B1%E5%8A%A8%EF%BC%9A%E6%8A%8A%E7%AD%89%E5%BE%85%E8%A7%A3%E5%BC%80%EF%BC%8C%E4%B9%9F%E6%8A%8A%E7%BB%93%E6%9E%9C%E8%B4%A3%E4%BB%BB%E8%AF%B4%E6%B8%85%E6%A5%9A"><span class="post-toc-text">十二、事件驱动：把等待解开，也把结果责任说清楚</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-Broker-%E4%B8%8E-Mediator-%E7%9A%84%E6%A0%B8%E5%BF%83%E5%B7%AE%E5%BC%82%E6%98%AF%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%B4%A3%E4%BB%BB%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="post-toc-text">12.1 Broker 与 Mediator 的核心差异是工作流责任在哪里</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E5%BC%82%E6%AD%A5%E5%8F%97%E7%90%86%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%9A%E5%8A%A1%E5%AE%8C%E6%88%90"><span class="post-toc-text">12.2 异步受理，不是业务完成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E6%B6%88%E6%81%AF%E9%93%BE%E8%B7%AF%E8%87%B3%E5%B0%91%E6%9C%89%E4%B8%89%E4%B8%AA%E4%B8%A2%E5%A4%B1%E7%AA%97%E5%8F%A3"><span class="post-toc-text">12.3 消息链路至少有三个丢失窗口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E8%87%AA%E6%8B%9F%E5%AE%B9%E9%87%8F%E6%BC%94%E7%AE%97%EF%BC%9A%E9%98%9F%E5%88%97%E5%8F%AA%E8%83%BD%E5%90%B8%E6%94%B6%E5%B7%AE%E5%80%BC%EF%BC%8C%E4%B8%8D%E8%83%BD%E6%B6%88%E7%81%AD%E5%B7%A5%E4%BD%9C%E9%87%8F"><span class="post-toc-text">12.4 自拟容量演算：队列只能吸收差值，不能消灭工作量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%A9%BA%E9%97%B4%E5%9E%8B%E6%9E%B6%E6%9E%84%EF%BC%9A%E6%8A%8A%E6%95%B0%E6%8D%AE%E5%BA%93%E7%A7%BB%E5%87%BA%E5%90%8C%E6%AD%A5%E7%83%AD%E8%B7%AF%E5%BE%84%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E5%8A%A0%E4%B8%AA%E7%BC%93%E5%AD%98%E2%80%9D"><span class="post-toc-text">十三、空间型架构：把数据库移出同步热路径，而不是“加个缓存”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%A4%8D%E5%88%B6%E7%BC%93%E5%AD%98%E5%92%8C%E5%88%86%E5%B8%83%E7%BC%93%E5%AD%98%E5%B9%B6%E9%9D%9E%E4%B8%80%E4%B8%AA%E9%80%89%E6%8B%A9"><span class="post-toc-text">13.1 复制缓存和分布缓存并非一个选择</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E7%BC%96%E6%8E%92%E9%A9%B1%E5%8A%A8-SOA%EF%BC%9A%E5%A4%8D%E7%94%A8%E5%8F%AF%E8%83%BD%E6%8A%8A%E7%BB%84%E7%BB%87%E9%94%81%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="post-toc-text">十四、编排驱动 SOA：复用可能把组织锁在一起</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E5%BE%AE%E6%9C%8D%E5%8A%A1%EF%BC%9A%E5%85%88%E6%9C%89%E8%87%AA%E6%B2%BB%E7%9A%84%E4%B8%9A%E5%8A%A1%E8%BE%B9%E7%95%8C%EF%BC%8C%E6%89%8D%E6%9C%89%E7%8B%AC%E7%AB%8B%E9%83%A8%E7%BD%B2%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="post-toc-text">十五、微服务：先有自治的业务边界，才有独立部署的价值</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E2%80%9C%E5%BE%AE%E2%80%9D%E4%B8%8D%E6%98%AF%E8%B6%8A%E5%B0%8F%E8%B6%8A%E5%A5%BD"><span class="post-toc-text">15.1 “微”不是越小越好</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E6%95%B0%E6%8D%AE%E6%89%80%E6%9C%89%E6%9D%83%E6%AF%94%E8%BF%9B%E7%A8%8B%E6%95%B0%E9%87%8F%E6%9B%B4%E5%85%B3%E9%94%AE"><span class="post-toc-text">15.2 数据所有权比进程数量更关键</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E6%8A%8A%E4%B8%9A%E5%8A%A1%E5%A4%8D%E7%94%A8%E5%92%8C%E8%BF%90%E7%BB%B4%E5%A4%8D%E7%94%A8%E5%88%86%E5%BC%80"><span class="post-toc-text">15.3 把业务复用和运维复用分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-4-%E7%BC%96%E8%88%9E%E3%80%81%E7%BC%96%E6%8E%92%E5%92%8C-Saga-%E9%83%BD%E6%98%AF%E5%8F%96%E8%88%8D%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%AE%97%E6%95%99"><span class="post-toc-text">15.4 编舞、编排和 Saga 都是取舍，不是宗教</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E6%80%8E%E6%A0%B7%E9%80%89%E6%9E%B6%E6%9E%84%EF%BC%9A%E5%85%88%E6%B7%98%E6%B1%B0%E4%B8%8D%E9%80%82%E5%90%88%E7%9A%84%EF%BC%8C%E5%86%8D%E6%AF%94%E8%BE%83%E8%B6%B3%E5%A4%9F%E5%A5%BD%E7%9A%84"><span class="post-toc-text">十六、怎样选架构：先淘汰不适合的，再比较足够好的</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E5%8E%9F%E4%B9%A6%E7%9A%84%E9%80%89%E6%8B%A9%E5%9B%A0%E7%B4%A0"><span class="post-toc-text">16.1 原书的选择因素</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-%E4%B8%80%E4%B8%AA%E4%B8%8D%E4%BE%9D%E8%B5%96%E6%89%93%E6%80%BB%E5%88%86%E7%9A%84%E6%AF%94%E8%BE%83%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">16.2 一个不依赖打总分的比较顺序</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E4%B8%8D%E5%90%8C%E6%9D%A1%E4%BB%B6%E4%B8%8B%EF%BC%8C%E5%80%99%E9%80%89%E9%9B%86%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%8F%98%E5%8C%96"><span class="post-toc-text">16.3 不同条件下，候选集可以怎样变化</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81ADR%EF%BC%9A%E4%BF%9D%E5%AD%98%E9%80%89%E6%8B%A9%E8%83%8C%E5%90%8E%E7%9A%84%E7%90%86%E7%94%B1%EF%BC%8C%E7%BB%88%E6%AD%A2%E5%BE%AA%E7%8E%AF%E4%BA%89%E8%AE%BA"><span class="post-toc-text">十七、ADR：保存选择背后的理由，终止循环争论</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E4%B8%89%E4%B8%AA%E5%86%B3%E7%AD%96%E5%8F%8D%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">17.1 三个决策反模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E5%86%99-ADR"><span class="post-toc-text">17.2 什么值得写 ADR</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E8%87%AA%E6%8B%9F-ADR%EF%BC%9A%E5%AF%BC%E5%87%BA%E4%BB%BB%E5%8A%A1%E9%87%87%E7%94%A8%E6%8C%81%E4%B9%85%E5%8C%96%E5%BC%82%E6%AD%A5%E5%A4%84%E7%90%86"><span class="post-toc-text">17.3 自拟 ADR：导出任务采用持久化异步处理</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E9%80%82%E5%BA%94%E5%BA%A6%E5%87%BD%E6%95%B0%EF%BC%9A%E8%AE%A9%E6%9E%B6%E6%9E%84%E7%BA%A6%E6%9D%9F%E4%B8%8D%E9%9D%A0%E4%BA%BA%E8%AE%B0%E4%BD%8F"><span class="post-toc-text">十八、适应度函数：让架构约束不靠人记住</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-1-%E4%BB%8E%E5%AE%A3%E8%A8%80%E5%88%B0%E5%AE%A2%E8%A7%82%E6%A3%80%E6%9F%A5"><span class="post-toc-text">18.1 从宣言到客观检查</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-2-%E6%8C%87%E6%A0%87%E8%A6%81%E8%83%BD%E8%A7%A3%E9%87%8A%EF%BC%8C%E4%B8%8D%E8%A6%81%E5%8F%AA%E4%BC%9A%E8%AE%A1%E6%95%B0"><span class="post-toc-text">18.2 指标要能解释，不要只会计数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-3-%E6%A3%80%E6%9F%A5%E5%A4%B1%E8%B4%A5%E5%BF%85%E9%A1%BB%E6%9C%89%E5%A4%84%E7%BD%AE%E8%B7%AF%E5%BE%84"><span class="post-toc-text">18.3 检查失败必须有处置路径</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E9%A3%8E%E9%99%A9%E5%88%86%E6%9E%90%EF%BC%9A%E5%88%AB%E6%8A%8A%E6%9C%80%E5%8D%B1%E9%99%A9%E7%9A%84%E5%81%87%E8%AE%BE%E7%95%99%E5%88%B0%E4%B8%8A%E7%BA%BF%E6%97%B6%E9%AA%8C%E8%AF%81"><span class="post-toc-text">十九、风险分析：别把最危险的假设留到上线时验证</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E5%8E%9F%E4%B9%A6%E9%A3%8E%E9%99%A9%E7%9F%A9%E9%98%B5%E7%9A%84%E6%AD%A3%E7%A1%AE%E7%94%A8%E6%B3%95"><span class="post-toc-text">19.1 原书风险矩阵的正确用法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-Risk-Storming-%E7%9A%84%E4%B8%89%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">19.2 Risk Storming 的三个阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E8%87%AA%E6%8B%9F%E9%A3%8E%E9%99%A9%E7%99%BB%E8%AE%B0%E8%A1%A8"><span class="post-toc-text">19.3 自拟风险登记表</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E5%9B%BE%E7%A4%BA%E4%B8%8E%E8%A1%A8%E8%BE%BE%EF%BC%9A%E5%9B%BE%E8%A6%81%E5%B8%AE%E5%8A%A9%E5%88%AB%E4%BA%BA%E5%81%9A%E5%88%A4%E6%96%AD%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E8%AF%81%E6%98%8E%E7%94%BB%E5%9B%BE%E8%80%85%E5%BE%88%E5%BF%99"><span class="post-toc-text">二十、图示与表达：图要帮助别人做判断，而不是证明画图者很忙</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-1-%E6%AF%8F%E5%BC%A0%E5%9B%BE%E5%8F%AA%E5%9B%9E%E7%AD%94%E4%B8%80%E4%B8%AA%E5%B1%82%E6%AC%A1%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">20.1 每张图只回答一个层次的问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#20-2-%E7%94%BB%E5%9B%BE%E6%A3%80%E6%9F%A5%E9%A1%B9"><span class="post-toc-text">20.2 画图检查项</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E5%9B%A2%E9%98%9F%E6%9C%89%E6%95%88%E6%80%A7%EF%BC%9A%E6%9E%B6%E6%9E%84%E4%B8%8D%E8%83%BD%E5%8F%AA%E5%AD%98%E5%9C%A8%E4%BA%8E%E6%9E%B6%E6%9E%84%E5%B8%88%E8%84%91%E4%B8%AD"><span class="post-toc-text">二十一、团队有效性：架构不能只存在于架构师脑中</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-1-%E6%9C%89%E6%95%88%E5%8F%82%E4%B8%8E%EF%BC%8C%E4%BB%8B%E4%BA%8E%E6%8E%A7%E5%88%B6%E7%8B%82%E4%B8%8E%E7%94%A9%E6%89%8B%E6%97%81%E8%A7%82%E4%B9%8B%E9%97%B4"><span class="post-toc-text">21.1 有效参与，介于控制狂与甩手旁观之间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-2-%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95%E7%94%A8%E4%BA%8E%E5%AF%B9%E6%8A%97%E9%81%97%E6%BC%8F%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%88%B6%E9%80%A0%E5%AE%A1%E6%89%B9"><span class="post-toc-text">21.2 检查清单用于对抗遗漏，不是制造审批</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-3-%E5%8F%91%E7%8E%B0%E8%BF%99%E4%BA%9B%E4%BF%A1%E5%8F%B7%EF%BC%8C%E8%A6%81%E6%A3%80%E6%9F%A5%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%8D%8F%E4%BD%9C%E6%9C%BA%E5%88%B6"><span class="post-toc-text">21.3 发现这些信号，要检查架构与协作机制</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E5%8D%8F%E5%95%86%E4%B8%8E%E9%A2%86%E5%AF%BC%EF%BC%9A%E6%8A%8A%E6%8A%80%E6%9C%AF%E6%84%8F%E8%A7%81%E7%BF%BB%E8%AF%91%E6%88%90%E5%AF%B9%E6%96%B9%E5%85%B3%E5%BF%83%E7%9A%84%E6%8D%9F%E7%9B%8A"><span class="post-toc-text">二十二、协商与领导：把技术意见翻译成对方关心的损益</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-1-%E9%9D%A2%E5%90%91%E4%B8%89%E7%B1%BB%E5%AF%B9%E8%B1%A1%EF%BC%8C%E7%90%86%E7%94%B1%E8%A6%81%E4%B8%8D%E5%90%8C"><span class="post-toc-text">22.1 面向三类对象，理由要不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-2-%E5%9B%9B%E4%B8%AA-C%EF%BC%9A%E7%94%A8%E6%B8%85%E6%A5%9A%E8%A1%A8%E8%BE%BE%E5%87%8F%E5%B0%91%E4%BA%BA%E4%B8%BA%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="post-toc-text">22.2 四个 C：用清楚表达减少人为复杂度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#22-3-%E5%8A%A1%E5%AE%9E%E4%B8%8E%E8%BF%9C%E8%A7%81%E5%90%8C%E6%97%B6%E6%88%90%E7%AB%8B"><span class="post-toc-text">22.3 务实与远见同时成立</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%89%E3%80%81%E8%B4%AF%E7%A9%BF%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8A%8A%E4%B8%80%E4%B8%AA%E5%AF%BC%E5%87%BA%E6%A8%A1%E5%9D%97%E5%81%9A%E6%88%90%E5%8F%AF%E4%BB%A5%E8%A2%AB%E6%89%98%E4%BB%98%E7%9A%84%E8%83%BD%E5%8A%9B"><span class="post-toc-text">二十三、贯穿案例：把一个导出模块做成可以被托付的能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-1-%E5%9C%BA%E6%99%AF%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">23.1 场景与边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-2-%E5%80%99%E9%80%89%E7%BB%93%E6%9E%84%E6%AF%94%E8%BE%83"><span class="post-toc-text">23.2 候选结构比较</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-3-%E6%A6%82%E5%BF%B5%E7%BB%93%E6%9E%84%E4%B8%8E%E4%BF%A1%E4%BB%BB%E8%BE%B9%E7%95%8C"><span class="post-toc-text">23.3 概念结构与信任边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-4-%E7%8A%B6%E6%80%81%E6%9C%BA%E6%AF%94%E6%95%A3%E8%90%BD%E7%9A%84%E5%B8%83%E5%B0%94%E5%80%BC%E6%9B%B4%E5%8F%AF%E6%8E%A7"><span class="post-toc-text">23.4 状态机比散落的布尔值更可控</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#23-5-%E4%BA%A4%E4%BB%98%E8%AF%81%E6%8D%AE%EF%BC%9A%E4%B8%8D%E5%8F%AA%E6%98%AF%E2%80%9C%E6%B5%81%E7%A8%8B%E8%B7%91%E9%80%9A%E2%80%9D"><span class="post-toc-text">23.5 交付证据：不只是“流程跑通”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%9B%9B%E3%80%81%E5%85%AD%E5%BC%A0%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E5%A4%8D%E7%94%A8%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">二十四、六张可以直接复用的工作卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-A%EF%BC%9A%E6%9E%B6%E6%9E%84%E7%89%B9%E6%80%A7%E6%BE%84%E6%B8%85%E5%8D%A1"><span class="post-toc-text">工作卡 A：架构特性澄清卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-B%EF%BC%9A%E7%BB%84%E4%BB%B6%E4%B8%8E%E8%BE%B9%E7%95%8C%E5%8D%A1"><span class="post-toc-text">工作卡 B：组件与边界卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-C%EF%BC%9A%E6%96%B9%E6%A1%88%E5%8F%96%E8%88%8D%E5%8D%A1"><span class="post-toc-text">工作卡 C：方案取舍卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-D%EF%BC%9A%E6%9E%B6%E6%9E%84%E9%A3%8E%E9%99%A9%E5%8D%A1"><span class="post-toc-text">工作卡 D：架构风险卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-E%EF%BC%9A%E9%80%82%E5%BA%94%E5%BA%A6%E5%87%BD%E6%95%B0%E5%8D%A1"><span class="post-toc-text">工作卡 E：适应度函数卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1-F%EF%BC%9A%E6%9E%B6%E6%9E%84%E4%BA%A4%E4%BB%98%E5%8D%A1"><span class="post-toc-text">工作卡 F：架构交付卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%94%E3%80%81%E8%81%8C%E4%B8%9A%E5%8F%91%E5%B1%95%EF%BC%9A%E7%A7%AF%E7%B4%AF%E5%8F%AF%E8%BF%81%E7%A7%BB%E7%9A%84%E5%88%A4%E6%96%AD%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%8A%80%E6%9C%AF%E5%BA%93%E5%AD%98"><span class="post-toc-text">二十五、职业发展：积累可迁移的判断，不只是技术库存</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-1-%E6%9E%B6%E6%9E%84%E5%B8%88%E7%9A%84%E5%85%AB%E9%A1%B9%E6%9C%9F%E6%9C%9B%E5%8F%AF%E4%BB%A5%E5%8F%98%E6%88%90%E6%97%A5%E5%B8%B8%E5%8A%A8%E4%BD%9C"><span class="post-toc-text">25.1 架构师的八项期望可以变成日常动作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-2-20-%E5%88%86%E9%92%9F%E8%A7%84%E5%88%99%E4%B8%8E%E4%B8%AA%E4%BA%BA%E6%8A%80%E6%9C%AF%E9%9B%B7%E8%BE%BE"><span class="post-toc-text">25.2 20 分钟规则与个人技术雷达</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#25-3-%E5%9B%9B%E5%91%A8%E7%BB%83%E4%B9%A0%EF%BC%9A%E8%AF%BB%E5%AE%8C%E5%90%8E%E5%BA%94%E7%95%99%E4%B8%8B%E4%BB%80%E4%B9%88"><span class="post-toc-text">25.3 四周练习：读完后应留下什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%85%AD%E3%80%81%E5%8E%9F%E4%B9%A6%E7%9A%84%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C%E4%B8%8E%E9%9C%80%E8%A6%81%E8%AD%A6%E6%83%95%E7%9A%84%E8%AF%AF%E8%AF%BB"><span class="post-toc-text">二十六、原书的使用边界与需要警惕的误读</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%83%E3%80%81%E6%8C%89%E9%97%AE%E9%A2%98%E5%9B%9E%E6%9F%A5%E5%8E%9F%E4%B9%A6%EF%BC%9A24-%E7%AB%A0%E7%B4%A2%E5%BC%95"><span class="post-toc-text">二十七、按问题回查原书：24 章索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%BB%93%E8%AF%AD%EF%BC%9A%E6%9E%B6%E6%9E%84%E8%83%BD%E5%8A%9B%E6%9C%80%E7%BB%88%E4%BD%93%E7%8E%B0%E4%B8%BA%E5%8F%AF%E8%A7%A3%E9%87%8A%E3%80%81%E5%8F%AF%E9%AA%8C%E8%AF%81%E3%80%81%E5%8F%AF%E6%8E%A5%E6%89%8B"><span class="post-toc-text">结语：架构能力最终体现为可解释、可验证、可接手</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Fundamentals-of-Software-Architecture》读书笔记"><a href="#《Fundamentals-of-Software-Architecture》读书笔记" class="headerlink" title="《Fundamentals of Software Architecture》读书笔记"></a>《Fundamentals of Software Architecture》读书笔记</h1><blockquote>
+<p>架构能力不是说出更多架构名词，而是在具体业务和约束下，解释为什么这样划边界、愿意承担什么代价，以及怎样证明这些选择仍然成立。</p>
+</blockquote>
+<h2 id="阅读依据与使用方式"><a href="#阅读依据与使用方式" class="headerlink" title="阅读依据与使用方式"></a>阅读依据与使用方式</h2><p>依据指定的本地英文 EPUB：Mark Richards、Neal Ford，<em>Fundamentals of Software Architecture: An Engineering Approach</em>，O’Reilly。版权页标注 <strong>2020 年 2 月第一版</strong>，首次发布记录为 <strong>2020-01-27</strong>，此文件列出的修订记录截至 <strong>2021-02-12</strong>。压缩包内文件时间为 2022 年，不能据此称它是“2022 年版”，也不将它当作后续版本。</p>
+<p>正文共 <strong>24 章，分为基础、架构风格、技术与软技能三部分</strong>，另有自测题附录。这不是一本只讲微服务的书，也不是一套中间件配置手册，而是一套从需求、结构、决策到组织协作的架构判断框架。</p>
+<p>本文做三种区分：</p>
+<table>
+<thead>
+<tr>
+<th>标记</th>
+<th>含义</th>
+<th>阅读时的注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书要点</td>
+<td>对原书概念、方法和案例的归纳</td>
+<td>不等于逐字翻译；章节可在末尾回查</td>
+</tr>
+<tr>
+<td>综合理解</td>
+<td>把不同章节连成一个可用的判断框架</td>
+<td>不是作者原文中的独立模型</td>
+</tr>
+<tr>
+<td>实践延伸／自拟案例</td>
+<td>面向后端模块交付补充的指标、流程、模板和演算</td>
+<td>所有业务数字都是示例，不是行业标准或真实项目数据</td>
+</tr>
+</tbody></table>
+<p>**先读哪里：**想形成整体认识，读第一至三节；正在做模块拆分，读第四至八节；正在选架构，读第九至十六节；需要主持评审和推进交付，读第十七至二十三节；想直接开工，取第二十四节工作卡。</p>
+<span id="more"></span>
+
+<h2 id="一、全书的主轴：先解释成功条件，再选择结构"><a href="#一、全书的主轴：先解释成功条件，再选择结构" class="headerlink" title="一、全书的主轴：先解释成功条件，再选择结构"></a>一、全书的主轴：先解释成功条件，再选择结构</h2><h3 id="1-1-架构不是一张部署图，而是四个相互约束的部分"><a href="#1-1-架构不是一张部署图，而是四个相互约束的部分" class="headerlink" title="1.1 架构不是一张部署图，而是四个相互约束的部分"></a>1.1 架构不是一张部署图，而是四个相互约束的部分</h3><p>**原书第 1 章：**软件架构包含结构、架构特性、架构决策和设计原则。只说“我们用微服务”，只回答了结构的一部分，完全没有说明为何采用、如何约束、怎样成功。</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>回答的问题</th>
+<th>自拟例子</th>
+<th>常见缺失</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>结构 Structure</td>
+<td>代码和运行单元如何组织、交互？</td>
+<td>按查询受理、任务处理、结果交付划分组件</td>
+<td>只有盒子和箭头，没有边界含义</td>
+</tr>
+<tr>
+<td>架构特性 Characteristics</td>
+<td>除功能外，哪些成功条件影响结构？</td>
+<td>高峰受理能力、可恢复性、数据隔离</td>
+<td>“高性能、高可用”没有口径</td>
+</tr>
+<tr>
+<td>架构决策 Decisions</td>
+<td>哪些约束必须遵守？</td>
+<td>接口进程不得直接执行大文件生成</td>
+<td>决策只留在某次会议里</td>
+</tr>
+<tr>
+<td>设计原则 Principles</td>
+<td>在有余地时，优先怎样权衡？</td>
+<td>优先复用平台认证能力，而不是再造一套</td>
+<td>把建议伪装成不可违背的规定</td>
+</tr>
+</tbody></table>
+<p>决策和原则的区别不在措辞强硬，而在<strong>违反后如何处理</strong>：前者需要显式例外或重新决策，后者允许根据上下文偏离，但要说明理由。</p>
+<pre class="mermaid">flowchart TD
+  A[业务目标与现实约束] --&gt; B[关键架构特性]
+  B --&gt; C[组件边界与架构风格]
+  C --&gt; D[架构决策与设计原则]
+  D --&gt; E[实现和交付方式]
+  E --&gt; F[适应度函数与运行证据]
+  F --&gt; G{目标与假设仍成立吗}
+  G --&gt;|成立| E
+  G --&gt;|不成立| A</pre>
+
+<p>这张图是对全书的综合：架构不是设计完成后冻结的蓝图，而是一个持续校正的闭环。</p>
+<h3 id="1-2-两条定律：一切都有取舍，理由比结果更值得保留"><a href="#1-2-两条定律：一切都有取舍，理由比结果更值得保留" class="headerlink" title="1.2 两条定律：一切都有取舍，理由比结果更值得保留"></a>1.2 两条定律：一切都有取舍，理由比结果更值得保留</h3><p>**原书的两条基本立场：**所有架构选择都有代价；理解为什么这样选择，比只知道采用了什么更重要。</p>
+<p>把“这方案好”改写为下面的句式，架构讨论会具体很多：</p>
+<blockquote>
+<p>在约束 C 下，为优先满足 X，选择 A 而不是 B；接受 Y 方面的损失，采用 Z 控制损失。如果条件 T 出现，重新评估。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>不够有用的结论</th>
+<th>有价值的改写</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>微服务扩展性好</td>
+<td>哪个业务单元需要独立扩容？相比分布式通信和运维成本，收益是否足够？</td>
+</tr>
+<tr>
+<td>把任务改成异步就快了</td>
+<td>受理响应缩短，但端到端完成时间、排队等待和失败处理发生了什么变化？</td>
+</tr>
+<tr>
+<td>统一公共模型可以复用</td>
+<td>多少调用方要一起升级？不同业务里的同名概念是否真的有相同含义？</td>
+</tr>
+<tr>
+<td>为未来留足空间</td>
+<td>为哪种有依据的变化预留什么接口？现在支付多少复杂度？</td>
+</tr>
+</tbody></table>
+<p><strong>最值得记住的反问：如果一个方案看起来没有缺点，是不是还没找到它的代价？</strong></p>
+<h2 id="二、架构思维：从“把功能写出来”转向“让选择在全局成立”"><a href="#二、架构思维：从“把功能写出来”转向“让选择在全局成立”" class="headerlink" title="二、架构思维：从“把功能写出来”转向“让选择在全局成立”"></a>二、架构思维：从“把功能写出来”转向“让选择在全局成立”</h2><h3 id="2-1-架构和设计之间不能只剩交接"><a href="#2-1-架构和设计之间不能只剩交接" class="headerlink" title="2.1 架构和设计之间不能只剩交接"></a>2.1 架构和设计之间不能只剩交接</h3><p>**原书第 2 章：**把架构师放在上游、开发者放在下游，靠单向文档交接，容易导致架构脱离实现。设计中的约束会反过来改变架构；架构也必须持续指导设计。</p>
+<table>
+<thead>
+<tr>
+<th>局部实现视角</th>
+<th>架构视角多问的一层</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个请求怎样最快完成？</td>
+<td>多个请求竞争资源时，谁会被拖垮？</td>
+</tr>
+<tr>
+<td>能否复用这个方法？</td>
+<td>复用是否引入跨团队同步修改？</td>
+</tr>
+<tr>
+<td>怎样把接口写通？</td>
+<td>超时、取消、重试和部分成功如何被业务解释？</td>
+</tr>
+<tr>
+<td>代码是否符合分层？</td>
+<td>分层是否隔离了真实变化，还是每次需求都穿透所有层？</td>
+</tr>
+<tr>
+<td>新技术是否先进？</td>
+<td>团队能否在交付周期内正确使用、运维和排障？</td>
+</tr>
+</tbody></table>
+<p>这不是说开发者只能看局部；恰恰相反，模块 owner 应逐步承担这些跨边界判断。</p>
+<h3 id="2-2-技术广度的意义：知道何时该找另一种解法"><a href="#2-2-技术广度的意义：知道何时该找另一种解法" class="headerlink" title="2.2 技术广度的意义：知道何时该找另一种解法"></a>2.2 技术广度的意义：知道何时该找另一种解法</h3><p>原书用三层知识区分：已经掌握、知道但尚未掌握、甚至不知道其存在。架构师需要把一部分未知变成“知道有这类办法”，才能比较替代方案。</p>
+<p>**广度不是每种数据库都用过，而是知道某种问题还可以怎样解决，以及该找谁验证。**深度仍然重要；只是不能用单一领域的熟练，替代对整体取舍的理解。</p>
+<p>原书的“冰冻穴居人”反模式提醒：过去一次严重事故，可能让人以后对所有系统都过度防御同一种风险。经验应成为待验证假设，而不是永久否决权。</p>
+<h3 id="2-3-保持编码，但不要占住关键路径"><a href="#2-3-保持编码，但不要占住关键路径" class="headerlink" title="2.3 保持编码，但不要占住关键路径"></a>2.3 保持编码，但不要占住关键路径</h3><p>作者主张架构师保持实作能力，同时避免承担所有关键框架代码而成为瓶颈。</p>
+<table>
+<thead>
+<tr>
+<th>有效参与</th>
+<th>容易失效的参与</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>做高风险技术验证，公开结果和限制</td>
+<td>自己写完核心框架，别人只能等待</td>
+</tr>
+<tr>
+<td>与开发结对检查边界和异常路径</td>
+<td>只在最终评审时推翻实现</td>
+</tr>
+<tr>
+<td>实现前瞻性的小功能，检验架构可用性</td>
+<td>把“我仍然写代码”当作忽略协作的理由</td>
+</tr>
+<tr>
+<td>参与代码评审、性能验证与问题定位</td>
+<td>用某段代码的精巧程度证明整个架构合理</td>
+</tr>
+</tbody></table>
+<p>**实践延伸：**每次重要决策至少对应一个可运行实验；每次实验明确“证明了什么、没有证明什么”。</p>
+<h2 id="三、把业务语言翻译成架构特性"><a href="#三、把业务语言翻译成架构特性" class="headerlink" title="三、把业务语言翻译成架构特性"></a>三、把业务语言翻译成架构特性</h2><h3 id="3-1-不是所有好品质都应成为本轮架构驱动力"><a href="#3-1-不是所有好品质都应成为本轮架构驱动力" class="headerlink" title="3.1 不是所有好品质都应成为本轮架构驱动力"></a>3.1 不是所有好品质都应成为本轮架构驱动力</h3><p>**原书第 4—5 章：**一项属性成为架构特性，需要同时符合三点：它不是直接的领域功能描述；它影响某些结构性设计；它对系统成功重要。</p>
+<p>“非领域”并不表示与业务无关。正相反，这些特性往往由业务目标驱动，只是不直接描述“做什么功能”。</p>
+<table>
+<thead>
+<tr>
+<th>业务说法</th>
+<th>候选特性</th>
+<th>不能直接跳过的澄清</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>活动开始时会涌入大量请求</td>
+<td>弹性、可扩展性、可用性</td>
+<td>峰值有多尖、持续多久、允许排队吗？</td>
+</tr>
+<tr>
+<td>老客户的接口不能突然不能用</td>
+<td>兼容性、互操作性</td>
+<td>哪些客户端、哪些字段和行为必须保留？</td>
+</tr>
+<tr>
+<td>经常接不同客户的规则</td>
+<td>可扩展性、可维护性、可配置性</td>
+<td>变化发生在规则、流程、数据还是部署环境？</td>
+</tr>
+<tr>
+<td>发布一次会影响很多部门</td>
+<td>可部署性、可测试性、模块化</td>
+<td>是技术耦合、数据库耦合，还是审批流程造成的？</td>
+</tr>
+<tr>
+<td>错一笔账比慢一点更不能接受</td>
+<td>数据完整性、可靠性、可审计性</td>
+<td>哪个业务不变量必须同步守住？</td>
+</tr>
+<tr>
+<td>要快速并购接入其他系统</td>
+<td>互操作性、可演化性</td>
+<td>协议、身份、数据模型和历史迁移有哪些差异？</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-显式要求之外，还要识别隐式特性"><a href="#3-2-显式要求之外，还要识别隐式特性" class="headerlink" title="3.2 显式要求之外，还要识别隐式特性"></a>3.2 显式要求之外，还要识别隐式特性</h3><p>原书借三明治订购系统 <em>Silicon Sandwiches</em> 说明：需求中的用户数、门店差异、支付方式、促销行为，都可能隐含结构要求。不要看到“支持很多用户”，就把每个组件都设计成最大规模。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>识别来源</th>
+<th>处理方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显式特性</td>
+<td>合同、需求说明、验收条款</td>
+<td>澄清条件与口径，落实到设计和证据</td>
+</tr>
+<tr>
+<td>隐式特性</td>
+<td>业务后果、行业基本要求、已有系统约束</td>
+<td>向相关方确认，不能自己猜完就当需求</td>
+</tr>
+<tr>
+<td>团队基线</td>
+<td>可维护性、基本安全、日志、测试等</td>
+<td>不必全部列为最高优先级，但不能不做</td>
+</tr>
+<tr>
+<td>假想需求</td>
+<td>“以后也许会……”</td>
+<td>记录假设与观察信号，避免立即建设完整平台</td>
+</tr>
+</tbody></table>
+<p>原书借 <strong>Vasa 战船</strong>提醒：不断增加目标，而不检验其相互冲突，可能让整体失稳。软件中对应的是同时要求“最高安全、最低成本、最短交付、极致弹性”，却拒绝谈优先级。</p>
+<h3 id="3-3-易混概念必须分开"><a href="#3-3-易混概念必须分开" class="headerlink" title="3.3 易混概念必须分开"></a>3.3 易混概念必须分开</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>更精确的问题</th>
+<th>与相近概念的区别</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>性能 Performance</td>
+<td>在给定负载下响应多久、处理多快？</td>
+<td>单次快不等于高负载下仍快</td>
+</tr>
+<tr>
+<td>可扩展性 Scalability</td>
+<td>负载持续增长时，增加资源能否维持目标？</td>
+<td>不说明资源能否迅速自动增减</td>
+</tr>
+<tr>
+<td>弹性 Elasticity</td>
+<td>突发负载来去时，能否及时增减资源？</td>
+<td>关注突变和调整速度，不只是最大容量</td>
+</tr>
+<tr>
+<td>可用性 Availability</td>
+<td>需要使用时，系统能否提供服务？</td>
+<td>返回错误数据的系统也可能“在线”</td>
+</tr>
+<tr>
+<td>可靠性 Reliability</td>
+<td>持续运行中，行为和结果是否可信？</td>
+<td>不仅是进程存活，还包括故障与恢复行为</td>
+</tr>
+<tr>
+<td>可恢复性 Recoverability</td>
+<td>故障后多久恢复，丢失多少数据？</td>
+<td>“有备份”不等于已验证恢复</td>
+</tr>
+<tr>
+<td>可维护性 Maintainability</td>
+<td>修改是否容易理解、实施和验证？</td>
+<td>代码行数少不等于变化成本低</td>
+</tr>
+<tr>
+<td>可部署性 Deployability</td>
+<td>发布、回滚、配置切换是否可控？</td>
+<td>能打包不等于能安全上线</td>
+</tr>
+</tbody></table>
+<p>**综合理解：**选出少数真正决定结构的特性，其余保留基线。不是只允许三五项品质，而是不能让几十项品质同时“最高优先”。</p>
+<h2 id="四、模块化：边界应隔离变化，而不是隔离文件"><a href="#四、模块化：边界应隔离变化，而不是隔离文件" class="headerlink" title="四、模块化：边界应隔离变化，而不是隔离文件"></a>四、模块化：边界应隔离变化，而不是隔离文件</h2><h3 id="4-1-模块、组件和部署单元不是一回事"><a href="#4-1-模块、组件和部署单元不是一回事" class="headerlink" title="4.1 模块、组件和部署单元不是一回事"></a>4.1 模块、组件和部署单元不是一回事</h3><p>**原书第 3、8 章：**模块是相关代码的逻辑组织；组件通常是更高层、承担一组职责的构件；部署单元是可以作为一个整体发布和运行的制品。术语会随语言和平台变化，应在团队内约定。</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>可以是什么</th>
+<th>不能据此断言</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模块</td>
+<td>Java 包、构建模块、逻辑代码组</td>
+<td>有独立目录就低耦合</td>
+</tr>
+<tr>
+<td>组件</td>
+<td>报价、投标处理、通知等职责单元</td>
+<td>必须独立进程运行</td>
+</tr>
+<tr>
+<td>服务</td>
+<td>对外暴露契约的运行能力</td>
+<td>一定是微服务、一定自治</td>
+</tr>
+<tr>
+<td>部署单元</td>
+<td>一个应用包、镜像或独立发布单元</td>
+<td>一定能独立扩缩、独立故障</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-内聚不是“把同一种技术放一起”"><a href="#4-2-内聚不是“把同一种技术放一起”" class="headerlink" title="4.2 内聚不是“把同一种技术放一起”"></a>4.2 内聚不是“把同一种技术放一起”</h3><p>原书讨论从功能内聚到偶然内聚的不同形式。理解它们的目的不是背排序，而是识别“为什么这些代码应共同变化”。</p>
+<table>
+<thead>
+<tr>
+<th>内聚方式</th>
+<th>结合理由</th>
+<th>自拟例子</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>功能内聚</td>
+<td>共同完成一个清楚的功能</td>
+<td>校验并确认一项报价</td>
+<td>通常容易说明边界</td>
+</tr>
+<tr>
+<td>顺序内聚</td>
+<td>前一步输出是后一步输入</td>
+<td>解析文件后做字段转换</td>
+<td>适合流水线，但不代表永远不可拆</td>
+</tr>
+<tr>
+<td>通信内聚</td>
+<td>围绕共同的数据输入或输出</td>
+<td>一批数据的校验与统计</td>
+<td>要检查是否混入独立职责</td>
+</tr>
+<tr>
+<td>过程内聚</td>
+<td>只因执行次序放在一起</td>
+<td>某条流程中的连续步骤</td>
+<td>次序可能比职责更脆弱</td>
+</tr>
+<tr>
+<td>时间内聚</td>
+<td>同一时刻需要执行</td>
+<td>一组系统启动操作</td>
+<td>初始化集中有用，但不应无限膨胀</td>
+</tr>
+<tr>
+<td>逻辑内聚</td>
+<td>属于同类动作</td>
+<td>一个类处理所有类型的转换</td>
+<td>容易依赖大量分支选择</td>
+</tr>
+<tr>
+<td>偶然内聚</td>
+<td>没有可靠的业务联系</td>
+<td>什么都能放的 CommonUtils</td>
+<td>最容易变成修改扩散点</td>
+</tr>
+</tbody></table>
+<p>**关键反直觉：把一个高内聚组件拆得更小，反而可能增加通信和协调，使架构变差。**拆分目标不是“最小”，而是让必须共同成立的东西尽量位于同一边界内。</p>
+<h3 id="4-3-用指标找疑点，不能让指标替代判断"><a href="#4-3-用指标找疑点，不能让指标替代判断" class="headerlink" title="4.3 用指标找疑点，不能让指标替代判断"></a>4.3 用指标找疑点，不能让指标替代判断</h3><p>原书介绍 LCOM、传入／传出耦合、抽象度、不稳定度与主序列距离。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>能帮助发现什么</th>
+<th>不能证明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LCOM</td>
+<td>类中方法在字段使用上的不相交程度，存在多个变体</td>
+<td>一个类是否结构上夹杂几组互不相关的职责</td>
+<td>不能从字段访问直接推断业务语义内聚</td>
+</tr>
+<tr>
+<td>传入耦合 Ca</td>
+<td>有多少外部构件依赖当前构件</td>
+<td>修改的潜在影响面</td>
+<td>被依赖多不一定坏，稳定契约可能本来就该被广泛依赖</td>
+</tr>
+<tr>
+<td>传出耦合 Ce</td>
+<td>当前构件依赖多少外部构件</td>
+<td>对其他模块变化的敏感性</td>
+<td>依赖数量不能说明每条依赖的强度</td>
+</tr>
+<tr>
+<td>抽象度 A</td>
+<td>抽象构件占全部构件的比例</td>
+<td>稳定模块是否缺乏适当抽象</td>
+<td>接口越多不等于设计越好</td>
+</tr>
+<tr>
+<td>不稳定度 I</td>
+<td>Ce &#x2F; (Ca + Ce)</td>
+<td>模块处在依赖图中的相对位置</td>
+<td>不是故障率，也不是需求变更频率</td>
+</tr>
+<tr>
+<td>主序列距离 D</td>
+<td>abs(A + I - 1)</td>
+<td>抽象程度与依赖位置是否明显失衡</td>
+<td>不能把靠近主序列当成业务设计正确的充分条件</td>
+</tr>
+</tbody></table>
+<p>公式按本书第 3 章记为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">A = 抽象构件数 /（抽象构件数 + 具体构件数）</span><br><span class="line">I = Ce /（Ca + Ce）</span><br><span class="line">D = abs(A + I - 1)</span><br></pre></td></tr></table></figure>
+
+<p>这里的 D 是书中使用的归一化指标，别和几何意义上到直线的垂直距离混用。计算时还要约定统计单位；若 Ca + Ce 为 0，应单独标记该孤立模块，不能直接除零。</p>
+<p>**自拟演算：**某共享包有 2 个抽象类型、8 个具体类型，被 8 个模块依赖，同时依赖 2 个外部模块，则 A &#x3D; 0.2、I &#x3D; 0.2、D &#x3D; 0.6。它处于相对稳定、却偏具体的一侧，值得检查变更扩散风险。但正确行动未必是“再造六个接口”，也可能是缩小共享包、划分职责或减少调用方。</p>
+<h3 id="4-4-两个危险区域"><a href="#4-4-两个危险区域" class="headerlink" title="4.4 两个危险区域"></a>4.4 两个危险区域</h3><table>
+<thead>
+<tr>
+<th>区域</th>
+<th>典型表现</th>
+<th>改进问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>痛苦区：偏稳定且偏具体</td>
+<td>很多业务依赖一个不断变化的具体公共模型</td>
+<td>哪些变化可以隐藏在稳定契约后？是否错误共享了业务概念？</td>
+</tr>
+<tr>
+<td>无用区：偏不稳定且过度抽象</td>
+<td>接口层层包裹，但几乎没人依赖、也没有真实替代实现</td>
+<td>抽象是否解决了真实变化？能否回到直接且清晰的实现？</td>
+</tr>
+</tbody></table>
+<p>**实践延伸：**把指标与变更历史结合：最近几次需求改动跨了多少模块、是否需要联动发布、是否反复修改同一个公共包。变化传播比静态目录图更能暴露边界问题。</p>
+<h2 id="五、Connascence：比“耦合高”更精确的诊断语言"><a href="#五、Connascence：比“耦合高”更精确的诊断语言" class="headerlink" title="五、Connascence：比“耦合高”更精确的诊断语言"></a>五、Connascence：比“耦合高”更精确的诊断语言</h2><p>**原书第 3 章：**Connascence 可以理解为“共变依赖”：某部分变化时，另一部分也必须改变，或者运行时必须共同满足某个条件，系统才能正确工作。</p>
+<h3 id="5-1-静态共变：大多能从代码和契约看到"><a href="#5-1-静态共变：大多能从代码和契约看到" class="headerlink" title="5.1 静态共变：大多能从代码和契约看到"></a>5.1 静态共变：大多能从代码和契约看到</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>必须共同知道什么</th>
+<th>自拟例子</th>
+<th>常见改善方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>名称 Name</td>
+<td>相同的名称</td>
+<td>方法名、字段名必须匹配</td>
+<td>保持清晰命名，使用可检查的契约</td>
+</tr>
+<tr>
+<td>类型 Type</td>
+<td>相同的数据类型</td>
+<td>一端传整数，另一端按字符串解释</td>
+<td>显式类型、契约验证</td>
+</tr>
+<tr>
+<td>含义 Meaning</td>
+<td>某个值的隐含意义</td>
+<td>0、1、2 各自代表什么状态</td>
+<td>命名常量或枚举，消除魔法值</td>
+</tr>
+<tr>
+<td>位置 Position</td>
+<td>元素位置</td>
+<td>参数列表第三项必须是租户编号</td>
+<td>参数对象、具名字段</td>
+</tr>
+<tr>
+<td>算法 Algorithm</td>
+<td>相同的计算规则</td>
+<td>两端各自计算相同校验结果</td>
+<td>统一规则定义、版本与兼容测试</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-动态共变：不看执行过程就不容易发现"><a href="#5-2-动态共变：不看执行过程就不容易发现" class="headerlink" title="5.2 动态共变：不看执行过程就不容易发现"></a>5.2 动态共变：不看执行过程就不容易发现</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>正确性依赖</th>
+<th>自拟例子</th>
+<th>常见改善方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行顺序 Execution</td>
+<td>必须先做 A 再做 B</td>
+<td>先配置认证再调用远程接口</td>
+<td>把有效顺序封装为一个操作或明确状态机</td>
+</tr>
+<tr>
+<td>时机 Timing</td>
+<td>操作发生在特定时间关系中</td>
+<td>并发更新覆盖、初始化竞态</td>
+<td>原子操作、串行化或显式同步协议</td>
+</tr>
+<tr>
+<td>值 Value</td>
+<td>多个值必须共同保持约束</td>
+<td>调整订单项时总金额必须一致</td>
+<td>在同一业务边界维护不变量</td>
+</tr>
+<tr>
+<td>身份 Identity</td>
+<td>多处必须指向同一个实体实例</td>
+<td>多个使用者要求共享同一可变对象</td>
+<td>明确所有权与生命周期，减少共享可变状态</td>
+</tr>
+</tbody></table>
+<p>这不是“有这些依赖就错了”。转账的借贷平衡天然存在值关联；问题是把强依赖放在哪里、影响多大、如何维护。</p>
+<h3 id="5-3-评价共变的三个维度"><a href="#5-3-评价共变的三个维度" class="headerlink" title="5.3 评价共变的三个维度"></a>5.3 评价共变的三个维度</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>要问的问题</th>
+<th>设计方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>强度 Strength</td>
+<td>容易发现、理解和安全修改吗？</td>
+<td>能用名称和类型表达的，别藏在时序和魔法值里</td>
+</tr>
+<tr>
+<td>局部性 Locality</td>
+<td>两个必须共同改变的东西离多远？</td>
+<td>强关系尽量收拢，跨边界关系尽量弱化</td>
+</tr>
+<tr>
+<td>影响规模 Degree</td>
+<td>一次变化牵动几个地方？</td>
+<td>控制传播面，不让公共规则无界扩散</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+  A[发现一次修改牵动多处] --&gt; B{依赖主要在哪里}
+  B --&gt;|代码和契约| C[名称 类型 含义 位置 算法]
+  B --&gt;|运行过程| D[顺序 时机 值 身份]
+  C --&gt; E[降低强度与传播面]
+  D --&gt; F[检查边界和业务不变量]
+  E --&gt; G[边界内集中强关系]
+  F --&gt; G
+  G --&gt; H[边界外保留较弱且可验证的契约]</pre>
+
+<p>**实践结论：先消除跨边界的强共变，再讨论“要不要继续拆服务”。**服务数增加，却处处依赖执行顺序、共享表和同时发布，往往只是把强耦合搬上网络。</p>
+<h2 id="六、架构量子：部署分开了，不代表质量目标可以独立保证"><a href="#六、架构量子：部署分开了，不代表质量目标可以独立保证" class="headerlink" title="六、架构量子：部署分开了，不代表质量目标可以独立保证"></a>六、架构量子：部署分开了，不代表质量目标可以独立保证</h2><h3 id="6-1-第一版的定义与价值"><a href="#6-1-第一版的定义与价值" class="headerlink" title="6.1 第一版的定义与价值"></a>6.1 第一版的定义与价值</h3><p>**原书第 7 章：**架构量子 Architecture Quantum 是一个具有高功能内聚、包含同步共变关系、可独立部署的构件。它不只是一个进程：必要的数据存储和运行依赖也要纳入分析。</p>
+<p>这个概念最有用的地方，是让人停止只数“有几个服务”，转而问：</p>
+<blockquote>
+<p>哪些部分必须一起工作，某项性能、可用性或扩展目标才可能成立？</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>表面结构</th>
+<th>真正需要检查的依赖</th>
+<th>可能出现的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多个服务共用数据库</td>
+<td>表结构、锁、容量、事务和发布兼容</td>
+<td>代码独立发布，但数据库变更迫使联动</td>
+</tr>
+<tr>
+<td>A 同步调用 B，再同步调用 C</td>
+<td>超时预算、线程占用、吞吐与故障传播</td>
+<td>A 扩容后，B 或 C 仍成为瓶颈</td>
+</tr>
+<tr>
+<td>A 发布消息，B 异步处理</td>
+<td>队列持久化、积压、处理能力与业务时限</td>
+<td>请求链路隔离了，但消息丢失或超期仍使业务失败</td>
+</tr>
+<tr>
+<td>各服务拥有独立数据边界</td>
+<td>数据复制、事件契约、跨边界一致性</td>
+<td>不能仅因“各自有库”就认定完全自治</td>
+</tr>
+</tbody></table>
+<p>**边界说明：**这是第一版的分析语言，不把它机械等同于所有部署平台中的原子发布单元；“一个同步调用”也不能替代完整依赖分析。它揭示质量属性被耦合约束，不意味着同步链上所有组件都必须配置成相同容量或相同 SLO。</p>
+<h3 id="6-2-同一系统中的不同能力，不需要相同质量目标"><a href="#6-2-同一系统中的不同能力，不需要相同质量目标" class="headerlink" title="6.2 同一系统中的不同能力，不需要相同质量目标"></a>6.2 同一系统中的不同能力，不需要相同质量目标</h3><p>原书的拍卖案例 <em>Going, Going, Gone</em> 区分了竞价、拍卖师与视频／出价流等能力。拍卖师不可用与某一观众观看失败，影响范围不一样；视频流和出价排序需要解决的问题也不同。</p>
+<pre class="mermaid">flowchart TD
+  U[拍卖参与者] --&gt; B[竞价受理]
+  B --&gt; O[出价排序与状态确认]
+  O --&gt; DB[(竞价事实存储)]
+  O -. 已确认出价事件 .-&gt; Q[事件通道]
+  Q -. 推送 .-&gt; V[展示与直播侧]
+  H[拍卖师操作台] --&gt; O
+  V --&gt; W[观看用户]</pre>
+
+<p>图是根据原书问题重画的概念图，不是原书提供的完整实现。实线表示同步请求，虚线表示异步事件。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>优先关注</th>
+<th>不能被什么替代</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>出价受理与确认</td>
+<td>正确排序、可靠性、延迟、公平性</td>
+<td>不能用“前端先展示成功”代替事实确认</td>
+</tr>
+<tr>
+<td>拍卖师操作</td>
+<td>高可用、操作正确性、恢复能力</td>
+<td>不能只优化观众侧流量</td>
+</tr>
+<tr>
+<td>视频与行情展示</td>
+<td>扇出能力、弹性、可用性</td>
+<td>不应让大量观看请求阻塞竞价主链路</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-自拟演算：同步链路的依赖会累积"><a href="#6-3-自拟演算：同步链路的依赖会累积" class="headerlink" title="6.3 自拟演算：同步链路的依赖会累积"></a>6.3 自拟演算：同步链路的依赖会累积</h3><p>若三个必需且独立的环节，每个在同一观察窗口内可用概率都是 99.9%，忽略重试、降级等机制，则全部可用约为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0.999 × 0.999 × 0.999 = 0.997002999 ≈ 99.7003%</span><br></pre></td></tr></table></figure>
+
+<p>这只是解释依赖传播的简化模型：真实故障可能相关，SLO 口径也未必一致，不能直接拿乘积预测生产可用性。它提醒的是：<strong>增加一个强制同步依赖，就增加了成功条件；不是把服务分别部署就消除了这个条件。</strong></p>
+<h2 id="七、组件识别：不要把数据库实体直接变成架构"><a href="#七、组件识别：不要把数据库实体直接变成架构" class="headerlink" title="七、组件识别：不要把数据库实体直接变成架构"></a>七、组件识别：不要把数据库实体直接变成架构</h2><h3 id="7-1-顶层按技术分，还是按领域分？"><a href="#7-1-顶层按技术分，还是按领域分？" class="headerlink" title="7.1 顶层按技术分，还是按领域分？"></a>7.1 顶层按技术分，还是按领域分？</h3><p>**原书第 8 章：**技术分区与领域分区是两种不同的顶层组织方式，不应与“单体还是微服务”混为一谈。模块化单体可以按领域划分，领域组件内部仍可以分层。</p>
+<table>
+<thead>
+<tr>
+<th>顶层分区</th>
+<th>常见结构</th>
+<th>优势</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>技术分区</td>
+<td>controller、service、repository</td>
+<td>技术职责直观、容易统一规范</td>
+<td>一个业务需求穿透所有层，领域边界不清</td>
+</tr>
+<tr>
+<td>领域分区</td>
+<td>订单、支付、库存、履约</td>
+<td>变化围绕业务聚集，责任更容易明确</td>
+<td>跨领域协作与共用能力需要显式设计</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+  subgraph T[技术分区]
+    T1[接口层] --&gt; T2[业务层]
+    T2 --&gt; T3[持久化层]
+  end
+  subgraph D[领域分区的模块化单体]
+    D1[订单模块]
+    D2[支付模块]
+    D3[库存模块]
+    D1 --&gt;|显式模块契约| D2
+    D1 --&gt;|显式模块契约| D3
+  end</pre>
+
+<h3 id="7-2-原书的组件识别迭代"><a href="#7-2-原书的组件识别迭代" class="headerlink" title="7.2 原书的组件识别迭代"></a>7.2 原书的组件识别迭代</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>实际做什么</th>
+<th>检查问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>识别初始组件</td>
+<td>从用户行动、业务事件或工作流中提出候选</td>
+<td>名称描述的是行为，还是仅仅一张表？</td>
+</tr>
+<tr>
+<td>将需求分配给组件</td>
+<td>给每项行为找到责任归属</td>
+<td>是否到处重复，或存在无人负责的环节？</td>
+</tr>
+<tr>
+<td>分析角色与职责</td>
+<td>检查组件之间怎样协作</td>
+<td>组件是不是只负责转发？</td>
+</tr>
+<tr>
+<td>分析架构特性</td>
+<td>检查隔离、扩展、恢复、安全等要求</td>
+<td>哪个组件需要特殊资源或特殊边界？</td>
+</tr>
+<tr>
+<td>重构组件</td>
+<td>合并过细单元、拆开混杂职责，继续迭代</td>
+<td>新边界是否减少了跨边界强依赖？</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+  A[初始组件] --&gt; B[分配需求]
+  B --&gt; C[检查职责]
+  C --&gt; D[施加架构特性]
+  D --&gt; E[合并或拆分]
+  E --&gt; A</pre>
+
+<p>原书给出三种发现入口：角色／动作、事件风暴、工作流。它们不是互斥流派，而是帮助团队发现不同盲点。事件风暴也不意味着最终实现必须让所有交互都走消息。</p>
+<h3 id="7-3-“实体陷阱”为什么危险"><a href="#7-3-“实体陷阱”为什么危险" class="headerlink" title="7.3 “实体陷阱”为什么危险"></a>7.3 “实体陷阱”为什么危险</h3><p>看到 User、Order、Product，就分别建 UserManager、OrderManager、ProductManager，可能只是把 ORM 包装了一遍，并没有表达“下单、确认库存、计价、支付”等行为的所有权。</p>
+<p>**实践延伸：**给每个组件写一句“它对什么业务结果负责”，再写“它不负责什么”。如果只能回答“负责某张表的增删改查”，就要检查是否漏掉真正的工作流。</p>
+<h2 id="八、分布式不是免费升级：八个谬误的工程后果"><a href="#八、分布式不是免费升级：八个谬误的工程后果" class="headerlink" title="八、分布式不是免费升级：八个谬误的工程后果"></a>八、分布式不是免费升级：八个谬误的工程后果</h2><p>**原书第 9 章：**分布式计算的八个谬误，是所有后续风格比较的底账。</p>
+<table>
+<thead>
+<tr>
+<th>错误假设</th>
+<th>在工程中会变成什么问题</th>
+<th>实践延伸：设计时应补什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网络可靠</td>
+<td>消息丢失、连接中断、部分成功</td>
+<td>超时、重试边界、去重、结果查询</td>
+</tr>
+<tr>
+<td>延迟为零</td>
+<td>聊天式调用把局部耗时累积成尾延迟</td>
+<td>调用预算、批量接口、缩短同步链路</td>
+</tr>
+<tr>
+<td>带宽无限</td>
+<td>大对象、重复拉取和频繁序列化挤占资源</td>
+<td>负载大小、传输量预算、分页和压缩</td>
+</tr>
+<tr>
+<td>网络安全</td>
+<td>内网接口被越权调用、凭据和数据暴露</td>
+<td>身份校验、权限边界、加密与审计</td>
+</tr>
+<tr>
+<td>拓扑不变</td>
+<td>扩缩容、迁移、地址变化导致不可达</td>
+<td>服务发现、连接重建、配置更新机制</td>
+</tr>
+<tr>
+<td>只有一个管理员</td>
+<td>多团队规则冲突，发布窗口和权限不一致</td>
+<td>所有权、变更协同、故障联系人</td>
+</tr>
+<tr>
+<td>传输成本为零</td>
+<td>网络设备、网关、运维和流量成本被漏估</td>
+<td>总拥有成本，而不只计算应用服务器</td>
+</tr>
+<tr>
+<td>网络同质</td>
+<td>不同设备、协议实现和环境组合出现边界问题</td>
+<td>跨环境验证，不把一次连通当作全场景兼容</td>
+</tr>
+</tbody></table>
+<p>原书另外强调：分布式日志、事务、契约维护和版本兼容，会成为新的工作。不是用了网关或统一日志平台，就自动解决了调用关联、语义和跨版本行为。</p>
+<p>**需要修正的绝对化理解：**分布式系统并不必然只能最终一致；一致性取决于协议、存储和事务边界。微服务通常为了自治避免跨服务强事务，但“有网络”不等于“无法强一致”。同样，Saga 不要求必须使用事件溯源，两者不是同义词。</p>
+<h2 id="九、架构风格总览：不是进化阶梯，而是不同的代价组合"><a href="#九、架构风格总览：不是进化阶梯，而是不同的代价组合" class="headerlink" title="九、架构风格总览：不是进化阶梯，而是不同的代价组合"></a>九、架构风格总览：不是进化阶梯，而是不同的代价组合</h2><p>原书第 10—17 章介绍八类风格，并用多维星级帮助比较。<strong>星级是作者在相应拓扑与假设下的定性判断，不是跨项目性能基准；本笔记不把它换算成客观总分。</strong></p>
+<table>
+<thead>
+<tr>
+<th>风格</th>
+<th>主要组织方式</th>
+<th>典型适配问题</th>
+<th>主要支付的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分层 Layered</td>
+<td>技术职责分层</td>
+<td>业务相对简单、成本和交付优先</td>
+<td>领域变更跨层、整体部署、可能空转发</td>
+</tr>
+<tr>
+<td>管道 Pipeline</td>
+<td>数据经过一串独立处理器</td>
+<td>转换、导入、批处理、编译式流程</td>
+<td>状态、反馈环和复杂交互不自然</td>
+</tr>
+<tr>
+<td>微内核 Microkernel</td>
+<td>稳定核心加插件</td>
+<td>产品变体、规则扩展、定制能力</td>
+<td>插件契约、版本和隔离治理</td>
+</tr>
+<tr>
+<td>基于服务 Service-Based</td>
+<td>少量粗粒度领域服务</td>
+<td>希望局部独立部署，又不愿承担极细拆分成本</td>
+<td>共享数据库及服务间协调</td>
+</tr>
+<tr>
+<td>事件驱动 Event-Driven</td>
+<td>事件触发分布式处理</td>
+<td>扇出、异步工作流、负载解耦</td>
+<td>最终结果、顺序、重复、恢复与排障</td>
+</tr>
+<tr>
+<td>空间型 Space-Based</td>
+<td>内存处理单元与数据网格</td>
+<td>极端突发、数据库同步路径成为瓶颈</td>
+<td>内存一致性、数据冲突、异步落库与恢复</td>
+</tr>
+<tr>
+<td>编排驱动 SOA</td>
+<td>企业服务与集中编排</td>
+<td>跨系统业务整合、企业级复用</td>
+<td>共享服务与编排中心的高耦合</td>
+</tr>
+<tr>
+<td>微服务 Microservices</td>
+<td>领域边界、独立数据和部署</td>
+<td>复杂业务中的团队自治与差异化演进</td>
+<td>运维、契约、分布式事务和协作成本</td>
+</tr>
+</tbody></table>
+<p>**术语边界：**本书中的 Service-Based 是一种具体的、偏粗粒度领域服务的风格；第 16 章批判的是编排驱动的传统 SOA，不代表一切“面向服务”的设计都只有那一种形态。</p>
+<h2 id="十、分层、管道和微内核：三种很实用的局部结构"><a href="#十、分层、管道和微内核：三种很实用的局部结构" class="headerlink" title="十、分层、管道和微内核：三种很实用的局部结构"></a>十、分层、管道和微内核：三种很实用的局部结构</h2><h3 id="10-1-分层：隔离变化，不是给每个请求增加手续"><a href="#10-1-分层：隔离变化，不是给每个请求增加手续" class="headerlink" title="10.1 分层：隔离变化，不是给每个请求增加手续"></a>10.1 分层：隔离变化，不是给每个请求增加手续</h3><p>**原书第 10 章：**闭合层要求请求经过相邻层，不能随意跳过；开放层允许绕过。闭合有利于隔离变化，开放可能减少不必要的处理，但需要明确规则。</p>
+<table>
+<thead>
+<tr>
+<th>关注点</th>
+<th>有价值的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>逻辑层与部署层</td>
+<td>代码里有四层，不等于部署了四台机器；先明确讨论的是哪一种层</td>
+</tr>
+<tr>
+<td>开放还是闭合</td>
+<td>哪一层承担不应被绕过的不变量或策略？绕过是否破坏隔离？</td>
+</tr>
+<tr>
+<td>下沉空洞 Sinkhole</td>
+<td>请求是否穿过多层，而每层只是重复传参，没有独立职责？</td>
+</tr>
+<tr>
+<td>从分层起步</td>
+<td>可以降低初期成本，但应控制共享和深继承，避免以后难以演化</td>
+</tr>
+<tr>
+<td>单体的局限</td>
+<td>并非“性能一定差”，而是独立扩展、隔离和发布的粒度受整体约束</td>
+</tr>
+</tbody></table>
+<p>不要为了消除空转发，就让接口层随意读数据库。应先判断空层是否该合并、特定读路径能否在明确约束下优化，而不是用“快”取消授权、审计和数据边界。</p>
+<h3 id="10-2-管道：把转换拆成可以组合的处理阶段"><a href="#10-2-管道：把转换拆成可以组合的处理阶段" class="headerlink" title="10.2 管道：把转换拆成可以组合的处理阶段"></a>10.2 管道：把转换拆成可以组合的处理阶段</h3><p>**原书第 11 章：**管道连接过滤器，通常是单向、点对点通信。过滤器尽量独立、单一职责、少状态。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>职责</th>
+<th>自拟数据导入示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>生产者 Producer</td>
+<td>产生输入，作为起点</td>
+<td>读取客户上传文件</td>
+</tr>
+<tr>
+<td>转换器 Transformer</td>
+<td>改写数据后继续传递</td>
+<td>日期、编码和字段规范化</td>
+</tr>
+<tr>
+<td>测试器 Tester</td>
+<td>根据条件判断、筛选或分支</td>
+<td>字段合法性和业务规则检查</td>
+</tr>
+<tr>
+<td>消费者 Consumer</td>
+<td>终止该段流程并产生最终效果</td>
+<td>写入目标存储或生成报告</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+  A[文件输入] --&gt; B[格式解析]
+  B --&gt; C[字段规范化]
+  C --&gt; D{规则检查}
+  D --&gt;|通过| E[写入目标]
+  D --&gt;|不通过| F[错误报告]</pre>
+
+<p>实践延伸：一旦各阶段拥有不同速度、失败概率和重放需求，就要补充背压、检查点、异常去向与幂等；流水线图本身不提供这些保证。管道也不等于某种消息中间件，进程内函数组合就可能采用这一结构。</p>
+<h3 id="10-3-微内核：把稳定主干与易变扩展分离"><a href="#10-3-微内核：把稳定主干与易变扩展分离" class="headerlink" title="10.3 微内核：把稳定主干与易变扩展分离"></a>10.3 微内核：把稳定主干与易变扩展分离</h3><p>**原书第 12 章：**核心提供运行所必需的最小能力或标准主流程，插件承载特殊规则、功能和定制逻辑。注册表帮助核心找到插件，契约规定输入、输出和行为。</p>
+<pre class="mermaid">flowchart TD
+  A[标准受理入口] --&gt; C[稳定核心流程]
+  C --&gt; R[插件注册与选择]
+  R --&gt; P1[客户甲规则插件]
+  R --&gt; P2[客户乙规则插件]
+  R --&gt; P3[特定设备评估插件]
+  P1 --&gt; O[标准结果契约]
+  P2 --&gt; O
+  P3 --&gt; O</pre>
+
+<table>
+<thead>
+<tr>
+<th>设计问题</th>
+<th>不澄清会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心最小到什么程度？</td>
+<td>不是核心吞掉所有规则，就是插件重复实现基础流程</td>
+</tr>
+<tr>
+<td>插件能否相互依赖？</td>
+<td>网状依赖会让插件边界失效，原书理想情况是彼此独立</td>
+</tr>
+<tr>
+<td>插件如何发现、选择和升级？</td>
+<td>注册表只是目录，不能自动保证兼容性</td>
+</tr>
+<tr>
+<td>第三方契约如何接入？</td>
+<td>适配器应隔离差异，别让核心到处识别供应商细节</td>
+</tr>
+<tr>
+<td>插件故障如何隔离？</td>
+<td>同进程插件可能影响核心，插件化不等于进程隔离</td>
+</tr>
+</tbody></table>
+<p>微内核很适合“流程相对稳定、规则经常变化”，但如果连主流程都因客户不同而彻底改写，需要重新检验核心／插件划分，而不是不断加开关。</p>
+<h2 id="十一、Service-Based：在巨型单体与细粒度微服务之间保留一个选项"><a href="#十一、Service-Based：在巨型单体与细粒度微服务之间保留一个选项" class="headerlink" title="十一、Service-Based：在巨型单体与细粒度微服务之间保留一个选项"></a>十一、Service-Based：在巨型单体与细粒度微服务之间保留一个选项</h2><p>**原书第 13 章：**把业务划为少量粗粒度领域服务，通常独立部署，数据库可以共享，也可以按需要拆分。原书常用约 4—12 个服务说明典型规模，这不是准入条件或数量标准。</p>
+<h3 id="11-1-为什么它值得单独认识"><a href="#11-1-为什么它值得单独认识" class="headerlink" title="11.1 为什么它值得单独认识"></a>11.1 为什么它值得单独认识</h3><table>
+<thead>
+<tr>
+<th>与谁比较</th>
+<th>得到什么</th>
+<th>没有自动得到什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>相比分层单体</td>
+<td>按领域局部发布和扩展，减少整包变更</td>
+<td>数据库隔离和完全故障自治</td>
+</tr>
+<tr>
+<td>相比细粒度微服务</td>
+<td>较少远程调用，较少分布式协调，团队认知负担更低</td>
+<td>每个很小能力的独立发布和独立资源治理</td>
+</tr>
+<tr>
+<td>相比传统 SOA</td>
+<td>更直接地围绕应用内领域划分</td>
+<td>企业级统一流程和跨系统治理能力</td>
+</tr>
+</tbody></table>
+<p>原书的电子设备回收案例，按估价、收货、评估、财务、回收、状态与报表等业务能力组织，而不是按每张业务表拆服务。</p>
+<h3 id="11-2-共享数据库不是“不用设计边界”"><a href="#11-2-共享数据库不是“不用设计边界”" class="headerlink" title="11.2 共享数据库不是“不用设计边界”"></a>11.2 共享数据库不是“不用设计边界”</h3><p>原书特别指出，把所有数据库实体放在一个公共 JAR／DLL，再让所有服务依赖，会放大模式变更的影响。较合理的方向是按领域逻辑分区，把真正共有的部分缩小。</p>
+<table>
+<thead>
+<tr>
+<th>边界</th>
+<th>实践延伸：最低限度约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>表的所有权</td>
+<td>谁能修改表结构、谁能写入、谁维护业务不变量</td>
+</tr>
+<tr>
+<td>跨域查询</td>
+<td>明确允许的读取方式，避免所有服务任意拼接所有表</td>
+</tr>
+<tr>
+<td>公共模型</td>
+<td>不以一个巨型实体包承担所有领域契约</td>
+</tr>
+<tr>
+<td>模式变更</td>
+<td>先做兼容扩展、迁移和调用方验证，再收缩旧结构</td>
+</tr>
+<tr>
+<td>事务</td>
+<td>一个服务可以在共享数据库内做本地事务，但多个远程服务调用不会因此自动变成一个事务</td>
+</tr>
+</tbody></table>
+<p>**综合理解：**这不是“低配微服务”，而是不同的取舍。如果领域边界清楚、团队规模有限、数据事务仍重要，它可能比追求大量独立服务更合适。是否采用，仍需业务和实验证据。</p>
+<h2 id="十二、事件驱动：把等待解开，也把结果责任说清楚"><a href="#十二、事件驱动：把等待解开，也把结果责任说清楚" class="headerlink" title="十二、事件驱动：把等待解开，也把结果责任说清楚"></a>十二、事件驱动：把等待解开，也把结果责任说清楚</h2><h3 id="12-1-Broker-与-Mediator-的核心差异是工作流责任在哪里"><a href="#12-1-Broker-与-Mediator-的核心差异是工作流责任在哪里" class="headerlink" title="12.1 Broker 与 Mediator 的核心差异是工作流责任在哪里"></a>12.1 Broker 与 Mediator 的核心差异是工作流责任在哪里</h3><p>**原书第 14 章：**Broker 拓扑没有中央业务协调者，处理器接收事件后继续发布后续事件；Mediator 拓扑由中介者控制复杂工作流。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Broker 拓扑</th>
+<th>Mediator 拓扑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>流程知识</td>
+<td>分散在处理器和事件关系中</td>
+<td>相对集中在工作流协调者</td>
+</tr>
+<tr>
+<td>扩展能力</td>
+<td>容易追加订阅方和旁路能力</td>
+<td>易在统一流程中加入明确步骤</td>
+</tr>
+<tr>
+<td>全局状态与恢复</td>
+<td>更难看清一条业务到底走到哪</td>
+<td>协调者更容易追踪步骤与处理补偿</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>隐式事件链、循环、定位困难</td>
+<td>中介者过重、变更集中和可用性压力</td>
+</tr>
+<tr>
+<td>适合的起点</td>
+<td>相对松散、自然扇出的反应链</td>
+<td>需要控制顺序、分支与结果的复杂流程</td>
+</tr>
+</tbody></table>
+<p>消息代理负责传输，不等于业务中介者。Kafka、RabbitMQ 等产品的出现，本身不能说明系统选择了哪一种工作流责任结构。</p>
+<pre class="mermaid">flowchart LR
+  subgraph B[Broker 式反应链]
+    B1[业务事件] -.-&gt; BQ[消息代理]
+    BQ -.-&gt; B2[通知处理]
+    BQ -.-&gt; B3[索引更新]
+    BQ -.-&gt; B4[审计记录]
+  end
+  subgraph M[Mediator 式协调]
+    M1[启动请求] --&gt; M2[工作流中介者]
+    M2 -. 调度 .-&gt; M3[步骤甲]
+    M2 -. 调度 .-&gt; M4[步骤乙]
+    M3 -. 结果 .-&gt; M2
+    M4 -. 结果 .-&gt; M2
+  end</pre>
+
+<h3 id="12-2-异步受理，不是业务完成"><a href="#12-2-异步受理，不是业务完成" class="headerlink" title="12.2 异步受理，不是业务完成"></a>12.2 异步受理，不是业务完成</h3><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>系统实际保证了什么</th>
+<th>不能提前宣称什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HTTP 返回已受理</td>
+<td>系统已承担后续处理责任，具体强度取决于实现</td>
+<td>文件已生成、订单已履约</td>
+</tr>
+<tr>
+<td>消息进入可靠存储</td>
+<td>可以继续投递或恢复，依赖存储及确认配置</td>
+<td>消费方已经成功提交业务数据</td>
+</tr>
+<tr>
+<td>消费方完成本地事务</td>
+<td>某个处理步骤已提交</td>
+<td>所有下游都成功、用户已收到结果</td>
+</tr>
+<tr>
+<td>状态变为完成</td>
+<td>按业务定义，结果已经可用</td>
+<td>永远不会被撤销、修正或过期</td>
+</tr>
+</tbody></table>
+<p>原书讨论工作流事件式错误处理：把失败委托给错误处理流程，通过隔离与修复保持主处理链的响应能力。这不是把异常吞掉，而是给失败一个可追踪的归宿。</p>
+<h3 id="12-3-消息链路至少有三个丢失窗口"><a href="#12-3-消息链路至少有三个丢失窗口" class="headerlink" title="12.3 消息链路至少有三个丢失窗口"></a>12.3 消息链路至少有三个丢失窗口</h3><p>原书分析发送、消息存储／转发、消费和落库各环节的风险，并讨论持久化、确认和事务式处理。实践中还要考虑“业务提交了，但发送未发生”的双写缝隙。</p>
+<table>
+<thead>
+<tr>
+<th>窗口</th>
+<th>自拟失败</th>
+<th>实践延伸：控制方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务提交 → 发送消息</td>
+<td>数据库已有任务，但消息没发出去</td>
+<td>本地事务记录待发送事件，可靠转发与对账</td>
+</tr>
+<tr>
+<td>代理接受 → 消费方收到</td>
+<td>代理故障、确认配置不当、保留不足</td>
+<td>持久化、复制、发布确认，验证具体产品语义</td>
+</tr>
+<tr>
+<td>收到消息 → 业务提交</td>
+<td>消费者崩溃，处理半途而废</td>
+<td>正确确认时点、失败重投、业务幂等</td>
+</tr>
+<tr>
+<td>业务提交 → 消费确认</td>
+<td>数据已落库，确认前崩溃导致重投</td>
+<td>去重记录与业务效果保持一致的事务边界</td>
+</tr>
+</tbody></table>
+<p>这里的待发送事件、幂等和对账是实践延伸，不是宣称消息队列单独提供“端到端恰好一次”。产品中的事务消息、发布确认、消费确认也不能跨存储自动拼成一个全局事务。</p>
+<h3 id="12-4-自拟容量演算：队列只能吸收差值，不能消灭工作量"><a href="#12-4-自拟容量演算：队列只能吸收差值，不能消灭工作量" class="headerlink" title="12.4 自拟容量演算：队列只能吸收差值，不能消灭工作量"></a>12.4 自拟容量演算：队列只能吸收差值，不能消灭工作量</h3><p>假设高峰每秒到达 500 个任务，处理能力每秒 300 个，高峰持续 120 秒，初始没有积压，则新增积压约为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">新增积压 = (500 - 300) × 120 = 24,000 个任务</span><br></pre></td></tr></table></figure>
+
+<p>若高峰后仍每秒到达 100 个、处理能力保持 300 个，净清理速度是每秒 200 个，清完约需 120 秒。这里假设任务等成本、处理稳定且没有重试；真实系统还要纳入大任务、失败重试和公平调度。</p>
+<p><strong>验收时同时看受理延迟、最老消息年龄、完成时间分位数和积压恢复时间。只展示接口响应变快，会掩盖异步后的真实代价。</strong></p>
+<h2 id="十三、空间型架构：把数据库移出同步热路径，而不是“加个缓存”"><a href="#十三、空间型架构：把数据库移出同步热路径，而不是“加个缓存”" class="headerlink" title="十三、空间型架构：把数据库移出同步热路径，而不是“加个缓存”"></a>十三、空间型架构：把数据库移出同步热路径，而不是“加个缓存”</h2><p>**原书第 15 章：**Space-Based Architecture 通过处理单元、内存数据网格和虚拟化中间件承接高峰，将数据库写入经由数据泵等机制异步推进。目的在于移除中央数据库对同步处理吞吐的约束。</p>
+<pre class="mermaid">flowchart TD
+  A[突发业务请求] --&gt; G[消息与处理分配]
+  G --&gt; P1[处理单元甲]
+  G --&gt; P2[处理单元乙]
+  P1 &lt;--&gt; D[内存数据网格]
+  P2 &lt;--&gt; D
+  P1 -. 变更数据 .-&gt; Q[持久化数据泵]
+  P2 -. 变更数据 .-&gt; Q
+  Q -. 异步处理 .-&gt; W[数据写入器]
+  W --&gt; DB[(持久化数据库)]
+  DB --&gt; R[数据读取器与恢复]
+  R --&gt; D</pre>
+
+<p>图是概念简化，省略部署管理等细节；不能直接作为生产实现。</p>
+<table>
+<thead>
+<tr>
+<th>构件</th>
+<th>负责什么</th>
+<th>容易遗漏的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>处理单元</td>
+<td>运行应用逻辑并参与内存状态处理</td>
+<td>扩缩时状态迁移与请求分配</td>
+</tr>
+<tr>
+<td>消息网格</td>
+<td>请求路由与分发</td>
+<td>路由倾斜、失败重投</td>
+</tr>
+<tr>
+<td>数据网格</td>
+<td>内存数据的分布或复制</td>
+<td>复制延迟、冲突、容量与分区</td>
+</tr>
+<tr>
+<td>处理网格</td>
+<td>分布式协调处理步骤</td>
+<td>运行依赖和工作分配复杂度</td>
+</tr>
+<tr>
+<td>部署管理器</td>
+<td>按负载增减处理单元</td>
+<td>扩容太慢、抖动、启动依赖</td>
+</tr>
+<tr>
+<td>数据泵与写入器</td>
+<td>将状态变更可靠传到持久化存储</td>
+<td>积压、乱序、重复和写入失败</td>
+</tr>
+<tr>
+<td>数据读取器</td>
+<td>从持久化侧载入、恢复数据</td>
+<td>冷启动、恢复时间与数据新鲜度</td>
+</tr>
+</tbody></table>
+<h3 id="13-1-复制缓存和分布缓存并非一个选择"><a href="#13-1-复制缓存和分布缓存并非一个选择" class="headerlink" title="13.1 复制缓存和分布缓存并非一个选择"></a>13.1 复制缓存和分布缓存并非一个选择</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>主要收益</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>复制 Replicated</td>
+<td>每个单元可在本地读取较完整的数据</td>
+<td>内存重复占用，更新复制与冲突压力</td>
+</tr>
+<tr>
+<td>分布 Distributed</td>
+<td>数据分片，减少整体复制需求</td>
+<td>远程读取、分片定位、节点失效处理</td>
+</tr>
+<tr>
+<td>Near Cache</td>
+<td>本地保存热点子集，降低远程访问</td>
+<td>失效、一致性和过期数据问题</td>
+</tr>
+</tbody></table>
+<p>原书用演唱会售票、在线拍卖说明适配场景，也专门分析数据碰撞。多副本都能修改同一数据时，复制延迟会让更新互相覆盖或形成冲突。</p>
+<p>**实践边界：**库存不超卖、资金不丢失等业务不变量，需要明确的并发与持久化保证。内存快、消息持久化、数据库最终会写到，三句话加起来仍然不是正确性证明。只有确认同步瓶颈、负载形态和恢复要求，才值得支付这类架构的复杂度。</p>
+<h2 id="十四、编排驱动-SOA：复用可能把组织锁在一起"><a href="#十四、编排驱动-SOA：复用可能把组织锁在一起" class="headerlink" title="十四、编排驱动 SOA：复用可能把组织锁在一起"></a>十四、编排驱动 SOA：复用可能把组织锁在一起</h2><p>**原书第 16 章：**传统编排驱动的 SOA 往往区分业务服务、企业服务、应用服务和基础设施服务，由编排引擎组合业务流程。</p>
+<p>其出发点是跨企业范围复用，但复用服务会形成共享依赖。多个部门对同一个“客户服务”有不同语义和变化节奏时，统一模型可能迫使所有人协调升级。</p>
+<table>
+<thead>
+<tr>
+<th>原本追求的好处</th>
+<th>可能付出的耦合成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同一能力只实现一次</td>
+<td>所有依赖方排队等待同一个团队</td>
+</tr>
+<tr>
+<td>同一客户模型统一全企业</td>
+<td>销售、风控、履约的“客户”语义被强行混合</td>
+</tr>
+<tr>
+<td>流程集中、容易看全局</td>
+<td>编排中心承载越来越多领域知识与变更</td>
+</tr>
+<tr>
+<td>企业服务可被任意组合</td>
+<td>一次变化的影响范围越来越难界定</td>
+</tr>
+</tbody></table>
+<p>**综合理解：**共享能力适合抽取稳定的共同规则，不适合只因名字相同就统一一切。少量语义重复，有时比跨团队的强共变更便宜；但这也不意味着认证、加密等能力可以随意复制和自行实现。</p>
+<h2 id="十五、微服务：先有自治的业务边界，才有独立部署的价值"><a href="#十五、微服务：先有自治的业务边界，才有独立部署的价值" class="headerlink" title="十五、微服务：先有自治的业务边界，才有独立部署的价值"></a>十五、微服务：先有自治的业务边界，才有独立部署的价值</h2><h3 id="15-1-“微”不是越小越好"><a href="#15-1-“微”不是越小越好" class="headerlink" title="15.1 “微”不是越小越好"></a>15.1 “微”不是越小越好</h3><p>**原书第 17 章：**微服务围绕领域或子领域组织，包含其运行所需的数据边界。服务太细，会把本来可以在本地维护的关系变成分布式协调。</p>
+<table>
+<thead>
+<tr>
+<th>拆分信号</th>
+<th>继续拆之前要检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不同业务有不同发布节奏</td>
+<td>是否真的有独立团队或稳定所有权？</td>
+</tr>
+<tr>
+<td>某一能力需要单独扩容</td>
+<td>瓶颈能否通过进程、线程池或存储优化解决？</td>
+</tr>
+<tr>
+<td>特定故障不应影响其他能力</td>
+<td>运行资源、依赖链和数据是否也隔离了？</td>
+</tr>
+<tr>
+<td>模型和规则有明确领域差异</td>
+<td>是领域边界，还是暂时的代码组织差异？</td>
+</tr>
+<tr>
+<td>想拆掉“大服务”</td>
+<td>拆后是否每个请求都需要多次同步远程调用？</td>
+</tr>
+</tbody></table>
+<p>限界上下文是理解模型有效范围的工具，不应机械等同于“一个工作流一个服务”或“一个实体一个服务”。原书有时用领域／工作流作直观说明，实际设计仍要结合语义、一致性与变化边界。</p>
+<h3 id="15-2-数据所有权比进程数量更关键"><a href="#15-2-数据所有权比进程数量更关键" class="headerlink" title="15.2 数据所有权比进程数量更关键"></a>15.2 数据所有权比进程数量更关键</h3><p>如果服务名义上拥有自己的数据库，却任意读写其他服务的表，或者每次数据模型调整都要所有服务升级，独立性仍然很弱。</p>
+<table>
+<thead>
+<tr>
+<th>边界</th>
+<th>有效的自治表现</th>
+<th>失效表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务</td>
+<td>规则和不变量有明确归属</td>
+<td>同一规则散落多个服务，没人负责一致解释</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>写入经过所有者管理的契约</td>
+<td>其他服务直接更新私有表</td>
+</tr>
+<tr>
+<td>发布</td>
+<td>有兼容机制，可选择升级时机</td>
+<td>所有服务必须同一天上线</td>
+</tr>
+<tr>
+<td>运行</td>
+<td>有边界内的监控、容量和恢复责任</td>
+<td>故障时大家只说“下游有问题”</td>
+</tr>
+<tr>
+<td>团队</td>
+<td>能独立做常见变更与验证</td>
+<td>任何变更都要找多个团队开会</td>
+</tr>
+</tbody></table>
+<h3 id="15-3-把业务复用和运维复用分开"><a href="#15-3-把业务复用和运维复用分开" class="headerlink" title="15.3 把业务复用和运维复用分开"></a>15.3 把业务复用和运维复用分开</h3><p>原书讨论通过 sidecar 等方式复用监控、日志、通信治理等运维能力，而避免强行共享所有领域实现。它要解决的是：在不破坏业务边界的前提下，形成可治理的公共运行能力。</p>
+<p>**实践边界：**sidecar 或服务网格不是微服务的必选项，更不是业务幂等、正确授权和分布式事务的替代品。平台化也需要升级策略、资源预算和故障责任。</p>
+<h3 id="15-4-编舞、编排和-Saga-都是取舍，不是宗教"><a href="#15-4-编舞、编排和-Saga-都是取舍，不是宗教" class="headerlink" title="15.4 编舞、编排和 Saga 都是取舍，不是宗教"></a>15.4 编舞、编排和 Saga 都是取舍，不是宗教</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>优先获得什么</th>
+<th>必须补什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>编舞 Choreography</td>
+<td>局部自治、事件反应和扩展</td>
+<td>全局可见性、循环检测、超时与补偿协调</td>
+</tr>
+<tr>
+<td>编排 Orchestration</td>
+<td>显式流程状态、顺序和失败处理</td>
+<td>协调者可用性、职责克制与演进机制</td>
+</tr>
+<tr>
+<td>Saga</td>
+<td>用多个本地事务与补偿管理长流程</td>
+<td>补偿语义、幂等、并发隔离与人工兜底</td>
+</tr>
+</tbody></table>
+<p>Saga 的补偿不是数据库意义上的无痕回滚：已发出的短信不能“撤销发送”，已完成的外部支付可能只能发起退款，并可能需要时间和审核。</p>
+<p>**原书优先建议：**如果两个服务总需要跨边界原子操作，先检查是不是边界拆错了，再考虑事务协调。不要先把边界切得极碎，再用复杂基础设施强行粘回去。</p>
+<h2 id="十六、怎样选架构：先淘汰不适合的，再比较足够好的"><a href="#十六、怎样选架构：先淘汰不适合的，再比较足够好的" class="headerlink" title="十六、怎样选架构：先淘汰不适合的，再比较足够好的"></a>十六、怎样选架构：先淘汰不适合的，再比较足够好的</h2><h3 id="16-1-原书的选择因素"><a href="#16-1-原书的选择因素" class="headerlink" title="16.1 原书的选择因素"></a>16.1 原书的选择因素</h3><p>**原书第 18 章：**领域、架构特性、数据设计、组织因素、工程实践、领域与拓扑的匹配程度，都会影响选择。行业流行不应压过这些因素。</p>
+<pre class="mermaid">flowchart TD
+  A[明确业务结果和约束] --&gt; B[确定关键特性与不变量]
+  B --&gt; C[识别组件和数据所有权]
+  C --&gt; D[提出至少两个候选结构]
+  D --&gt; E[硬约束淘汰]
+  E --&gt; F[比较收益 代价 与风险]
+  F --&gt; G[验证最危险的假设]
+  G --&gt; H[记录决策及复审条件]</pre>
+
+<h3 id="16-2-一个不依赖打总分的比较顺序"><a href="#16-2-一个不依赖打总分的比较顺序" class="headerlink" title="16.2 一个不依赖打总分的比较顺序"></a>16.2 一个不依赖打总分的比较顺序</h3><p><strong>实践延伸：</strong></p>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>问题</th>
+<th>为何放在这里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 不可违反的约束</td>
+<td>数据边界、时限、业务不变量、既有平台要求是什么？</td>
+<td>硬约束不能被平均分抵消</td>
+</tr>
+<tr>
+<td>2. 真正的差异</td>
+<td>哪些能力需要独立变化、扩展或恢复？</td>
+<td>决定是否值得付分布式成本</td>
+</tr>
+<tr>
+<td>3. 团队承载能力</td>
+<td>谁运营、谁排障、谁处理兼容和迁移？</td>
+<td>没有执行主体的设计不是可交付方案</td>
+</tr>
+<tr>
+<td>4. 可逆性</td>
+<td>拆错、选错之后怎样调整？</td>
+<td>优先避免过早锁死高成本路径</td>
+</tr>
+<tr>
+<td>5. 证据</td>
+<td>当前争议中最贵的假设是什么，如何验证？</td>
+<td>用实验代替架构师偏好</td>
+</tr>
+<tr>
+<td>6. 复审条件</td>
+<td>什么变化出现后需要换策略？</td>
+<td>不把今天的选择变成永久真理</td>
+</tr>
+</tbody></table>
+<h3 id="16-3-不同条件下，候选集可以怎样变化"><a href="#16-3-不同条件下，候选集可以怎样变化" class="headerlink" title="16.3 不同条件下，候选集可以怎样变化"></a>16.3 不同条件下，候选集可以怎样变化</h3><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>值得放入候选集</th>
+<th>不能直接下的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>小团队、变化快、业务边界尚不稳定</td>
+<td>模块化单体、适度分层</td>
+<td>单体以后一定无法扩展</td>
+</tr>
+<tr>
+<td>几个相对完整的领域需要不同发布节奏</td>
+<td>粗粒度 Service-Based</td>
+<td>有独立服务就已完全自治</td>
+</tr>
+<tr>
+<td>稳定流程但有大量规则变体</td>
+<td>微内核，也可与其他风格组合</td>
+<td>所有需求都适合插件化</td>
+</tr>
+<tr>
+<td>数据需要连续转换、筛选、校验</td>
+<td>管道，可能作为局部结构</td>
+<td>整个交互系统都该做成流水线</td>
+</tr>
+<tr>
+<td>业务事件需要多方反应且允许异步</td>
+<td>事件驱动，与请求模式混合</td>
+<td>读查询也必须改成事件流</td>
+</tr>
+<tr>
+<td>极端突发且数据库同步瓶颈已被证明</td>
+<td>空间型或其部分机制</td>
+<td>放进内存即可安全超高并发</td>
+</tr>
+<tr>
+<td>领域成熟、团队自治诉求强且工程基础具备</td>
+<td>微服务</td>
+<td>服务数量代表架构水平</td>
+</tr>
+</tbody></table>
+<p>原书两个案例都没有推导出“所有系统最终必须微服务”。很多系统合理的答案是混合：外围请求／响应、后台事件处理、局部管道、规则插件，以及若干明确的部署边界。</p>
+<h2 id="十七、ADR：保存选择背后的理由，终止循环争论"><a href="#十七、ADR：保存选择背后的理由，终止循环争论" class="headerlink" title="十七、ADR：保存选择背后的理由，终止循环争论"></a>十七、ADR：保存选择背后的理由，终止循环争论</h2><h3 id="17-1-三个决策反模式"><a href="#17-1-三个决策反模式" class="headerlink" title="17.1 三个决策反模式"></a>17.1 三个决策反模式</h3><p><strong>原书第 19 章：</strong></p>
+<table>
+<thead>
+<tr>
+<th>反模式</th>
+<th>表现</th>
+<th>改善方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Covering Your Assets</td>
+<td>因害怕选错而一直拖延</td>
+<td>在最后负责任时点决策，承认信息不完备</td>
+</tr>
+<tr>
+<td>Groundhog Day</td>
+<td>同一个选择反复讨论，因为理由失传</td>
+<td>保存背景、备选方案、权衡和后果</td>
+</tr>
+<tr>
+<td>Email-Driven Architecture</td>
+<td>决策埋在邮件里，后来没人知道</td>
+<td>放在可检索、可版本化且靠近项目的位置</td>
+</tr>
+</tbody></table>
+<p>“最后负责任时点”不是拖到最后一天，而是在足够信息与延误成本之间找到窗口。若继续等待已经使验证、开发或迁移来不及，那个时点就过去了。</p>
+<h3 id="17-2-什么值得写-ADR"><a href="#17-2-什么值得写-ADR" class="headerlink" title="17.2 什么值得写 ADR"></a>17.2 什么值得写 ADR</h3><p>如果一个决定影响结构、关键架构特性、依赖关系、接口契约或重要技术约束，就值得考虑记录。具体技术选择也可能是架构决策，关键看它的影响，而不是名字里有没有产品。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>要写的内容</th>
+<th>原书位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Title</td>
+<td>清楚描述决定</td>
+<td>基本结构</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Proposed、Accepted、Superseded 等状态</td>
+<td>基本结构</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>问题、背景、驱动力与约束</td>
+<td>基本结构</td>
+</tr>
+<tr>
+<td>Decision</td>
+<td>明确选择了什么，为什么</td>
+<td>基本结构</td>
+</tr>
+<tr>
+<td>Consequences</td>
+<td>正面与负面后果</td>
+<td>基本结构</td>
+</tr>
+<tr>
+<td>Compliance</td>
+<td>如何验证和治理执行情况</td>
+<td>作者推荐增加</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>元信息、补充说明</td>
+<td>作者推荐增加</td>
+</tr>
+<tr>
+<td>Alternatives</td>
+<td>备选方案及放弃原因</td>
+<td>可以按需要扩展</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Proposed
+  Proposed --&gt; Accepted: 审查与确认
+  Proposed --&gt; Proposed: 补充证据和修改
+  Accepted --&gt; Superseded: 后续ADR替代
+  Superseded --&gt; [*]</pre>
+
+<p>图保留本书核心生命周期，不是完整状态标准。已接受的决策若被替代，应双向链接新旧 ADR，保留当时成立的理由，而不是悄悄改写历史。</p>
+<h3 id="17-3-自拟-ADR：导出任务采用持久化异步处理"><a href="#17-3-自拟-ADR：导出任务采用持久化异步处理" class="headerlink" title="17.3 自拟 ADR：导出任务采用持久化异步处理"></a>17.3 自拟 ADR：导出任务采用持久化异步处理</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>示例内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>ADR-001：大文件导出由持久化任务与独立 worker 执行</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>Proposed；完成崩溃恢复和容量验证后再评审接受</td>
+</tr>
+<tr>
+<td>背景</td>
+<td>导出耗时大、突发明显，不应长期占用交互请求资源；用户可以等待但需要查询结果</td>
+</tr>
+<tr>
+<td>决策</td>
+<td>接口只受理任务；持久化记录任务与待发送事件；后台 worker 处理；显式状态暴露进度</td>
+</tr>
+<tr>
+<td>放弃同步方案</td>
+<td>请求超时与实际工作完成状态难以对应，资源隔离不足</td>
+</tr>
+<tr>
+<td>暂不拆细服务</td>
+<td>当前无证据表明每个处理步骤都需要独立团队与发布</td>
+</tr>
+<tr>
+<td>正面后果</td>
+<td>接口资源隔离、任务可追踪、处理容量可独立调整</td>
+</tr>
+<tr>
+<td>负面后果</td>
+<td>引入状态管理、事件转发、重试去重、超时清理和运维成本</td>
+</tr>
+<tr>
+<td>合规验证</td>
+<td>重复请求不重复创建业务效果；受理后崩溃能恢复；失败有可查询原因；交付时重新鉴权</td>
+</tr>
+<tr>
+<td>复审条件</td>
+<td>规则变体持续增多、不同租户争用明显、处理链职责需要独立演进</td>
+</tr>
+</tbody></table>
+<p>这张表不代替完整设计。它的作用是让后来的人理解：异步解决了什么，没解决什么，以及为何没有直接建设一套庞大的工作流平台。</p>
+<h2 id="十八、适应度函数：让架构约束不靠人记住"><a href="#十八、适应度函数：让架构约束不靠人记住" class="headerlink" title="十八、适应度函数：让架构约束不靠人记住"></a>十八、适应度函数：让架构约束不靠人记住</h2><h3 id="18-1-从宣言到客观检查"><a href="#18-1-从宣言到客观检查" class="headerlink" title="18.1 从宣言到客观检查"></a>18.1 从宣言到客观检查</h3><p>**原书第 6 章：**架构适应度函数是客观评估某项或某组架构特性完整性的机制。它不是特定框架；测试、静态规则、监控、混沌实验和人工检查都可能承担这个角色。</p>
+<table>
+<thead>
+<tr>
+<th>架构意图</th>
+<th>检查机制</th>
+<th>频率</th>
+<th>实践边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域模块之间没有循环依赖</td>
+<td>依赖图检查</td>
+<td>每次合并</td>
+<td>无环不等于职责正确</td>
+</tr>
+<tr>
+<td>接口层不能直接依赖数据库实现</td>
+<td>架构规则测试</td>
+<td>每次合并</td>
+<td>规则要覆盖生成代码、反射等例外路径</td>
+</tr>
+<tr>
+<td>修改不造成关键接口退化</td>
+<td>固定环境的性能基线</td>
+<td>候选发布</td>
+<td>必须固定数据量、负载与资源口径</td>
+</tr>
+<tr>
+<td>发布可回滚</td>
+<td>实际演练与数据库兼容检查</td>
+<td>重要发布前</td>
+<td>镜像能回滚，不代表数据迁移可回滚</td>
+</tr>
+<tr>
+<td>异步受理后不会默默丢单</td>
+<td>注入故障、恢复与对账</td>
+<td>链路变更时</td>
+<td>需要业务证据，不只看消息数量</td>
+</tr>
+<tr>
+<td>租户数据不串用</td>
+<td>越权与交叉访问测试</td>
+<td>每次权限相关变更</td>
+<td>日志、缓存和下载链接也要纳入</td>
+</tr>
+</tbody></table>
+<p>表中的具体验收机制是实践延伸。原书以组件循环依赖、主序列距离、分层依赖规则等说明自动治理，并展示 ArchUnit、NetArchTest 等例子；本笔记不把书中代码当作现行版本 API 使用说明。</p>
+<h3 id="18-2-指标要能解释，不要只会计数"><a href="#18-2-指标要能解释，不要只会计数" class="headerlink" title="18.2 指标要能解释，不要只会计数"></a>18.2 指标要能解释，不要只会计数</h3><table>
+<thead>
+<tr>
+<th>度量类别</th>
+<th>原书提示</th>
+<th>实践延伸</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>运行度量</td>
+<td>性能有多种含义，平均值不够</td>
+<td>延迟分位数与错误率、吞吐、负载条件一起看</td>
+</tr>
+<tr>
+<td>结构度量</td>
+<td>圈复杂度、依赖、模块结构</td>
+<td>对复杂热点做审查，别用一条阈值处罚所有方法</td>
+</tr>
+<tr>
+<td>过程度量</td>
+<td>可测试性和可部署性也可以衡量</td>
+<td>看关键行为覆盖、部署失败、回滚与恢复时间</td>
+</tr>
+</tbody></table>
+<p>100% 覆盖率可能只有薄弱断言；零循环依赖也可能有错误的职责划分。<strong>适应度函数守住已知约束，评审与复盘继续发现未知问题。</strong></p>
+<h3 id="18-3-检查失败必须有处置路径"><a href="#18-3-检查失败必须有处置路径" class="headerlink" title="18.3 检查失败必须有处置路径"></a>18.3 检查失败必须有处置路径</h3><pre class="mermaid">flowchart LR
+  A[架构决策] --&gt; B[可观察的约束]
+  B --&gt; C[测试或监控]
+  C --&gt; D{检查结果}
+  D --&gt;|满足| E[保留证据]
+  D --&gt;|不满足| F[阻断或告警]
+  F --&gt; G[修复 例外 或重新决策]
+  G --&gt; A</pre>
+
+<p>如果告警无人处理、例外永久有效、阈值可以随意放宽，治理机制很快会退化为仪式。实践中应明确负责人、例外期限和复审条件。</p>
+<h2 id="十九、风险分析：别把最危险的假设留到上线时验证"><a href="#十九、风险分析：别把最危险的假设留到上线时验证" class="headerlink" title="十九、风险分析：别把最危险的假设留到上线时验证"></a>十九、风险分析：别把最危险的假设留到上线时验证</h2><h3 id="19-1-原书风险矩阵的正确用法"><a href="#19-1-原书风险矩阵的正确用法" class="headerlink" title="19.1 原书风险矩阵的正确用法"></a>19.1 原书风险矩阵的正确用法</h3><p>**原书第 20 章：**用影响与可能性两个维度，各分 1、2、3 级，再相乘。1—2 为低风险，3—4 为中风险，6—9 为高风险。</p>
+<table>
+<thead>
+<tr>
+<th>可能性／影响</th>
+<th>低：1</th>
+<th>中：2</th>
+<th>高：3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>低：1</td>
+<td>1，低</td>
+<td>2，低</td>
+<td>3，中</td>
+</tr>
+<tr>
+<td>中：2</td>
+<td>2，低</td>
+<td>4，中</td>
+<td>6，高</td>
+</tr>
+<tr>
+<td>高：3</td>
+<td>3，中</td>
+<td>6，高</td>
+<td>9，高</td>
+</tr>
+</tbody></table>
+<p>这提供共同讨论尺度，<strong>不是真实概率和损失的精确计算</strong>。例如关键数据库即使故障可能性低，业务影响仍可能很大，不能因为结果是“中”就不做恢复设计。</p>
+<h3 id="19-2-Risk-Storming-的三个阶段"><a href="#19-2-Risk-Storming-的三个阶段" class="headerlink" title="19.2 Risk Storming 的三个阶段"></a>19.2 Risk Storming 的三个阶段</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做法</th>
+<th>防止什么问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>独立识别 Identification</td>
+<td>会前给出架构图和本轮风险维度，每人独立标注</td>
+<td>避免最先发言者把全组带偏</td>
+</tr>
+<tr>
+<td>形成共识 Consensus</td>
+<td>把风险贴到图上，讨论分歧与评级依据</td>
+<td>不把一位资深人员的直觉当成事实</td>
+</tr>
+<tr>
+<td>缓解 Mitigation</td>
+<td>调整结构、增加验证或明确接受风险</td>
+<td>不让讨论停在“已识别”</td>
+</tr>
+</tbody></table>
+<p>一次集中看可用性、一次集中看安全，往往比一场会议泛泛讨论“所有风险”更有效。对风险的重大分歧，尤其值得追问：是模型不同、证据不同，还是某个人掌握了别人不知道的失败条件？</p>
+<h3 id="19-3-自拟风险登记表"><a href="#19-3-自拟风险登记表" class="headerlink" title="19.3 自拟风险登记表"></a>19.3 自拟风险登记表</h3><table>
+<thead>
+<tr>
+<th>风险</th>
+<th>影响／可能性</th>
+<th>初始等级</th>
+<th>缓解与证据</th>
+<th>缓解后仍需检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大租户导出占满 worker</td>
+<td>3／3</td>
+<td>9，高</td>
+<td>配额与公平调度，混合租户压测</td>
+<td>是否只是把等待转移给小租户</td>
+</tr>
+<tr>
+<td>任务已受理但事件未发送</td>
+<td>3／2</td>
+<td>6，高</td>
+<td>事务记录待发送事件，崩溃恢复实验</td>
+<td>转发积压、事件清理和对账</td>
+</tr>
+<tr>
+<td>重复投递重复生成结果</td>
+<td>2／3</td>
+<td>6，高</td>
+<td>任务幂等、并发认领和结果唯一性验证</td>
+<td>外部副作用是否也可去重</td>
+</tr>
+<tr>
+<td>下载链接越权访问</td>
+<td>3／2</td>
+<td>6，高</td>
+<td>下载时鉴权、过期策略和越权测试</td>
+<td>转发、缓存和审计信息泄露</td>
+</tr>
+<tr>
+<td>只支持单一文件格式的插件失效</td>
+<td>2／2</td>
+<td>4，中</td>
+<td>契约测试、插件回滚和失败隔离</td>
+<td>核心是否还能受理其他格式</td>
+</tr>
+</tbody></table>
+<p>不要只写“加缓存”“上集群”，要写它降低的是影响还是可能性，以及产生了哪些新风险。风险接受也需要明确责任与有效期，不能用“大家都知道”代替。</p>
+<h2 id="二十、图示与表达：图要帮助别人做判断，而不是证明画图者很忙"><a href="#二十、图示与表达：图要帮助别人做判断，而不是证明画图者很忙" class="headerlink" title="二十、图示与表达：图要帮助别人做判断，而不是证明画图者很忙"></a>二十、图示与表达：图要帮助别人做判断，而不是证明画图者很忙</h2><h3 id="20-1-每张图只回答一个层次的问题"><a href="#20-1-每张图只回答一个层次的问题" class="headerlink" title="20.1 每张图只回答一个层次的问题"></a>20.1 每张图只回答一个层次的问题</h3><p>**原书第 21 章：**UML、C4、ArchiMate 等表达方式有不同用途；不一定要用最正式的记号，但必须有一致语义。作者还提醒，不要因一张图花了很多时间，就对它产生不合理依恋。</p>
+<table>
+<thead>
+<tr>
+<th>图的用途</th>
+<th>应展示</th>
+<th>不宜混进去</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统上下文</td>
+<td>用户、外部系统、边界与主要关系</td>
+<td>线程池、内部类、表字段</td>
+</tr>
+<tr>
+<td>运行／部署视图</td>
+<td>进程、服务、存储、网络和关键依赖</td>
+<td>所有业务规则细节</td>
+</tr>
+<tr>
+<td>组件视图</td>
+<td>职责、契约和依赖</td>
+<td>每个私有方法</td>
+</tr>
+<tr>
+<td>时序／状态视图</td>
+<td>先后顺序、状态、失败与重试</td>
+<td>所有部署拓扑细节</td>
+</tr>
+<tr>
+<td>风险视图</td>
+<td>某一风险如何沿依赖传播</td>
+<td>与本次评审无关的完整系统细节</td>
+</tr>
+</tbody></table>
+<p>上表是实践化整理，不声称完全等同于任何正式制图标准。</p>
+<h3 id="20-2-画图检查项"><a href="#20-2-画图检查项" class="headerlink" title="20.2 画图检查项"></a>20.2 画图检查项</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>最低要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>标明图在回答什么问题，而不只是写“架构图”</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>区分系统、进程、团队或信任边界，别混用一个框</td>
+</tr>
+<tr>
+<td>连线</td>
+<td>给出方向和语义；同步、异步、数据复制不要都用同一种线</td>
+</tr>
+<tr>
+<td>标签</td>
+<td>写“提交任务”“状态事件”，比只写“调用”更有信息</td>
+</tr>
+<tr>
+<td>图例</td>
+<td>颜色、虚实线、形状有特殊含义时必须解释</td>
+</tr>
+<tr>
+<td>受众</td>
+<td>图上的细节足以支持当前决策，不必展示所有内部知识</td>
+</tr>
+</tbody></table>
+<p>原书建议表达时逐步呈现，帮助听众跟上推理。现场演讲用的幻灯片与独立阅读的信息文档，目标不同，不应一套材料机械兼用。</p>
+<p>**实践延伸：**一张最有用的评审图，往往可以指出“这里失败后谁还在等待、哪项业务结果尚未成立”。漂亮而无法回答这个问题的图，价值有限。</p>
+<h2 id="二十一、团队有效性：架构不能只存在于架构师脑中"><a href="#二十一、团队有效性：架构不能只存在于架构师脑中" class="headerlink" title="二十一、团队有效性：架构不能只存在于架构师脑中"></a>二十一、团队有效性：架构不能只存在于架构师脑中</h2><h3 id="21-1-有效参与，介于控制狂与甩手旁观之间"><a href="#21-1-有效参与，介于控制狂与甩手旁观之间" class="headerlink" title="21.1 有效参与，介于控制狂与甩手旁观之间"></a>21.1 有效参与，介于控制狂与甩手旁观之间</h3><p>**原书第 22 章：**过度控制会压制团队决策，坐在一旁只提意见又会让团队失去支持。架构师应根据团队熟悉度、规模、经验、项目复杂度和持续时间调整参与程度。</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>更需要的介入</th>
+<th>不需要的介入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新团队、新领域、高不确定性</td>
+<td>共同建模、短反馈、清晰护栏和结对验证</td>
+<td>把所有细节收归一人审批</td>
+</tr>
+<tr>
+<td>成熟团队、边界稳定</td>
+<td>检查关键风险、协调外部依赖、帮助决策</td>
+<td>在低风险实现上反复改写个人风格</td>
+</tr>
+<tr>
+<td>长周期项目</td>
+<td>持续评估架构活力与结构退化</td>
+<td>只在开工时做一次大设计</td>
+</tr>
+<tr>
+<td>临近交付且风险暴露</td>
+<td>聚焦范围、证据、恢复和决策升级</td>
+<td>此时才推动与目标无关的大规模重构</td>
+</tr>
+</tbody></table>
+<p>原书给出的参与程度评分只是启发式，不适合变成“资历越浅就越该被控制”的机械管理公式。介入应围绕风险和支持需要，而不是围绕职级。</p>
+<h3 id="21-2-检查清单用于对抗遗漏，不是制造审批"><a href="#21-2-检查清单用于对抗遗漏，不是制造审批" class="headerlink" title="21.2 检查清单用于对抗遗漏，不是制造审批"></a>21.2 检查清单用于对抗遗漏，不是制造审批</h3><p>原书提出代码完成、测试、发布等清单。好的清单帮助人们在复杂工作中记住关键动作，而不是替代专业判断。</p>
+<table>
+<thead>
+<tr>
+<th>清单</th>
+<th>实践延伸：有价值的检查项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>代码完成</td>
+<td>边界清楚、异常路径明确、日志可关联、关键配置有默认值与约束</td>
+</tr>
+<tr>
+<td>测试完成</td>
+<td>正常链路、权限、重试、并发、失败和恢复均有证据</td>
+</tr>
+<tr>
+<td>发布准备</td>
+<td>兼容策略、配置、迁移、监控、回滚和责任人已确认</td>
+</tr>
+<tr>
+<td>交付完成</td>
+<td>用户目标已验收，文档和接手人能独立复现，不只是开发自测通过</td>
+</tr>
+</tbody></table>
+<p>如果某项每次都被勾选，却从不改变行动，它可能太空泛；如果清单长到没有人认真读，应按场景拆分。原书提及霍桑效应，但不应据此认定“被关注就一定提高效率”，更不应用作过度监视的理由。</p>
+<h3 id="21-3-发现这些信号，要检查架构与协作机制"><a href="#21-3-发现这些信号，要检查架构与协作机制" class="headerlink" title="21.3 发现这些信号，要检查架构与协作机制"></a>21.3 发现这些信号，要检查架构与协作机制</h3><table>
+<thead>
+<tr>
+<th>信号</th>
+<th>可能隐藏的问题</th>
+<th>下一步证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>相同问题每周重问</td>
+<td>决策不可检索、理由未说明</td>
+<td>检查 ADR 与实际开发入口</td>
+</tr>
+<tr>
+<td>小修改总要多团队联调</td>
+<td>边界、契约或共享模型过度耦合</td>
+<td>回看最近几次变更路径</td>
+</tr>
+<tr>
+<td>架构师成为所有人的等待点</td>
+<td>关键代码、知识或审批集中</td>
+<td>统计等待原因和可授权范围</td>
+</tr>
+<tr>
+<td>开发觉得架构“实现不了”</td>
+<td>方案没吸收约束或缺少验证</td>
+<td>做最小贯通切片，不继续增加图纸</td>
+</tr>
+<tr>
+<td>完成率高但上线返工不断</td>
+<td>完成定义与业务验证脱节</td>
+<td>比较测试证据和真实验收条件</td>
+</tr>
+</tbody></table>
+<p>这些是诊断线索，不是对团队成员的定性结论。</p>
+<h2 id="二十二、协商与领导：把技术意见翻译成对方关心的损益"><a href="#二十二、协商与领导：把技术意见翻译成对方关心的损益" class="headerlink" title="二十二、协商与领导：把技术意见翻译成对方关心的损益"></a>二十二、协商与领导：把技术意见翻译成对方关心的损益</h2><h3 id="22-1-面向三类对象，理由要不同"><a href="#22-1-面向三类对象，理由要不同" class="headerlink" title="22.1 面向三类对象，理由要不同"></a>22.1 面向三类对象，理由要不同</h3><p>**原书第 23 章：**架构师需要协商，不是只宣布答案。面对业务、其他架构师与开发者，首先理解各自的约束和担忧。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>容易失败的说法</th>
+<th>更有效的表达</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务方</td>
+<td>“这是最佳实践，必须多花两周”</td>
+<td>“若不做恢复机制，已受理任务可能无法兑现；可缩减低优先级格式，换取恢复验证时间”</td>
+</tr>
+<tr>
+<td>其他架构师</td>
+<td>“我的方案更先进”</td>
+<td>“这里优先隔离故障，你的方案优先复用；我们用同一负载和失败场景比较代价”</td>
+</tr>
+<tr>
+<td>开发者</td>
+<td>“照图实现就行”</td>
+<td>“这个边界保护租户隔离；具体内部实现可以共同设计，先验证最难的异常路径”</td>
+</tr>
+</tbody></table>
+<p>协商不是迎合。对不能妥协的不变量、安全边界和交付承诺，要清楚表达底线；对实现偏好，则应愿意让事实推翻自己。</p>
+<h3 id="22-2-四个-C：用清楚表达减少人为复杂度"><a href="#22-2-四个-C：用清楚表达减少人为复杂度" class="headerlink" title="22.2 四个 C：用清楚表达减少人为复杂度"></a>22.2 四个 C：用清楚表达减少人为复杂度</h3><p>原书的 4C 是 <strong>Communication、Collaboration、Clarity、Conciseness</strong>：沟通、协作、清晰、简练。</p>
+<table>
+<thead>
+<tr>
+<th>C</th>
+<th>实践化动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>沟通</td>
+<td>说清问题、理由、代价、谁需要行动</td>
+</tr>
+<tr>
+<td>协作</td>
+<td>让实际承担实现与运行责任的人参与决策</td>
+</tr>
+<tr>
+<td>清晰</td>
+<td>区分事实、假设、意见、约束，不靠术语掩盖分歧</td>
+</tr>
+<tr>
+<td>简练</td>
+<td>保留决策所需的信息，删掉不帮助理解的复杂表达</td>
+</tr>
+</tbody></table>
+<p>作者区分本质复杂度与偶然复杂度：有些问题本身困难，有些只是被设计者做复杂了。并非盒子越少就越好，而是每个复杂机制都应能追溯到要解决的真实问题。</p>
+<h3 id="22-3-务实与远见同时成立"><a href="#22-3-务实与远见同时成立" class="headerlink" title="22.3 务实与远见同时成立"></a>22.3 务实与远见同时成立</h3><table>
+<thead>
+<tr>
+<th>只有远见</th>
+<th>只有务实</th>
+<th>平衡方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>为所有未来变化建设通用平台</td>
+<td>只为今天赶工，把边界全部打穿</td>
+<td>为已知高概率变化预留必要接口</td>
+</tr>
+<tr>
+<td>设计满足极高规模，却无人能运维</td>
+<td>把所有扩展问题留给下一次重写</td>
+<td>测量瓶颈，保留可演化的关键路径</td>
+</tr>
+<tr>
+<td>坚持理想拓扑，不看预算与时间</td>
+<td>永远接受当前限制，不验证替代方案</td>
+<td>小实验买信息，再做阶段性投入</td>
+</tr>
+</tbody></table>
+<p>**实践延伸：**评审结束时，不只确认“技术同意”，还要确认实现负责人、验证负责人、运行接手人、尚未接受的风险。共识必须转成明确行动。</p>
+<h2 id="二十三、贯穿案例：把一个导出模块做成可以被托付的能力"><a href="#二十三、贯穿案例：把一个导出模块做成可以被托付的能力" class="headerlink" title="二十三、贯穿案例：把一个导出模块做成可以被托付的能力"></a>二十三、贯穿案例：把一个导出模块做成可以被托付的能力</h2><p>以下全部是<strong>自拟案例</strong>，用于串联本书方法，不是原书的第三个案例，也不代表实际项目。</p>
+<h3 id="23-1-场景与边界"><a href="#23-1-场景与边界" class="headerlink" title="23.1 场景与边界"></a>23.1 场景与边界</h3><p>一个 6 人后端团队维护多租户业务平台，要提供查询结果导出。示例约束：八周内交付；大文件可能处理数分钟；允许异步；不能串租户；已有关系数据库、消息通道和对象存储。</p>
+<table>
+<thead>
+<tr>
+<th>先问的问题</th>
+<th>示例答案</th>
+<th>架构影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户真正要什么？</td>
+<td>能提交任务、知道进展、取得与查询条件一致的文件</td>
+<td>不只做一个触发接口，还需状态与交付能力</td>
+</tr>
+<tr>
+<td>什么绝不能错？</td>
+<td>不跨租户、不把失败标成功、不重复产生错误副作用</td>
+<td>身份上下文、状态机、幂等与结果归属</td>
+</tr>
+<tr>
+<td>什么可以慢？</td>
+<td>大文件完成可以等待，但等待有上限</td>
+<td>异步处理、排队指标、明确超时规则</td>
+</tr>
+<tr>
+<td>哪些能力需要独立扩展？</td>
+<td>文件生成，不是所有查询接口</td>
+<td>优先隔离 worker 资源，而不拆所有业务步骤</td>
+</tr>
+<tr>
+<td>未来变化主要在哪里？</td>
+<td>文件格式与客户字段规则</td>
+<td>可能适合有限插件，不急于通用编排平台</td>
+</tr>
+</tbody></table>
+<h3 id="23-2-候选结构比较"><a href="#23-2-候选结构比较" class="headerlink" title="23.2 候选结构比较"></a>23.2 候选结构比较</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>收益</th>
+<th>代价／缺口</th>
+<th>本案例下的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求内同步完成</td>
+<td>最少基础设施和状态处理</td>
+<td>超时难解释、交互资源被占用、恢复困难</td>
+<td>不适合主要负载</td>
+</tr>
+<tr>
+<td>主应用受理加独立 worker</td>
+<td>分离资源和扩展粒度，组件可保持粗粒度</td>
+<td>要增加持久化任务、事件转发、状态和恢复机制</td>
+<td>作为本轮优先验证方案</td>
+</tr>
+<tr>
+<td>每个处理步骤拆成微服务</td>
+<td>步骤可独立发布和使用不同技术</td>
+<td>契约、数据流、补偿和运维成本显著增加</td>
+<td>缺少收益证据，暂不采用</td>
+</tr>
+<tr>
+<td>完整空间型处理</td>
+<td>可能降低数据库同步瓶颈</td>
+<td>当前瓶颈未证明，内存一致性和恢复过重</td>
+<td>不进入本轮实现</td>
+</tr>
+</tbody></table>
+<p>这里是条件化选择，不是“独立 worker 永远比微服务好”。改变团队规模、吞吐、数据时效或跨域所有权，结论可能随之改变。</p>
+<h3 id="23-3-概念结构与信任边界"><a href="#23-3-概念结构与信任边界" class="headerlink" title="23.3 概念结构与信任边界"></a>23.3 概念结构与信任边界</h3><pre class="mermaid">flowchart TD
+  U[用户] --&gt; API[受理与状态接口]
+  API --&gt; AUTH[身份和租户校验]
+  AUTH --&gt; DB[(任务记录与待发送事件)]
+  DB --&gt; PUB[可靠转发器]
+  PUB -. 任务事件 .-&gt; Q[消息通道]
+  Q -. 投递 .-&gt; W[独立worker]
+  W --&gt; DATA[受控业务数据读取]
+  W --&gt; P[格式与规则插件]
+  P --&gt; OBJ[(对象存储)]
+  W --&gt; DB
+  U --&gt; DOWN[下载入口]
+  DOWN --&gt; AUTH2[重新鉴权与归属检查]
+  AUTH2 --&gt; DB
+  AUTH2 --&gt; OBJ</pre>
+
+<p>这是职责图，不是完整部署图。即使沿用同一个数据库，也应限制 worker 的访问权限；下载入口不能把“知道任务编号”当作授权。待发送事件与任务记录需要设计同一本地事务边界，转发器仍需故障恢复。</p>
+<h3 id="23-4-状态机比散落的布尔值更可控"><a href="#23-4-状态机比散落的布尔值更可控" class="headerlink" title="23.4 状态机比散落的布尔值更可控"></a>23.4 状态机比散落的布尔值更可控</h3><pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Pending
+  Pending --&gt; Running: 成功认领
+  Running --&gt; Succeeded: 结果提交完成
+  Running --&gt; RetryWaiting: 可恢复失败
+  RetryWaiting --&gt; Pending: 到达重试时间
+  Running --&gt; Failed: 不可恢复或重试耗尽
+  Running --&gt; Pending: 租约失效且安全重投
+  Pending --&gt; Cancelled: 取消成功
+  Succeeded --&gt; Expired: 超过保留期
+  Failed --&gt; [*]
+  Cancelled --&gt; [*]
+  Expired --&gt; [*]</pre>
+
+<p>图省略运行中取消，因为这需要额外协议：中断生成、清理临时文件、与完成提交竞争时怎样裁决。<strong>不承诺的能力应明确排除，不要只在接口上加一个 cancel 字段就宣称支持。</strong></p>
+<table>
+<thead>
+<tr>
+<th>状态约束</th>
+<th>实践延伸：如何验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一项任务同一时刻只有一个有效认领者</td>
+<td>并发认领、租约到期和旧 worker 迟到提交实验</td>
+</tr>
+<tr>
+<td>成功意味着结果实际可读</td>
+<td>对象写入完成并验证后，再允许成功状态被观察到</td>
+</tr>
+<tr>
+<td>任务重投不能让旧结果覆盖新结果</td>
+<td>使用执行代次或 fencing 思路拒绝过期执行者提交</td>
+</tr>
+<tr>
+<td>取消与完成有唯一裁决</td>
+<td>通过受控状态转换避免两个终态同时成立</td>
+</tr>
+<tr>
+<td>失败可解释</td>
+<td>保存可公开原因、内部关联信息，避免暴露敏感数据</td>
+</tr>
+<tr>
+<td>结果过期不等于任务从未发生</td>
+<td>保留必要审计与状态，不混同文件清理和记录删除</td>
+</tr>
+</tbody></table>
+<h3 id="23-5-交付证据：不只是“流程跑通”"><a href="#23-5-交付证据：不只是“流程跑通”" class="headerlink" title="23.5 交付证据：不只是“流程跑通”"></a>23.5 交付证据：不只是“流程跑通”</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>预期业务结果</th>
+<th>需要留下的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正常导出</td>
+<td>内容、筛选条件、租户范围正确</td>
+<td>输入条件、文件校验与结果样本</td>
+</tr>
+<tr>
+<td>同一请求重复提交</td>
+<td>符合业务约定的去重或独立任务语义</td>
+<td>幂等键、任务映射和副作用记录</td>
+</tr>
+<tr>
+<td>受理后进程崩溃</td>
+<td>已承诺任务最终进入处理或明确失败</td>
+<td>崩溃时点、待发送记录、恢复结果</td>
+</tr>
+<tr>
+<td>worker 执行中崩溃</td>
+<td>安全重新认领，旧执行者不能覆盖结果</td>
+<td>租约、执行代次、终态和文件记录</td>
+</tr>
+<tr>
+<td>消息重复或延迟</td>
+<td>不重复提交结果，不越过状态约束</td>
+<td>消息标识、业务状态和重复处理记录</td>
+</tr>
+<tr>
+<td>消息通道短暂不可用</td>
+<td>任务不丢，积压可见且恢复可控</td>
+<td>积压、恢复时间与对账结果</td>
+</tr>
+<tr>
+<td>大小租户混合负载</td>
+<td>小租户不会被长期饿死</td>
+<td>各租户完成时延和资源占用</td>
+</tr>
+<tr>
+<td>无权限用户下载</td>
+<td>拒绝访问且不泄露结果</td>
+<td>越权测试、响应与审计记录</td>
+</tr>
+<tr>
+<td>新旧版本交错</td>
+<td>已受理任务继续兼容处理</td>
+<td>契约版本、发布顺序与回滚验证</td>
+</tr>
+</tbody></table>
+<p>这就是从“会写一个模块”到“能对模块结果负责”的差别：能解释并验证边界、承诺、失败与恢复，而不是仅完成 happy path。</p>
+<h2 id="二十四、六张可以直接复用的工作卡"><a href="#二十四、六张可以直接复用的工作卡" class="headerlink" title="二十四、六张可以直接复用的工作卡"></a>二十四、六张可以直接复用的工作卡</h2><p>以下为综合全书后的实践模板，不是作者逐项给出的标准。</p>
+<h3 id="工作卡-A：架构特性澄清卡"><a href="#工作卡-A：架构特性澄清卡" class="headerlink" title="工作卡 A：架构特性澄清卡"></a>工作卡 A：架构特性澄清卡</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务成功条件</td>
+<td>用户最终要完成什么，失败损失是什么？</td>
+</tr>
+<tr>
+<td>关键链路</td>
+<td>哪些环节是成功所必需的，哪些可以降级？</td>
+</tr>
+<tr>
+<td>特性与范围</td>
+<td>具体能力的性能、可靠性或隔离要求，不写“全系统都最高”</td>
+</tr>
+<tr>
+<td>指标口径</td>
+<td>观察窗口、负载、数据规模、资源条件、分位数和错误率</td>
+</tr>
+<tr>
+<td>优先级</td>
+<td>硬底线、主要优化目标、一般基线分别是什么？</td>
+</tr>
+<tr>
+<td>证据与责任</td>
+<td>谁确认目标，谁运行验证，谁接受残余风险？</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-B：组件与边界卡"><a href="#工作卡-B：组件与边界卡" class="headerlink" title="工作卡 B：组件与边界卡"></a>工作卡 B：组件与边界卡</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组件职责</td>
+<td>用业务行为说明，不仅是表名或技术框架名</td>
+</tr>
+<tr>
+<td>不负责什么</td>
+<td>排除易被顺手塞进来的职责</td>
+</tr>
+<tr>
+<td>数据所有权</td>
+<td>谁能写、谁能改结构、谁维护不变量？</td>
+</tr>
+<tr>
+<td>入站与出站契约</td>
+<td>行为、数据、错误、超时和版本</td>
+</tr>
+<tr>
+<td>强共变</td>
+<td>哪些关系必须同事务、同顺序或共享身份？</td>
+</tr>
+<tr>
+<td>部署与运行依赖</td>
+<td>离开哪些组件就无法提供承诺？</td>
+</tr>
+<tr>
+<td>变化证据</td>
+<td>常见需求会改动哪些地方，是否必须联动发布？</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-C：方案取舍卡"><a href="#工作卡-C：方案取舍卡" class="headerlink" title="工作卡 C：方案取舍卡"></a>工作卡 C：方案取舍卡</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>候选方案</td>
+<td>至少一个简单基线和一个替代方案</td>
+</tr>
+<tr>
+<td>淘汰条件</td>
+<td>不能被总分覆盖的硬约束</td>
+</tr>
+<tr>
+<td>收益</td>
+<td>优先改善哪项特性，有什么证据？</td>
+</tr>
+<tr>
+<td>代价</td>
+<td>复杂度、成本、运维、协作和数据一致性</td>
+</tr>
+<tr>
+<td>最大假设</td>
+<td>方案最依赖但尚未证实的前提</td>
+</tr>
+<tr>
+<td>最小实验</td>
+<td>用最少时间验证最危险假设的方法</td>
+</tr>
+<tr>
+<td>可逆性</td>
+<td>退出、迁移和回退路径</td>
+</tr>
+<tr>
+<td>决策与复审</td>
+<td>当前选择、接受人、触发重新评估的信号</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-D：架构风险卡"><a href="#工作卡-D：架构风险卡" class="headerlink" title="工作卡 D：架构风险卡"></a>工作卡 D：架构风险卡</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>风险描述</td>
+<td>在什么条件下，哪个承诺可能失败？</td>
+</tr>
+<tr>
+<td>影响链</td>
+<td>故障从哪里传播，最终伤害哪项业务结果？</td>
+</tr>
+<tr>
+<td>可能性依据</td>
+<td>测量、历史、依赖承诺，或尚未验证的假设</td>
+</tr>
+<tr>
+<td>缓解方式</td>
+<td>降低可能性、降低影响、转移还是明确接受？</td>
+</tr>
+<tr>
+<td>新增风险</td>
+<td>新机制引入了哪些失败方式？</td>
+</tr>
+<tr>
+<td>验证与残余风险</td>
+<td>怎么证明缓解有效，剩余风险由谁承担？</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-E：适应度函数卡"><a href="#工作卡-E：适应度函数卡" class="headerlink" title="工作卡 E：适应度函数卡"></a>工作卡 E：适应度函数卡</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>被保护的决策</td>
+<td>对应 ADR 或明确的架构意图</td>
+</tr>
+<tr>
+<td>检查对象</td>
+<td>代码结构、契约、运行指标或恢复行为</td>
+</tr>
+<tr>
+<td>通过条件</td>
+<td>可解释的阈值与适用范围</td>
+</tr>
+<tr>
+<td>执行时机</td>
+<td>合并、构建、发布、运行或定期演练</td>
+</tr>
+<tr>
+<td>失败动作</td>
+<td>阻断、告警、人工确认或触发复审</td>
+</tr>
+<tr>
+<td>例外治理</td>
+<td>负责人、理由、到期时间和退出方案</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡-F：架构交付卡"><a href="#工作卡-F：架构交付卡" class="headerlink" title="工作卡 F：架构交付卡"></a>工作卡 F：架构交付卡</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>决策记录</td>
+<td>选择、理由、代价与替代方案可检索</td>
+</tr>
+<tr>
+<td>架构视图</td>
+<td>至少覆盖职责、运行依赖和重要失败路径</td>
+</tr>
+<tr>
+<td>验证证据</td>
+<td>核心特性、异常、兼容与恢复有复现步骤</td>
+</tr>
+<tr>
+<td>运行手册</td>
+<td>监控信号、排障入口、恢复操作和权限</td>
+</tr>
+<tr>
+<td>未完成事项</td>
+<td>已知限制、临时措施、残余风险及负责人</td>
+</tr>
+<tr>
+<td>接手验证</td>
+<td>接手人能够独立解释并完成一次操作或恢复演练</td>
+</tr>
+</tbody></table>
+<h2 id="二十五、职业发展：积累可迁移的判断，不只是技术库存"><a href="#二十五、职业发展：积累可迁移的判断，不只是技术库存" class="headerlink" title="二十五、职业发展：积累可迁移的判断，不只是技术库存"></a>二十五、职业发展：积累可迁移的判断，不只是技术库存</h2><h3 id="25-1-架构师的八项期望可以变成日常动作"><a href="#25-1-架构师的八项期望可以变成日常动作" class="headerlink" title="25.1 架构师的八项期望可以变成日常动作"></a>25.1 架构师的八项期望可以变成日常动作</h3><p><strong>原书第 1、24 章：</strong></p>
+<table>
+<thead>
+<tr>
+<th>期望</th>
+<th>实践延伸：可观察动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>做架构决策</td>
+<td>能给出候选方案、代价和复审条件，而非只选技术</td>
+</tr>
+<tr>
+<td>持续分析架构</td>
+<td>定期检查变化路径、依赖、容量与恢复，不只做新项目</td>
+</tr>
+<tr>
+<td>跟进技术趋势</td>
+<td>了解新选项解决什么问题，不把热度当采用依据</td>
+</tr>
+<tr>
+<td>确保决策得到遵守</td>
+<td>建立适应度检查和例外机制，不靠反复口头提醒</td>
+</tr>
+<tr>
+<td>有多样经验</td>
+<td>比较不同领域与规模下，相似方案为何结果不同</td>
+</tr>
+<tr>
+<td>理解业务领域</td>
+<td>能说出业务不变量、失败损失与实际工作流</td>
+</tr>
+<tr>
+<td>具备人际能力</td>
+<td>解释、倾听、协商和促成跨角色行动</td>
+</tr>
+<tr>
+<td>理解组织政治</td>
+<td>看清决策权、资源和激励，不把合理性等同于自动执行</td>
+</tr>
+</tbody></table>
+<p>“理解组织政治”不应解释为玩弄权术，而是承认系统由人和组织运行，知道谁有权接受代价、谁会承担后果。</p>
+<h3 id="25-2-20-分钟规则与个人技术雷达"><a href="#25-2-20-分钟规则与个人技术雷达" class="headerlink" title="25.2 20 分钟规则与个人技术雷达"></a>25.2 20 分钟规则与个人技术雷达</h3><p>原书建议每天留出约 20 分钟拓展技术广度。关键不是完成阅读时长，而是形成“知道还有另一条路”的能力。</p>
+<table>
+<thead>
+<tr>
+<th>雷达环</th>
+<th>原书含义的归纳</th>
+<th>实践延伸</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hold</td>
+<td>对新采用保持谨慎，不代表现有使用必须立即停掉</td>
+<td>记录限制，不制造无依据的全面替换</td>
+</tr>
+<tr>
+<td>Assess</td>
+<td>值得了解与评估</td>
+<td>写清它解决的问题、前提和替代方案</td>
+</tr>
+<tr>
+<td>Trial</td>
+<td>值得在有限场景试验</td>
+<td>设计有边界、有退出条件的小实验</td>
+</tr>
+<tr>
+<td>Adopt</td>
+<td>已有足够依据支持在合适场景使用</td>
+<td>记录适用条件，避免成为全场景默认答案</td>
+</tr>
+</tbody></table>
+<p>雷达可按技术、工具、平台、语言与框架等维度组织。它不是收藏夹，也不是“今年必须使用”的清单。</p>
+<h3 id="25-3-四周练习：读完后应留下什么"><a href="#25-3-四周练习：读完后应留下什么" class="headerlink" title="25.3 四周练习：读完后应留下什么"></a>25.3 四周练习：读完后应留下什么</h3><table>
+<thead>
+<tr>
+<th>周次</th>
+<th>练习</th>
+<th>可验收成果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 周</td>
+<td>选一个熟悉模块，重新澄清业务特性与依赖</td>
+<td>一页特性卡、职责图、三个尚未证实的假设</td>
+</tr>
+<tr>
+<td>第 2 周</td>
+<td>分析一次真实需求如何传播</td>
+<td>变更路径、共变类型、一个边界调整提案及代价</td>
+</tr>
+<tr>
+<td>第 3 周</td>
+<td>比较两个结构方案，验证最危险假设</td>
+<td>最小实验、可复现数据、ADR 草案与风险表</td>
+</tr>
+<tr>
+<td>第 4 周</td>
+<td>把一个关键约束变成持续检查，做一次恢复演练</td>
+<td>适应度检查、失败处置、演练记录与修订后的 ADR</td>
+</tr>
+</tbody></table>
+<p>不要为了练习而给现有系统拆服务。练习的成功标准是：<strong>同一问题能否被更清楚地解释，风险是否更早暴露，决策是否有证据，别人能否接手。</strong></p>
+<h2 id="二十六、原书的使用边界与需要警惕的误读"><a href="#二十六、原书的使用边界与需要警惕的误读" class="headerlink" title="二十六、原书的使用边界与需要警惕的误读"></a>二十六、原书的使用边界与需要警惕的误读</h2><table>
+<thead>
+<tr>
+<th>容易误读的内容</th>
+<th>更稳妥的使用方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>架构星级评分</td>
+<td>用来发现比较维度，不用作项目选型的客观排名</td>
+</tr>
+<tr>
+<td>A、I、D、LCOM 等结构指标</td>
+<td>定位疑点，再结合语义、变更历史和依赖强度判断</td>
+</tr>
+<tr>
+<td>高内聚、低耦合</td>
+<td>不追求零耦合，而是把强关系放在合适边界内</td>
+</tr>
+<tr>
+<td>架构量子</td>
+<td>分析独立性和质量特性的耦合范围，不机械按进程数计算</td>
+</tr>
+<tr>
+<td>分布式与最终一致性</td>
+<td>区分风格偏好、具体协议与业务不变量，不作绝对等同</td>
+</tr>
+<tr>
+<td>Service-Based 的典型数量</td>
+<td>仅是常见形态示例，不是按服务个数分类的定律</td>
+</tr>
+<tr>
+<td>“微服务偏好重复而不是耦合”</td>
+<td>有时保留领域语义差异；不等于重复安全关键实现</td>
+</tr>
+<tr>
+<td>异步的高性能</td>
+<td>常常改善受理和资源使用，不自动缩短最终完成时间</td>
+</tr>
+<tr>
+<td>空间型的内存处理</td>
+<td>必须另证并发正确性、持久化和恢复能力</td>
+</tr>
+<tr>
+<td>架构师参与程度与团队经验</td>
+<td>风险导向地提供支持，不机械用资历控制个人</td>
+</tr>
+<tr>
+<td>每天学习二十分钟</td>
+<td>是保持广度的习惯，不是能力增长的保证</td>
+</tr>
+<tr>
+<td>第一版工具、产品与样例</td>
+<td>保留方法论；具体版本、现行 API 和产品保证另查官方资料</td>
+</tr>
+</tbody></table>
+<p>本书的强项是把架构变成一门可以讨论、比较、记录和治理的工程实践。它不是数据库、分布式协议、安全工程或特定行业规则的完整教材。遇到资金、隐私、高风险业务等问题，仍需对应领域的专业设计与验证。</p>
+<h2 id="二十七、按问题回查原书：24-章索引"><a href="#二十七、按问题回查原书：24-章索引" class="headerlink" title="二十七、按问题回查原书：24 章索引"></a>二十七、按问题回查原书：24 章索引</h2><p>以下为本地 EPUB 内部文件，<strong>不是网页链接，也不是固定页码</strong>。不同阅读器分页不同，优先按章名查找。</p>
+<table>
+<thead>
+<tr>
+<th>章</th>
+<th>原章名</th>
+<th>本文对应内容</th>
+<th>EPUB 文件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Introduction</td>
+<td>四个架构维度、两条定律、八项期望</td>
+<td><code>OEBPS/ch01.xhtml</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Architectural Thinking</td>
+<td>广度、取舍、设计反馈与保持编码</td>
+<td><code>OEBPS/ch02.xhtml</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Modularity</td>
+<td>内聚、耦合、指标、Connascence</td>
+<td><code>OEBPS/ch03.xhtml</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Architecture Characteristics Defined</td>
+<td>三个判定条件、特性冲突</td>
+<td><code>OEBPS/ch04.xhtml</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Identifying Architectural Characteristics</td>
+<td>从领域与需求发现显式／隐式特性</td>
+<td><code>OEBPS/ch05.xhtml</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Measuring and Governing Architecture Characteristics</td>
+<td>度量、适应度函数与治理</td>
+<td><code>OEBPS/ch06.xhtml</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Scope of Architecture Characteristics</td>
+<td>量子、依赖与局部质量目标</td>
+<td><code>OEBPS/ch07.xhtml</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Component-Based Thinking</td>
+<td>分区、组件识别与实体陷阱</td>
+<td><code>OEBPS/ch08.xhtml</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Foundations</td>
+<td>单体／分布式基础、八个谬误</td>
+<td><code>OEBPS/ch09.xhtml</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Layered Architecture Style</td>
+<td>开放／闭合层、下沉空洞</td>
+<td><code>OEBPS/ch10.xhtml</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Pipeline Architecture Style</td>
+<td>管道与四种过滤器角色</td>
+<td><code>OEBPS/ch11.xhtml</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Microkernel Architecture Style</td>
+<td>核心、插件、注册与契约</td>
+<td><code>OEBPS/ch12.xhtml</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Service-Based Architecture Style</td>
+<td>粗粒度领域服务与数据库分区</td>
+<td><code>OEBPS/ch13.xhtml</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Event-Driven Architecture Style</td>
+<td>Broker／Mediator、异步、错误和数据丢失</td>
+<td><code>OEBPS/ch14.xhtml</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Space-Based Architecture Style</td>
+<td>内存网格、数据泵、碰撞与缓存形态</td>
+<td><code>OEBPS/ch15.xhtml</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Orchestration-Driven Service-Oriented Architecture</td>
+<td>企业复用、编排与耦合</td>
+<td><code>OEBPS/ch16.xhtml</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Microservices Architecture</td>
+<td>领域边界、数据、通信、运维复用和 Saga</td>
+<td><code>OEBPS/ch17.xhtml</code></td>
+</tr>
+<tr>
+<td>18</td>
+<td>Choosing the Appropriate Architecture Style</td>
+<td>领域、数据、组织和工程能力下的选择</td>
+<td><code>OEBPS/ch18.xhtml</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Architecture Decisions</td>
+<td>决策反模式、ADR、执行验证</td>
+<td><code>OEBPS/ch19.xhtml</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>Analyzing Architecture Risk</td>
+<td>风险矩阵、Risk Storming</td>
+<td><code>OEBPS/ch20.xhtml</code></td>
+</tr>
+<tr>
+<td>21</td>
+<td>Diagramming and Presenting Architecture</td>
+<td>图示语义、受众与表达</td>
+<td><code>OEBPS/ch21.xhtml</code></td>
+</tr>
+<tr>
+<td>22</td>
+<td>Making Teams Effective</td>
+<td>参与程度、清单、指导与团队信号</td>
+<td><code>OEBPS/ch22.xhtml</code></td>
+</tr>
+<tr>
+<td>23</td>
+<td>Negotiation and Leadership Skills</td>
+<td>协商、4C、务实与远见</td>
+<td><code>OEBPS/ch23.xhtml</code></td>
+</tr>
+<tr>
+<td>24</td>
+<td>Developing a Career Path</td>
+<td>20 分钟规则与个人雷达</td>
+<td><code>OEBPS/ch24.xhtml</code></td>
+</tr>
+<tr>
+<td>附录</td>
+<td>Self-Assessment Questions</td>
+<td>可用来检查术语掌握，但需补上真实项目验证</td>
+<td><code>OEBPS/app01.xhtml</code></td>
+</tr>
+</tbody></table>
+<h2 id="结语：架构能力最终体现为可解释、可验证、可接手"><a href="#结语：架构能力最终体现为可解释、可验证、可接手" class="headerlink" title="结语：架构能力最终体现为可解释、可验证、可接手"></a>结语：架构能力最终体现为可解释、可验证、可接手</h2><p>把全书压缩成一条工作链：</p>
+<pre class="mermaid">flowchart LR
+  A[说清业务成功] --&gt; B[确定关键特性]
+  B --&gt; C[识别边界与依赖]
+  C --&gt; D[比较结构取舍]
+  D --&gt; E[验证危险假设]
+  E --&gt; F[记录决策与后果]
+  F --&gt; G[持续检查与运行反馈]
+  G --&gt; H[让团队能够接手并演进]</pre>
+
+<p>最值得带回日常工作的，不是“我知道八种风格”，而是以下五个问题：</p>
+<ol>
+<li><strong>这个业务真正不能失败的是什么？</strong></li>
+<li><strong>哪些东西必须一起变化、一起成功，边界为什么画在这里？</strong></li>
+<li><strong>当前选择改善了什么，又把复杂度转移到哪里？</strong></li>
+<li><strong>怎样用可以复现的证据检验最危险的假设？</strong></li>
+<li><strong>我不在场时，别人能否理解、运行、恢复并继续修改这个系统？</strong></li>
+</ol>
+<p>能持续回答这五个问题，架构就不再是职位名称，也不只是技术选型，而是一种可以被托付的工程判断能力。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/'>
+                            软件架构
+                        </a>
+                    
+                        <a href='/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/'>
+                            微服务
+                        </a>
+                    
+                        <a href='/tags/%E6%A8%A1%E5%9D%97%E5%8C%96/'>
+                            模块化
+                        </a>
+                    
+                        <a href='/tags/%E6%9E%B6%E6%9E%84%E5%86%B3%E7%AD%96/'>
+                            架构决策
+                        </a>
+                    
+                        <a href='/tags/%E6%8A%80%E6%9C%AF%E9%A2%86%E5%AF%BC%E5%8A%9B/'>
+                            技术领导力
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/tenfold-effective-team/'>《为什么精英可以打造十倍高效团队》读书笔记：用 ABCDE 设计团队，而不是催促个人</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/zookeeper-distributed-process-coordination/">阅读笔记——《ZooKeeper：分布式过程协同技术详解》：把协调、故障与外部副作用放进同一个模型</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
