@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：12.1k</span>
+                     <span>字数总计：14.2k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：41分钟</span>
+                    <span>阅读估时：49分钟</span>
                 
                 
                     
@@ -316,7 +316,19 @@
 <li>**速度会直接改变调试质量。**从改代码到构建、部署、运行、失败和看到结果的循环越短，能验证的假设越多；慢反馈会诱使人凭感觉修改。</li>
 <li>**并发问题首先要处理不确定性。**捕获重放、固定调度、隔离并发核心、减少共享状态、检查锁和资源争用；必要时用更高层的队列、Actor、数据库事务或框架替代手写并发。</li>
 </ol>
-<h2 id="二、把全书连成一条排障闭环"><a href="#二、把全书连成一条排障闭环" class="headerlink" title="二、把全书连成一条排障闭环"></a>二、把全书连成一条排障闭环</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">记录问题</span><br><span class="line">  ↓</span><br><span class="line">定义正常与失败</span><br><span class="line">  ↓</span><br><span class="line">固定版本、输入、环境和复现步骤</span><br><span class="line">  ↓</span><br><span class="line">选择方向：从症状向上，或从系统向下</span><br><span class="line">  ↓</span><br><span class="line">对比正常/异常差异，缩小候选范围</span><br><span class="line">  ↓</span><br><span class="line">增强观测：日志、断言、指标、调试器、trace、dump</span><br><span class="line">  ↓</span><br><span class="line">提出一个可证伪的假设</span><br><span class="line">  ↓</span><br><span class="line">做一次最小改动或实验</span><br><span class="line">  ↓</span><br><span class="line">复现、验证、回归</span><br><span class="line">  ↓</span><br><span class="line">修根因、查同类、沉淀自动防线</span><br></pre></td></tr></table></figure>
+<h2 id="二、把全书连成一条排障闭环"><a href="#二、把全书连成一条排障闭环" class="headerlink" title="二、把全书连成一条排障闭环"></a>二、把全书连成一条排障闭环</h2><p>**图解：排障闭环与退回点。**这是笔记对原书方法的归纳，不是作者原图；重点依据第10条的可复制重现、第44条的改动验证、第49条的根因修复（PDF35—37、127—128、137—138页）。流程表示研究路径，不要求事故止损必须等待定位完成。</p>
+<pre class="mermaid">flowchart TD
+    record["记录问题，定义正常与失败"] --&gt; freeze["固定版本、输入、环境与复现步骤"]
+    freeze --&gt; direction["选择方向：从症状向上或从系统向下"]
+    direction --&gt; compare["对比正常与异常，缩小候选范围"]
+    compare --&gt; observe["增强观测：日志、断言、指标、调试器、trace、dump"]
+    observe --&gt; hypothesis["提出可证伪假设，做一次最小实验"]
+    hypothesis --&gt; verify{"证据能否支持解释原故障？"}
+    verify --&gt;|不能或仍不清楚| compare
+    verify --&gt;|能| repair["修复根因，重跑原用例并回归"]
+    repair --&gt; acceptance{"原故障条件下是否通过？"}
+    acceptance --&gt;|否| observe
+    acceptance --&gt;|是| prevent["查同类，沉淀测试与自动防线"]</pre>
 
 <p>每一步最好留下一个可复用产物：事务记录、最小用例、环境快照、差异表、观测数据、实验结果、回归测试或预防性检查。调试的终点不是“现在不报错”，而是<strong>别人能复现你的证据链，并且未来能更早发现同类问题</strong>。</p>
 <h3 id="两种查找方向"><a href="#两种查找方向" class="headerlink" title="两种查找方向"></a>两种查找方向</h3><table>
@@ -397,6 +409,41 @@
 <li>**36：把调试器配置成工具。**保存命令、别名、断点脚本和自动显示项；重复动作应该脚本化。</li>
 <li>**37：必要时看汇编和原始内存。**当源码、编译器、ABI、内存布局、原子操作或优化行为无法解释现象时，再下沉到寄存器、指令和字节表示。</li>
 </ul>
+<p>**比较表：按缺失的事实选择调试方式。**依据第30、34、35条整理（PDF86—88、96—100页），风险栏是使用边界的归纳；具体支持取决于语言、运行时与工具，不把原生核心转储等同于所有语言的dump。</p>
+<table>
+<thead>
+<tr>
+<th>缺少的事实</th>
+<th>优先方式</th>
+<th>需要的条件</th>
+<th>风险与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>某段代码何时执行、由谁调用</td>
+<td>代码断点，必要时带条件或分阶段启用</td>
+<td>能定位对应源码和执行路径</td>
+<td>频繁暂停会干扰时序，不能只凭停下来的状态解释所有并发问题</td>
+</tr>
+<tr>
+<td>某个值第一次在哪里被改坏</td>
+<td>数据断点或字段观察点</td>
+<td>目标已存在；原生调试常需明确地址和范围</td>
+<td>硬件支持、对象生命周期和软件模拟开销会限制使用</td>
+</tr>
+<tr>
+<td>难得重现的进程此刻在做什么</td>
+<td>连接运行中进程，查看栈与状态</td>
+<td>进程仍在、权限与调试机制允许</td>
+<td>不必重启来重现，但连接和暂停仍可能影响服务</td>
+</tr>
+<tr>
+<td>进程已崩溃，或要保存现场供稍后分析</td>
+<td>事后转储与匹配的程序、符号、版本和环境信息</td>
+<td>提前确认该运行时支持的转储类型与采集方式</td>
+<td>无法假定每种dump都保存同样的信息；保护客户数据并评估采集影响</td>
+</tr>
+</tbody></table>
 <h2 id="六、第五章：编程技术（38—49条）"><a href="#六、第五章：编程技术（38—49条）" class="headerlink" title="六、第五章：编程技术（38—49条）"></a>六、第五章：编程技术（38—49条）</h2><h3 id="38—40-阅读、协作和内建调试能力"><a href="#38—40-阅读、协作和内建调试能力" class="headerlink" title="38—40. 阅读、协作和内建调试能力"></a>38—40. 阅读、协作和内建调试能力</h3><ul>
 <li>**38：手工演练可疑代码。**用具体输入画出控制流、数据结构和边界值；手算是发现错误前置条件、遗漏分支和状态转换的低成本方法。</li>
 <li>**39：向同事解释并评审。**解释迫使自己补齐因果链；角色扮演可以模拟调用方、用户、运维、依赖服务和数据提供方，暴露接口契约的误解。</li>
@@ -415,6 +462,16 @@
 <li>**48：改善可读性和结构。**统一格式、拆分过长函数、给抽象命名、消除重复和死代码，能让错误边界更明显；重构前后都要保持可回退和可验证。</li>
 <li>**49：清除根源，不只掩盖症状。**对每个修复追问：错误状态怎样产生？为何没有更早失败？为何测试和监控没发现？修复要同时覆盖根因、回归和未来预防。</li>
 </ul>
+<p>**图解：为什么“没报错了”还不能收尾。**依据第49条对绕过空指针、除零和错误结果等做法的讨论归纳（PDF137—138页）；图中的“隐藏”不表示所有容错都有错，而是提醒检查错误来源是否仍存在。</p>
+<pre class="mermaid">flowchart LR
+    cause["错误来源仍存在"] --&gt; invalid["产生不合法状态"]
+    invalid --&gt; symptom["崩溃、异常或错误结果"]
+    symptom --&gt; bypass["仅在症状处增加绕过逻辑"]
+    bypass --&gt; hidden["现象可能消失，来源未被清除"]
+    hidden -.-&gt;|换输入或路径后仍可能出现| symptom
+    cause --&gt; root["查明产生机制并修复"]
+    root --&gt; regression["原用例与同类边界回归"]</pre>
+
 <h2 id="七、第六章和第七章：编译期与运行时（50—59条）"><a href="#七、第六章和第七章：编译期与运行时（50—59条）" class="headerlink" title="七、第六章和第七章：编译期与运行时（50—59条）"></a>七、第六章和第七章：编译期与运行时（50—59条）</h2><ul>
 <li>**50：检查生成代码。**预处理结果、生成源、字节码、汇编和链接结果可以解释宏、代码生成器、编译器、优化和 ABI 导致的行为。</li>
 <li>**51：持续使用静态分析。**检查空指针、资源泄漏、未初始化、错误 API、并发和边界；把高价值规则放入构建或 CI，而不是等事故后手工运行。</li>
@@ -427,6 +484,41 @@
 <li>**58：追踪系统调用和库调用。**在无源码或跨边界问题中，追踪文件、网络、进程、锁和系统调用，能够验证“程序实际上做了什么”。</li>
 <li>**59：使用动态分析工具。**在真实执行中找内存、线程、资源、性能和 API 使用问题；动态工具的结果要结合最小复现和基准，避免把工具开销当作产品行为。</li>
 </ul>
+<p>**比较表：要固定的是哪一种差异？**依据第52条整理（PDF147—150页）。原书列举多种干扰源，下面按观察目标归组；安全边界沿用本笔记的隔离实验限定，不是建议统一关闭保护机制。</p>
+<table>
+<thead>
+<tr>
+<th>差异来源</th>
+<th>会干扰什么判断</th>
+<th>调试时的控制思路</th>
+<th>不应得出的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>地址空间布局随机化</td>
+<td>跨次运行的指针比较、地址相关行为与内存故障重现</td>
+<td>在隔离环境有针对性地控制地址布局差异</td>
+<td>固定地址后正常，不等于内存错误已修复，更不应推广为生产配置</td>
+</tr>
+<tr>
+<td>构建时间戳、输入文件顺序、生成符号差异</td>
+<td>同源构建产物的比较</td>
+<td>固定或记录构建输入与顺序，用可追踪版本标识减少噪音</td>
+<td>相同源代码就必然产生逐字节相同的包</td>
+</tr>
+<tr>
+<td>哈希或映射遍历顺序</td>
+<td>输出、列表顺序及重复实验的对照</td>
+<td>对允许无序的结果排序后比较，或在测试中控制相关随机因素</td>
+<td>排序后的测试通过，就证明真实顺序依赖不存在</td>
+</tr>
+<tr>
+<td>安全用途的随机扰动或盐</td>
+<td>特定测试输入与输出的重复对照</td>
+<td>只在明确隔离的测试中采用受控参数，并阻止流入正式配置</td>
+<td>为便于调试就能让生产密钥、盐或其他安全随机量固定化</td>
+</tr>
+</tbody></table>
 <h2 id="八、第八章：多线程调试（60—66条）"><a href="#八、第八章：多线程调试（60—66条）" class="headerlink" title="八、第八章：多线程调试（60—66条）"></a>八、第八章：多线程调试（60—66条）</h2><ul>
 <li>**60：用死锁现场快照定位资源环。**记录所有线程的栈、持有锁、等待锁、资源和线程状态；把等待关系画成图，寻找环，而不是只看某一条卡住的线程。</li>
 <li>**61：捕获并重现。**对低概率并发问题记录执行事件，再在调试器中重放；如果没有专用记录重放工具，也要尽量保存请求、随机种子、线程数、调度配置和关键时序。</li>
@@ -436,6 +528,21 @@
 <li>**65：用性能计数器找伪共享。**多个线程写入同一缓存行的不同字段，也会因缓存失效互相拖慢；结合 profile、硬件计数器和数据布局验证，不要仅凭“多线程变慢”下结论。</li>
 <li>**66：用更高层抽象替代手写并发。**消息队列、工作池、Actor、异步框架、数据库事务、并发容器或合适语言特性，可能比修补锁更可靠；抽象迁移前仍要定义顺序、失败、重试和一致性语义。</li>
 </ul>
+<p>**时序图：第60条中的两把锁如何形成僵局。**按原书程序清单8.1归纳（PDF179—181页），不是原书截图。下面只画触发死锁的一种交错：两把锁均为互斥锁，线程未在等待前释放已持有锁，也没有超时或其他机制解除等待；不是说每次运行都会死锁。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Bob as 线程Bob
+    participant M1 as 互斥锁m1
+    participant M2 as 互斥锁m2
+    participant Alice as 线程Alice
+    Bob-&gt;&gt;M1: 获取m1
+    M1--&gt;&gt;Bob: 已持有m1
+    Alice-&gt;&gt;M2: 获取m2
+    M2--&gt;&gt;Alice: 已持有m2
+    Bob-&gt;&gt;M2: 请求m2，被Alice占有
+    Alice-&gt;&gt;M1: 请求m1，被Bob占有
+    Note over Bob,Alice: 各自持有一把锁并等待另一把，均无法继续</pre>
+
+<p>因此应同时核对各线程的等待对象与持有者，重建等待关系；只看一条线程“停在加锁处”，还不能证明整个环。9.6节进一步说明，资源依赖也可能经过线程池，而不是这类互斥锁。</p>
 <h2 id="九、我的实战模板：遇到线上问题时照着走"><a href="#九、我的实战模板：遇到线上问题时照着走" class="headerlink" title="九、我的实战模板：遇到线上问题时照着走"></a>九、我的实战模板：遇到线上问题时照着走</h2><blockquote>
 <p>以下专题、示例和模板是根据原书方法整理的实践手册；案例为自拟，不是书中故事，也不是实际生产事故记录。</p>
 </blockquote>
@@ -448,6 +555,17 @@
 <li><strong>反证</strong>：出现什么结果，我会降低或放弃对它的信任？</li>
 <li><strong>干预</strong>：只改变哪个条件，就能区分它与其他解释？</li>
 </ol>
+<p>**图解：一次实验如何改变判断。**依据第44条的受控改动和第49条的根因要求绘制（PDF127—128、137—138页），属于笔记归纳；“符合预测”只增加支持，不自动排除其他同样能预测该结果的解释。</p>
+<pre class="mermaid">flowchart TD
+    claim["写出机制、预测与反证条件"] --&gt; change["保留基线，只做一个有区分力的干预"]
+    change --&gt; result{"观察是否符合预测？"}
+    result --&gt;|不符合| revise["削弱或修改假设，检查实验条件"]
+    revise --&gt; claim
+    result --&gt;|证据不足| measure["补观测，换区分力更强的实验"]
+    measure --&gt; change
+    result --&gt;|符合| support["增加支持，继续排除竞争解释"]
+    support --&gt; fix["提出修复，验证原故障与回归边界"]</pre>
+
 <p>例如，“下游慢导致接口超时”仍然太宽。把它改成：“这个接口耗时主要发生在获取数据库连接之前；高峰时连接池已满，请求在等待队列中耗尽超时预算。”此时应测量的是连接获取等待、活跃连接、持有时长和请求阶段耗时，而不是立即优化SQL。</p>
 <table>
 <thead>
@@ -526,6 +644,20 @@
 <p>每删掉一块都重新执行判定器；失败特征消失就恢复，再细分。不能默认“数据越多越容易失败”：某些错误只在特定组合、奇偶边界或时序下发生，简单二分未必直接得到最小集合。二分提交也要求测试结果足够可靠；无法构建的版本应标记为无法判断，而不是随便归入正常或异常。</p>
 <p>**第四步，保留一好一坏。**除了失败用例，保留一个仅有少量差别的成功对照。两者差异比一堆“看起来有问题”的代码更有指导意义。这也是第45条“缩小正确范例与错误代码之间差距”的实际价值。</p>
 <p>原书第45条还给出两个相反方向，值得分别掌握：<strong>向好例子里逐步加入自己的代码</strong>，直到它开始失败；或者<strong>从坏程序中逐步删除或替换代码，使它接近好例子</strong>，直到它恢复正常。前者适合自足的小模块，后者适合依赖多、难拆出来的系统。两种做法都要先确认参考例子在当前环境中真的能正常工作，而不是仅仅相信文档说它应该工作。</p>
+<p>**图解：从两端逼近关键差异。**依据第45条绘制（PDF128页），判定与逐步修改的解释结合第10条（PDF35—37页）；每条边都表示一次小改动，不是把好坏代码一次性混合。</p>
+<pre class="mermaid">flowchart TD
+    reference{"参考例子在当前环境确实正常？"}
+    reference --&gt;|否| check["先核对环境、API预期或参考例子"]
+    reference --&gt;|是| small["自足小模块：从好例子逐步加入自己的代码"]
+    reference --&gt;|是| coupled["依赖较多：从坏程序逐步删改至接近好例子"]
+    small --&gt; fail{"本次改动后开始失败？"}
+    fail --&gt;|否| small
+    fail --&gt;|是| delta["保存前后两份，研究这次差异与故障的关系"]
+    coupled --&gt; pass{"本次改动后恢复正常？"}
+    pass --&gt;|否| coupled
+    pass --&gt;|是| delta</pre>
+
+<p>两条路径都只先圈定相关差异；删改可能同时改变依赖和时序，仍需继续解释机制，不能把“最后改过的地方”直接写成已证实根因。</p>
 <p>**第五步，把用例变成资产。**先确认未修复版本能失败，修复后能通过，再加入测试。若是概率性故障，记录测试次数、失败次数、时间和负载；“连跑十次没失败”是证据变强，不是数学证明。受控交错通常比盲目跑更多次更有解释力。</p>
 <h3 id="9-3-工具要对准问题，证据要能串起来"><a href="#9-3-工具要对准问题，证据要能串起来" class="headerlink" title="9.3 工具要对准问题，证据要能串起来"></a>9.3 工具要对准问题，证据要能串起来</h3><p>对应原书第6、13、22、27、28—37、40、41、56—59条。</p>
 <p>工具多并不自动带来信息多。先写下你缺少的事实，再选择工具：</p>
@@ -662,7 +794,11 @@
 <h3 id="9-6-自拟案例：线程都在等待，却没有锁死锁"><a href="#9-6-自拟案例：线程都在等待，却没有锁死锁" class="headerlink" title="9.6 自拟案例：线程都在等待，却没有锁死锁"></a>9.6 自拟案例：线程都在等待，却没有锁死锁</h3><p>对应原书第32、60—64、66条，应用到线程池任务依赖。</p>
 <p><strong>现象</strong>：一个批量导出任务偶尔永远不完成；CPU很低，数据库响应正常，重启暂时恢复。团队最初怀疑网络和数据库，准备调大超时。</p>
 <p><strong>机制假设</strong>：有一个固定大小为4的线程池；四个父任务占满工作线程，每个父任务又把子任务提交到同一个池，然后同步等待子任务结果。子任务都进了队列，却没有空闲线程执行。这里假设队列接受这些任务、没有额外线程或超时来打破等待。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">4个工作线程 → 正在执行4个父任务</span><br><span class="line">4个父任务   → 等待各自子任务完成</span><br><span class="line">子任务队列  → 等待工作线程变空闲</span><br><span class="line">工作线程    → 只有父任务结束后才释放</span><br></pre></td></tr></table></figure>
+<p>**依赖图：环经过任务和执行容量，而不是两把锁。**这是本笔记自拟案例的实践推演；依赖的资源循环等待与全线程状态分析方法见第60条（PDF178—181页），不是原书的线程池案例。以下箭头表示“等待什么条件”，不是方法调用顺序。</p>
+<pre class="mermaid">flowchart LR
+    parents["4个父任务占满4个工作线程"] --&gt;|等待完成| children["各自提交的子任务"]
+    children --&gt;|排队等待| capacity["同一线程池出现空闲工作线程"]
+    capacity --&gt;|只能等父任务结束才释放| parents</pre>
 
 <p>这是<strong>线程池饥饿导致的任务依赖僵局</strong>，不一定出现“线程A持有锁1等待锁2，线程B反过来”的监视器锁环；因此锁死锁检测器没报告，并不能排除这种无进展状态。</p>
 <table>
@@ -709,6 +845,18 @@
 <li><strong>隔离</strong>：把时钟、随机源、调度、I&#x2F;O和共享状态集中到小边界，外围计算保持确定。小核心更容易走查、记录和替换，这也是第63条中 Humble Object 思路的价值。</li>
 <li><strong>移除</strong>：在某个测试中用固定时钟、可控执行器或替身消除部分不确定因素，验证确定部分的行为。被移除的真实边界仍需单独测试，不能因为替身测试全绿就宣布并发正确。</li>
 </ul>
+<p>**关系图：隔离与移除是两种操作，不是一条替代验证的捷径。**依据第63条的 Humble Object、单线程配置与测试替身说明归纳（PDF195—196页）；图中的测试分工是本笔记的组织方式，固定时钟等属于实践延伸。</p>
+<pre class="mermaid">flowchart TD
+    mixed["业务逻辑与不确定执行混合"] --&gt;|隔离职责| deterministic["确定的外围逻辑"]
+    mixed --&gt;|隔离职责| core["小型并发与异步核心"]
+    deterministic --&gt; tests["用固定输入反复验证"]
+    core --&gt; review["单独走查、分析真实交错"]
+    core --&gt;|测试中移除部分不确定性| double["可控执行器、同步替身或单线程配置"]
+    double --&gt; tests
+    review --&gt; integration["与真实边界组合验证"]
+    tests --&gt; integration</pre>
+
+<p>隔离让需要并发推理的范围变小；替身让部分实验更稳定。二者都没有让真实调度、I&#x2F;O和资源容量自动变正确，组合验证仍须保留这些真实条件。</p>
 <p>这里也包含第52条的安全边界：为了重现而固定地址、随机数或加密测试参数，只能是清楚标记的隔离实验。正式构建和启动配置要防止这些调试设置被带进生产。更高层抽象能降低需要自己证明的范围，但不能免除顺序性、幂等性、失败恢复和资源上限的设计。</p>
 <h3 id="9-8-问题工单模板"><a href="#9-8-问题工单模板" class="headerlink" title="9.8 问题工单模板"></a>9.8 问题工单模板</h3><figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">## 问题</span></span><br><span class="line"><span class="bullet">-</span> 现象：</span><br><span class="line"><span class="bullet">-</span> 影响用户/接口/数据：</span><br><span class="line"><span class="bullet">-</span> 严重度与优先级：</span><br><span class="line"><span class="bullet">-</span> 首次发现时间：</span><br><span class="line"></span><br><span class="line"><span class="section">## 可重现条件</span></span><br><span class="line"><span class="bullet">-</span> 代码提交/构建产物：</span><br><span class="line"><span class="bullet">-</span> JDK、依赖、配置、机器：</span><br><span class="line"><span class="bullet">-</span> 输入、请求、账号和权限：</span><br><span class="line"><span class="bullet">-</span> 最小复现命令或测试：</span><br><span class="line"><span class="bullet">-</span> 复现概率：</span><br><span class="line"></span><br><span class="line"><span class="section">## 正常与异常</span></span><br><span class="line"><span class="bullet">-</span> 期望结果：</span><br><span class="line"><span class="bullet">-</span> 实际结果：</span><br><span class="line"><span class="bullet">-</span> 正常环境/版本：</span><br><span class="line"><span class="bullet">-</span> 异常环境/版本：</span><br><span class="line"><span class="bullet">-</span> 已确认差异：</span><br><span class="line"></span><br><span class="line"><span class="section">## 证据与假设</span></span><br><span class="line"><span class="bullet">-</span> 日志、trace、dump、指标：</span><br><span class="line"><span class="bullet">-</span> 当前假设：</span><br><span class="line"><span class="bullet">-</span> 若假设成立，应该看到：</span><br><span class="line"><span class="bullet">-</span> 已排除：</span><br><span class="line"></span><br><span class="line"><span class="section">## 实验记录</span></span><br><span class="line">| 时间 | 单一改动 | 预期 | 实际 | 结论 |</span><br><span class="line">| --- | --- | --- | --- | --- |</span><br><span class="line"></span><br><span class="line"><span class="section">## 修复与验收</span></span><br><span class="line"><span class="bullet">-</span> 根因：</span><br><span class="line"><span class="bullet">-</span> 修复：</span><br><span class="line"><span class="bullet">-</span> 同类问题搜索结果：</span><br><span class="line"><span class="bullet">-</span> 回归测试：</span><br><span class="line"><span class="bullet">-</span> 监控/断言/构建规则：</span><br><span class="line"><span class="bullet">-</span> 回滚方式：</span><br></pre></td></tr></table></figure>
 
@@ -1104,12 +1252,12 @@
                             软件工程
                         </a>
                     
-                        <a href='/tags/%E8%B0%83%E8%AF%95/'>
-                            调试
-                        </a>
-                    
                         <a href='/tags/Java/'>
                             Java
+                        </a>
+                    
+                        <a href='/tags/%E8%B0%83%E8%AF%95/'>
+                            调试
                         </a>
                     
                         <a href='/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/'>

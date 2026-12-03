@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《深入浅出Pandas》：把数据处理变成可验证的分析流水线" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《深入浅出Pandas》：把数据处理变成可验证的分析流水线
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：4.8k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：16分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%B7%B1%E5%85%A5%E6%B5%85%E5%87%BAPandas%EF%BC%9A%E5%88%A9%E7%94%A8Python%E8%BF%9B%E8%A1%8C%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86%E4%B8%8E%E5%88%86%E6%9E%90%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《深入浅出Pandas：利用Python进行数据处理与分析》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E"><span class="post-toc-text">阅读说明</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E5%9C%B0%E5%9B%BE%EF%BC%9A%E5%8D%81%E4%B8%83%E7%AB%A0%E5%85%B6%E5%AE%9E%E5%9C%A8%E5%9B%9E%E7%AD%94%E4%B8%83%E7%B1%BB%E9%97%AE%E9%A2%98"><span class="post-toc-text">一、先建立地图：十七章其实在回答七类问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%EF%BC%9ADataFrame-%E4%B8%8D%E6%98%AF%E6%B2%A1%E6%9C%89%E8%AF%AD%E4%B9%89%E7%9A%84%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84"><span class="post-toc-text">二、数据结构：DataFrame 不是没有语义的二维数组</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E8%87%AA%E5%8A%A8%E5%AF%B9%E9%BD%90%EF%BC%9A%E6%97%A2%E6%98%AF%E4%BC%98%E5%8A%BF%EF%BC%8C%E4%B9%9F%E6%98%AF%E9%9A%90%E8%94%BD%E9%A3%8E%E9%99%A9"><span class="post-toc-text">2.1 自动对齐：既是优势，也是隐蔽风险</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%BB%BB%E4%BD%95%E5%88%86%E6%9E%90%E9%83%BD%E5%85%88%E5%86%99%E2%80%9C%E7%B2%92%E5%BA%A6%E5%A3%B0%E6%98%8E%E2%80%9D"><span class="post-toc-text">2.2 任何分析都先写“粒度声明”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%B4%A2%E5%BC%95%E4%B8%8E%E7%AD%9B%E9%80%89%EF%BC%9A%E6%98%8E%E7%A1%AE%E2%80%9C%E6%88%91%E6%8C%89%E4%BB%80%E4%B9%88%E5%AF%BB%E6%89%BE%E6%95%B0%E6%8D%AE%E2%80%9D"><span class="post-toc-text">三、索引与筛选：明确“我按什么寻找数据”</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E5%88%86%E7%BB%84%EF%BC%9A%E8%81%9A%E5%90%88%E3%80%81%E5%8F%98%E6%8D%A2%E3%80%81%E8%BF%87%E6%BB%A4%E5%88%86%E5%88%AB%E6%94%B9%E5%8F%98%E4%BB%80%E4%B9%88"><span class="post-toc-text">四、分组：聚合、变换、过滤分别改变什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9C%E5%B9%B3%E5%9D%87%E6%95%B0%E7%9A%84%E5%B9%B3%E5%9D%87%E6%95%B0%E2%80%9D%E5%8F%AF%E8%83%BD%E9%94%99"><span class="post-toc-text">4.1 为什么“平均数的平均数”可能错</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E4%B8%80%E4%BB%BD%E5%B0%8F%E5%9E%8B%E5%88%86%E7%BB%84%E9%9C%80%E6%B1%82%E7%BF%BB%E8%AF%91%E8%A1%A8"><span class="post-toc-text">4.2 一份小型分组需求翻译表</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%90%88%E5%B9%B6%EF%BC%9A%E6%9C%80%E5%8D%B1%E9%99%A9%E7%9A%84%E9%94%99%E8%AF%AF%EF%BC%8C%E6%98%AF%E7%BB%93%E6%9E%9C%E7%9C%8B%E8%B5%B7%E6%9D%A5%E5%AE%8C%E5%85%A8%E6%AD%A3%E5%B8%B8"><span class="post-toc-text">五、合并：最危险的错误，是结果看起来完全正常</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E9%95%BF%E5%AE%BD%E8%A1%A8%E4%B8%8E%E9%80%8F%E8%A7%86%EF%BC%9A%E5%90%8C%E4%B8%80%E4%BA%8B%E5%AE%9E%E7%9A%84%E4%B8%8D%E5%90%8C%E8%A1%A8%E7%A4%BA"><span class="post-toc-text">六、长宽表与透视：同一事实的不同表示</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%B8%85%E6%B4%97%EF%BC%9A%E4%B8%8D%E6%98%AF%E2%80%9C%E8%AE%A9%E6%95%B0%E6%8D%AE%E5%A5%BD%E7%9C%8B%E2%80%9D%EF%BC%8C%E8%80%8C%E6%98%AF%E7%AE%A1%E7%90%86%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="post-toc-text">七、清洗：不是“让数据好看”，而是管理不确定性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E6%96%87%E6%9C%AC%E5%A4%84%E7%90%86%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%BA%95%E5%B1%82%E9%97%AE%E9%A2%98"><span class="post-toc-text">7.1 文本处理的两个底层问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E7%B1%BB%E5%88%AB%E4%B8%8D%E5%8F%AA%E6%98%AF%E8%8A%82%E7%9C%81%E5%86%85%E5%AD%98"><span class="post-toc-text">7.2 类别不只是节省内存</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%97%B6%E9%97%B4%E4%B8%8E%E7%AA%97%E5%8F%A3%EF%BC%9A%E6%8A%8A%E2%80%9C%E8%BF%87%E5%8E%BB%E2%80%9D%E5%AE%9A%E4%B9%89%E6%B8%85%E6%A5%9A"><span class="post-toc-text">八、时间与窗口：把“过去”定义清楚</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E6%8F%8F%E8%BF%B0%E6%80%A7%E5%88%86%E6%9E%90%E4%B8%8E%E9%A2%84%E6%B5%8B%E7%89%B9%E5%BE%81%E7%9A%84%E5%88%86%E7%95%8C"><span class="post-toc-text">8.1 描述性分析与预测特征的分界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E5%A1%AB%E5%85%85%E4%B8%8D%E6%98%AF%E4%B8%AD%E6%80%A7%E7%9A%84"><span class="post-toc-text">8.2 填充不是中性的</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E6%80%A7%E8%83%BD%E4%B8%8E%E8%A1%A8%E8%BE%BE%EF%BC%9A%E5%85%88%E4%BF%9D%E8%AF%81%E8%AF%AD%E4%B9%89%EF%BC%8C%E5%86%8D%E5%87%8F%E5%B0%91%E4%B8%8D%E5%BF%85%E8%A6%81%E7%9A%84%E8%AE%A1%E7%AE%97"><span class="post-toc-text">九、性能与表达：先保证语义，再减少不必要的计算</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%8F%AF%E8%A7%86%E5%8C%96%EF%BC%9A%E6%98%BE%E7%A4%BA%E5%BE%97%E6%9B%B4%E6%BC%82%E4%BA%AE%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E7%BB%93%E8%AE%BA%E6%9B%B4%E5%8F%AF%E4%BF%A1"><span class="post-toc-text">十、可视化：显示得更漂亮，不代表结论更可信</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E8%87%AA%E6%8B%9F%E6%A1%88%E4%BE%8B%EF%BC%9A%E4%B8%80%E4%BB%BD%E9%94%80%E5%94%AE%E6%8A%A5%E5%91%8A%E6%80%8E%E6%A0%B7%E6%89%8D%E7%AE%97%E4%BA%A4%E4%BB%98%E5%AE%8C%E6%88%90"><span class="post-toc-text">十一、自拟案例：一份销售报告怎样才算交付完成</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%BA%A4%E4%BB%98%E9%AA%8C%E6%94%B6%E5%8D%A1"><span class="post-toc-text">交付验收卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E4%B8%8E%E5%8F%A6%E5%A4%96%E5%9B%9B%E6%9C%AC%E4%B9%A6%E8%BF%9E%E6%8E%A5%EF%BC%9A%E6%95%B0%E6%8D%AE%E6%AD%A3%E7%A1%AE%E6%98%AF%E6%A8%A1%E5%9E%8B%E6%9C%89%E6%95%88%E7%9A%84%E5%89%8D%E6%8F%90"><span class="post-toc-text">十二、与另外四本书连接：数据正确是模型有效的前提</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E8%AF%BB%E5%AE%8C%E5%90%8E%E6%9C%80%E5%80%BC%E5%BE%97%E5%81%9A%E7%9A%84%E5%9B%9B%E4%B8%AA%E7%BB%83%E4%B9%A0"><span class="post-toc-text">十三、读完后最值得做的四个练习</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《深入浅出Pandas：利用Python进行数据处理与分析》读书笔记"><a href="#《深入浅出Pandas：利用Python进行数据处理与分析》读书笔记" class="headerlink" title="《深入浅出Pandas：利用Python进行数据处理与分析》读书笔记"></a>《深入浅出Pandas：利用Python进行数据处理与分析》读书笔记</h1><blockquote>
+<p>最值得练习的不是记住更多函数，而是随时能回答：一行代表什么、索引代表什么、一次变换是否改变粒度，以及结果怎样被核验。</p>
+</blockquote>
+<h2 id="阅读说明"><a href="#阅读说明" class="headerlink" title="阅读说明"></a>阅读说明</h2><p>本笔记依据李庆辉著、机械工业出版社 <strong>2021 年版</strong>的本地 PDF 整理，文件共 <strong>676 个物理页面</strong>。提取全书文本，核对七部分十七章结构，并重点回查索引、分组、合并、重塑、清洗、窗口、时序及实战思想；不是逐条运行全书 API 的兼容性测试。</p>
+<ul>
+<li>页码指 PDF 物理页，从封面算起；不混用书内页码。</li>
+<li>“原书方法”是内容转述；“工程延伸”“自拟案例”是笔记加工。图表为重新组织。</li>
+<li>本书是一部应用型工具书，不是金融计量或机器学习教材。能处理数据，不等于结论具有因果意义。</li>
+<li>本稿不提供现行 Pandas 版本兼容承诺。旧书中的接口、默认参数、赋值行为和输出展示不能直接当作今天的软件契约。</li>
+</ul>
+<span id="more"></span>
+
+<h2 id="一、先建立地图：十七章其实在回答七类问题"><a href="#一、先建立地图：十七章其实在回答七类问题" class="headerlink" title="一、先建立地图：十七章其实在回答七类问题"></a>一、先建立地图：十七章其实在回答七类问题</h2><table>
+<thead>
+<tr>
+<th>部分与章节</th>
+<th>PDF 起始页</th>
+<th>核心问题</th>
+<th>最重要的产物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入门：1—2</td>
+<td>9、46</td>
+<td>数据怎样表示？</td>
+<td>理解 Series、DataFrame、索引与类型</td>
+</tr>
+<tr>
+<td>分析基础：3—5</td>
+<td>82、114、152</td>
+<td>怎样读写、筛选、变换？</td>
+<td>可重跑的基本分析步骤</td>
+</tr>
+<tr>
+<td>形式变化：6—9</td>
+<td>216、266、297、316</td>
+<td>怎样分组、合并、多层索引、重塑？</td>
+<td>与问题粒度一致的表</td>
+</tr>
+<tr>
+<td>清洗：10—12</td>
+<td>356、392、418</td>
+<td>怎样处理缺失、文本与类别？</td>
+<td>可解释的数据质量规则</td>
+</tr>
+<tr>
+<td>时序：13—14</td>
+<td>433、448</td>
+<td>怎样描述窗口与时间？</td>
+<td>不混淆时点、区间与频率的序列</td>
+</tr>
+<tr>
+<td>展示：15—16</td>
+<td>525、550</td>
+<td>怎样让结果可读？</td>
+<td>有口径说明的表格和图</td>
+</tr>
+<tr>
+<td>实战：17</td>
+<td>598</td>
+<td>怎样把需求组织成处理流程？</td>
+<td>能追溯的分析报告</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    Q["业务问题"] --&gt; G["确定粒度与字段语义"]
+    G --&gt; R["读取与类型检查"]
+    R --&gt; C["清洗与质量规则"]
+    C --&gt; T["筛选、合并、分组、重塑"]
+    T --&gt; V["核验行数、唯一性、总量"]
+    V --&gt; O["图表与解释"]
+    O --&gt; Q</pre>
+
+<p><strong>笔记提炼：Pandas 的真正学习单位不是函数，而是“输入表的契约 → 变换 → 输出表的契约”。</strong></p>
+<h2 id="二、数据结构：DataFrame-不是没有语义的二维数组"><a href="#二、数据结构：DataFrame-不是没有语义的二维数组" class="headerlink" title="二、数据结构：DataFrame 不是没有语义的二维数组"></a>二、数据结构：DataFrame 不是没有语义的二维数组</h2><p><strong>原书依据：第 2 章，PDF 46 起；第 4 章，114 起。</strong></p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>应怎样理解</th>
+<th>最容易犯的错</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Series</td>
+<td>带索引的一维数据</td>
+<td>以为相加一定按位置配对</td>
+</tr>
+<tr>
+<td>DataFrame</td>
+<td>共享行索引、按列组织的二维数据</td>
+<td>把不同类型字段硬当同一种数值</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>标签系统，也是对齐依据</td>
+<td>把标签与行位置混为一谈</td>
+</tr>
+<tr>
+<td>dtype</td>
+<td>值的表示约束</td>
+<td>把编码、金额、日期全部读成字符串或浮点</td>
+</tr>
+<tr>
+<td>缺失值</td>
+<td>未知、未采集或不适用等状态的表示</td>
+<td>默认“空就是零”</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-自动对齐：既是优势，也是隐蔽风险"><a href="#2-1-自动对齐：既是优势，也是隐蔽风险" class="headerlink" title="2.1 自动对齐：既是优势，也是隐蔽风险"></a>2.1 自动对齐：既是优势，也是隐蔽风险</h3><p>两个 Series 运算时，标签会参与配对。比如一个按客户编号排列，另一个按姓名排列，即使长度一样，也不能推出两者相加有意义。转成无标签数组确实可以绕过对齐，但同时也绕过了保护。</p>
+<p><strong>正确顺序是先解释为何需要按位置运算，再决定是否去掉标签；不是遇到缺失值就调用数组转换。</strong></p>
+<h3 id="2-2-任何分析都先写“粒度声明”"><a href="#2-2-任何分析都先写“粒度声明”" class="headerlink" title="2.2 任何分析都先写“粒度声明”"></a>2.2 任何分析都先写“粒度声明”</h3><p>自拟销售案例：</p>
+<table>
+<thead>
+<tr>
+<th>表</th>
+<th>一行是什么</th>
+<th>候选唯一键</th>
+<th>可直接加总的字段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>订单明细</td>
+<td>一张订单的一条商品记录</td>
+<td>订单号＋明细号</td>
+<td>明细金额、商品数量</td>
+</tr>
+<tr>
+<td>客户维表</td>
+<td>某个客户的当前属性</td>
+<td>客户号</td>
+<td>通常没有业务金额</td>
+</tr>
+<tr>
+<td>日汇总表</td>
+<td>某日某渠道</td>
+<td>日期＋渠道</td>
+<td>当日净销售额</td>
+</tr>
+<tr>
+<td>快照表</td>
+<td>某客户在某时点的状态</td>
+<td>客户号＋快照时点</td>
+<td>是否可跨时点加总需另行判断</td>
+</tr>
+</tbody></table>
+<p>把客户表连接到订单明细后，客户数不能直接用行数计算；把每日余额加起来，也不等于月末余额。<strong>聚合错误往往不是函数选错，而是粒度想错。</strong></p>
+<h2 id="三、索引与筛选：明确“我按什么寻找数据”"><a href="#三、索引与筛选：明确“我按什么寻找数据”" class="headerlink" title="三、索引与筛选：明确“我按什么寻找数据”"></a>三、索引与筛选：明确“我按什么寻找数据”</h2><p><strong>原书依据：第 4—5 章，第 8 章。</strong></p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>思考方式</th>
+<th>检查点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按客户编号找行</td>
+<td>标签定位</td>
+<td>编号是否唯一、是否存在</td>
+</tr>
+<tr>
+<td>取第几行</td>
+<td>位置定位</td>
+<td>排序规则是否稳定</td>
+</tr>
+<tr>
+<td>多条件筛选</td>
+<td>布尔向量</td>
+<td>每个条件是否独立括起，是否对齐</td>
+</tr>
+<tr>
+<td>按多字段访问</td>
+<td>多层索引</td>
+<td>层级顺序和名称是否清楚</td>
+</tr>
+<tr>
+<td>修改选中值</td>
+<td>明确定位后赋值</td>
+<td>避免含糊的链式索引赋值</td>
+</tr>
+</tbody></table>
+<p>不要把“方法链”与“链式索引赋值”混为一谈。前者是连续的、可读的变换；后者可能让修改对象的归属不明确。</p>
+<pre class="mermaid">flowchart TD
+    S["我要选数据"] --&gt; K{"依据是什么？"}
+    K --&gt;|"标签"| L["检查索引、使用标签定位"]
+    K --&gt;|"位置"| P["先确认排序、再按位置定位"]
+    K --&gt;|"条件"| B["建立布尔条件、检查对齐"]
+    L --&gt; A{"还要修改吗？"}
+    P --&gt; A
+    B --&gt; A
+    A --&gt;|"是"| U["明确目标行列，一次赋值"]
+    A --&gt;|"否"| V["核验选中行数与样例"]
+    U --&gt; V</pre>
+
+<p>**工程延伸：索引不是数据库主键约束。**设置索引不代表已经证明唯一；唯一性应单独检查。</p>
+<h2 id="四、分组：聚合、变换、过滤分别改变什么"><a href="#四、分组：聚合、变换、过滤分别改变什么" class="headerlink" title="四、分组：聚合、变换、过滤分别改变什么"></a>四、分组：聚合、变换、过滤分别改变什么</h2><p><strong>原书依据：第 6 章，PDF 216—265。</strong></p>
+<p>分组可以按“拆分 → 组内计算 → 合并”理解，但最关键的是输出形状。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>输出粒度</th>
+<th>典型问题</th>
+<th>选择理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聚合 <code>agg</code></td>
+<td>每组一行或较少行</td>
+<td>每部门总金额是多少？</td>
+<td>把明细压缩为统计</td>
+</tr>
+<tr>
+<td>变换 <code>transform</code></td>
+<td>与输入保持对应</td>
+<td>每笔销售占本组多少？</td>
+<td>结果要回填原表</td>
+</tr>
+<tr>
+<td>过滤 <code>filter</code></td>
+<td>保留或排除整组</td>
+<td>哪些组样本数足够？</td>
+<td>条件作用于组</td>
+</tr>
+<tr>
+<td>通用 <code>apply</code></td>
+<td>取决于自定义函数</td>
+<td>特殊组内算法</td>
+<td>灵活，但返回形状与成本更难把握</td>
+</tr>
+</tbody></table>
+<h3 id="4-1-为什么“平均数的平均数”可能错"><a href="#4-1-为什么“平均数的平均数”可能错" class="headerlink" title="4.1 为什么“平均数的平均数”可能错"></a>4.1 为什么“平均数的平均数”可能错</h3><p>自拟案例：A 组 1 人，人均销售 100；B 组 9 人，人均销售 10。两组均值的简单平均为 55，而总体均值是 <code>(100 + 9 × 10) / 10 = 19</code>。</p>
+<p>**任何比率聚合，先问分子和分母能否分别合并，再重新计算。**转化率、客单价、故障率都适用这条规则。</p>
+<h3 id="4-2-一份小型分组需求翻译表"><a href="#4-2-一份小型分组需求翻译表" class="headerlink" title="4.2 一份小型分组需求翻译表"></a>4.2 一份小型分组需求翻译表</h3><table>
+<thead>
+<tr>
+<th>自然语言</th>
+<th>先写成数学口径</th>
+<th>再决定操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>各部门表现</td>
+<td>部门内金额总和或人均值？</td>
+<td><code>groupby</code> 加具名聚合</td>
+</tr>
+<tr>
+<td>同组排名</td>
+<td>金额在该组内的名次，平分怎样处理？</td>
+<td>组内排名</td>
+</tr>
+<tr>
+<td>高于组均值的记录</td>
+<td>本条值大于对应组均值</td>
+<td><code>transform</code> 后布尔比较</td>
+</tr>
+<tr>
+<td>每组第一条</td>
+<td>按什么排序？是否要求完整一行？</td>
+<td>排序后取行，不能含糊地拼列</td>
+</tr>
+</tbody></table>
+<p>特别注意：按列取“第一个非空值”，可能从不同原始记录中取出各列，组合出一条从未真实存在的记录。需要完整的首条记录时，必须明确整行选择语义。</p>
+<h2 id="五、合并：最危险的错误，是结果看起来完全正常"><a href="#五、合并：最危险的错误，是结果看起来完全正常" class="headerlink" title="五、合并：最危险的错误，是结果看起来完全正常"></a>五、合并：最危险的错误，是结果看起来完全正常</h2><p><strong>原书依据：第 7 章，PDF 266—296。</strong></p>
+<table>
+<thead>
+<tr>
+<th>关系</th>
+<th>例子</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一对一</td>
+<td>用户与唯一画像</td>
+<td>意外重复键</td>
+</tr>
+<tr>
+<td>多对一</td>
+<td>订单明细连接客户属性</td>
+<td>右表重复导致金额膨胀</td>
+</tr>
+<tr>
+<td>一对多</td>
+<td>用户连接所有订单</td>
+<td>一行变多行是预期，后续统计要改粒度</td>
+</tr>
+<tr>
+<td>多对多</td>
+<td>两边同键都有多条</td>
+<td>产生组内笛卡尔组合</td>
+</tr>
+<tr>
+<td>纵向拼接</td>
+<td>合并多个月份明细</td>
+<td>列名漂移、类型漂移、重复导入</td>
+</tr>
+</tbody></table>
+<p>自拟例子：同一客户在左表有 3 笔订单，在右表有 2 条标签记录，连接后可能出现 6 行。连接语句成功运行，不等于业务正确。</p>
+<pre class="mermaid">flowchart TD
+    L["检查左表粒度、键、行数"] --&gt; J["声明预期关系与连接方式"]
+    R["检查右表键唯一性、缺失情况"] --&gt; J
+    J --&gt; M["执行连接"]
+    M --&gt; N["核验行数变化"]
+    N --&gt; A["核验匹配率与未匹配记录"]
+    A --&gt; T["核验金额、数量等守恒量"]
+    T --&gt; E{"符合预期？"}
+    E --&gt;|"否"| J
+    E --&gt;|"是"| O["进入后续分析"]</pre>
+
+<p><strong>工程延伸：合并检查卡。</strong></p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>必须留下的回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连接键</td>
+<td>是客户号还是客户号＋生效时间？</td>
+</tr>
+<tr>
+<td>预期关系</td>
+<td>左边多对右边一，还是允许展开？</td>
+</tr>
+<tr>
+<td>未匹配</td>
+<td>应保留、丢弃还是报错？</td>
+</tr>
+<tr>
+<td>重复键</td>
+<td>真实多记录，还是脏数据？</td>
+</tr>
+<tr>
+<td>时间有效性</td>
+<td>用的是交易发生时的属性，还是今天的属性？</td>
+</tr>
+<tr>
+<td>守恒检查</td>
+<td>连接前后明细金额是否保持一致？</td>
+</tr>
+</tbody></table>
+<p>“删除重复行”不是通用修复。先解释重复来自哪里；否则可能把合法的多次交易删掉。</p>
+<h2 id="六、长宽表与透视：同一事实的不同表示"><a href="#六、长宽表与透视：同一事实的不同表示" class="headerlink" title="六、长宽表与透视：同一事实的不同表示"></a>六、长宽表与透视：同一事实的不同表示</h2><p><strong>原书依据：第 8—9 章，PDF 297—355。</strong></p>
+<table>
+<thead>
+<tr>
+<th>表达</th>
+<th>适合做什么</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>长表：日期、指标、值</td>
+<td>继续分组、追加新指标、统一绘图</td>
+<td>人眼比较有时不直观</td>
+</tr>
+<tr>
+<td>宽表：日期、指标甲、指标乙</td>
+<td>横向比较、特征矩阵</td>
+<td>指标增多导致列不断扩张</td>
+</tr>
+<tr>
+<td>多层索引</td>
+<td>表达多维坐标</td>
+<td>展示与序列化时要说明层级</td>
+</tr>
+<tr>
+<td>透视表</td>
+<td>带聚合的交叉汇总</td>
+<td>聚合可能掩盖原始重复</td>
+</tr>
+</tbody></table>
+<p>**判断题：一个“日期＋客户”对应多条记录，能不能直接转成每客户一列？**不能不加解释地做。必须先决定合计、均值、最后值，还是保留更细粒度。</p>
+<pre class="mermaid">flowchart LR
+    D["原始事实表"] --&gt; Q{"目标坐标是否唯一？"}
+    Q --&gt;|"是"| P["直接重塑"]
+    Q --&gt;|"否"| A["明确聚合规则或增加维度"]
+    A --&gt; P
+    P --&gt; W["宽表或交叉表"]
+    W --&gt; L["还原长表"]
+    L --&gt; C["检查信息是否损失"]</pre>
+
+<p>如果使用聚合透视，通常不能指望反向操作恢复每条明细。重塑是否可逆，取决于是否保留全部识别信息。</p>
+<h2 id="七、清洗：不是“让数据好看”，而是管理不确定性"><a href="#七、清洗：不是“让数据好看”，而是管理不确定性" class="headerlink" title="七、清洗：不是“让数据好看”，而是管理不确定性"></a>七、清洗：不是“让数据好看”，而是管理不确定性</h2><p><strong>原书依据：第 10—12 章，PDF 356—431。</strong></p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>错误捷径</th>
+<th>更稳健的处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缺失金额</td>
+<td>全部填零</td>
+<td>区分未知、未发生、不适用，保留缺失原因</td>
+</tr>
+<tr>
+<td>异常值</td>
+<td>超阈值就删除</td>
+<td>回查业务事件与采集链路</td>
+</tr>
+<tr>
+<td>日期解析失败</td>
+<td>静默变空</td>
+<td>记录失败率与原始值</td>
+</tr>
+<tr>
+<td>文本编码</td>
+<td>看起来一样就连接</td>
+<td>检查空白、大小写、全半角与前导零</td>
+</tr>
+<tr>
+<td>重复记录</td>
+<td>所有字段去重</td>
+<td>明确业务键与事件是否允许重复</td>
+</tr>
+<tr>
+<td>分类字段</td>
+<td>任意字符串</td>
+<td>检查类别全集、未知类别和顺序</td>
+</tr>
+</tbody></table>
+<h3 id="7-1-文本处理的两个底层问题"><a href="#7-1-文本处理的两个底层问题" class="headerlink" title="7.1 文本处理的两个底层问题"></a>7.1 文本处理的两个底层问题</h3><ol>
+<li><strong>匹配范围</strong>：查找子串、从开头匹配、完整匹配是不同语义；正则表达式也不能替代业务定义。</li>
+<li><strong>缺失传播</strong>：字符串处理后缺失值怎样影响筛选，必须明确，不能把未知一律解释成否。</li>
+</ol>
+<h3 id="7-2-类别不只是节省内存"><a href="#7-2-类别不只是节省内存" class="headerlink" title="7.2 类别不只是节省内存"></a>7.2 类别不只是节省内存</h3><p>分类数据还表达“允许的取值集合”和“是否有顺序”。低、中、高可以有业务顺序；北京、上海、深圳通常没有天然大小。把类别编码成整数后直接求平均，很可能没有意义。</p>
+<p>**工程延伸：任何清洗操作保留四项记录——原始问题、采用规则、受影响行数、对核心指标的影响。**这比一串无法解释的替换调用更有价值。</p>
+<h2 id="八、时间与窗口：把“过去”定义清楚"><a href="#八、时间与窗口：把“过去”定义清楚" class="headerlink" title="八、时间与窗口：把“过去”定义清楚"></a>八、时间与窗口：把“过去”定义清楚</h2><p><strong>原书依据：第 13—14 章，PDF 433—523。</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>它改变什么</th>
+<th>易混淆处</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>时间点</td>
+<td>一个事件或观测的时刻</td>
+<td>本地时间与时区不能混同</td>
+</tr>
+<tr>
+<td>时间区间</td>
+<td>一段期间</td>
+<td>起止边界是否包含</td>
+</tr>
+<tr>
+<td>重采样</td>
+<td>观测频率与分组边界</td>
+<td>月末余额不能用月内求和代替</td>
+</tr>
+<tr>
+<td>移位</td>
+<td>值与时间位置的相对关系</td>
+<td>移动数据与移动索引不是一回事</td>
+</tr>
+<tr>
+<td>滚动窗口</td>
+<td>固定数量或时间跨度的局部计算</td>
+<td>20 条记录不一定是 20 天</td>
+</tr>
+<tr>
+<td>扩展窗口</td>
+<td>从起点累计到当前</td>
+<td>起点选择影响结果</td>
+</tr>
+<tr>
+<td>指数加权</td>
+<td>历史权重随距离衰减</td>
+<td>衰减参数与初始化影响前段结果</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    T["时间字段"] --&gt; Z["解析、统一时区、排序"]
+    Z --&gt; D["处理重复时间与缺失时段"]
+    D --&gt; F["确认频率与区间边界"]
+    F --&gt; W["窗口统计与滞后特征"]
+    W --&gt; I["检查每个结果实际使用哪些观测"]
+    I --&gt; A["用于描述或预测"]</pre>
+
+<h3 id="8-1-描述性分析与预测特征的分界"><a href="#8-1-描述性分析与预测特征的分界" class="headerlink" title="8.1 描述性分析与预测特征的分界"></a>8.1 描述性分析与预测特征的分界</h3><p>中心窗口适合观察平滑趋势，但窗口可能包含当前时点之后的数据。如果把结果用作当时就能做出的交易或业务决策，就引入未来信息。</p>
+<p>**延伸到量化交易：**收盘后才完整得到的日线信息，不能未经执行时点说明就用于同一收盘价成交；先形成可用信息，再形成信号，再确定下一段收益。</p>
+<h3 id="8-2-填充不是中性的"><a href="#8-2-填充不是中性的" class="headerlink" title="8.2 填充不是中性的"></a>8.2 填充不是中性的</h3><p>向前填充是在声明“上一个已知状态持续有效”；向后填充是在用未来观测解释过去。前者也需要业务依据，后者在预测场景尤其需要警惕。</p>
+<h2 id="九、性能与表达：先保证语义，再减少不必要的计算"><a href="#九、性能与表达：先保证语义，再减少不必要的计算" class="headerlink" title="九、性能与表达：先保证语义，再减少不必要的计算"></a>九、性能与表达：先保证语义，再减少不必要的计算</h2><p><strong>原书依据：第 5 章与第 17 章；以下顺序为工程提炼。</strong></p>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>做法</th>
+<th>为什么有效</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>先减少无关行列</td>
+<td>减少后面每一步的工作量</td>
+</tr>
+<tr>
+<td>2</td>
+<td>使用合适的类型</td>
+<td>降低内存、解析和比较成本</td>
+</tr>
+<tr>
+<td>3</td>
+<td>优先数组运算与内置聚合</td>
+<td>避免大量逐行 Python 调用</td>
+</tr>
+<tr>
+<td>4</td>
+<td>减少重复合并、重复排序</td>
+<td>避免不断复制和重建中间结果</td>
+</tr>
+<tr>
+<td>5</td>
+<td>再研究通用自定义函数</td>
+<td>灵活不等于便宜</td>
+</tr>
+<tr>
+<td>6</td>
+<td>测量真实瓶颈</td>
+<td>读取、计算、输出可能是不同问题</td>
+</tr>
+</tbody></table>
+<p>方法链的价值是让数据流清晰，而不是把整篇分析压成一行。对重要中间结果命名，能提高调试与核验能力。可读性比“链越长越高级”更重要。</p>
+<h2 id="十、可视化：显示得更漂亮，不代表结论更可信"><a href="#十、可视化：显示得更漂亮，不代表结论更可信" class="headerlink" title="十、可视化：显示得更漂亮，不代表结论更可信"></a>十、可视化：显示得更漂亮，不代表结论更可信</h2><p><strong>原书依据：第 15—16 章，PDF 525—596。</strong></p>
+<table>
+<thead>
+<tr>
+<th>分析目标</th>
+<th>合适的图形思路</th>
+<th>应补充的口径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>看时间趋势</td>
+<td>折线</td>
+<td>频率、缺失时段、是否累计</td>
+</tr>
+<tr>
+<td>比类别规模</td>
+<td>柱形</td>
+<td>是否同一统计区间、是否排序</td>
+</tr>
+<tr>
+<td>看分布</td>
+<td>直方图、箱线图</td>
+<td>分箱、样本数、异常值处理</td>
+</tr>
+<tr>
+<td>看两个变量关系</td>
+<td>散点</td>
+<td>是否存在混杂与共同趋势</td>
+</tr>
+<tr>
+<td>看明细异常</td>
+<td>条件格式表</td>
+<td>阈值意义与颜色图例</td>
+</tr>
+</tbody></table>
+<p>图表需要回答“什么变化了”，文字需要回答“我们知道到什么程度”。相关散点不能单独证明因果；总量上升可能只是样本规模变大。</p>
+<h2 id="十一、自拟案例：一份销售报告怎样才算交付完成"><a href="#十一、自拟案例：一份销售报告怎样才算交付完成" class="headerlink" title="十一、自拟案例：一份销售报告怎样才算交付完成"></a>十一、自拟案例：一份销售报告怎样才算交付完成</h2><p>这不是原书案例代码，而是把上述机制串起来的练习规格。</p>
+<p>**目标：**报告每月各渠道的净销售额、有效订单数、客单价，以及上月变化。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>输入与输出</th>
+<th>核验要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明确口径</td>
+<td>成交、取消、退款如何计入</td>
+<td>净额定义与财务口径一致</td>
+</tr>
+<tr>
+<td>读取明细</td>
+<td>保留原始订单与退款记录</td>
+<td>必填字段完整、金额可解析</td>
+</tr>
+<tr>
+<td>确定粒度</td>
+<td>订单商品明细</td>
+<td>订单号不要求逐行唯一</td>
+</tr>
+<tr>
+<td>连接维表</td>
+<td>渠道或客户属性</td>
+<td>多对一、不放大金额</td>
+</tr>
+<tr>
+<td>形成月份</td>
+<td>按业务时区与确认时点</td>
+<td>不用字符串随意截取代替语义判断</td>
+</tr>
+<tr>
+<td>分组汇总</td>
+<td>月份＋渠道</td>
+<td>订单数去重，金额按明细加总</td>
+</tr>
+<tr>
+<td>计算比率</td>
+<td>净销售额／有效订单数</td>
+<td>分母为零时显式处理</td>
+</tr>
+<tr>
+<td>计算环比</td>
+<td>同渠道按月比较</td>
+<td>上月缺失不自动等于零</td>
+</tr>
+<tr>
+<td>输出报告</td>
+<td>表＋趋势图＋异常说明</td>
+<td>附数据范围、生成时间、质量指标</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    Raw["原始明细与退款"] --&gt; Contract["字段、粒度、确认时点"]
+    Contract --&gt; Clean["清洗并记录异常"]
+    Clean --&gt; Join["连接维度并核对守恒"]
+    Join --&gt; Group["月份与渠道汇总"]
+    Group --&gt; Rate["重算比率与环比"]
+    Rate --&gt; Check["与明细、财务总额核对"]
+    Check --&gt; Report["表格、图形、口径与限制"]</pre>
+
+<h3 id="交付验收卡"><a href="#交付验收卡" class="headerlink" title="交付验收卡"></a>交付验收卡</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>合格标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>换成下个月数据还能跑吗？</td>
+<td>不依赖某个固定行号或手工复制步骤</td>
+</tr>
+<tr>
+<td>某渠道没有订单会怎样？</td>
+<td>缺失与零的语义明示</td>
+</tr>
+<tr>
+<td>维表出现重复键会怎样？</td>
+<td>能被检查拦住，不静默放大</td>
+</tr>
+<tr>
+<td>指标突然变动能解释吗？</td>
+<td>有过滤、合并、清洗各阶段记录</td>
+</tr>
+<tr>
+<td>同事能复核吗？</td>
+<td>有输入版本、统计口径、输出定义</td>
+</tr>
+</tbody></table>
+<h2 id="十二、与另外四本书连接：数据正确是模型有效的前提"><a href="#十二、与另外四本书连接：数据正确是模型有效的前提" class="headerlink" title="十二、与另外四本书连接：数据正确是模型有效的前提"></a>十二、与另外四本书连接：数据正确是模型有效的前提</h2><table>
+<thead>
+<tr>
+<th>书</th>
+<th>与本书的接口</th>
+<th>必须先解决的数据问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="/reading/think-bayes-downey/">《贝叶斯思维》</a></td>
+<td>观测进入似然与更新</td>
+<td>采样机制、计数口径与缺失原因</td>
+</tr>
+<tr>
+<td><a href="/reading/deep-learning-from-scratch-saito/">《深度学习入门》</a></td>
+<td>表变成特征矩阵</td>
+<td>类型、维度、标签对应与划分</td>
+</tr>
+<tr>
+<td><a href="/reading/quantitative-trading-road-abu/">《量化交易之路》</a></td>
+<td>行情变成信号和订单</td>
+<td>交易日、复权、停牌和执行时点</td>
+</tr>
+<tr>
+<td><a href="/reading/artificial-intelligence-in-finance-hilpisch/">《金融人工智能》</a></td>
+<td>特征进入金融预测模型</td>
+<td>滞后、时间切分与训练集内预处理</td>
+</tr>
+</tbody></table>
+<h2 id="十三、读完后最值得做的四个练习"><a href="#十三、读完后最值得做的四个练习" class="headerlink" title="十三、读完后最值得做的四个练习"></a>十三、读完后最值得做的四个练习</h2><ol>
+<li><strong>对齐练习</strong>：构造长度相同但索引不同的两组数据，预测运算结果，再核对标签配对。</li>
+<li><strong>合并练习</strong>：故意给维表增加重复键，观察行数与金额膨胀，再写预防检查。</li>
+<li><strong>聚合练习</strong>：构造样本量悬殊的两个组，比较平均数的平均数与总体加权平均。</li>
+<li><strong>时序练习</strong>：分别用居中窗口、向后看的窗口计算指标，列出每个结果实际使用的时间范围。</li>
+</ol>
+<p><strong>一句话收束：把 Pandas 学成一套“粒度、类型、对齐、变换、核验”的思维方式，比学成函数检索表更有复利。</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/Python/'>
+                            Python
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%B7%A5%E7%A8%8B/'>
+                            数据工程
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/'>
+                            数据分析
+                        </a>
+                    
+                        <a href='/tags/Pandas/'>
+                            Pandas
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/architect-road-shenjian/'>《架构师之路》（58沈剑）读书笔记：把高并发、数据一致性与架构演进变成可验证的设计</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/deep-learning-from-scratch-saito/">阅读笔记——《深度学习入门》：从零看懂神经网络怎样计算、学习与泛化</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Agentic AI Data Architectures》读书笔记：把记忆做成可信的数据基础设施" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Agentic AI Data Architectures》读书笔记：把记忆做成可信的数据基础设施
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：4.6k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：16分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AAgentic-AI-Data-Architectures%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Agentic AI Data Architectures》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据与边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E8%AE%A4%E7%9F%A5%E8%BD%AC%E6%8D%A2%EF%BC%9A%E6%A8%A1%E5%9E%8B%E4%B8%8D%E6%98%AF%E4%BC%81%E4%B8%9A%E4%BA%8B%E5%AE%9E%E6%BA%90"><span class="post-toc-text">一、最重要的认知转换：模型不是企业事实源</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E8%AE%B0%E5%BF%86%E4%B8%8D%E6%98%AF%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95%E7%9A%84%E5%8F%A6%E4%B8%80%E4%B8%AA%E5%90%8D%E5%AD%97"><span class="post-toc-text">二、记忆不是聊天记录的另一个名字</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86%E8%A6%81%E7%BB%8F%E8%BF%87%E2%80%9C%E5%86%99%E5%85%A5%E5%86%B3%E7%AD%96%E2%80%9D"><span class="post-toc-text">2.1 长期记忆要经过“写入决策”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%80%E4%B8%AA%E5%8F%AF%E8%90%BD%E5%9C%B0%E7%9A%84%E6%9C%80%E5%B0%8F%E8%AE%B0%E5%BF%86%E5%A5%91%E7%BA%A6"><span class="post-toc-text">2.2 一个可落地的最小记忆契约</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%A2%8E%E7%89%87%E5%8C%96%E6%95%B0%E6%8D%AE%E6%A0%88%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%A4%E5%AE%B3-Agent%EF%BC%9F"><span class="post-toc-text">三、碎片化数据栈为什么伤害 Agent？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E5%88%86%E5%B8%83%E5%BC%8F-SQL-%E7%9A%84%E4%BB%B7%E5%80%BC%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">3.1 分布式 SQL 的价值与边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC-3-%E7%AB%A0%E6%9C%80%E6%9C%89%E7%94%A8%E7%9A%84%E4%B9%9D%E7%B1%BB%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">四、第 3 章最有用的九类模式</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E8%AF%AD%E4%B9%89%E4%B8%8E%E4%B8%9A%E5%8A%A1%E6%9D%A1%E4%BB%B6%E8%BF%9E%E6%8E%A5"><span class="post-toc-text">4.1 语义与业务条件连接</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E2%80%9C%E5%85%88%E6%A3%80%E7%B4%A2%E5%86%8D%E8%BF%87%E6%BB%A4%E2%80%9D%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AF%E8%83%BD%E5%87%BA%E9%97%AE%E9%A2%98%EF%BC%9F"><span class="post-toc-text">4.2 “先检索再过滤”为什么可能出问题？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E6%97%B6%E9%97%B4%E4%B8%80%E8%87%B4%E6%80%A7%E6%AF%94%E2%80%9C%E6%9C%80%E8%BF%91%E6%9B%B4%E6%96%B0%E2%80%9D%E6%9B%B4%E7%BB%86"><span class="post-toc-text">4.3 时间一致性比“最近更新”更细</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E5%BE%AE%E6%89%B9%E4%B8%8D%E6%98%AF%E2%80%9C%E6%AF%8F%E5%88%86%E9%92%9F%E5%AE%9A%E6%97%B6%E8%B7%91%E4%B8%80%E4%B8%8B%E2%80%9D"><span class="post-toc-text">4.4 微批不是“每分钟定时跑一下”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E8%BF%90%E8%90%A5%E8%AE%B0%E5%BF%86%E5%B1%82%EF%BC%8C%E8%A6%81%E5%90%8C%E6%97%B6%E7%9C%8B%E5%9B%9B%E7%A7%8D%E8%B4%A8%E9%87%8F"><span class="post-toc-text">五、运营记忆层，要同时看四种质量</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E6%B7%B7%E5%90%88%E8%B4%9F%E8%BD%BD%E9%9C%80%E8%A6%81%E9%9A%94%E7%A6%BB"><span class="post-toc-text">5.1 混合负载需要隔离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%8F%8D%E9%A6%88%E4%B8%8D%E6%98%AF%E8%87%AA%E5%8A%A8%E6%8A%8A%E7%94%A8%E6%88%B7%E8%A1%8C%E4%B8%BA%E5%BD%93%E7%9C%9F%E7%90%86"><span class="post-toc-text">5.2 反馈不是自动把用户行为当真理</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%80%E4%B8%AA%E8%B4%AF%E7%A9%BF%E5%BC%8F%E8%90%BD%E5%9C%B0%E4%BE%8B%EF%BC%9A%E5%90%88%E5%90%8C%E5%B1%A5%E7%BA%A6%E5%8A%A9%E6%89%8B"><span class="post-toc-text">六、一个贯穿式落地例：合同履约助手</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E9%AA%8C%E6%94%B6%E6%B5%8B%E8%AF%95%E6%B8%85%E5%8D%95"><span class="post-toc-text">验收测试清单</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E8%AF%BB%E5%AE%8C%E5%90%8E%E5%80%BC%E5%BE%97%E4%BF%9D%E7%95%99%E7%9A%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">七、读完后值得保留的判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">回查索引</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Agentic-AI-Data-Architectures》读书笔记"><a href="#《Agentic-AI-Data-Architectures》读书笔记" class="headerlink" title="《Agentic AI Data Architectures》读书笔记"></a>《Agentic AI Data Architectures》读书笔记</h1><blockquote>
+<p><strong>真正的核心不是“给 Agent 接一个向量库”，而是让它在正确的权限、时间和业务状态下，取得有出处、能验证、可持续维护的上下文。</strong></p>
+</blockquote>
+<h2 id="阅读依据与边界"><a href="#阅读依据与边界" class="headerlink" title="阅读依据与边界"></a>阅读依据与边界</h2><p>依据本地英文 EPUB：Blaize Stewart、Ed Huang，副标题 <em>How Distributed SQL Unifies Enterprise Scale and AI-Native Application Design</em>。版权页标注 2026 年第一版，首次发布记录为 <strong>2026-01-15</strong>。正文只有四章，是一册聚焦数据底座的短书，不是完整的多 Agent 开发教程。</p>
+<p>本书由 O’Reilly 与 <strong>PingCAP 合作</strong>出版，原文注明编辑独立性。阅读时仍应识别它明确的分布式 SQL／TiDB 视角：<strong>问题分析可以学习，产品选型必须另外举证。</strong> 下文“原书”表示对本地文本的归纳；“工程延伸”是笔记的推演，并非原书已经证明的结果。未将本地版本视为现行产品兼容性说明。</p>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>原题</th>
+<th>最值得回读的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>What Is Agentic AI and Why Memory Matters</td>
+<td>模型能力、上下文与跨时间连续性的区别</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Memory as Infrastructure</td>
+<td>结构化、非结构化、时间数据碎片化带来的系统性问题</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Beyond Storage: Patterns for Agentic Applications</td>
+<td>语义—事务连接、时间一致检索、共享记忆和增量同步</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Operationalizing the AI Memory Layer</td>
+<td>尾延迟、负载隔离、权限审计、质量反馈闭环</td>
+</tr>
+</tbody></table>
+<span id="more"></span>
+
+<h2 id="一、最重要的认知转换：模型不是企业事实源"><a href="#一、最重要的认知转换：模型不是企业事实源" class="headerlink" title="一、最重要的认知转换：模型不是企业事实源"></a>一、最重要的认知转换：模型不是企业事实源</h2><p>原书第 1—2 章把问题从“模型是否足够聪明”转向“模型是否拿到了足够可靠的上下文”。模型可以理解一张订单，却不能仅凭参数知道订单此刻是否取消；可以总结合约，却不能因此推断当前用户有权查看该合约。</p>
+<table>
+<thead>
+<tr>
+<th>容易混在一起的能力</th>
+<th>真正回答的问题</th>
+<th>不应交给谁兜底</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语言理解与推理</td>
+<td>这段材料是什么意思，可以采取什么行动？</td>
+<td>数据库不能代替全部推理</td>
+</tr>
+<tr>
+<td>检索</td>
+<td>哪些事实和材料与当前任务相关？</td>
+<td>不能只靠模型“想起来”</td>
+</tr>
+<tr>
+<td>事务一致性</td>
+<td>状态是否冲突，更新是否原子？</td>
+<td>不能靠提示词承诺</td>
+</tr>
+<tr>
+<td>业务授权</td>
+<td>此人、此 Agent、此任务能看什么、做什么？</td>
+<td>不能让生成模型自行放行</td>
+</tr>
+<tr>
+<td>时间有效性</td>
+<td>这个事实在什么时间成立，现在还适用吗？</td>
+<td>不能用相似度代替时间判断</td>
+</tr>
+<tr>
+<td>可追溯性</td>
+<td>结论来自哪里，当时实际调用了什么？</td>
+<td>不能只保存最后一段回答</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+  A[用户目标] --&gt; B[任务与身份上下文]
+  B --&gt; C[受控检索层]
+  D[业务事实与事务状态] --&gt; C
+  E[文档与语义索引] --&gt; C
+  F[会话与历史事件] --&gt; C
+  C --&gt; G[带出处与时间的上下文]
+  G --&gt; H[模型推理与行动建议]
+  H --&gt; I[确定性校验与执行]
+  I --&gt; J[结果与反馈]
+  J --&gt; F</pre>
+
+<p>**工程延伸：**先把“知识”“记忆”“业务真值”分开建模，再决定是否统一存储。它们可以共用一个平台，但不能因此共用同一套可信等级和更新规则。</p>
+<h2 id="二、记忆不是聊天记录的另一个名字"><a href="#二、记忆不是聊天记录的另一个名字" class="headerlink" title="二、记忆不是聊天记录的另一个名字"></a>二、记忆不是聊天记录的另一个名字</h2><p>原书将短期、长期和情景记忆作为不同的持久性需求来讨论。这里的分类是设计视角，不是必须映射为三个独立数据库的部署清单。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>主要保存什么</th>
+<th>何时使用</th>
+<th>典型风险</th>
+<th>工程延伸：管理方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>短期记忆</td>
+<td>当前任务最近的交换、临时变量</td>
+<td>连续对话、当前计划</td>
+<td>窗口膨胀、错误反复带入</td>
+<td>滚动窗口、任务结束清理</td>
+</tr>
+<tr>
+<td>长期记忆</td>
+<td>稳定偏好、跨任务事实、确认过的经验</td>
+<td>个性化、长期协作</td>
+<td>过期、误存、越权复用</td>
+<td>来源、有效期、用户纠正机制</td>
+</tr>
+<tr>
+<td>情景记忆</td>
+<td>某次任务发生的事件、行动和结果</td>
+<td>恢复任务、回看失败</td>
+<td>日志太多但无法重建过程</td>
+<td>任务 ID、时序、结果状态</td>
+</tr>
+<tr>
+<td>企业知识</td>
+<td>手册、制度、产品文档</td>
+<td>解释规则、回答问题</td>
+<td>版本冲突、文档撤销未同步</td>
+<td>文档版本、适用范围、删除传播</td>
+</tr>
+<tr>
+<td>业务事实</td>
+<td>库存、余额、合同状态</td>
+<td>需要实际执行的决策</td>
+<td>把旧摘要当实时事实</td>
+<td>权威系统复核与事务检查</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-长期记忆要经过“写入决策”"><a href="#2-1-长期记忆要经过“写入决策”" class="headerlink" title="2.1 长期记忆要经过“写入决策”"></a>2.1 长期记忆要经过“写入决策”</h3><p>原书第 3 章给出的流程是捕获、筛选、存储、检索。筛选可以结合重要性、频率、近期性和用户明确指令，并引入遗忘规则。</p>
+<pre class="mermaid">flowchart TD
+  A[对话或任务事件] --&gt; B[提取候选事实与摘要]
+  B --&gt; C{值得跨任务保留吗}
+  C --&gt;|否| D[留在短期或情景记录]
+  C --&gt;|是| E[检查来源与适用范围]
+  E --&gt; F[写入长期记忆及有效期]
+  F --&gt; G[后续任务受控检索]
+  G --&gt; H{发现冲突或过期}
+  H --&gt;|是| I[纠正或撤销旧记忆]
+  H --&gt;|否| J[带来源加入上下文]</pre>
+
+<p><strong>工程延伸：记忆写入的错误往往比一次回答错误活得更久。</strong> 用户猜测、模型推断和用户确认不能无区别地保存为事实。例如“用户可能偏好便宜方案”不应升级成“所有采购一律最低价”。</p>
+<h3 id="2-2-一个可落地的最小记忆契约"><a href="#2-2-一个可落地的最小记忆契约" class="headerlink" title="2.2 一个可落地的最小记忆契约"></a>2.2 一个可落地的最小记忆契约</h3><p>以下是自拟字段，不是原书数据库表定义：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>要解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>memory_id</code>、<code>subject_id</code>、<code>tenant_id</code></td>
+<td>哪条记忆、关于谁、属于哪个租户</td>
+</tr>
+<tr>
+<td><code>memory_type</code>、<code>content</code></td>
+<td>是偏好、事件、摘要，还是待确认推测</td>
+</tr>
+<tr>
+<td><code>source_ref</code>、<code>source_version</code></td>
+<td>从哪里得来，基于哪个版本</td>
+</tr>
+<tr>
+<td><code>observed_at</code>、<code>valid_from</code>、<code>valid_to</code></td>
+<td>何时观测，何时有效</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>待确认、有效、被替代、撤销</td>
+</tr>
+<tr>
+<td><code>access_scope</code>、<code>purpose</code></td>
+<td>谁能用、为了什么任务使用</td>
+</tr>
+<tr>
+<td><code>supersedes_id</code></td>
+<td>新事实替代哪条旧事实，而不是简单追加</td>
+</tr>
+</tbody></table>
+<h2 id="三、碎片化数据栈为什么伤害-Agent？"><a href="#三、碎片化数据栈为什么伤害-Agent？" class="headerlink" title="三、碎片化数据栈为什么伤害 Agent？"></a>三、碎片化数据栈为什么伤害 Agent？</h2><p>原书第 2 章指出：传统业务库、向量索引、缓存、事件流彼此分离，带来的不只是“系统多”，更是<strong>同一次推理可能拼出一个现实中从未存在过的状态</strong>。</p>
+<p>自拟例：订单库已取消订单，向量索引中的旧工单仍写“等待发货”，缓存还保留原收货地址。三份材料分别查询成功，拼接后的结论却可能是错的。</p>
+<table>
+<thead>
+<tr>
+<th>失败方式</th>
+<th>表面现象</th>
+<th>根本问题</th>
+<th>需要的控制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据不同步</td>
+<td>检索到已失效的政策</td>
+<td>更新流水线落后</td>
+<td>版本与水位、失效传播</td>
+</tr>
+<tr>
+<td>时间切片混杂</td>
+<td>用今天库存解释昨天承诺</td>
+<td>缺少统一时间语义</td>
+<td>明确当前查询或历史查询</td>
+</tr>
+<tr>
+<td>权限多处实现</td>
+<td>同一材料从一个入口被拒，从另一个入口可读</td>
+<td>策略漂移</td>
+<td>检索边界统一检查</td>
+</tr>
+<tr>
+<td>调用层层串联</td>
+<td>单步不慢，整条链路很慢</td>
+<td>往返叠加与尾延迟放大</td>
+<td>减少串行跳数、测端到端延迟</td>
+</tr>
+<tr>
+<td>数据回写双重成功</td>
+<td>业务写成功，记忆写失败</td>
+<td>跨系统原子性缺失</td>
+<td>可恢复同步、幂等、对账</td>
+</tr>
+</tbody></table>
+<h3 id="3-1-分布式-SQL-的价值与边界"><a href="#3-1-分布式-SQL-的价值与边界" class="headerlink" title="3.1 分布式 SQL 的价值与边界"></a>3.1 分布式 SQL 的价值与边界</h3><p>原书主张用分布式 SQL 将关系数据、向量检索和可扩展事务能力靠近，减少跨系统拼接和胶水代码。</p>
+<table>
+<thead>
+<tr>
+<th>原书强调的价值</th>
+<th>成立的前提</th>
+<th>不能由此推出什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL 统一表达过滤、连接和检索</td>
+<td>产品确实支持所需向量及关系能力</td>
+<td>所有 SQL 数据库都原生支持这些特性</td>
+</tr>
+<tr>
+<td>事务保证关键更新一致</td>
+<td>更新处于同一事务边界内</td>
+<td>外部支付、消息发送自动获得原子性</td>
+</tr>
+<tr>
+<td>弹性承载混合负载</td>
+<td>扩缩容、隔离和索引已正确配置</td>
+<td>分布式一定比单机快、一定更便宜</td>
+</tr>
+<tr>
+<td>降低多栈运维负担</td>
+<td>需求与单平台能力匹配</td>
+<td>图检索、全文检索、对象存储都应删除</td>
+</tr>
+<tr>
+<td>权限治理更集中</td>
+<td>应用和检索通路真正使用统一策略</td>
+<td>存进一个库就自然合规、安全</td>
+</tr>
+</tbody></table>
+<p><strong>批判性阅读：统一是降低复杂性的手段，不是必须追求的物理拓扑。</strong> 规模有限时，关系库加一个明确可恢复的检索索引，可能比提前迁移到分布式 SQL 更合适。这个判断是工程延伸，不是本书的选型结论。</p>
+<h2 id="四、第-3-章最有用的九类模式"><a href="#四、第-3-章最有用的九类模式" class="headerlink" title="四、第 3 章最有用的九类模式"></a>四、第 3 章最有用的九类模式</h2><h3 id="4-1-语义与业务条件连接"><a href="#4-1-语义与业务条件连接" class="headerlink" title="4.1 语义与业务条件连接"></a>4.1 语义与业务条件连接</h3><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>原书要解决什么</th>
+<th>自拟例子</th>
+<th>容易遗漏的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Semantic-Transactional Join</td>
+<td>相似度检索与结构化业务条件一起工作</td>
+<td>找相似故障，但只取本客户有权访问的有效工单</td>
+<td>租户、授权、删除与版本过滤</td>
+</tr>
+<tr>
+<td>Contextual Fact Augmentation</td>
+<td>为语义结果补权威事实</td>
+<td>找到合同后补上当前生效状态</td>
+<td>不让旧摘要覆盖新状态</td>
+</tr>
+<tr>
+<td>Probabilistic Joins</td>
+<td>处理名字、描述等模糊关联</td>
+<td>同名公司、拼写变化的供应商</td>
+<td>相似匹配不能直接决定付款对象</td>
+</tr>
+<tr>
+<td>Sliding Window Context</td>
+<td>限定最近有效信息</td>
+<td>只观察最近一段时间的异常</td>
+<td>窗口边缘、迟到事件与时区</td>
+</tr>
+<tr>
+<td>Microbatch Refresh</td>
+<td>在成本与新鲜度间取舍</td>
+<td>定期增量更新知识摘要</td>
+<td>水位、失败重试、陈旧标记</td>
+</tr>
+<tr>
+<td>Temporal Consistency Retrieval</td>
+<td>让上下文具有一致时间语义</td>
+<td>复现某日适用的费率与条款</td>
+<td>文档生效时间不等于入库时间</td>
+</tr>
+<tr>
+<td>Multiagent Shared Memory</td>
+<td>多 Agent 围绕同一任务共享状态</td>
+<td>调查、审核、执行共享工单进度</td>
+<td>冲突更新、所有权和可见范围</td>
+</tr>
+<tr>
+<td>Incremental Fact Synchronization</td>
+<td>只同步变更事实并保持一致</td>
+<td>政策修改后刷新相关索引</td>
+<td>删除、撤销、重放与版本顺序</td>
+</tr>
+<tr>
+<td>RAG 与记忆检索</td>
+<td>在推理时引入外部材料</td>
+<td>从制度和历史任务中找相关信息</td>
+<td>有检索不等于答案一定真实</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-“先检索再过滤”为什么可能出问题？"><a href="#4-2-“先检索再过滤”为什么可能出问题？" class="headerlink" title="4.2 “先检索再过滤”为什么可能出问题？"></a>4.2 “先检索再过滤”为什么可能出问题？</h3><p>**工程延伸：**如果先从整个企业检索相似内容，再在应用中删掉无权限的结果，即便最终未展示全文，也可能造成信息进入日志、排序信号泄漏、候选数量不足等问题。更稳妥的设计是把授权范围加入受控检索路径，并验证底层产品实际如何应用过滤。</p>
+<pre class="mermaid">sequenceDiagram
+  participant A as Agent
+  participant R as 受控检索服务
+  participant P as 身份与策略
+  participant D as 数据与索引
+  A-&gt;&gt;R: 查询、任务、身份和时间范围
+  R-&gt;&gt;P: 请求可访问范围
+  P--&gt;&gt;R: 租户、资源、用途约束
+  R-&gt;&gt;D: 业务过滤与语义检索
+  D--&gt;&gt;R: 候选、来源版本和时间
+  R-&gt;&gt;R: 复核权限、相关性与新鲜度
+  R--&gt;&gt;A: 获准上下文或明确拒绝
+  R-&gt;&gt;R: 记录成功与拒绝审计</pre>
+
+<h3 id="4-3-时间一致性比“最近更新”更细"><a href="#4-3-时间一致性比“最近更新”更细" class="headerlink" title="4.3 时间一致性比“最近更新”更细"></a>4.3 时间一致性比“最近更新”更细</h3><p>自拟例：12 月 1 日发布的制度规定 12 月 10 日生效。12 月 3 日询问“现在如何处理”时，不能因为新制度的更新时间更近就采用它。</p>
+<table>
+<thead>
+<tr>
+<th>时间字段</th>
+<th>含义</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事件发生时间</td>
+<td>现实中什么时候发生</td>
+<td>判断先后与追溯业务过程</td>
+</tr>
+<tr>
+<td>采集／处理时间</td>
+<td>系统什么时候看到它</td>
+<td>计算同步延迟、定位迟到数据</td>
+</tr>
+<tr>
+<td>业务生效时间</td>
+<td>规则什么时候适用</td>
+<td>选择当前或历史规则</td>
+</tr>
+<tr>
+<td>失效／撤销时间</td>
+<td>何时不应继续使用</td>
+<td>阻止旧政策继续进入上下文</td>
+</tr>
+</tbody></table>
+<h3 id="4-4-微批不是“每分钟定时跑一下”"><a href="#4-4-微批不是“每分钟定时跑一下”" class="headerlink" title="4.4 微批不是“每分钟定时跑一下”"></a>4.4 微批不是“每分钟定时跑一下”</h3><p>原书给出的关键过程包括：定义新鲜度目标、按时间或数量触发、只拉增量、校验去重、原子合并、推进水位、暴露时间戳，失败时从最后成功水位恢复。</p>
+<pre class="mermaid">flowchart LR
+  A[读取成功水位] --&gt; B[拉取增量与安全重叠区]
+  B --&gt; C[校验与去重]
+  C --&gt; D[生成新摘要或索引]
+  D --&gt; E[持久化成功结果]
+  E --&gt; F[提交新水位]
+  F --&gt; G[发布新鲜度状态]
+  D --&gt;|失败| H[保留旧水位并重试]
+  H --&gt; B</pre>
+
+<p>工程补充：当目标不是同一数据库事务时，“结果与水位一起提交”需要单独设计恢复协议，不能只写一句原子更新。数据陈旧时，可以降级为提示或停止自动执行，而非悄悄使用。</p>
+<h2 id="五、运营记忆层，要同时看四种质量"><a href="#五、运营记忆层，要同时看四种质量" class="headerlink" title="五、运营记忆层，要同时看四种质量"></a>五、运营记忆层，要同时看四种质量</h2><p>原书第 4 章的中心是：可靠性不能由每个应用临时补丁兜底，基础设施要提供可复用的保证。</p>
+<table>
+<thead>
+<tr>
+<th>质量维度</th>
+<th>建议观察什么</th>
+<th>不足的替代指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>性能</td>
+<td>检索与任务端到端 P50／P95／P99、排队、超时、负载分布</td>
+<td>只看平均耗时</td>
+</tr>
+<tr>
+<td>数据新鲜度</td>
+<td>事件到可检索的延迟、最后成功水位、过期上下文占比</td>
+<td>只看定时任务成功率</td>
+</tr>
+<tr>
+<td>检索相关性</td>
+<td>Precision、Recall、MRR、NDCG，按查询类型拆分</td>
+<td>只看向量相似分数</td>
+</tr>
+<tr>
+<td>治理可追溯</td>
+<td>越权拒绝、访问来源、策略版本、审计覆盖</td>
+<td>只看最终回答是否像样</td>
+</tr>
+</tbody></table>
+<p>这些检索指标不能独立证明业务正确：相关文档排在第一，仍可能是过期版本；召回完整，仍可能未处理冲突；回答被用户点赞，也未必适合写回长期记忆。</p>
+<h3 id="5-1-混合负载需要隔离"><a href="#5-1-混合负载需要隔离" class="headerlink" title="5.1 混合负载需要隔离"></a>5.1 混合负载需要隔离</h3><p>同一平台上可能同时运行在线订单、批量索引更新、向量查询和审计分析。底座统一以后，资源争夺并不会消失。</p>
+<table>
+<thead>
+<tr>
+<th>负载</th>
+<th>首要目标</th>
+<th>保护方式：工程延伸</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>在线事务</td>
+<td>尾延迟和业务正确性</td>
+<td>优先级、并发上限、资源保留</td>
+</tr>
+<tr>
+<td>Agent 检索</td>
+<td>有界延迟与有效上下文</td>
+<td>查询预算、超时、候选上限</td>
+</tr>
+<tr>
+<td>索引和嵌入更新</td>
+<td>可恢复、持续追上变更</td>
+<td>限流、微批、积压监控</td>
+</tr>
+<tr>
+<td>离线分析</td>
+<td>吞吐与成本</td>
+<td>独立资源池或低峰执行</td>
+</tr>
+</tbody></table>
+<h3 id="5-2-反馈不是自动把用户行为当真理"><a href="#5-2-反馈不是自动把用户行为当真理" class="headerlink" title="5.2 反馈不是自动把用户行为当真理"></a>5.2 反馈不是自动把用户行为当真理</h3><pre class="mermaid">flowchart TD
+  A[线上请求与结果] --&gt; B[记录来源、版本、检索与行动]
+  B --&gt; C[显式纠错与失败样本]
+  C --&gt; D[人工确认或质量检查]
+  D --&gt; E[构造回归评测集]
+  E --&gt; F[调整切分、索引或排序]
+  F --&gt; G[离线比较与灰度]
+  G --&gt;|通过| H[发布新版本]
+  G --&gt;|退化| I[回滚]</pre>
+
+<p>原书倡导基础设施支持反馈闭环。工程延伸是：反馈进入改进流程，不应未经审核直接改写知识或扩张权限。点击和模型自报信心都只是信号，不是业务事实。</p>
+<h2 id="六、一个贯穿式落地例：合同履约助手"><a href="#六、一个贯穿式落地例：合同履约助手" class="headerlink" title="六、一个贯穿式落地例：合同履约助手"></a>六、一个贯穿式落地例：合同履约助手</h2><p>以下为自拟设计，用来检验全书思想，而非原书案例复述。</p>
+<p>**目标：**业务人员询问“这份合同能否按新价格续约”，助手生成有证据的建议；变更合同仍需审批。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>需要什么</th>
+<th>不允许的捷径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>确定对象</td>
+<td>客户、合同、租户、用户身份</td>
+<td>用名称相似度直接认定法人主体</td>
+</tr>
+<tr>
+<td>取得依据</td>
+<td>原合同、补充协议、价格规则及生效时间</td>
+<td>只取最相似的一页</td>
+</tr>
+<tr>
+<td>复核状态</td>
+<td>合同是否终止、客户是否受限、规则是否生效</td>
+<td>把聊天摘要视为权威状态</td>
+</tr>
+<tr>
+<td>生成建议</td>
+<td>事实、计算结果、适用条款和不确定项</td>
+<td>没有证据却补全缺失条件</td>
+</tr>
+<tr>
+<td>申请执行</td>
+<td>审批、幂等业务请求、版本前置条件</td>
+<td>检索成功后直接修改合同</td>
+</tr>
+<tr>
+<td>留下证据</td>
+<td>使用的来源版本、批准者、调用和结果</td>
+<td>只保存“续约成功”四个字</td>
+</tr>
+</tbody></table>
+<h3 id="验收测试清单"><a href="#验收测试清单" class="headerlink" title="验收测试清单"></a>验收测试清单</h3><table>
+<thead>
+<tr>
+<th>用例</th>
+<th>应有结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>相似文档属于另一个租户</td>
+<td>不进入可用上下文，记录拒绝或安全过滤结果</td>
+</tr>
+<tr>
+<td>新政策已发布但未生效</td>
+<td>当前建议仍使用当前有效政策</td>
+</tr>
+<tr>
+<td>文档删除但索引未更新</td>
+<td>检索层复核后拒绝使用，触发同步告警</td>
+</tr>
+<tr>
+<td>业务更新成功、索引更新失败</td>
+<td>业务状态仍以权威系统为准，可恢复索引同步</td>
+</tr>
+<tr>
+<td>两个 Agent 同时修改任务状态</td>
+<td>通过版本或并发控制避免静默覆盖</td>
+</tr>
+<tr>
+<td>检索超时或材料冲突</td>
+<td>输出可识别的未完成状态，转人工而非编造</td>
+</tr>
+<tr>
+<td>用户纠正了长期偏好</td>
+<td>旧偏好被替代，不在后续任务反复复活</td>
+</tr>
+</tbody></table>
+<h2 id="七、读完后值得保留的判断"><a href="#七、读完后值得保留的判断" class="headerlink" title="七、读完后值得保留的判断"></a>七、读完后值得保留的判断</h2><ol>
+<li><strong>Agent 的记忆是有生命周期的数据产品，不是一张无限增长的聊天记录表。</strong></li>
+<li>语义相似回答“像不像”，事务、权限与时间回答“现在能不能用”；前者不能替代后者。</li>
+<li>底座统一的收益应该用少了多少同步、冲突和运维成本证明，而不是用产品数量减少证明。</li>
+<li>检索的服务契约应包括来源、新鲜度、权限和失败语义，而不只是返回几段文字。</li>
+<li>分布式 SQL 是本书提出的技术路径，不是对所有 Agent 系统的必要条件。</li>
+<li>最值得先实施的往往不是迁库，而是补齐来源、版本、水位、授权边界和回归样本。</li>
+</ol>
+<h2 id="回查索引"><a href="#回查索引" class="headerlink" title="回查索引"></a>回查索引</h2><table>
+<thead>
+<tr>
+<th>本文主题</th>
+<th>EPUB 内部位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型与记忆的区别</td>
+<td><code>OEBPS/ch01.html</code>：The Limits of Models；Memory: Persistence Across Time</td>
+</tr>
+<tr>
+<td>碎片化和分布式 SQL 主张</td>
+<td><code>OEBPS/ch02.html</code>：The Fragmented Data Ecosystem；The Case for Distributed SQL</td>
+</tr>
+<tr>
+<td>语义—事务与增量模式</td>
+<td><code>OEBPS/ch03.html</code>：Semantic-Transactional Join；Microbatch Refresh；Incremental Fact Synchronization</td>
+</tr>
+<tr>
+<td>长期和情景记忆</td>
+<td><code>OEBPS/ch03.html</code>：Long-Term Memory；Episodic Stores</td>
+</tr>
+<tr>
+<td>检索治理和反馈</td>
+<td><code>OEBPS/ch04.html</code>：Standardized Metadata per Request；Immutable Audit Logs；Infrastructure-Supported Feedback Loops</td>
+</tr>
+</tbody></table>
+<p>相关联读：<a href="/reading/agentic-ai-five-books/">五本书联读：从 AI 数据底座到企业转型</a>。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/Agent/'>
+                            Agent
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E6%9E%B6%E6%9E%84/'>
+                            数据架构
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8FSQL/'>
+                            分布式SQL
+                        </a>
+                    
+                        <a href='/tags/RAG/'>
+                            RAG
+                        </a>
+                    
+                        <a href='/tags/AI-Native/'>
+                            AI Native
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/practices-of-an-agile-developer/'>阅读笔记——《高效程序员的45个习惯：敏捷开发修炼之道》</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/becoming-ai-native/">《Becoming AI Native》读书笔记：把 AI 从功能变成组织的决策与执行能力</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

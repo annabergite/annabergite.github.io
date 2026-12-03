@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：19.1k</span>
+                     <span>字数总计：21k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：64分钟</span>
+                    <span>阅读估时：72分钟</span>
                 
                 
                     
@@ -410,6 +410,17 @@
 </tr>
 </tbody></table>
 <p>原书第4章把它们组织为协作关系：中台提出复用目标，DDD提供业务建模方法，微服务承接部分实现。第23章又明确指出：DDD可以用于单体，不应对所有领域一律使用复杂战术设计。</p>
+<p>**关系图｜笔记归纳，依据原书§4.2、§6.4与§16.4，并非作者原图。**箭头表示目标、设计输入与约束，不表示三个概念互相等同。</p>
+<pre class="mermaid">flowchart TD
+    Goal["企业业务目标"] --&gt; Platform["中台视角：复用与业务融合"]
+    Goal --&gt; Domain["DDD视角：语言、规则与模型边界"]
+    Platform --&gt;|提出能力共享诉求| Domain
+    Domain --&gt; Model["上下文与聚合构成设计输入"]
+    Model --&gt; Deploy["决定代码组织与部署方式"]
+    Constraints["性能、安全、团队与运维约束"] --&gt; Deploy
+    Deploy --&gt; Monolith["边界清晰的单体或模块"]
+    Deploy --&gt; Services["需要独立演进的微服务"]</pre>
+
 <h3 id="4-2-AKF三轴：你要解决哪种扩展"><a href="#4-2-AKF三轴：你要解决哪种扩展" class="headerlink" title="4.2 AKF三轴：你要解决哪种扩展"></a>4.2 AKF三轴：你要解决哪种扩展</h3><p>绪论介绍了 AKF 可扩展能力立方体：</p>
 <table>
 <thead>
@@ -562,7 +573,13 @@
 <p>这个对象有规则和行为，却可以保持不可变：相加返回新金额，不修改原金额。</p>
 <p><strong>阅读提醒</strong>：原书说值对象“基本不包含业务逻辑”，容易被读成“值对象只能放字段”。更有用的理解是：值对象不应被任意修改，但完全可以承载比较、计算、校验等与其概念有关的行为。</p>
 <h3 id="7-3-同一数据在不同上下文中可以变换身份"><a href="#7-3-同一数据在不同上下文中可以变换身份" class="headerlink" title="7.3 同一数据在不同上下文中可以变换身份"></a>7.3 同一数据在不同上下文中可以变换身份</h3><p>原书第8章的保险例子很有价值：客户管理维护客户实体；投保单保存投保那一刻的投保人、被保人快照。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">客户管理上下文</span><br><span class="line">  客户实体：负责维护当前客户资料</span><br><span class="line"></span><br><span class="line">投保上下文</span><br><span class="line">  投保单聚合：保存客户ID与投保时的资料快照</span><br></pre></td></tr></table></figure>
+<p>**时间语义图｜按原书§8.3的客户与投保案例重绘。**实线表示数据取得或变更，虚线表示利用ID查询当前资料的路径；不是把客户实体整体交给投保上下文管理。</p>
+<pre class="mermaid">flowchart LR
+    Customer["客户管理上下文：客户实体"] --&gt;|投保时读取| Capture["取得当时客户资料"]
+    Capture --&gt; Policy["投保单聚合：客户ID与人员快照"]
+    Customer --&gt;|以后修改| Current["当前客户资料"]
+    Policy -.-&gt;|需要最新资料时按客户ID查询| Current
+    Policy --&gt; History["历史解释：保留投保时事实"]</pre>
 
 <p>这样可以同时回答两个不同问题：</p>
 <ul>
@@ -587,6 +604,19 @@
 <li>状态迁移必须符合业务约束。</li>
 </ol>
 <p>订单和订单项可能属于同一聚合，因为金额和明细有直接一致性约束；客户档案、支付账户、库存通常不应因为“有关联”就全部纳入订单聚合。</p>
+<p>**一致性边界图｜笔记归纳。**依据原书§8.4的不变量、小聚合及ID引用原则，沿用上面的自拟订单示例；图中不规定支付或客户必须拆成独立服务。</p>
+<pre class="mermaid">flowchart TB
+    Command["业务命令"] --&gt; Root
+    subgraph OrderBoundary["订单聚合：一次操作须守住的不变量"]
+        Root["订单聚合根：受控修改入口"] --&gt; Items["订单项：价格与数量"]
+        Items --&gt; Check["按价格与优惠规则计算金额"]
+        Root --&gt; Check
+        Check --&gt; State["满足规则才完成状态迁移"]
+    end
+    Root -.-&gt;|只保存关联ID，不接管生命周期| CustomerRef["客户聚合"]
+    Root -.-&gt;|通过明确协作契约| PaymentRef["支付相关聚合"]</pre>
+
+<p>聚合内的箭头表达规则组织，不是数据库操作顺序；跨聚合的虚线也不承诺共享事务。实际一致性选择仍须使用下文的判断。</p>
 <h3 id="8-2-聚合根是规则入口，不是万能服务类"><a href="#8-2-聚合根是规则入口，不是万能服务类" class="headerlink" title="8.2 聚合根是规则入口，不是万能服务类"></a>8.2 聚合根是规则入口，不是万能服务类</h3><p>聚合根应控制内部对象的关键修改，避免外部绕开规则直接操作成员。它可以通过实体和值对象分担行为，不必承载所有代码。</p>
 <p>原书建议通过聚合根ID引用其他聚合。其价值在于不把另一个聚合的整个对象图纳入自己的管理范围。</p>
 <p>但 <strong>ID引用只降低结构耦合，不保证业务独立</strong>。如果每次操作都必须同步查询十个服务，换成ID并没有消除运行时依赖。</p>
@@ -807,7 +837,25 @@
 </tr>
 </tbody></table>
 <p>一种可审查的补强方案是本地事务型 Outbox：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">发布侧本地事务：业务状态变更 + 待发布事件记录</span><br><span class="line">                           ↓ 提交后</span><br><span class="line">独立投递器读取事件 → 发送消息 → 记录投递结果</span><br><span class="line">                           ↓</span><br><span class="line">失败可重试，重复发送可接受但必须有明确事件ID</span><br></pre></td></tr></table></figure>
+<p>**可靠投递时序｜实践推演，不是原书代码的运行轨迹。**原书§9.3—9.4支持“本地业务与事件记录一起持久化，再由定时程序或CDC投递”；图中投递重试、消费事务和确认时机，是对本节及下节工程补充的合并展示。</p>
+<pre class="mermaid">sequenceDiagram
+    participant App as 发布侧用例
+    participant DB as 发布侧数据库
+    participant Relay as 独立投递器
+    participant MQ as 消息中间件
+    participant Consumer as 消费侧
+    participant Store as 消费侧数据库
+    App-&gt;&gt;DB: 本地事务写业务状态与待发布事件
+    DB--&gt;&gt;App: 事务提交成功
+    Relay-&gt;&gt;DB: 读取已提交的待发布记录
+    Relay-&gt;&gt;MQ: 按事件ID投递，可重试
+    MQ--&gt;&gt;Relay: 发送结果
+    Relay-&gt;&gt;DB: 记录投递结果
+    Note over Relay,MQ: 发送成功但记账失败，重试仍可能重复投递
+    MQ-&gt;&gt;Consumer: 投递事件，可能重复
+    Consumer-&gt;&gt;Store: 本地事务：去重记录与业务修改一起提交
+    Store--&gt;&gt;Consumer: 事务提交成功
+    Consumer--&gt;&gt;MQ: 提交后确认消息</pre>
 
 <p>投递器在发送和记账之间仍可能崩溃，因此不应许诺“绝不重复”。目标是把丢失风险变成可发现、可恢复，并让重复投递不会破坏业务。</p>
 <h3 id="12-4-幂等：去重标记与业务修改怎样一起成功"><a href="#12-4-幂等：去重标记与业务修改怎样一起成功" class="headerlink" title="12.4 幂等：去重标记与业务修改怎样一起成功"></a>12.4 幂等：去重标记与业务修改怎样一起成功</h3><p>原书建议用事件ID的主键约束防止重复消费。这个思路还需要和业务效果的提交边界结合：</p>
@@ -868,6 +916,18 @@
 <li>从模型到接口、代码和测试的映射。</li>
 </ul>
 <p>贴纸颜色并不是成果。只有模型进入代码和验收，共同理解才不会在会后消失。</p>
+<p>**建模收敛图｜按原书§12.1—12.2归纳，异常与未决问题回流是本笔记的工作坊实践整理。**图示是整理顺序，不要求所有对象一次定稿，也不要求先画完模型才允许试验代码。</p>
+<pre class="mermaid">flowchart TD
+    Scope["明确业务范围与产品愿景"] --&gt; Story["按角色梳理场景与业务事件"]
+    Story --&gt; Cause["补齐触发命令、发起者与外部依赖"]
+    Cause --&gt; Objects["识别实体、值对象及其行为"]
+    Objects --&gt; Aggregate["按不变量形成聚合候选"]
+    Aggregate --&gt; Context["按业务语义划定上下文"]
+    Context --&gt; Map["梳理上下文协作与依赖"]
+    Map --&gt; Deliver["形成对象清单、代码映射与验收场景"]
+    Questions["异常场景与未决问题"] -.-&gt;|补证据、修正理解| Story
+    Deliver -.-&gt;|实现或验收发现模型不符| Objects</pre>
+
 <h2 id="十四、重构中台模型：自顶向下和自底向上怎样配合"><a href="#十四、重构中台模型：自顶向下和自底向上怎样配合" class="headerlink" title="十四、重构中台模型：自顶向下和自底向上怎样配合"></a>十四、重构中台模型：自顶向下和自底向上怎样配合</h2><p>原书第13章给出两种策略。</p>
 <table>
 <thead>
@@ -1025,6 +1085,18 @@
 <li>预计收益能否覆盖这些新增成本？</li>
 </ol>
 <p>原书提到的团队人数只是经验性建议，不应成为强制标准。关键是认知负担、协作关系、责任闭环与运行能力。</p>
+<p><strong>拆分决策图｜依据原书§16.4、§23.5及上述评审问题归纳，并非作者给出的固定算法。</strong>“暂不拆分”保留逻辑边界，不等于放弃演进；收益和成本必须由具体场景判断。</p>
+<pre class="mermaid">flowchart TD
+    Candidate["候选业务范围"] --&gt; Boundary{"语言、规则与数据所有权清楚吗？"}
+    Boundary --&gt;|否| Refine["先澄清模型与模块边界"]
+    Boundary --&gt;|是| Need{"有独立发布、扩容或隔离需求吗？"}
+    Need --&gt;|否| Keep["保持模块边界，暂不物理拆分"]
+    Need --&gt;|是| Ready{"事务变化、恢复责任与运维能力可承担吗？"}
+    Ready --&gt;|否| Prepare["补齐能力或收窄拆分范围"]
+    Ready --&gt;|是| Tradeoff{"预期收益能覆盖新增成本吗？"}
+    Tradeoff --&gt;|否| Keep
+    Tradeoff --&gt;|是| Migrate["设计迁移、切流、对账与回退"]</pre>
+
 <h3 id="16-2-不能把“换成本地调用的远程版本”当成全部工作"><a href="#16-2-不能把“换成本地调用的远程版本”当成全部工作" class="headerlink" title="16.2 不能把“换成本地调用的远程版本”当成全部工作"></a>16.2 不能把“换成本地调用的远程版本”当成全部工作</h3><p>原书第19章通过人员聚合拆出为服务，演示把本地调用替换为远程调用，并增加DTO组装。</p>
 <p>它表达了代码边界清晰的好处，但生产迁移还必须处理：</p>
 <ul>
@@ -1041,6 +1113,19 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">创建请假单</span><br><span class="line">  → 根据人员类型、假期类型、时长获取审批要求</span><br><span class="line">  → 根据组织关系确定审批人</span><br><span class="line">  → 提交审批</span><br><span class="line">  → 审批通过或拒绝，必要时继续上级审批</span><br><span class="line">  → 最终批准后通知相关方，并进入考勤处理</span><br></pre></td></tr></table></figure>
 
 <p>模型中涉及请假单、人员组织关系、审批规则和相关事件；第19章的代码讲解明确使用 <code>leave</code>、<code>person</code>、<code>rule</code> 三个聚合协作。</p>
+<p>**审批分支图｜依据原书§18.2.2及§19.2.4的流程与领域服务重绘。**这里只画提交之后的审批路径，不声称是完整状态机；修改、撤销、超时、转交等仍需业务另行定义。</p>
+<pre class="mermaid">flowchart TD
+    Submit["提交审批：按规则分配审批人"] --&gt; Wait["等待当前审批人处理"]
+    Wait --&gt; Result{"本级审批结果"}
+    Result --&gt;|拒绝| Rejected["拒绝：记录审批意见与事件"]
+    Result --&gt;|同意| Next{"按规则还需上级审批吗？"}
+    Next --&gt;|是| Assign["查询组织关系，分配下一审批人"]
+    Assign --&gt; Wait
+    Next --&gt;|否| Approved["最终批准：记录审批意见与已批准事件"]
+    Approved --&gt; Notify["后续处理：通知请假人"]
+    Approved --&gt; Attendance["后续处理：请假数据送考勤核销"]</pre>
+
+<p>末端两个分支表示后续责任分开，不承诺通知与考勤同时成功；审批成功和后续处理完成需要分别观察。</p>
 <h3 id="17-2-最值得学的是“编排与规则的分离”"><a href="#17-2-最值得学的是“编排与规则的分离”" class="headerlink" title="17.2 最值得学的是“编排与规则的分离”"></a>17.2 最值得学的是“编排与规则的分离”</h3><p>以创建请假为例，原书应用服务主要完成：</p>
 <ol>
 <li>从规则能力取得审批级别要求。</li>
@@ -1149,7 +1234,15 @@
 </tr>
 </tbody></table>
 <h3 id="18-4-保险购物车的关键不是“手动加入商品”"><a href="#18-4-保险购物车的关键不是“手动加入商品”" class="headerlink" title="18.4 保险购物车的关键不是“手动加入商品”"></a>18.4 保险购物车的关键不是“手动加入商品”</h3><p>在书中方案里，用户完成某个产品的投保录入后，投保能力发布事件，把概要信息送入购物车。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">产品A投保单 ──事件──┐</span><br><span class="line">                   ├→ 购物车 → 购物结算 → 订单 → 收款</span><br><span class="line">产品B投保单 ──事件──┘</span><br></pre></td></tr></table></figure>
+<p>**销售主链路图｜按原书§22.4.3的购物车、订单与收款协作归纳。**虚线表示书中明确采用的事件传递；实线表示业务承接，不推断其全部技术协议。未通过结算校验的处理去向，书中这段主流程没有展开，图中不自行补定。</p>
+<pre class="mermaid">flowchart TD
+    ProductA["产品A投保：保留自己的明细与规则"] -.-&gt;|投保单已生成：概要事件| Cart
+    ProductB["产品B投保：保留自己的明细与规则"] -.-&gt;|投保单已生成：概要事件| Cart
+    Cart["购物车：汇集未结算投保单概要"] --&gt; Select["用户选择投保单并生成购物结算单"]
+    Select --&gt; Validate["逐单校验核保状态等出单条件"]
+    Validate --&gt;|全部校验通过且用户确认| Order["订单中心生成订单"]
+    Order -.-&gt;|缴费通知单| Payment["支付中心：收款"]
+    Payment -.-&gt;|订单缴费凭证| Update["订单中心更新订单及关联投保单状态"]</pre>
 
 <p>购物车保存投保单ID、产品、状态、保费等所需概要，而明细和生命周期仍归投保上下文。购物车与用户身份关联，支持跨渠道继续办理。</p>
 <p>这里的价值是：既没有把所有产品模型揉成一个，又能把分散业务收敛为用户可操作的统一入口。</p>
@@ -1216,6 +1309,41 @@
 <li><strong>容量或容灾单元化</strong>：按用户、区域等划分流量与数据，强调路由、故障隔离和扩展，见绪论及第24章。</li>
 </ul>
 <p>二者可以结合，但并非同一件事。拥有一个前后端组件，不代表已经具备多中心多活和数据分片能力。</p>
+<p>**比较表｜按原书§22.5.1与§24.10归纳。**这里补充的是设计问题的差异，不把两种单元化排成互斥的技术路线。</p>
+<table>
+<thead>
+<tr>
+<th>比较维度</th>
+<th>业务单元化</th>
+<th>容量或容灾单元化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首先回答</td>
+<td>某项业务的页面与后端怎样形成自包含交付？</td>
+<td>某批流量与数据怎样路由到能完成业务闭环的部署单元？</td>
+</tr>
+<tr>
+<td>划分依据</td>
+<td>领域模型、前后端功能与协作职责</td>
+<td>数据分片与访问路由，并考虑多中心部署</td>
+</tr>
+<tr>
+<td>内部闭环</td>
+<td>微前端与对应微服务完成该业务范围内操作</td>
+<td>尽量在本单元集合内完成请求，减少跨单元、跨中心调用</td>
+</tr>
+<tr>
+<td>必须另外说明</td>
+<td>企业级前台怎样组合不同业务单元</td>
+<td>数据副本、复制恢复、路由和故障切换怎样配合</td>
+</tr>
+<tr>
+<td>不能据此推断</td>
+<td>有可复用页面就已有容灾能力</td>
+<td>多部署几套系统就已实现正确的数据归属与多活</td>
+</tr>
+</tbody></table>
 <h2 id="二十、数据融合：区分事实源、快照、投影和分析"><a href="#二十、数据融合：区分事实源、快照、投影和分析" class="headerlink" title="二十、数据融合：区分事实源、快照、投影和分析"></a>二十、数据融合：区分事实源、快照、投影和分析</h2><p>原书第22、24章讨论微服务拆分后的数据分散、在线数据服务与统一视图。</p>
 <h3 id="20-1-四种数据用途不能混成一种"><a href="#20-1-四种数据用途不能混成一种" class="headerlink" title="20.1 四种数据用途不能混成一种"></a>20.1 四种数据用途不能混成一种</h3><table>
 <thead>

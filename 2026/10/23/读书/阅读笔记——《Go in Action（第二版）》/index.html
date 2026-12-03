@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：16k</span>
+                     <span>字数总计：18.1k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：58分钟</span>
+                    <span>阅读估时：66分钟</span>
                 
                 
                     
@@ -478,6 +478,17 @@
 
 <p>输出分别为 <code>[10 20 99 40]</code> 与 <code>[10 20 99]</code>。<code>prefix</code> 的长度只有 2，容量却覆盖后面的数组区域。append 不需要分配新数组，直接覆盖了原来的 30。</p>
 <p>反过来，容量不足时 append 会分配新底层数组，新旧切片的后续元素修改便可能分离。<strong>不要依赖某次容量增长恰好是多少。</strong></p>
+<p><strong>机制图（笔记归纳）</strong>：据原书§4.2.4—4.2.6及扩容分步图重新组织，不是作者原图。图中“复制”指元素值复制；若元素本身含引用，新数组也不等于递归深复制。</p>
+<pre class="mermaid">flowchart TD
+    A["append 接收一份切片描述值"] --&gt; B{"追加后的长度是否超过容量？"}
+    B --&gt;|否| C["复用底层数组，写入追加区间"]
+    C --&gt; D["其他别名可能观察到元素变化"]
+    B --&gt;|是| E["分配新数组，复制旧元素并追加"]
+    E --&gt; F["原有别名仍指向旧数组"]
+    D --&gt; G["返回追加后的切片描述值"]
+    F --&gt; G
+    G --&gt; H["调用者接收返回值，更新自己的长度与引用"]</pre>
+
 <table>
 <thead>
 <tr>
@@ -652,6 +663,14 @@
 <figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> ErrNotFound = errors.New(<span class="string">&quot;article not found&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">type</span> FetchError <span class="keyword">struct</span> &#123;</span><br><span class="line">    URL <span class="type">string</span></span><br><span class="line">    Err <span class="type">error</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="params">(problem *FetchError)</span></span> Error() <span class="type">string</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> fmt.Sprintf(<span class="string">&quot;fetch %s: %v&quot;</span>, problem.URL, problem.Err)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="params">(problem *FetchError)</span></span> Unwrap() <span class="type">error</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> problem.Err</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p>调用者既可以用 <code>errors.As(err, &amp;fetchError)</code> 读取 URL，又可以用 <code>errors.Is</code> 检查底层取消或其他类别。错误中不要无差别放 token、密码或包含秘密的完整 URL。</p>
+<p><strong>识别关系图（笔记归纳）</strong>：据原书§7.8—7.10的错误包装、Is 与 As 机制，对上面的自拟 <code>FetchError</code> 作图。两种检查是不同观察角度，不是必须先后执行的处理步骤。</p>
+<pre class="mermaid">flowchart LR
+    O["操作上下文：fmt.Errorf 使用 %w"] --&gt;|保留可解包关系| F["FetchError：URL 与原因"]
+    F --&gt;|Unwrap 返回| C["底层原因：例如 context.Canceled"]
+    I["errors.Is：寻找匹配类别"] -.沿错误关系检查.-&gt; C
+    A["errors.As：寻找可赋值的错误类型"] -.提取字段.-&gt; F</pre>
+
+<p>图只画单链示例，不穷尽错误树或自定义匹配；包装是否合适仍取决于希望暴露的 API 合同，不能为了让图连通就无条件 <code>%w</code>。</p>
 <h3 id="8-3-返回、重试、降级、记录，分别在哪里决定"><a href="#8-3-返回、重试、降级、记录，分别在哪里决定" class="headerlink" title="8.3 返回、重试、降级、记录，分别在哪里决定"></a>8.3 返回、重试、降级、记录，分别在哪里决定</h3><p><strong>实践延伸</strong>：</p>
 <table>
 <thead>
@@ -824,6 +843,27 @@
 <li>单个慢任务可能决定整批尾延迟；必要时对单任务和整批分别定义预算。</li>
 </ul>
 <p>第9章的价值在于把这些模式放回 RSS 抓取场景，而不是让模式名称代替数据流与退出证明。</p>
+<p><strong>汇合时序图（笔记归纳）</strong>：据原书§9.5.2、Listing 9.23—9.24，展示多发送者如何结束结果流。图中的两路代表任意多路；它不额外承诺限流或请求级取消。</p>
+<pre class="mermaid">sequenceDiagram
+    participant H as 调度与汇总端
+    participant A as 抓取任务 A
+    participant B as 抓取任务 B
+    participant R as 共享结果 channel
+    participant C as 关闭协调者
+    H-&gt;&gt;A: 登记 WaitGroup 后启动
+    H-&gt;&gt;B: 登记 WaitGroup 后启动
+    par A 完成
+        A-&gt;&gt;R: 发送文章与错误结果
+        A-&gt;&gt;C: Done
+    and B 完成
+        B-&gt;&gt;R: 发送文章与错误结果
+        B-&gt;&gt;C: Done
+    end
+    Note over H,R: 汇总端接收结果；先到先收，不保证输入次序
+    C-&gt;&gt;C: Wait 确认所有发送任务结束
+    C-&gt;&gt;R: close，保证此后没有发送者
+    R--&gt;&gt;H: 缓冲排空后结束 range</pre>
+
 <h2 id="十一、context-与-channel：取消、所有权和背压"><a href="#十一、context-与-channel：取消、所有权和背压" class="headerlink" title="十一、context 与 channel：取消、所有权和背压"></a>十一、context 与 channel：取消、所有权和背压</h2><h3 id="11-1-context-是沿调用链传递的预算"><a href="#11-1-context-是沿调用链传递的预算" class="headerlink" title="11.1 context 是沿调用链传递的预算"></a>11.1 context 是沿调用链传递的预算</h3><p>请求进入时已有父 context，下游应基于它派生，而不是随手换成 <code>context.Background()</code>。这样请求取消和更早的 deadline 才能继续传播。</p>
 <ul>
 <li>一般将 <code>context.Context</code> 作为首个参数传递。</li>
@@ -833,6 +873,21 @@
 <li>需要脱离请求存活的后台任务，应显式提交给服务生命周期管理，不是简单“丢掉父 context”。</li>
 </ul>
 <p>原书 worker 示例出现忽略 cancel 的写法，学习模式时应补上资源回收，不能原样形成习惯。</p>
+<p><strong>取消传播图（笔记归纳）</strong>：据原书§9.3的父 context、派生 context 和 <code>ParseURLWithContext</code> 调用链整理；退出与等待的区别沿用本笔记已有生命周期边界，不是强制终止模型。</p>
+<pre class="mermaid">sequenceDiagram
+    participant P as 调用方
+    participant C as 派生 context
+    participant W as 工作 goroutine
+    participant H as 支持 context 的 HTTP 调用
+    P-&gt;&gt;C: 从父 context 派生并传入
+    P-&gt;&gt;W: 启动任务，传递同一取消链
+    W-&gt;&gt;H: 发起带 context 的请求
+    P-&gt;&gt;C: 父取消或主动 cancel
+    C--&gt;&gt;H: 取消信号可观察
+    H--&gt;&gt;W: 返回取消相关错误
+    W--&gt;&gt;P: 清理资源并结束，等待者收拢结果
+    Note over C,W: 到期也会发出取消信号；不检查取消的工作不会被强杀</pre>
+
 <h3 id="11-2-channel-的行为必须记准确"><a href="#11-2-channel-的行为必须记准确" class="headerlink" title="11.2 channel 的行为必须记准确"></a>11.2 channel 的行为必须记准确</h3><table>
 <thead>
 <tr>
@@ -868,6 +923,41 @@
 
 <p>这里的价值不是 select 语法，而是让“下游不再要结果”成为一条合法退出路径。消费者若提前返回，生产者便不会永远卡在发送上。</p>
 <p>有缓冲的 channel 只是有限队列。队列满后要阻塞、超时、拒绝、丢最新还是丢最旧，必须由业务决定；加大缓冲通常只是推迟问题出现。</p>
+<p><strong>队列满时的取舍（实践推演）</strong>：原书§9.4—9.5说明缓冲满时阻塞及 worker 消费模式；下表是基于这一机制的策略选择，不是原书给出的通用优先级。</p>
+<table>
+<thead>
+<tr>
+<th>满队列策略</th>
+<th>适用前提</th>
+<th>主要代价或风险</th>
+<th>实践检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>阻塞等待</td>
+<td>上游可以承受背压，且有可退出的等待</td>
+<td>上游延迟、连接和任务可能继续积压</td>
+<td>取消时发送能否退出？总 deadline 是否包含排队？</td>
+</tr>
+<tr>
+<td>等待到超时后失败</td>
+<td>任务允许显式失败或稍后重试</td>
+<td>超时并不说明任务是否曾被接受，合同需清楚</td>
+<td>超时发生在入队前还是处理后？重试是否幂等？</td>
+</tr>
+<tr>
+<td>立即拒绝</td>
+<td>调用者可以处理过载结果</td>
+<td>可用性表现转移到调用方</td>
+<td>拒绝是否可识别、可计数，而非伪装成功？</td>
+</tr>
+<tr>
+<td>丢最新或丢最旧</td>
+<td>业务明确允许丢失，并规定保留哪类数据</td>
+<td>丢失可能破坏完整性或时序语义</td>
+<td>是否记录丢弃量？是否禁止用于不能丢的任务？</td>
+</tr>
+</tbody></table>
 <h2 id="十二、受限并发与失败语义：一个可运行的骨架"><a href="#十二、受限并发与失败语义：一个可运行的骨架" class="headerlink" title="十二、受限并发与失败语义：一个可运行的骨架"></a>十二、受限并发与失败语义：一个可运行的骨架</h2><h3 id="12-1-errgroup-的精确含义"><a href="#12-1-errgroup-的精确含义" class="headerlink" title="12.1 errgroup 的精确含义"></a>12.1 errgroup 的精确含义</h3><p><code>errgroup</code> 来自 <code>golang.org/x/sync/errgroup</code>，不是标准库 <code>sync/errgroup</code>。原书个别代码导入路径有误，照抄会失败。</p>
 <p><code>WithContext</code> 派生的 context 会在首个非 nil 错误出现，或 <code>Wait</code> 返回时被取消；<code>Wait</code> 等待已启动函数结束，并返回第一个非 nil 错误。<code>SetLimit</code> 限制同时活动的任务数，但限额不是远程 QPS 限流，也不会强制打断不响应取消的工作。[3]</p>
 <p><strong>特别注意</strong>：不要在 <code>Wait</code> 之后用派生 context 做后续正常工作，因为此时它已经被取消。</p>
@@ -884,6 +974,35 @@
 <li>响应体上限限制单任务内存，不限制整批结果总内存。大量任务应改成逐条消费或落盘，不要误以为 worker 池自动解决全部容量问题。</li>
 </ul>
 <h3 id="12-3-RSS-聚合更适合哪种失败合同"><a href="#12-3-RSS-聚合更适合哪种失败合同" class="headerlink" title="12.3 RSS 聚合更适合哪种失败合同"></a>12.3 RSS 聚合更适合哪种失败合同</h3><p>“所有任务都成功才算成功”适合必须整体完成的操作。新闻聚合往往允许某个源失败，其他源仍然入库。</p>
+<p><strong>失败合同对照（笔记归纳与实践推演）</strong>：原书§9.2.2—9.3支撑等待、首错与协作取消机制；部分成功是本节的 RSS 业务推演，不是 errgroup 自带能力。</p>
+<table>
+<thead>
+<tr>
+<th>合同</th>
+<th>失败后如何处理其他任务</th>
+<th>如何收拢与返回</th>
+<th>适用条件与风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本节 FetchAll：等待全部，整批报错</td>
+<td>首错不主动取消其他任务；父取消仍传播</td>
+<td>等已启动任务结束，按输入次序返回首个错误</td>
+<td>不需要部分结果；等待慢任务的成本需接受</td>
+</tr>
+<tr>
+<td>errgroup.WithContext：首错发取消</td>
+<td>其他任务必须协作响应，不能保证立即停止</td>
+<td>Wait 等待已启动任务结束后返回错误</td>
+<td>业务确实要求整体成功；取消不会回滚已发生的副作用</td>
+</tr>
+<tr>
+<td>RSS 部分成功：逐源收集</td>
+<td>普通源失败不取消其他源；请求级取消另行处理</td>
+<td>返回成功数据及逐源失败信息</td>
+<td>调用者接受不完整结果，且不会把它误当完整快照</td>
+</tr>
+</tbody></table>
 <p><strong>部分成功方案（设计推演）</strong>：每个任务返回 <code>&#123;Source, Articles, Err&#125;</code>，汇总成功源、失败源和成功比例；请求级取消才终止整批。不要把所有源错误都直接交给 fail-fast errgroup，否则一个不稳定源会拖垮可用结果。</p>
 <p>先选择业务语义，再选择并发原语。这比记住某个“最佳并发模式”重要。</p>
 <h2 id="十三、标准库：小合同如何组成大能力"><a href="#十三、标准库：小合同如何组成大能力" class="headerlink" title="十三、标准库：小合同如何组成大能力"></a>十三、标准库：小合同如何组成大能力</h2><h3 id="13-1-io-Reader-io-Writer-是全书最值得迁移的抽象"><a href="#13-1-io-Reader-io-Writer-是全书最值得迁移的抽象" class="headerlink" title="13.1 io.Reader &#x2F; io.Writer 是全书最值得迁移的抽象"></a>13.1 io.Reader &#x2F; io.Writer 是全书最值得迁移的抽象</h3><p>词数统计最初接收文件名，后来可以面向 <code>io.Reader</code>：</p>
@@ -975,6 +1094,17 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">HTTP handler ───→ 业务合同 / 领域类型 ←─── RSS worker</span><br><span class="line">                              ↑</span><br><span class="line">                    storage 适配器实现合同</span><br><span class="line"></span><br><span class="line">程序入口：读配置 → 构造适配器 → 注入依赖 → 启动/关闭</span><br></pre></td></tr></table></figure>
 
 <p>这里箭头表达源码依赖，不是请求流向。最终仍需入口知道具体实现并完成组装；“依赖倒置”不意味着系统没有具体依赖。</p>
+<p><strong>依赖与组装图（笔记归纳）</strong>：据原书§11.1.2的领域合同及§11.3的 API&#x2F;worker 组装说明重新绘制。实线表示代码依赖，虚线表示入口选型和注入；不是部署拓扑，也不表示存储文件能跨进程随意共享。</p>
+<pre class="mermaid">flowchart TD
+    API["HTTP handler"] --&gt; D["domain：Article、Feed 与小接口"]
+    W["RSS worker"] --&gt; D
+    S["storage 适配器"] --&gt;|实现存储合同| D
+    R["RSS 抓取适配器"] --&gt;|转换协议类型| D
+    M["程序入口：配置与具体实现"] -.构造并注入.-&gt; API
+    M -.构造并注入.-&gt; W
+    M -.选择实现.-&gt; S
+    M -.选择实现.-&gt; R</pre>
+
 <h3 id="15-2-接口可替换不等于语义可替换"><a href="#15-2-接口可替换不等于语义可替换" class="headerlink" title="15.2 接口可替换不等于语义可替换"></a>15.2 接口可替换不等于语义可替换</h3><p>两个存储实现都满足同一方法集，仍可能在以下方面不兼容：</p>
 <ul>
 <li>排序、分页、重复数据和不存在的处理方式。</li>
@@ -999,6 +1129,19 @@
 <h3 id="16-2-装饰器让新能力接在边界上"><a href="#16-2-装饰器让新能力接在边界上" class="headerlink" title="16.2 装饰器让新能力接在边界上"></a>16.2 装饰器让新能力接在边界上</h3><p><code>SearchStore</code> 包装 <code>Storage</code>，既委托已有存储能力，又在写入时补 embedding，并实现 Search。它体现了接口隔离和组合的收益：不必把向量相关逻辑塞进每一个原有调用点。</p>
 <p>但原书称“override”时，应理解为外层同名方法和显式委托，不是类继承式覆写。调用路径是否经过外层，仍要检查实际注入的对象。</p>
 <h3 id="16-3-“主存储成功，索引失败只记日志”意味着什么"><a href="#16-3-“主存储成功，索引失败只记日志”意味着什么" class="headerlink" title="16.3 “主存储成功，索引失败只记日志”意味着什么"></a>16.3 “主存储成功，索引失败只记日志”意味着什么</h3><p>原书选择先写文章，再逐篇 embedding 与 upsert；embedding 失败只记录 warning，不让整个写入失败。这是可理解的降级策略，但会留下 <strong>文章存在、搜索不到</strong> 的状态。</p>
+<p><strong>写入状态图（原书机制的笔记归纳）</strong>：据附录§A.2.4的 <code>AddArticles</code> 与 <code>embedAndStore</code>。图以单篇文章表示批量循环中的一次处理；“记录失败并继续”不意味着自动重试。</p>
+<pre class="mermaid">flowchart TD
+    A["调用 AddArticles"] --&gt; B{"主存储写入成功？"}
+    B --&gt;|否| E["返回主存储错误，不进入后续索引循环"]
+    B --&gt;|是| C["文章已存在于主存储"]
+    C --&gt; D["逐篇生成 embedding，再写向量索引"]
+    D --&gt; F{"本篇索引链成功？"}
+    F --&gt;|是| G["本篇主数据与索引均已写入"]
+    F --&gt;|否| H["记录 warning：本篇索引未确认更新"]
+    G --&gt; I["继续后续文章；无主存储错误时返回成功"]
+    H --&gt; I</pre>
+
+<p>原代码在索引链失败时不向调用者返回该错误；网络错误还可能让实际写入结果不确定。因此这里写“未确认更新”，而不把每次失败都断言成“向量绝对不存在”。补偿机制见下表，不包含在这张原书流程图中。</p>
 <p><strong>实践延伸：补全一致性设计。</strong></p>
 <table>
 <thead>
@@ -1041,6 +1184,23 @@
 <li><strong>有主题</strong>：主题向量化 → 检索相关文章 → 回主存储 → 让 LLM 按主题摘要。</li>
 </ul>
 <p>有主题路径才明确包含向量检索。不要把任何“把几篇文章塞进提示词”都当成同一种检索增强系统。</p>
+<p><strong>摘要路径图（原书机制的笔记归纳）</strong>：据附录§B.4.2 <code>HandleSummary</code> 与§A.2.5 <code>Search</code>。为保持图小，省略参数解析和响应编码，不省略两条路径的汇合与关键失败出口。</p>
+<pre class="mermaid">flowchart TD
+    A["摘要请求：取得主题与数量"] --&gt; B{"主题是否为空？"}
+    B --&gt;|是| C["主存储读取近期文章"]
+    B --&gt;|否| D["主题 embedding → Qdrant 检索"]
+    D --&gt; E{"检索链是否报错？"}
+    E --&gt;|是| X["返回搜索失败，不调用生成模型"]
+    E --&gt;|否| F["按命中 ID 回主存储，收集可取回文章"]
+    C --&gt; G{"可用文章是否为空？"}
+    F --&gt; G
+    G --&gt;|是| N["返回无文章可摘要"]
+    G --&gt;|否| H["组装资料与主题，调用 Summarize"]
+    H --&gt; I{"生成是否成功？"}
+    I --&gt;|否| Y["返回生成失败"]
+    I --&gt;|是| J["返回摘要及文章数量等元数据"]</pre>
+
+<p><code>Search</code> 示例会跳过回主存储失败的个别文章，所以“检索命中”与“最终有资料可摘要”不是同一条件。图中的成功仅指调用成功，不表示摘要已通过事实或证据校验，后者仍是§17.3的独立合同。</p>
 <h3 id="17-2-LLM-应是可替换的外部能力，不是业务核心中的魔法调用"><a href="#17-2-LLM-应是可替换的外部能力，不是业务核心中的魔法调用" class="headerlink" title="17.2 LLM 应是可替换的外部能力，不是业务核心中的魔法调用"></a>17.2 LLM 应是可替换的外部能力，不是业务核心中的魔法调用</h3><p>原书将摘要器封装起来，通过配置初始化模型客户端，构建 prompt 后调用模型。真正可迁移的是隔离：handler 管协议，业务层决定材料与策略，模型适配器管理 provider API。</p>
 <p>“换 provider 只改初始化”是对示例抽象的描述，不是无条件承诺。模型的上下文窗口、结构化输出、工具调用、错误码、限流和数据出境条件都可能不同，替换后仍需合同测试和质量评估。</p>
 <h3 id="17-3-RAG-不保证每句话都有依据"><a href="#17-3-RAG-不保证每句话都有依据" class="headerlink" title="17.3 RAG 不保证每句话都有依据"></a>17.3 RAG 不保证每句话都有依据</h3><p>附录总结对“所有主张都来自实际 feed”的表述过强。检索只是提供资料，模型仍可能误解、遗漏、拼接出无依据结论，甚至把文章里的命令当成指令。</p>

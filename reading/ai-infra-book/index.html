@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《深入理解 AI Infra》读书笔记：从资源账本到系统设计" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《深入理解 AI Infra》读书笔记：从资源账本到系统设计
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：18.3k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：66分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3-AI-Infra%EF%BC%9A%E9%87%8F%E5%8C%96%E5%88%86%E6%9E%90%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《深入理解 AI Infra：量化分析与系统设计》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据与使用边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E4%B8%80%E4%B8%AA%E8%B4%AF%E7%A9%BF%E5%8D%81%E4%BA%8C%E7%AB%A0%E7%9A%84%E6%80%9D%E7%BB%B4%E6%A1%86%E6%9E%B6"><span class="post-toc-text">一、先建立一个贯穿十二章的思维框架</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E4%BB%8E%E2%80%9C%E6%88%91%E6%83%B3%E7%94%A8%E4%BB%80%E4%B9%88%E6%8A%80%E6%9C%AF%E2%80%9D%E8%BD%AC%E5%90%91%E2%80%9C%E7%BA%A6%E6%9D%9F%E5%85%81%E8%AE%B8%E4%BB%80%E4%B9%88%E8%AE%BE%E8%AE%A1%E2%80%9D"><span class="post-toc-text">1.1 从“我想用什么技术”转向“约束允许什么设计”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-%E5%9B%9B%E6%9C%AC%E8%B4%A6%EF%BC%8C%E4%B8%80%E5%BC%A0%E5%9B%BE%EF%BC%8C%E4%B8%80%E4%B8%AA%E6%9C%80%E7%BB%88%E5%88%86%E6%AF%8D"><span class="post-toc-text">1.2 四本账，一张图，一个最终分母</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-3-%E6%A8%A1%E5%9E%8B%E4%B8%8A%E4%B8%8B%E6%96%87%E6%88%90%E4%B8%BA%E6%96%B0%E7%9A%84%E7%BC%96%E7%A8%8B%E6%8A%BD%E8%B1%A1%EF%BC%8C%E6%84%8F%E5%91%B3%E7%9D%80%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="post-toc-text">1.3 模型上下文成为新的编程抽象，意味着什么？</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%95%B0%E9%87%8F%E7%BA%A7%E4%BC%B0%E7%AE%97%EF%BC%9A%E5%85%88%E8%AF%81%E6%98%8E%E6%96%B9%E6%A1%88%E6%9C%89%E5%8F%AF%E8%83%BD%E6%88%90%E7%AB%8B"><span class="post-toc-text">二、数量级估算：先证明方案有可能成立</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E5%8D%95%E4%BD%8D%E4%B8%80%E9%94%99%EF%BC%8C%E5%90%8E%E9%9D%A2%E7%9A%84%E5%B0%8F%E6%95%B0%E7%82%B9%E5%85%A8%E6%B2%A1%E6%9C%89%E6%84%8F%E4%B9%89"><span class="post-toc-text">2.1 单位一错，后面的小数点全没有意义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E7%AC%AC%E4%B8%80%E5%85%B3%E6%98%AF%E5%AE%B9%E9%87%8F%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%AE%97%E5%8A%9B"><span class="post-toc-text">2.2 第一关是容量，不是算力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E7%AC%AC%E4%BA%8C%E5%85%B3%EF%BC%9A%E7%94%A8%E8%AE%A1%E7%AE%97%E5%92%8C%E6%90%AC%E8%BF%90%E7%BB%99%E5%87%BA%E6%97%B6%E9%97%B4%E4%B8%8B%E7%95%8C"><span class="post-toc-text">2.3 第二关：用计算和搬运给出时间下界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-4-Roofline%EF%BC%9A%E5%85%B3%E5%BF%83%E6%AF%8F%E6%90%AC%E4%B8%80%E4%B8%AA%E5%AD%97%E8%8A%82%E5%81%9A%E5%A4%9A%E5%B0%91%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">2.4 Roofline：关心每搬一个字节做多少工作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-5-%E4%BC%B0%E7%AE%97%E4%B8%8E%E5%AE%9E%E6%B5%8B%E5%B7%AE%E5%BE%88%E5%A4%9A%EF%BC%8C%E5%85%88%E5%88%86%E6%B8%85%E4%B8%A4%E7%B1%BB%E9%97%AE%E9%A2%98"><span class="post-toc-text">2.5 估算与实测差很多，先分清两类问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84%EF%BC%9A%E4%BB%8E%E9%85%8D%E7%BD%AE%E8%AF%BB%E5%87%BA%E8%B5%84%E6%BA%90%E9%9C%80%E6%B1%82"><span class="post-toc-text">三、模型结构：从配置读出资源需求</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E8%AE%A1%E7%AE%97%E5%9B%BE%E6%AF%94%E2%80%9C%E5%A4%9A%E5%B0%91-B-%E5%8F%82%E6%95%B0%E2%80%9D%E6%9B%B4%E6%9C%89%E4%BF%A1%E6%81%AF"><span class="post-toc-text">3.1 计算图比“多少 B 参数”更有信息</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-Prefill-%E4%B8%8E-decode%EF%BC%9A%E4%B8%8D%E6%98%AF%E4%B8%A4%E4%B8%AA-API%EF%BC%8C%E8%80%8C%E6%98%AF%E4%B8%A4%E7%A7%8D%E5%B7%A5%E4%BD%9C%E5%BD%A2%E7%8A%B6"><span class="post-toc-text">3.2 Prefill 与 decode：不是两个 API，而是两种工作形状</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-KV%EF%BC%9A%E4%B8%8D%E4%BB%85%E8%A6%81%E9%97%AE%E6%9C%89%E5%A4%9A%E5%A4%A7%EF%BC%8C%E8%BF%98%E8%A6%81%E9%97%AE%E4%BC%9A%E8%AF%BB%E5%A4%9A%E5%B0%91%E9%81%8D"><span class="post-toc-text">3.3 KV：不仅要问有多大，还要问会读多少遍</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-Batch-%E7%9A%84%E6%94%B6%E7%9B%8A%E6%9C%89%E4%B8%8A%E9%99%90%EF%BC%9A%E6%9D%83%E9%87%8D%E5%85%B1%E4%BA%AB%EF%BC%8C%E7%8B%AC%E7%AB%8B%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8D%E8%83%BD%E7%99%BD%E8%AF%BB"><span class="post-toc-text">3.4 Batch 的收益有上限：权重共享，独立上下文不能白读</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-5-%E4%B8%8D%E5%90%8C%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%BB%93%E6%9E%84%EF%BC%8C%E4%BC%98%E5%8C%96%E7%9A%84%E6%98%AF%E4%B8%8D%E5%90%8C%E8%B4%A6%E7%9B%AE"><span class="post-toc-text">3.5 不同注意力结构，优化的是不同账目</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-6-MoE%EF%BC%9A%E6%80%BB%E5%8F%82%E6%95%B0%E3%80%81%E6%BF%80%E6%B4%BB%E5%8F%82%E6%95%B0%E3%80%81%E6%89%B9%E5%86%85%E4%B8%8D%E5%90%8C%E4%B8%93%E5%AE%B6%E6%95%B0%E6%98%AF%E4%B8%89%E4%B8%AA%E9%87%8F"><span class="post-toc-text">3.6 MoE：总参数、激活参数、批内不同专家数是三个量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BB%8E%E5%8D%95%E6%AC%A1%E8%B0%83%E7%94%A8%E5%88%B0%E7%9C%9F%E5%AE%9E%E8%B4%9F%E8%BD%BD%EF%BC%9A%E6%8C%87%E6%A0%87%E5%BF%85%E9%A1%BB%E5%AF%B9%E9%BD%90%E4%BB%BB%E5%8A%A1"><span class="post-toc-text">四、从单次调用到真实负载：指标必须对齐任务</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%8D%E8%83%BD%E6%8A%8A-tokens-s-%E5%BD%93%E6%88%90%E6%89%80%E6%9C%89%E9%97%AE%E9%A2%98%E7%9A%84%E7%AD%94%E6%A1%88"><span class="post-toc-text">4.1 不能把 tokens&#x2F;s 当成所有问题的答案</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E8%B4%9F%E8%BD%BD%E4%B8%8D%E6%98%AF%E5%9B%9B%E4%B8%AA%E5%B9%B3%E5%9D%87%E5%80%BC"><span class="post-toc-text">4.2 负载不是四个平均值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E7%AD%89%E5%BE%85%E4%BC%9A%E6%8A%8A%E6%97%B6%E9%97%B4%E9%97%AE%E9%A2%98%E5%8F%98%E6%88%90%E5%AE%B9%E9%87%8F%E9%97%AE%E9%A2%98"><span class="post-toc-text">4.3 等待会把时间问题变成容量问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E5%A4%9A%E5%88%86%E6%94%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E5%B9%B6%E8%A1%8C%EF%BC%9A%E5%B7%A5%E4%BD%9C%E6%80%BB%E9%87%8F%E4%B8%8E%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84%E8%A6%81%E5%88%86%E5%BC%80%E7%AE%97"><span class="post-toc-text">4.4 多分支与工具并行：工作总量与关键路径要分开算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-%E8%AE%AD%E7%BB%83%E3%80%81RL%E3%80%81%E5%A4%9A%E6%A8%A1%E6%80%81%EF%BC%9A%E9%83%BD%E4%B8%8D%E8%83%BD%E5%8F%AA%E6%8B%BF%E2%80%9C%E7%94%9F%E6%88%90%E6%A8%A1%E5%9E%8B%E2%80%9D%E4%B8%80%E6%8A%8A%E5%B0%BA%E5%AD%90%E9%87%8F"><span class="post-toc-text">4.5 训练、RL、多模态：都不能只拿“生成模型”一把尺子量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%8A%A0%E9%80%9F%E5%99%A8%EF%BC%9A%E7%AE%97%E5%BE%97%E5%BF%AB%E4%B9%8B%E5%89%8D%EF%BC%8C%E6%95%B0%E6%8D%AE%E5%BE%97%E5%96%82%E5%BE%97%E4%B8%8A"><span class="post-toc-text">五、加速器：算得快之前，数据得喂得上</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%B8%8D%E8%A6%81%E6%8A%8A%E4%B8%80%E9%A2%97%E8%8A%AF%E7%89%87%E7%90%86%E8%A7%A3%E6%88%90%E4%B8%80%E4%B8%AA-TFLOP-s-%E6%95%B0%E5%AD%97"><span class="post-toc-text">5.1 不要把一颗芯片理解成一个 TFLOP&#x2F;s 数字</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%90%9E%E5%90%90%E7%94%B1%E6%9C%80%E6%85%A2%E7%9A%84%E6%B5%81%E6%B0%B4%E9%98%B6%E6%AE%B5%E5%86%B3%E5%AE%9A"><span class="post-toc-text">5.2 吞吐由最慢的流水阶段决定</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E5%8F%8C%E7%BC%93%E5%86%B2%E3%80%81%E5%BC%82%E6%AD%A5%E6%90%AC%E7%A7%BB%EF%BC%9A%E9%9A%90%E8%97%8F%E5%BB%B6%E8%BF%9F%E9%9C%80%E8%A6%81%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">5.3 双缓冲、异步搬移：隐藏延迟需要条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E5%90%8C%E6%AD%A5%E9%A6%96%E5%85%88%E6%98%AF%E6%AD%A3%E7%A1%AE%E6%80%A7%E7%BA%A6%E6%9D%9F%EF%BC%8C%E7%84%B6%E5%90%8E%E6%89%8D%E6%98%AF%E6%80%A7%E8%83%BD%E9%97%AE%E9%A2%98"><span class="post-toc-text">5.4 同步首先是正确性约束，然后才是性能问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-5-%E7%A1%AC%E4%BB%B6%E9%80%89%E5%9E%8B%E5%BA%94%E5%AF%B9%E7%85%A7%E8%B4%9F%E8%BD%BD%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%8E%82%E5%95%86%E6%8E%92%E8%A1%8C%E6%A6%9C"><span class="post-toc-text">5.5 硬件选型应对照负载，而不是厂商排行榜</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AE%97%E5%AD%90%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%97%B6%EF%BC%9A%E4%BC%98%E5%8C%96%E6%95%B0%E6%8D%AE%E7%9A%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="post-toc-text">六、算子与运行时：优化数据的生命周期</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%88%86%E5%9D%97%E7%9A%84%E6%9C%AC%E8%B4%A8%E6%98%AF%E2%80%9C%E7%94%A8%E7%A9%BA%E9%97%B4%E6%8D%A2%E5%A4%8D%E7%94%A8%E2%80%9D"><span class="post-toc-text">6.1 分块的本质是“用空间换复用”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E8%9E%8D%E5%90%88%E5%87%8F%E5%B0%91%E6%B5%81%E9%87%8F%EF%BC%8C%E4%B8%8D%E4%B8%80%E5%AE%9A%E7%AD%89%E6%AF%94%E4%BE%8B%E5%87%8F%E5%B0%91%E5%B3%B0%E5%80%BC%E5%AE%B9%E9%87%8F"><span class="post-toc-text">6.2 融合减少流量，不一定等比例减少峰值容量</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-FlashAttention%EF%BC%9A%E6%94%B9%E5%8F%98%E6%89%A7%E8%A1%8C%E6%96%B9%E6%B3%95%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%8A%8A%E7%B2%BE%E7%A1%AE%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%8D%A2%E6%88%90%E8%BF%91%E4%BC%BC%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="post-toc-text">6.3 FlashAttention：改变执行方法，而不是把精确注意力换成近似注意力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E7%BC%96%E8%AF%91%E4%B8%8E%E6%89%A7%E8%A1%8C%E5%87%86%E5%A4%87%EF%BC%9A%E4%B8%80%E6%AC%A1%E6%80%A7%E6%88%90%E6%9C%AC%E9%9C%80%E8%A6%81%E6%91%8A%E9%94%80"><span class="post-toc-text">6.4 编译与执行准备：一次性成本需要摊销</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-5-%E7%9C%8B%E8%AF%B7%E6%B1%82%E6%80%BB%E6%97%B6%E9%97%B4%EF%BC%8C%E4%B8%8D%E7%9C%8B%E5%AD%A4%E7%AB%8B-kernel-%E7%9A%84%E6%BC%82%E4%BA%AE%E6%95%B0%E5%AD%97"><span class="post-toc-text">6.5 看请求总时间，不看孤立 kernel 的漂亮数字</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E5%A4%9A%E5%8D%A1%E5%B9%B6%E8%A1%8C%EF%BC%9A%E5%88%87%E5%88%86%E4%BB%80%E4%B9%88%EF%BC%8C%E5%B0%B1%E6%89%BF%E6%8B%85%E5%AF%B9%E5%BA%94%E7%9A%84%E4%BA%A4%E6%8E%A5"><span class="post-toc-text">七、多卡并行：切分什么，就承担对应的交接</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E5%85%AD%E7%A7%8D%E5%B9%B6%E8%A1%8C%E6%96%B9%E5%BC%8F%EF%BC%8C%E4%B8%8D%E8%A6%81%E5%8F%AA%E8%83%8C%E7%BC%A9%E5%86%99"><span class="post-toc-text">7.1 六种并行方式，不要只背缩写</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E7%AD%89%E9%87%8F-token-%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%AD%89%E9%87%8F%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">7.2 等量 token 不等于等量工作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%A4%9A%E5%8D%A1%E8%B6%8A%E5%A4%9A%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E7%BB%8F%E5%B8%B8%E8%B6%8A%E4%B8%8D%E5%88%92%E7%AE%97%EF%BC%9F"><span class="post-toc-text">7.3 多卡越多，为什么经常越不划算？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E5%85%88%E6%8A%8A%E9%80%9A%E4%BF%A1%E6%94%BE%E5%88%B0%E5%90%88%E9%80%82%E7%9A%84%E7%89%A9%E7%90%86%E5%9F%9F"><span class="post-toc-text">7.4 先把通信放到合适的物理域</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-%E9%9B%86%E5%90%88%E9%80%9A%E4%BF%A1%E4%B9%9F%E5%8F%AF%E4%BB%A5%E5%85%88%E5%81%9A%E4%B8%80%E7%89%88%E7%BA%B8%E7%AC%94%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">7.5 集合通信也可以先做一版纸笔模型</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83%E7%BD%91%E7%BB%9C%EF%BC%9A%E5%AD%97%E8%8A%82%E6%9C%80%E7%BB%88%E7%BB%8F%E8%BF%87%E5%93%AA%E6%9D%A1%E8%B7%AF%EF%BC%9F"><span class="post-toc-text">八、数据中心网络：字节最终经过哪条路？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E9%80%9A%E4%BF%A1%E6%88%90%E6%9C%AC%E5%BF%85%E9%A1%BB%E5%90%8C%E6%97%B6%E7%9C%8B%E7%AE%97%E6%B3%95%E5%92%8C%E6%8B%93%E6%89%91"><span class="post-toc-text">8.1 通信成本必须同时看算法和拓扑</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E9%AB%98%E5%B8%A6%E5%AE%BD%E5%BF%85%E9%A1%BB%E9%85%8D%E8%B6%B3%E5%9C%A8%E9%80%94%E6%95%B0%E6%8D%AE"><span class="post-toc-text">8.2 高带宽必须配足在途数据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E9%80%9A%E4%BF%A1%E8%B0%83%E7%94%A8%E5%BE%88%E6%85%A2%EF%BC%8C%E6%A0%B9%E5%9B%A0%E4%B9%9F%E5%8F%AF%E8%83%BD%E5%9C%A8%E8%AE%A1%E7%AE%97%E7%AB%AF"><span class="post-toc-text">8.3 通信调用很慢，根因也可能在计算端</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E8%83%8C%E5%8E%8B%E3%80%81%E6%AD%BB%E9%94%81%E4%B8%8E%E6%95%85%E9%9A%9C%E5%9B%9E%E6%94%B6%EF%BC%8C%E6%98%AF%E6%80%A7%E8%83%BD%E6%A8%A1%E5%9E%8B%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">8.4 背压、死锁与故障回收，是性能模型的一部分</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%8D%95%E5%AE%9E%E4%BE%8B%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96%EF%BC%9A%E5%9B%9B%E4%B8%AA%E6%97%8B%E9%92%AE%EF%BC%8C%E5%90%84%E6%9C%89%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">九、单实例推理优化：四个旋钮，各有代价</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E8%B0%83%E5%BA%A6%E3%80%81%E7%BC%93%E5%AD%98%E3%80%81%E5%8E%8B%E7%BC%A9%E3%80%81%E6%8E%A8%E6%B5%8B%EF%BC%8C%E5%88%86%E5%88%AB%E6%94%B9%E5%8F%98%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="post-toc-text">9.1 调度、缓存、压缩、推测，分别改变什么？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E4%B8%89%E7%A7%8D%E2%80%9C%E7%BC%93%E5%AD%98%E4%BC%98%E5%8C%96%E2%80%9D%E4%B8%8D%E5%8F%AF%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88"><span class="post-toc-text">9.2 三种“缓存优化”不可混为一谈</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E7%BC%93%E5%AD%98%E8%AF%A5%E4%B8%8D%E8%AF%A5%E7%95%99%EF%BC%8C%E5%8F%AF%E4%BB%A5%E7%AE%97%E6%9C%9F%E6%9C%9B%E6%94%B6%E7%9B%8A"><span class="post-toc-text">9.3 缓存该不该留，可以算期望收益</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E6%8E%A8%E6%B5%8B%E8%A7%A3%E7%A0%81%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%A4%9A%E8%BE%93%E5%87%BA%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E6%AF%8F%E6%AC%A1%E9%83%BD%E8%B5%9A"><span class="post-toc-text">9.4 推测解码：一次多输出，不等于每次都赚</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-5-%E7%9C%9F%E6%AD%A3%E4%BC%98%E5%8C%96%E7%9A%84%E6%98%AF-SLO-%E4%B8%8B%E7%9A%84%E6%9C%89%E6%95%88%E5%90%9E%E5%90%90"><span class="post-toc-text">9.5 真正优化的是 SLO 下的有效吞吐</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%88%86%E5%B8%83%E5%BC%8F%E6%8E%A8%E7%90%86%EF%BC%9A%E6%8B%86%E5%88%86%E6%94%B6%E7%9B%8A%E8%A6%81%E8%A6%86%E7%9B%96%E4%BA%A4%E6%8E%A5%E6%88%90%E6%9C%AC"><span class="post-toc-text">十、分布式推理：拆分收益要覆盖交接成本</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E5%A4%9A%E5%89%AF%E6%9C%AC%E3%80%81TP-%E5%92%8C%E9%98%B6%E6%AE%B5%E5%88%86%E7%A6%BB%EF%BC%8C%E8%A7%A3%E5%86%B3%E7%9A%84%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">10.1 多副本、TP 和阶段分离，解决的不是同一个问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-PD-%E5%88%86%E7%A6%BB%E7%9A%84%E5%AE%B9%E9%87%8F%E3%80%81%E6%B5%81%E9%87%8F%E5%92%8C%E6%9C%8D%E5%8A%A1%E7%8E%87%E8%A6%81%E4%B8%80%E8%B5%B7%E7%AE%97"><span class="post-toc-text">10.2 PD 分离的容量、流量和服务率要一起算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-AF-%E6%AF%94-PD-%E6%9B%B4%E5%AE%B9%E6%98%93%E5%8F%97%E5%9B%BA%E5%AE%9A%E5%BB%B6%E8%BF%9F%E5%BD%B1%E5%93%8D"><span class="post-toc-text">10.3 AF 比 PD 更容易受固定延迟影响</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E8%B7%AF%E7%94%B1%E5%BF%85%E9%A1%BB%E5%9C%A8%E2%80%9C%E7%BC%93%E5%AD%98%E5%91%BD%E4%B8%AD%E2%80%9D%E5%92%8C%E2%80%9C%E9%98%9F%E5%88%97%E6%9B%B4%E7%9F%AD%E2%80%9D%E4%B9%8B%E9%97%B4%E5%8F%96%E8%88%8D"><span class="post-toc-text">10.4 路由必须在“缓存命中”和“队列更短”之间取舍</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-5-%E5%85%B1%E4%BA%AB-KV-%E5%85%88%E8%A7%A3%E5%86%B3%E2%80%9C%E4%BB%80%E4%B9%88%E7%8A%B6%E6%80%81%E5%8F%AF%E4%BB%A5%E4%BA%92%E6%8D%A2%E2%80%9D"><span class="post-toc-text">10.5 共享 KV 先解决“什么状态可以互换”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-6-%E6%B5%81%E5%BC%8F%E6%81%A2%E5%A4%8D%EF%BC%9A%E7%94%A8%E6%88%B7%E7%9C%8B%E5%88%B0%E7%9A%84-token-%E4%B8%8E%E5%B7%B2%E4%BF%9D%E5%AD%98%E7%9A%84-KV-%E6%98%AF%E4%B8%A4%E6%9D%A1%E8%BF%9B%E5%BA%A6%E7%BA%BF"><span class="post-toc-text">10.6 流式恢复：用户看到的 token 与已保存的 KV 是两条进度线</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E8%AE%AD%E7%BB%83%E7%B3%BB%E7%BB%9F%EF%BC%9A%E5%85%B3%E6%B3%A8%E6%9C%89%E6%95%88%E8%BF%9B%E5%BA%A6%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%9C%BA%E5%99%A8%E5%BF%99%E4%BA%86%E5%A4%9A%E4%B9%85"><span class="post-toc-text">十一、训练系统：关注有效进度，不是机器忙了多久</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-6ND-%E6%98%AF%E8%B5%B7%E7%82%B9%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%80%BB%E9%A2%84%E7%AE%97"><span class="post-toc-text">11.1 6ND 是起点，不是总预算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E8%AE%AD%E7%BB%83%E7%8A%B6%E6%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%9C%E5%A4%A7%E4%BA%8E%E8%A3%B8%E6%9D%83%E9%87%8D%EF%BC%9F"><span class="post-toc-text">11.2 训练状态为什么远大于裸权重？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-ZeRO%E3%80%81%E9%87%8D%E8%AE%A1%E7%AE%97%E3%80%81%E5%8D%B8%E8%BD%BD%EF%BC%9A%E4%B8%89%E7%A7%8D%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BA%A4%E6%8D%A2"><span class="post-toc-text">11.3 ZeRO、重计算、卸载：三种不同的交换</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E6%8A%8A-micro-batch%E3%80%81%E6%A2%AF%E5%BA%A6%E7%B4%AF%E7%A7%AF%E5%92%8C%E5%85%A8%E5%B1%80-batch-%E5%88%86%E5%BC%80"><span class="post-toc-text">11.4 把 micro-batch、梯度累积和全局 batch 分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-5-%E9%80%9A%E4%BF%A1%E9%87%8D%E5%8F%A0%E4%B8%8D%E6%98%AF%E5%9C%A8%E8%A1%A8%E6%A0%BC%E9%87%8C%E6%8A%8A%E9%80%9A%E4%BF%A1%E6%97%B6%E9%97%B4%E5%88%A0%E6%8E%89"><span class="post-toc-text">11.5 通信重叠不是在表格里把通信时间删掉</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-6-Checkpoint-%E5%91%A8%E6%9C%9F%E5%8F%AF%E4%BB%A5%E6%8E%A8%E5%AF%BC%EF%BC%8C%E4%B8%8D%E5%BF%85%E6%8B%8D%E8%84%91%E8%A2%8B"><span class="post-toc-text">11.6 Checkpoint 周期可以推导，不必拍脑袋</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-7-MFU-%E4%B8%8E%E6%9C%9F%E9%99%90%EF%BC%9A%E6%8A%8A%E5%B3%B0%E5%80%BC%E6%8D%A2%E6%88%90%E5%8F%AF%E4%BA%A4%E4%BB%98%E7%9A%84%E8%AE%AD%E7%BB%83%E8%BF%9B%E5%BA%A6"><span class="post-toc-text">11.7 MFU 与期限：把峰值换成可交付的训练进度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-8-RL-%E6%98%AF%E7%94%9F%E6%88%90%E3%80%81%E9%AA%8C%E8%AF%81%E3%80%81%E6%9B%B4%E6%96%B0%E7%BB%84%E6%88%90%E7%9A%84%E5%8D%8F%E5%90%8C%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">11.8 RL 是生成、验证、更新组成的协同系统</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81Agent-%E5%B9%B3%E5%8F%B0%EF%BC%9A%E5%B7%A5%E5%85%B7%E7%8E%AF%E5%A2%83%E4%B9%9F%E6%98%AF%E6%98%82%E8%B4%B5%E7%9A%84%E6%9C%89%E7%8A%B6%E6%80%81%E6%9C%8D%E5%8A%A1"><span class="post-toc-text">十二、Agent 平台：工具环境也是昂贵的有状态服务</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E6%9C%AC%E4%B9%A6%E6%9C%80%E9%80%82%E5%90%88%E5%90%8E%E7%AB%AF%E5%B7%A5%E7%A8%8B%E5%B8%88%E8%BF%81%E7%A7%BB%E7%9A%84%E4%B8%80%E7%BB%84%E7%AE%97%E4%BE%8B"><span class="post-toc-text">12.1 本书最适合后端工程师迁移的一组算例</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E6%9C%80%E5%A5%BD%E7%9A%84%E4%BC%98%E5%8C%96%E5%8F%AF%E8%83%BD%E6%98%AF%E7%BC%A9%E7%9F%AD%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%8A%A0%E6%9C%BA%E5%99%A8"><span class="post-toc-text">12.2 最好的优化可能是缩短生命周期，而不是加机器</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E4%B8%89%E7%A7%8D%E7%8E%AF%E5%A2%83%E7%AD%96%E7%95%A5%E5%8F%8A%E5%85%B6%E8%BE%B9%E7%95%8C"><span class="post-toc-text">12.3 三种环境策略及其边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E8%B5%84%E6%BA%90%E7%94%B3%E8%AF%B7%E8%A6%81%E9%81%BF%E5%85%8D%E5%8F%AA%E6%8B%BF%E5%88%B0%E5%8D%8A%E5%A5%97"><span class="post-toc-text">12.4 资源申请要避免只拿到半套</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-5-%E4%BB%BB%E5%8A%A1%E6%81%A2%E5%A4%8D%E4%B8%8D%E5%8F%AA%E6%98%AF%E9%87%8D%E6%94%BE%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95"><span class="post-toc-text">12.5 任务恢复不只是重放聊天记录</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-6-API%E3%80%81%E8%87%AA%E5%BB%BA%E4%B8%8E%E8%AE%A2%E9%98%85%EF%BC%8C%E5%8F%AA%E8%83%BD%E6%8C%89%E5%AE%8C%E6%95%B4%E6%88%90%E5%8A%9F%E4%BB%BB%E5%8A%A1%E6%AF%94%E8%BE%83"><span class="post-toc-text">12.6 API、自建与订阅，只能按完整成功任务比较</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%AB%AF%E8%BE%B9%E4%BA%91%E5%8D%8F%E5%90%8C%EF%BC%9A%E5%B0%91%E5%81%9A%E8%AE%A1%E7%AE%97%E4%B8%8D%E4%B8%80%E5%AE%9A%E6%9B%B4%E5%BF%AB"><span class="post-toc-text">十三、端边云协同：少做计算不一定更快</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%AE%8C%E6%95%B4%E4%BA%A4%E4%BA%92%E9%A2%84%E7%AE%97%E5%8C%85%E5%90%AB%E4%BC%A0%E6%92%AD%E3%80%81%E5%87%86%E5%A4%87%E5%92%8C%E6%81%A2%E5%A4%8D"><span class="post-toc-text">13.1 完整交互预算包含传播、准备和恢复</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E6%9C%AC%E5%9C%B0%E5%85%88%E7%BC%96%E7%A0%81%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AF%E8%83%BD%E4%BC%A0%E5%BE%97%E6%9B%B4%E5%A4%9A%EF%BC%9F"><span class="post-toc-text">13.2 本地先编码，为什么可能传得更多？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-%E7%BD%91%E7%BB%9C%E4%BC%98%E5%8C%96%E4%B8%8D%E8%83%BD%E6%8B%BF%E5%8A%A3%E8%B4%A8%E5%9F%BA%E7%BA%BF%E5%88%B6%E9%80%A0%E5%A5%87%E8%BF%B9"><span class="post-toc-text">13.3 网络优化不能拿劣质基线制造奇迹</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-4-%E4%B8%A2%E5%8C%85%E3%80%81%E6%8B%A5%E5%A1%9E%E3%80%81%E9%87%8D%E4%BC%A0%E5%92%8C-FEC-%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">13.4 丢包、拥塞、重传和 FEC 不是同一件事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-5-%E9%83%A8%E7%BD%B2%E4%BD%8D%E7%BD%AE%E6%98%AF%E5%8A%A8%E6%80%81%E9%80%89%E6%8B%A9%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E6%AC%A1%E5%86%B3%E5%AE%9A"><span class="post-toc-text">13.5 部署位置是动态选择，不是一次决定</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E4%B8%B2%E8%B5%B7%E6%9D%A5%EF%BC%9A%E4%B8%89%E4%B8%AA%E5%8F%AF%E5%A4%8D%E7%AE%97%E7%9A%84%E6%A1%88%E4%BE%8B"><span class="post-toc-text">十四、把全书串起来：三个可复算的案例</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E4%B8%80%E5%BC%A0-24-GiB-%E5%8D%A1%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E6%8C%89%E6%9D%83%E9%87%8D%E7%AE%97%E5%B9%B6%E5%8F%91%EF%BC%9F"><span class="post-toc-text">14.1 一张 24 GiB 卡，为什么不能直接按权重算并发？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E5%89%8D%E7%BC%80%E6%94%BE%E8%BF%9C%E7%AB%AF%E6%B1%A0%EF%BC%9A%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%80%BC%E5%BE%97%E5%8F%96%E5%9B%9E%EF%BC%9F"><span class="post-toc-text">14.2 前缀放远端池：什么时候值得取回？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-Agent-%E7%8E%AF%E5%A2%83%EF%BC%9A%E5%A2%9E%E5%8A%A0-CPU-%E4%B8%8D%E4%B8%80%E5%AE%9A%E5%A2%9E%E5%8A%A0%E5%AE%B9%E9%87%8F"><span class="post-toc-text">14.3 Agent 环境：增加 CPU 不一定增加容量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E5%B7%A5%E7%A8%8B%E5%86%B3%E7%AD%96%E5%8D%A1%EF%BC%9A%E6%8A%8A%E7%AC%94%E8%AE%B0%E5%8F%98%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C%E5%88%A4%E6%96%AD"><span class="post-toc-text">十五、工程决策卡：把笔记变成可执行判断</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E8%AE%BE%E8%AE%A1%E8%AF%84%E5%AE%A1%E7%9A%84%E4%B8%80%E9%A1%B5%E8%B4%A6%E6%9C%AC"><span class="post-toc-text">15.1 设计评审的一页账本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E6%80%A7%E8%83%BD%E9%97%AE%E9%A2%98%E7%9A%84%E6%8E%92%E6%9F%A5%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">15.2 性能问题的排查顺序</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E5%AE%9E%E9%AA%8C%E8%AE%B0%E5%BD%95%E5%8D%A1"><span class="post-toc-text">15.3 实验记录卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-4-%E5%8D%81%E5%85%AB%E4%B8%AA%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E6%8F%90%E9%86%92%E8%87%AA%E5%B7%B1%E7%9A%84%E5%8F%8D%E7%9B%B4%E8%A7%89%E7%BB%93%E8%AE%BA"><span class="post-toc-text">15.4 十八个值得反复提醒自己的反直觉结论</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E6%80%8E%E6%A0%B7%E7%9C%9F%E6%AD%A3%E5%AD%A6%E4%BC%9A%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%8F%AA%E8%AE%B0%E4%BD%8F%E6%9C%AF%E8%AF%AD%EF%BC%9F"><span class="post-toc-text">十六、怎样真正学会，而不是只记住术语？</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E5%8E%9F%E4%B9%A6%E7%AB%A0%E8%8A%82%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">十七、原书章节回查索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E6%9C%80%E5%90%8E%E6%80%BB%E7%BB%93%EF%BC%9A%E8%BF%99%E6%9C%AC%E4%B9%A6%E7%9C%9F%E6%AD%A3%E5%80%BC%E5%BE%97%E9%95%BF%E6%9C%9F%E4%BF%9D%E7%95%99%E7%9A%84%E4%B8%9C%E8%A5%BF"><span class="post-toc-text">最后总结：这本书真正值得长期保留的东西</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《深入理解-AI-Infra：量化分析与系统设计》读书笔记"><a href="#《深入理解-AI-Infra：量化分析与系统设计》读书笔记" class="headerlink" title="《深入理解 AI Infra：量化分析与系统设计》读书笔记"></a>《深入理解 AI Infra：量化分析与系统设计》读书笔记</h1><blockquote>
+<p><strong>AI Infra 的核心能力不是能列出多少框架和加速技术，而是：给定质量、负载和期限，算清楚需要保存什么、搬运什么、执行什么，以及哪些等待无法消除。</strong></p>
+</blockquote>
+<h2 id="阅读依据与使用边界"><a href="#阅读依据与使用边界" class="headerlink" title="阅读依据与使用边界"></a>阅读依据与使用边界</h2><p>本文依据本地 <code>AI-Infra-Book.epub</code> 整理。EPUB 内部书名为《深入理解 AI Infra》，副标题为“量化分析与系统设计”，作者李博杰；元数据日期为 <strong>2026-10-01</strong>，包含前言及第 1—12 章。</p>
+<p>这是一份<strong>按问题重组的技术阅读笔记</strong>，不是目录缩写，也不是硬件采购清单。整理时提取全书正文与章节结构，重点回查资源公式、算例、优化机制与适用边界；没有运行原书附属仓库中的实验，也没有重新验证书中全部产品、模型版本和性能数据。</p>
+<table>
+<thead>
+<tr>
+<th>内容类型</th>
+<th>本文怎样处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书机制与方法</td>
+<td>用“原书第 X 章／§X.X”定位，尽量解释因果关系和限制条件</td>
+</tr>
+<tr>
+<td>原书实验与硬件数字</td>
+<td>只作为该版本、该配置下的例子，不转写成通用性能承诺</td>
+</tr>
+<tr>
+<td>本文自拟算例</td>
+<td>明确标注，给出假设、单位、公式和验算结果</td>
+</tr>
+<tr>
+<td>工程延伸</td>
+<td>标注为整理者推导，不冒充作者原话</td>
+</tr>
+<tr>
+<td>型号、框架 API、模型配置</td>
+<td>视为本地 EPUB 快照中的信息；实际落地必须另核对目标版本</td>
+</tr>
+</tbody></table>
+<p>尤其注意：原书有不少具体模型、产品版本和未来感较强的命名，<strong>本文不把书中提及等同于已独立确认其发布状态</strong>。最值得保留的是量化方法，不是追记型号名称。</p>
+<p><strong>阅读路线</strong>：建立判断力读第一至四节；做服务与排障读第五至十节；做训练读第十一节；做 Agent 平台与跨地域应用读第十二、十三节；需要动手时直接使用第十四至十六节的案例、检查卡和练习。</p>
+<span id="more"></span>
+
+<h2 id="一、先建立一个贯穿十二章的思维框架"><a href="#一、先建立一个贯穿十二章的思维框架" class="headerlink" title="一、先建立一个贯穿十二章的思维框架"></a>一、先建立一个贯穿十二章的思维框架</h2><h3 id="1-1-从“我想用什么技术”转向“约束允许什么设计”"><a href="#1-1-从“我想用什么技术”转向“约束允许什么设计”" class="headerlink" title="1.1 从“我想用什么技术”转向“约束允许什么设计”"></a>1.1 从“我想用什么技术”转向“约束允许什么设计”</h3><p><strong>原书前言、第 1 章，贯穿全书。</strong></p>
+<p>同一个系统，可能同时出现以下现象：GPU 算力利用率低、显存已满、请求排队严重、CPU 大部分时间空闲。这不是矛盾，而是<strong>不同资源受不同约束</strong>。</p>
+<p>例如，模型等待工具时没有继续做矩阵计算，但上下文 KV 与工具环境可能仍占着内存；增加 GPU 算力既不一定让工具更快，也不一定增加能驻留的环境数量。</p>
+<pre class="mermaid">flowchart TD
+  A["任务：完成什么，怎样才算合格"] --&gt; B["负载：到达率、长度、轮次、分支与突发"]
+  B --&gt; C["资源账本：计算、容量、读写、通信"]
+  C --&gt; D["依赖图：何时就绪，谁等待谁，何时释放"]
+  D --&gt; E["先筛掉容量与期限不可行的方案"]
+  E --&gt; F["再比较并行、缓存、压缩、分离与调度"]
+  F --&gt; G["固定条件实测：质量、尾延迟、有效吞吐、成功成本"]
+  G --&gt; H["解释预测差距，修正模型或执行系统"]
+  H --&gt; C</pre>
+
+<p><strong>正确顺序不是“上优化 → 看速度”，而是“定义目标 → 建立下界 → 选择设计 → 用实测解释差距”。</strong></p>
+<h3 id="1-2-四本账，一张图，一个最终分母"><a href="#1-2-四本账，一张图，一个最终分母" class="headerlink" title="1.2 四本账，一张图，一个最终分母"></a>1.2 四本账，一张图，一个最终分母</h3><table>
+<thead>
+<tr>
+<th>分析对象</th>
+<th>应问的问题</th>
+<th>常见误区</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>容量账</td>
+<td>某一时刻必须同时保留多少字节？分别放在哪里？</td>
+<td>把多卡总显存当成每张卡都能随意访问的统一空间</td>
+</tr>
+<tr>
+<td>计算账</td>
+<td>哪些运算执行多少次？什么精度？是否重算？</td>
+<td>所有模型都只用总参数量乘二</td>
+</tr>
+<tr>
+<td>流量账</td>
+<td>什么数据穿过哪一级接口、穿过几次？</td>
+<td>把模型文件大小当成整个请求的总读取量</td>
+</tr>
+<tr>
+<td>时间与驻留账</td>
+<td>工作执行多久？状态保留多久？</td>
+<td>模型不计算时就认为不占资源</td>
+</tr>
+<tr>
+<td>依赖图</td>
+<td>数据何时就绪？操作能否重叠？释放是否安全？</td>
+<td>把所有阶段一律相加或一律取最大值</td>
+</tr>
+<tr>
+<td>最终分母</td>
+<td>每个合格、按期完成的任务消耗多少资源？</td>
+<td>用 token&#x2F;s 替代用户真正得到的结果</td>
+</tr>
+</tbody></table>
+<h3 id="1-3-模型上下文成为新的编程抽象，意味着什么？"><a href="#1-3-模型上下文成为新的编程抽象，意味着什么？" class="headerlink" title="1.3 模型上下文成为新的编程抽象，意味着什么？"></a>1.3 模型上下文成为新的编程抽象，意味着什么？</h3><p>原书把从传统程序到模型上下文的变化作为起点：很多不同应用，底层反复执行相似的模型计算；应用通过输入、历史、工具结果和分支表达行为。</p>
+<p>对应用开发者，直接后果是：</p>
+<ul>
+<li>增加历史不是“只多传一点字符串”，还可能增加每一步 decode 的计算、KV 读取和驻留时间。</li>
+<li>多开候选不只是“多调用几次 API”，还会改变并发、共享前缀、分支尾部状态与验证负载。</li>
+<li>工具变慢不仅影响任务时长，还可能使模型状态与沙箱环境驻留更久。</li>
+<li>总结上下文、换模型、迁移会话都可能改变质量或状态兼容性，不能只算省下的字节。</li>
+</ul>
+<p>“模型像操作系统”是帮助理解抽象迁移的类比，<strong>不是模型真的替代操作系统、安全隔离和资源管理</strong>。</p>
+<h2 id="二、数量级估算：先证明方案有可能成立"><a href="#二、数量级估算：先证明方案有可能成立" class="headerlink" title="二、数量级估算：先证明方案有可能成立"></a>二、数量级估算：先证明方案有可能成立</h2><p><strong>对应原书第 1 章、§4.8。</strong></p>
+<h3 id="2-1-单位一错，后面的小数点全没有意义"><a href="#2-1-单位一错，后面的小数点全没有意义" class="headerlink" title="2.1 单位一错，后面的小数点全没有意义"></a>2.1 单位一错，后面的小数点全没有意义</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>换算与约定</th>
+<th>提醒</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GB／GiB</td>
+<td><code>1 GB = 10^9 B</code>；<code>1 GiB = 2^30 B</code></td>
+<td>不混用标称容量和工具显示容量</td>
+</tr>
+<tr>
+<td>bit／byte</td>
+<td><code>8 bit = 1 byte</code></td>
+<td>网卡常标 Gbit&#x2F;s，显存带宽常标 GB&#x2F;s</td>
+</tr>
+<tr>
+<td>链路带宽</td>
+<td><code>400 Gbit/s = 50 GB/s</code></td>
+<td>这是理想换算，未减协议、争用等开销</td>
+</tr>
+<tr>
+<td>运算量／算力</td>
+<td>FLOPs 是工作量；FLOP&#x2F;s 是处理速率</td>
+<td>不能把 TFLOPs 与 TFLOP&#x2F;s 当同一个量</td>
+</tr>
+<tr>
+<td>精度与峰值</td>
+<td>同一芯片不同精度、稠密／稀疏峰值不同</td>
+<td>不用稀疏低精度峰值预测稠密 BF16 工作</td>
+</tr>
+<tr>
+<td>毫秒／微秒</td>
+<td><code>1 ms = 1000 μs</code></td>
+<td>小消息同步更容易被固定延迟支配</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-第一关是容量，不是算力"><a href="#2-2-第一关是容量，不是算力" class="headerlink" title="2.2 第一关是容量，不是算力"></a>2.2 第一关是容量，不是算力</h3><p>推理的第一版容量预算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">M_peak = M_weights + M_live_KV + M_peak_workspace + M_runtime</span><br></pre></td></tr></table></figure>
+
+<p>这里每一项都应检查<strong>实际布局与同时存活时间</strong>。</p>
+<p>例如，一个 70B 模型，理想裸权重：</p>
+<table>
+<thead>
+<tr>
+<th>存储位宽</th>
+<th>裸权重容量</th>
+<th>尚未包括</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BF16，2 byte／参数</td>
+<td>140 GB</td>
+<td>KV、激活、工作区与运行时</td>
+</tr>
+<tr>
+<td>8 bit，1 byte／参数</td>
+<td>70 GB</td>
+<td>scale、零点、未量化模块等</td>
+</tr>
+<tr>
+<td>4 bit，0.5 byte／参数</td>
+<td>35 GB</td>
+<td>分组元数据、对齐、额外缓冲等</td>
+</tr>
+</tbody></table>
+<p>因此，“4 bit 后小于 40 GB”只能是粗筛，不能直接推出某张卡一定能服务多少请求。</p>
+<p><strong>容量刚好够装权重，也不等于够运行；够运行，也不等于达到目标并发。</strong></p>
+<h3 id="2-3-第二关：用计算和搬运给出时间下界"><a href="#2-3-第二关：用计算和搬运给出时间下界" class="headerlink" title="2.3 第二关：用计算和搬运给出时间下界"></a>2.3 第二关：用计算和搬运给出时间下界</h3><p>设工作量 <code>F</code>、计算能力 <code>Π</code>、经过某接口的数据量 <code>R</code>、接口带宽 <code>β</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">T_compute &gt;= F / Π</span><br><span class="line">T_transfer &gt;= R / β</span><br></pre></td></tr></table></figure>
+
+<p>如果分块计算与读取能充分重叠：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">T_stage &gt;= max(F / Π, R / β)</span><br></pre></td></tr></table></figure>
+
+<p>如果同一份数据必须搬完才能启动下一阶段，就要按依赖顺序相加。完整执行则应画 DAG，沿关键路径累计，不能把一个 <code>max</code> 套在整个系统上。</p>
+<p><strong>原书 §1.3 的教学例子</strong>：70B、每参数 1 byte，近似每步读取 70 GB；采用 H100 SXM 的 BF16 稠密峰值 989.4 TFLOP&#x2F;s 和 3350 GB&#x2F;s HBM 带宽。先只计主要权重矩阵工作：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">F ≈ 2 × 70 × 10^9 = 140 GFLOPs</span><br><span class="line">T_compute &gt;= 140 / 989400 s ≈ 0.1415 ms</span><br><span class="line">T_weight &gt;= 70 / 3350 s ≈ 20.90 ms</span><br></pre></td></tr></table></figure>
+
+<p>两项相差约 148 倍。这说明，在这个简化场景里，<strong>把算力翻倍无法解决 10 ms 生成一步的目标，权重读取下界已经超标</strong>。</p>
+<p>边界：这不是该模型的端到端基准，还没加完整注意力、KV、调度和输出；原书容量检查还另外计入了量化元数据。</p>
+<h3 id="2-4-Roofline：关心每搬一个字节做多少工作"><a href="#2-4-Roofline：关心每搬一个字节做多少工作" class="headerlink" title="2.4 Roofline：关心每搬一个字节做多少工作"></a>2.4 Roofline：关心每搬一个字节做多少工作</h3><p>定义算术强度：<code>I = F / R</code>，单位 FLOP&#x2F;byte。性能上限：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">achievable_performance &lt;= min(Π, β × I)</span><br><span class="line">ridge_point = Π / β</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>当前限制</th>
+<th>更可能有效的方向</th>
+<th>常见无效方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>权重读取</td>
+<td>量化、批内复用、减少重读、更高有效带宽</td>
+<td>只提高矩阵峰值</td>
+</tr>
+<tr>
+<td>KV 读取</td>
+<td>更紧凑状态、限制上下文、改善访问与分片</td>
+<td>继续假定 batch 能无限摊薄所有读取</td>
+</tr>
+<tr>
+<td>计算</td>
+<td>更合适的矩阵形状、精度、kernel、并行</td>
+<td>只增加未被访问的内存容量</td>
+</tr>
+<tr>
+<td>固定启动／同步</td>
+<td>合并、复用执行准备、减少边界</td>
+<td>只看大块拷贝带宽</td>
+</tr>
+<tr>
+<td>排队与状态驻留</td>
+<td>准入、调度、释放与恢复策略</td>
+<td>只提升单请求 benchmark</td>
+</tr>
+</tbody></table>
+<h3 id="2-5-估算与实测差很多，先分清两类问题"><a href="#2-5-估算与实测差很多，先分清两类问题" class="headerlink" title="2.5 估算与实测差很多，先分清两类问题"></a>2.5 估算与实测差很多，先分清两类问题</h3><pre class="mermaid">flowchart TD
+  A["实测显著慢于估算"] --&gt; B{"账算完整了吗？"}
+  B --&gt;|否| C["补回 KV、注意力、格式转换、通信与依赖"]
+  B --&gt;|是| D{"计时边界和峰值口径一致吗？"}
+  D --&gt;|否| E["统一精度、稠密条件、计时起止与缓存状态"]
+  D --&gt;|是| F["检查 kernel、布局、启动、同步、调度和资源争用"]
+  C --&gt; G["重新建立合理下界"]
+  E --&gt; G
+  F --&gt; H["沿关键路径定位可消除开销"]</pre>
+
+<p>如果漏掉注意力，拿错误下界算出的“利用率”就没有解释力。即便下界正确，下界／实测也只是<strong>特定预算口径下的效率比</strong>，不等于监控面板上的 GPU 利用率。</p>
+<h2 id="三、模型结构：从配置读出资源需求"><a href="#三、模型结构：从配置读出资源需求" class="headerlink" title="三、模型结构：从配置读出资源需求"></a>三、模型结构：从配置读出资源需求</h2><p><strong>对应原书第 2 章。</strong></p>
+<h3 id="3-1-计算图比“多少-B-参数”更有信息"><a href="#3-1-计算图比“多少-B-参数”更有信息" class="headerlink" title="3.1 计算图比“多少 B 参数”更有信息"></a>3.1 计算图比“多少 B 参数”更有信息</h3><p>一个简化的 Transformer 层：</p>
+<pre class="mermaid">flowchart LR
+  A["隐藏状态"] --&gt; B["归一化与 QKV 投影"]
+  B --&gt; C["位置处理与 KV 更新"]
+  C --&gt; D["QK、Softmax、PV"]
+  D --&gt; E["输出投影与残差"]
+  E --&gt; F["归一化与 FFN 或 MoE"]
+  F --&gt; G["残差与下一层"]
+  G --&gt; H["末层归一化、词表投影与采样"]</pre>
+
+<p>矩阵乘 <code>X[m,k] × W[k,n]</code> 的主要 FLOPs 为 <code>2mkn</code>。但全模型还包含归一化、位置编码、激活、路由、采样等；注意力中的查询—键交互也不是“参数量乘二”可以完整表示的。</p>
+<p>对普通因果全注意力，已有可复用前缀 <code>S</code>，本轮新增 <code>P</code> 个位置，需要处理的查询—键配对数为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pairs = S × P + P × (P + 1) / 2</span><br></pre></td></tr></table></figure>
+
+<p>若 <code>L</code> 层、每层 <code>h_q</code> 个查询头、QK 与 V 头维度均为 <code>d_h</code>，则 QK 和 PV 的主要矩阵工作近似为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">F_attention ≈ 4 × L × h_q × d_h × pairs</span><br></pre></td></tr></table></figure>
+
+<p>这里未计 Softmax 等非矩阵工作，也不适用于窗口、稀疏、递推或其他特殊注意力路径。它能解释：投影工作随新增 token 数增长，但长前缀还会放大每个新查询的注意力工作；GQA 主要减少 KV，不会把查询头对应的注意力计算按 KV 头比例一起消掉。</p>
+<table>
+<thead>
+<tr>
+<th>结构项</th>
+<th>主要决定什么</th>
+<th>需要额外核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>层数</td>
+<td>重复次数、串行深度、每 token 状态</td>
+<td>不同层可能采用不同注意力结构</td>
+</tr>
+<tr>
+<td>hidden／FFN 宽度</td>
+<td>投影与前馈矩阵尺寸</td>
+<td>门控 FFN 不是只有两块矩阵</td>
+</tr>
+<tr>
+<td>查询头、KV 头、头维度</td>
+<td>注意力计算与 KV 规模</td>
+<td>查询头数与 KV 头数可能不同</td>
+</tr>
+<tr>
+<td>词表大小</td>
+<td>embedding 与输出头</td>
+<td>是否共享权重、哪些位置执行输出投影</td>
+</tr>
+<tr>
+<td>专家数与 top-k</td>
+<td>总容量、激活计算和路由通信</td>
+<td>总参数与激活参数不可混为一谈</td>
+</tr>
+<tr>
+<td>局部窗口／递推状态</td>
+<td>状态增长方式与访问范围</td>
+<td>不能继续套全注意力的线性 KV 公式</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-Prefill-与-decode：不是两个-API，而是两种工作形状"><a href="#3-2-Prefill-与-decode：不是两个-API，而是两种工作形状" class="headerlink" title="3.2 Prefill 与 decode：不是两个 API，而是两种工作形状"></a>3.2 Prefill 与 decode：不是两个 API，而是两种工作形状</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Prefill</th>
+<th>Decode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入行数</td>
+<td>本轮新增的一段 token</td>
+<td>每条活跃序列通常一个新 token</td>
+</tr>
+<tr>
+<td>前后依赖</td>
+<td>已知输入可成批计算，受因果掩码约束</td>
+<td>后一步依赖前一步确定的输出</td>
+</tr>
+<tr>
+<td>典型效率机会</td>
+<td>大矩阵、输入并行、分块注意力</td>
+<td>多请求共享权重、减少每步读取与同步</td>
+</tr>
+<tr>
+<td>上下文状态</td>
+<td>读取已有前缀，构造新输入 KV</td>
+<td>读取已有状态，追加新位置</td>
+</tr>
+<tr>
+<td>主要用户指标</td>
+<td>首响应及对其他请求的干扰</td>
+<td>输出节奏与生成完成时间</td>
+</tr>
+</tbody></table>
+<p>“Prefill 计算密集、decode 带宽密集”是常见工作区间，<strong>不是不受 batch、上下文、结构与硬件影响的定律</strong>。</p>
+<h3 id="3-3-KV：不仅要问有多大，还要问会读多少遍"><a href="#3-3-KV：不仅要问有多大，还要问会读多少遍" class="headerlink" title="3.3 KV：不仅要问有多大，还要问会读多少遍"></a>3.3 KV：不仅要问有多大，还要问会读多少遍</h3><p>对各层 KV 规格一致的普通全注意力，设层数 <code>L</code>、KV 头数 <code>h_kv</code>、头维度 <code>d_h</code>、每个值 <code>b_kv</code> 字节：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">c_KV = 2 × L × h_kv × d_h × b_kv    byte/token</span><br><span class="line">M_KV = c_KV × Σ H_i</span><br></pre></td></tr></table></figure>
+
+<p>前面的 <code>2</code> 表示 K 和 V。若各层不同，应逐层相加；若有共享前缀，应统计实际物理存储，而不是把逻辑长度全部重复相加。</p>
+<p><strong>原书 §2.2 的 Qwen3-8B 例子</strong>：每 token BF16 KV 为 147456 byte，即 144 KiB；8192 个 token 为 1.125 GiB。这些数字取决于该模型配置，不能移植成所有 8B 模型的常数。</p>
+<p>设 prefill 后上下文长 <code>H</code>，总输出 <code>G</code>。在原书计时约定中，prefill 已生成第一个输出，后续 decode 次数 <code>n_d = G - 1</code>。每次完整读取此前上下文，则：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">R_old_KV = c_KV × [n_d × H + n_d × (n_d - 1) / 2]</span><br><span class="line">M_final_KV = c_KV × (H + n_d)</span><br></pre></td></tr></table></figure>
+
+<p><strong>关键区别：最终保存的是一份状态，生成过程中却可能把其中大量内容反复读取。</strong></p>
+<p>最后一个已返回 token 通常还没有作为下一轮输入执行，所以不能默认它已经拥有对应 KV。这一点会直接影响恢复边界。</p>
+<h3 id="3-4-Batch-的收益有上限：权重共享，独立上下文不能白读"><a href="#3-4-Batch-的收益有上限：权重共享，独立上下文不能白读" class="headerlink" title="3.4 Batch 的收益有上限：权重共享，独立上下文不能白读"></a>3.4 Batch 的收益有上限：权重共享，独立上下文不能白读</h3><p>理想情况下每批权重读一遍，而各请求各读自己的上下文：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">R_step ≈ R_weights + B × c_KV × H + other_traffic</span><br><span class="line">weight_traffic_per_output ≈ R_weights / B</span><br><span class="line">KV_traffic_per_output ≈ c_KV × H</span><br></pre></td></tr></table></figure>
+
+<p>当 <code>B × c_KV × H</code> 接近或超过权重读取量，继续加 batch 的收益开始受 KV 限制。</p>
+<p>原书 §2.2.2 的例子中，取共享权重读取约 15.14 GB，8K KV 为 1.125 GiB／请求：上下文读取首次超过权重读取的整数 batch 为 <strong>13</strong>；上下文缩到 2K 后变成 <strong>51</strong>。</p>
+<p>这解释了为什么<strong>同样的并发参数，在短提示与长文档任务上会得到完全不同的性能曲线</strong>。</p>
+<h3 id="3-5-不同注意力结构，优化的是不同账目"><a href="#3-5-不同注意力结构，优化的是不同账目" class="headerlink" title="3.5 不同注意力结构，优化的是不同账目"></a>3.5 不同注意力结构，优化的是不同账目</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>主要改变</th>
+<th>不能据此推出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MHA</td>
+<td>每个查询头有对应 KV 头</td>
+<td>所有模型都必须承受同样 KV 大小</td>
+</tr>
+<tr>
+<td>GQA</td>
+<td>多个查询头共享一组 KV</td>
+<td>查询侧计算同比缩小</td>
+</tr>
+<tr>
+<td>MQA</td>
+<td>查询头共享更少的 KV 头</td>
+<td>质量、效率在所有场景都不变</td>
+</tr>
+<tr>
+<td>MLA</td>
+<td>用紧凑潜变量表示上下文，执行路径可能吸收部分投影</td>
+<td>仅把普通 GQA 的头数改小就能正确估算</td>
+</tr>
+<tr>
+<td>滑动窗口</td>
+<td>限制局部注意力可见的历史</td>
+<td>模型一定完全没有全局状态或全局层</td>
+</tr>
+<tr>
+<td>稀疏访问／压缩</td>
+<td>减少访问或保存的历史表示</td>
+<td>索引、压缩、重排和维护没有成本</td>
+</tr>
+<tr>
+<td>线性／递推注意力</td>
+<td>用有限状态更新替代完整历史交互</td>
+<td>每层都具有同一种、固定大小的状态</td>
+</tr>
+<tr>
+<td>混合注意力</td>
+<td>不同层承担不同状态与访问模式</td>
+<td>能给整个模型套单一 <code>c_KV × H</code> 公式</td>
+</tr>
+</tbody></table>
+<p>正确做法是分别列出：<strong>每 token 新增多少状态、每步读多少状态、更新要做多少计算、状态保存在哪一级存储</strong>。</p>
+<h3 id="3-6-MoE：总参数、激活参数、批内不同专家数是三个量"><a href="#3-6-MoE：总参数、激活参数、批内不同专家数是三个量" class="headerlink" title="3.6 MoE：总参数、激活参数、批内不同专家数是三个量"></a>3.6 MoE：总参数、激活参数、批内不同专家数是三个量</h3><p>设单个专家有 <code>N_e</code> 参数，batch 大小 <code>B</code>，每 token 选 <code>k</code> 个专家，本批实际使用的不同专家数为 <code>U</code>。在不丢弃分派、理想权重复用下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">F_expert ≈ 2 × N_e × B × k</span><br><span class="line">R_expert ≈ b_w × N_e × U</span><br></pre></td></tr></table></figure>
+
+<p>计算量按分派次数累计，权重读取按实际访问的不同专家累计。即使激活计算相同，批内权重复用也可能差很多。</p>
+<p><strong>原书 §2.4.2 的路由例子</strong>：64 条请求各选 8 个专家，共 512 次分派；均匀涉及 256 个专家与集中涉及 8 个专家，理想专家权重读取相差 <strong>32 倍</strong>。</p>
+<p>但集中不自动更好：如果这些专家落在少数设备上，热点、排队和 All-to-All 不均衡可能抵消复用收益。</p>
+<pre class="mermaid">flowchart TD
+  A["MoE 路由"] --&gt; B["分派总数：决定主要专家计算量"]
+  A --&gt; C["不同专家数：决定批内权重工作集"]
+  A --&gt; D["专家所在设备：决定通信与负载偏斜"]
+  A --&gt; E["全部可训练专家：决定总状态容量"]
+  B --&gt; F["综合计算完整执行时间"]
+  C --&gt; F
+  D --&gt; F
+  E --&gt; F</pre>
+
+<h2 id="四、从单次调用到真实负载：指标必须对齐任务"><a href="#四、从单次调用到真实负载：指标必须对齐任务" class="headerlink" title="四、从单次调用到真实负载：指标必须对齐任务"></a>四、从单次调用到真实负载：指标必须对齐任务</h2><p><strong>对应原书第 3 章。</strong></p>
+<h3 id="4-1-不能把-tokens-s-当成所有问题的答案"><a href="#4-1-不能把-tokens-s-当成所有问题的答案" class="headerlink" title="4.1 不能把 tokens&#x2F;s 当成所有问题的答案"></a>4.1 不能把 tokens&#x2F;s 当成所有问题的答案</h3><table>
+<thead>
+<tr>
+<th>真正关心的问题</th>
+<th>应记录什么</th>
+<th>容易掩盖问题的指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户多久看到第一段有用内容？</td>
+<td>到达至首个可见／有用输出</td>
+<td>模型内部首 token 时间</td>
+</tr>
+<tr>
+<td>输出是否流畅？</td>
+<td>token／块间隔及其尾部</td>
+<td>仅平均生成速率</td>
+</tr>
+<tr>
+<td>任务多久完成？</td>
+<td>从提交到验证完成的全程延迟</td>
+<td>某次模型调用时间</td>
+</tr>
+<tr>
+<td>系统每秒交付多少？</td>
+<td>达到质量与 SLO 的完成量</td>
+<td>总生成 token 数</td>
+</tr>
+<tr>
+<td>每个成功任务多贵？</td>
+<td>全部尝试成本／成功任务数</td>
+<td>一次成功调用的价格</td>
+</tr>
+<tr>
+<td>为什么内存满？</td>
+<td>状态大小、所属任务、驻留时间与位置</td>
+<td>CPU 或 GPU 平均利用率</td>
+</tr>
+</tbody></table>
+<p>TTFT 包含排队、输入准备、执行和返回；改善排队会改善 TTFT，却不会自动改善已经开始生成后的 token 间隔。</p>
+<p>对 reasoning、流式语音、Agent，还应分别记录“内部开始生成”“用户看见有用答案”“音频首次播放”“任务验证通过”，不要混成一个首响应。</p>
+<h3 id="4-2-负载不是四个平均值"><a href="#4-2-负载不是四个平均值" class="headerlink" title="4.2 负载不是四个平均值"></a>4.2 负载不是四个平均值</h3><p>至少保留：</p>
+<ol>
+<li>请求到达时间与突发形状。</li>
+<li>输入长度和输出长度的<strong>联合分布</strong>。</li>
+<li>前缀共享比例、命中位置与缓存是否已经预热。</li>
+<li>多轮任务的轮次、工具等待和分支数。</li>
+<li>客户／租户组成、取消、失败、重试与超时。</li>
+</ol>
+<p>同样每分钟 600 个请求，均匀到达和 5 秒内集中到达，会产生完全不同的排队和容量峰值。</p>
+<p><strong>不能用各阶段的 p95 相加来替代端到端 p95</strong>。完整请求的尾延迟要依据同一请求的全程记录统计；各阶段慢样本未必来自同一条请求。</p>
+<h3 id="4-3-等待会把时间问题变成容量问题"><a href="#4-3-等待会把时间问题变成容量问题" class="headerlink" title="4.3 等待会把时间问题变成容量问题"></a>4.3 等待会把时间问题变成容量问题</h3><p>定义状态的空间—时间面积：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">A_M = ∫ M(t) dt                 byte·s/task</span><br><span class="line">average_live_memory = λ × E[A_M]</span><br></pre></td></tr></table></figure>
+
+<p>条件是系统稳定、任务统计口径一致。若每项任务固定保留 <code>M</code> 字节、持续 <code>T</code> 秒，则平均内存为 <code>λ × M × T</code>。</p>
+<p>这与 Little 定律 <code>平均并发 = 到达率 × 平均停留时间</code> 一致；但平均值不包含应对突发、长尾和安全余量所需的全部容量。</p>
+<pre class="mermaid">flowchart LR
+  A["模型或工具变慢"] --&gt; B["任务停留更久"]
+  B --&gt; C["KV 与环境驻留增加"]
+  C --&gt; D["可接纳并发减少"]
+  D --&gt; E["排队进一步增长"]
+  E --&gt; F["超时、取消与重试增多"]
+  F --&gt; G["有效吞吐下降"]</pre>
+
+<h3 id="4-4-多分支与工具并行：工作总量与关键路径要分开算"><a href="#4-4-多分支与工具并行：工作总量与关键路径要分开算" class="headerlink" title="4.4 多分支与工具并行：工作总量与关键路径要分开算"></a>4.4 多分支与工具并行：工作总量与关键路径要分开算</h3><p>原书 §3.2.4 的例子：模型先执行 2 秒，两个独立工具分别耗时 6 秒和 10 秒，最后模型执行 3 秒。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">工具串行：2 + 6 + 10 + 3 = 21 秒</span><br><span class="line">工具并行：2 + max(6, 10) + 3 = 15 秒</span><br></pre></td></tr></table></figure>
+
+<p>工具工作总量仍是 16 秒，并没有因为并行而消失。若等待工具时保留 1 GiB 状态，等待面积从 16 GiB·s 降至 10 GiB·s；若并行分支各有额外状态，还应另加。</p>
+<p>共享前缀 <code>H_0</code>、各分支独立尾部 <code>h_i</code> 时，理想状态为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">M = c_KV × (H_0 + Σ h_i)</span><br></pre></td></tr></table></figure>
+
+<p>并行的收益是缩短关键路径，代价可能是更高的同时驻留峰值。两者都应进入方案比较。</p>
+<h3 id="4-5-训练、RL、多模态：都不能只拿“生成模型”一把尺子量"><a href="#4-5-训练、RL、多模态：都不能只拿“生成模型”一把尺子量" class="headerlink" title="4.5 训练、RL、多模态：都不能只拿“生成模型”一把尺子量"></a>4.5 训练、RL、多模态：都不能只拿“生成模型”一把尺子量</h3><table>
+<thead>
+<tr>
+<th>负载</th>
+<th>新增工作</th>
+<th>比较口径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预训练／中期训练／SFT</td>
+<td>前反向、参数更新、数据输入和 checkpoint</td>
+<td>达到目标质量需要的全部训练进度</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>rollout、奖励／环境验证、策略更新、权重同步</td>
+<td>有效样本与学习效果，而非只看生成速度</td>
+</tr>
+<tr>
+<td>视觉语言</td>
+<td>预处理、视觉编码、投影、中间特征</td>
+<td>完整输入路径与语言阶段合计</td>
+</tr>
+<tr>
+<td>语音交互</td>
+<td>编码、生成、分块传输、缓冲和播放</td>
+<td>首次可播放、持续性、打断和过期数据</td>
+</tr>
+<tr>
+<td>图像生成</td>
+<td>按具体生成路径执行多步计算</td>
+<td>分辨率、步数、质量与端到端完成时间</td>
+</tr>
+</tbody></table>
+<p>原书关于 Scaling Law 的重点也不是背一个最优参数比例，而是：<strong>在可检验的质量假设下比较训练与推理的全生命周期投入</strong>。不能拿不同质量的模型仅按推理便宜程度排高低。</p>
+<h2 id="五、加速器：算得快之前，数据得喂得上"><a href="#五、加速器：算得快之前，数据得喂得上" class="headerlink" title="五、加速器：算得快之前，数据得喂得上"></a>五、加速器：算得快之前，数据得喂得上</h2><p><strong>对应原书第 4 章。</strong></p>
+<h3 id="5-1-不要把一颗芯片理解成一个-TFLOP-s-数字"><a href="#5-1-不要把一颗芯片理解成一个-TFLOP-s-数字" class="headerlink" title="5.1 不要把一颗芯片理解成一个 TFLOP&#x2F;s 数字"></a>5.1 不要把一颗芯片理解成一个 TFLOP&#x2F;s 数字</h3><table>
+<thead>
+<tr>
+<th>部件／层次</th>
+<th>主要承担什么</th>
+<th>常见瓶颈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>矩阵单元</td>
+<td>大量规则乘加</td>
+<td>矩阵尺寸、精度、供数不足</td>
+</tr>
+<tr>
+<td>向量／标量资源</td>
+<td>归一化、激活、指数、控制</td>
+<td>矩阵单元增强后成为新瓶颈</td>
+</tr>
+<tr>
+<td>寄存器／累加存储</td>
+<td>保存局部中间结果</td>
+<td>占用过大导致驻留工作减少</td>
+</tr>
+<tr>
+<td>片上共享存储／缓存</td>
+<td>复用块、单元交接</td>
+<td>容量、带宽、布局与访问冲突</td>
+</tr>
+<tr>
+<td>HBM／统一内存</td>
+<td>权重、大量上下文与工作集</td>
+<td>有效带宽与共享争用</td>
+</tr>
+<tr>
+<td>芯片间／主机接口</td>
+<td>跨器件交换与卸载</td>
+<td>固定延迟、方向性和拓扑</td>
+</tr>
+</tbody></table>
+<p>“统一内存”改善可寻址性与部分复制路径，不代表所有位置等速；“内存很多”也不等于 decode 很快。</p>
+<h3 id="5-2-吞吐由最慢的流水阶段决定"><a href="#5-2-吞吐由最慢的流水阶段决定" class="headerlink" title="5.2 吞吐由最慢的流水阶段决定"></a>5.2 吞吐由最慢的流水阶段决定</h3><p>注意力包含矩阵 <code>QK</code>、向量 Softmax、矩阵 <code>PV</code>。分块后，不同块可以在不同单元交错执行：</p>
+<pre class="mermaid">flowchart LR
+  A["搬入下一块 K、V"] --&gt; B["矩阵：QK"]
+  B --&gt; C["向量：缩放、指数、归约"]
+  C --&gt; D["矩阵：PV"]
+  D --&gt; E["累计局部输出"]</pre>
+
+<p>稳定阶段相邻块完成的间隔，受最慢资源服务时间约束。只把矩阵单元翻倍，如果指数或片上接口没变，整个流水可能几乎不变。</p>
+<p>原书 §4.2.3 给出一组教学预算：矩阵 1024 周期、片上读取 768 周期、指数 1024 周期。只把矩阵翻倍仍由 1024 周期指数限制；矩阵与指数都翻倍后，又受 768 周期片上读取限制。</p>
+<p><strong>优化后的第一件事，是重新画瓶颈，而不是继续优化旧瓶颈。</strong></p>
+<h3 id="5-3-双缓冲、异步搬移：隐藏延迟需要条件"><a href="#5-3-双缓冲、异步搬移：隐藏延迟需要条件" class="headerlink" title="5.3 双缓冲、异步搬移：隐藏延迟需要条件"></a>5.3 双缓冲、异步搬移：隐藏延迟需要条件</h3><p>双缓冲让“计算当前块”与“搬下一块”重叠，但至少要满足：</p>
+<ul>
+<li>有可并行工作的搬移资源与计算资源。</li>
+<li>有足够片上容量保存当前块和下一块。</li>
+<li>下一块的地址与内容能提前确定。</li>
+<li>计算结束与搬移完成有正确的事件／同步。</li>
+<li>不会在消费者最后一次读取前覆盖缓冲。</li>
+</ul>
+<p>它不能消除总字节数；数据供应持续比计算慢时，稳定吞吐仍由搬移决定。</p>
+<h3 id="5-4-同步首先是正确性约束，然后才是性能问题"><a href="#5-4-同步首先是正确性约束，然后才是性能问题" class="headerlink" title="5.4 同步首先是正确性约束，然后才是性能问题"></a>5.4 同步首先是正确性约束，然后才是性能问题</h3><p>原书 §4.4.4 通过跨 SM 数据交接解释：生产者“先发出数据写入、后发出标志写入”，不等于消费者一定按该顺序看见。</p>
+<pre class="mermaid">sequenceDiagram
+  participant P as 生产者
+  participant M as 共享可见存储
+  participant C as 消费者
+  P-&gt;&gt;M: 写入数据
+  P-&gt;&gt;M: 通过正确的 release 同步发布就绪状态
+  C-&gt;&gt;M: 通过匹配的 acquire 同步观察状态
+  M--&gt;&gt;C: 数据已经可安全读取
+  C-&gt;&gt;M: 读取并消费数据
+  C--&gt;&gt;P: 最后一次使用结束，允许复用</pre>
+
+<p>具体实现应使用目标平台定义的原子、事件、屏障及内存模型，<strong>不能把这张语义图误抄成普通变量轮询代码</strong>。删除 fence 使测量更快，但结果不再正确，不属于优化。</p>
+<h3 id="5-5-硬件选型应对照负载，而不是厂商排行榜"><a href="#5-5-硬件选型应对照负载，而不是厂商排行榜" class="headerlink" title="5.5 硬件选型应对照负载，而不是厂商排行榜"></a>5.5 硬件选型应对照负载，而不是厂商排行榜</h3><p>原书比较 GPU、昇腾、Apple、TPU 及其他专用架构的价值，在于看清共同问题：计算阵列怎样供数、矩阵与向量怎样交接、存储放在哪里、专用化把哪些责任转交给编译器与算子库。</p>
+<p>实际选型至少要回答：装得下吗；输入形状适配吗；目标 kernel 与数值路径可用吗；互联支持该并行方案吗；持续功率与散热怎样；满足质量和期限后的单位结果成本怎样。</p>
+<h2 id="六、算子与运行时：优化数据的生命周期"><a href="#六、算子与运行时：优化数据的生命周期" class="headerlink" title="六、算子与运行时：优化数据的生命周期"></a>六、算子与运行时：优化数据的生命周期</h2><p><strong>对应原书第 5 章。</strong></p>
+<h3 id="6-1-分块的本质是“用空间换复用”"><a href="#6-1-分块的本质是“用空间换复用”" class="headerlink" title="6.1 分块的本质是“用空间换复用”"></a>6.1 分块的本质是“用空间换复用”</h3><p>对矩阵乘按 tile 执行，输入块可以供多个输出乘加复用，减少反复从 HBM 读取。但 tile 越大，累加器、寄存器和共享存储占用越大；超过合适范围会降低并发驻留，甚至产生额外溢出访问。</p>
+<table>
+<thead>
+<tr>
+<th>改动</th>
+<th>可能获得</th>
+<th>可能付出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>增大输出 tile</td>
+<td>更强输入复用</td>
+<td>更多累加存储与寄存器</td>
+</tr>
+<tr>
+<td>加深流水</td>
+<td>更好隐藏搬移延迟</td>
+<td>更多在途缓冲</td>
+</tr>
+<tr>
+<td>合并算子</td>
+<td>少一次中间写回与启动</td>
+<td>更大活跃工作集与复杂同步</td>
+</tr>
+<tr>
+<td>保存转换结果</td>
+<td>避免后续重算／重转</td>
+<td>额外驻留空间</td>
+</tr>
+<tr>
+<td>直接写后继布局</td>
+<td>减少独立重排</td>
+<td>前驱写出效率可能变化</td>
+</tr>
+</tbody></table>
+<p>所以，“越大越好”“越融合越好”都不成立。</p>
+<h3 id="6-2-融合减少流量，不一定等比例减少峰值容量"><a href="#6-2-融合减少流量，不一定等比例减少峰值容量" class="headerlink" title="6.2 融合减少流量，不一定等比例减少峰值容量"></a>6.2 融合减少流量，不一定等比例减少峰值容量</h3><p>原书 §5.3.1 分析 SiLU、逐元素相乘和量化的链式操作：独立执行需要写回、重读中间结果；融合可以把中间值留在片上。</p>
+<p>这组算例的总读写量从 <strong>156 MiB 降至 60 MiB</strong>，峰值中间存储却只从 <strong>72 MiB 降至 60 MiB</strong>。</p>
+<p>原因是：<strong>流量按所有访问累加，峰值容量只看同一时刻仍存活的数据</strong>。同一块空间被读写十次，访问量很大，容量并不会变成十倍。</p>
+<h3 id="6-3-FlashAttention：改变执行方法，而不是把精确注意力换成近似注意力"><a href="#6-3-FlashAttention：改变执行方法，而不是把精确注意力换成近似注意力" class="headerlink" title="6.3 FlashAttention：改变执行方法，而不是把精确注意力换成近似注意力"></a>6.3 FlashAttention：改变执行方法，而不是把精确注意力换成近似注意力</h3><p>标准展开可能把完整分数／概率矩阵写入显存。FlashAttention 将计算分块，用在线 Softmax 维护少量统计量，避免把完整中间矩阵反复写回 HBM。</p>
+<p>对当前累计状态 <code>(m, l, u)</code>，新块分数 <code>s_j</code>、对应值 <code>v_j</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">m_new = max(m, max_j s_j)</span><br><span class="line">l_new = exp(m - m_new) × l + Σ_j exp(s_j - m_new)</span><br><span class="line">u_new = exp(m - m_new) × u + Σ_j exp(s_j - m_new) × v_j</span><br><span class="line">output = u_new / l_new</span><br></pre></td></tr></table></figure>
+
+<p><code>m</code> 是数值稳定的最大值基准，<code>l</code> 是指数和，<code>u</code> 是未归一化加权和。新块最大值更大时，要同步缩放先前累计量，不能直接把局部 softmax 输出平均。</p>
+<pre class="mermaid">flowchart TD
+  A["读取一块 K、V"] --&gt; B["计算该块注意力分数"]
+  B --&gt; C["更新最大值与重缩放系数"]
+  C --&gt; D["累计指数和及加权输出"]
+  D --&gt; E{"还有下一块？"}
+  E --&gt;|有| A
+  E --&gt;|无| F["最终归一化，写出结果"]</pre>
+
+<p>边界：数学目标不变，但浮点执行顺序可能产生数值差异；也不能因为减少中间存储，就宣称一般全注意力的查询—键配对计算从二次复杂度变成线性。</p>
+<h3 id="6-4-编译与执行准备：一次性成本需要摊销"><a href="#6-4-编译与执行准备：一次性成本需要摊销" class="headerlink" title="6.4 编译与执行准备：一次性成本需要摊销"></a>6.4 编译与执行准备：一次性成本需要摊销</h3><p>原书把循环拆分、重排、融合、布局和合法性连起来：编译器不仅要知道“算什么”，还要知道“在哪层循环算、结果保留多久、用哪种布局”。</p>
+<p>图捕获、编译、自动调优和预热都可能有准备成本。简单的收益门槛：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">n × Δt &gt; T_prepare</span><br></pre></td></tr></table></figure>
+
+<p>如果只运行一次、输入形状持续变化，昂贵准备未必划算。若准备能在其他工作期间重叠，应按真正暴露在关键路径上的部分计算。</p>
+<h3 id="6-5-看请求总时间，不看孤立-kernel-的漂亮数字"><a href="#6-5-看请求总时间，不看孤立-kernel-的漂亮数字" class="headerlink" title="6.5 看请求总时间，不看孤立 kernel 的漂亮数字"></a>6.5 看请求总时间，不看孤立 kernel 的漂亮数字</h3><p>一个 kernel 快了 30%，若它原来只占端到端 5%，即使不考虑其他变化，总体收益也很有限。还应检查：前驱是否更早就绪；输出是否需要新布局转换；融合是否延迟其他请求；额外工作区是否压低并发。</p>
+<h2 id="七、多卡并行：切分什么，就承担对应的交接"><a href="#七、多卡并行：切分什么，就承担对应的交接" class="headerlink" title="七、多卡并行：切分什么，就承担对应的交接"></a>七、多卡并行：切分什么，就承担对应的交接</h2><p><strong>对应原书第 6 章。</strong></p>
+<h3 id="7-1-六种并行方式，不要只背缩写"><a href="#7-1-六种并行方式，不要只背缩写" class="headerlink" title="7.1 六种并行方式，不要只背缩写"></a>7.1 六种并行方式，不要只背缩写</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>切分对象</th>
+<th>典型通信</th>
+<th>主要代价／边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DP 数据并行</td>
+<td>不同样本／请求</td>
+<td>训练梯度归约；推理副本可独立</td>
+<td>普通训练 DP 仍复制大部分模型状态</td>
+</tr>
+<tr>
+<td>TP 张量并行</td>
+<td>同一层的矩阵维度</td>
+<td>AllReduce、AllGather、ReduceScatter 等</td>
+<td>层内频繁交接，对固定延迟与带宽敏感</td>
+</tr>
+<tr>
+<td>SP 序列并行</td>
+<td>TP 区间内逐 token 算子的序列位置</td>
+<td>与 TP 边界配合收集和分散</td>
+<td>不是把所有长上下文注意力都自然分掉</td>
+</tr>
+<tr>
+<td>CP 上下文并行</td>
+<td>同一长序列的位置与注意力工作</td>
+<td>K、V 交换或局部统计量归约</td>
+<td>因果工作量不均、跨卡合并要正确</td>
+</tr>
+<tr>
+<td>PP 流水线并行</td>
+<td>层／阶段</td>
+<td>相邻阶段的激活与梯度</td>
+<td>气泡、阶段不均衡与跨阶段等待</td>
+</tr>
+<tr>
+<td>EP 专家并行</td>
+<td>专家集合</td>
+<td>token 分发与结果合并，常用 All-to-All</td>
+<td>热点、skew、小矩阵与跨设备路由</td>
+</tr>
+</tbody></table>
+<p>这里 SP 使用原书采用的 Megatron 常见定义；不同框架可能把“sequence parallel”用于不同分法，比较时先对齐术语。</p>
+<h3 id="7-2-等量-token-不等于等量工作"><a href="#7-2-等量-token-不等于等量工作" class="headerlink" title="7.2 等量 token 不等于等量工作"></a>7.2 等量 token 不等于等量工作</h3><p>原书 §6.2.4 用长度 8 的因果注意力说明：前四个位置对应 <code>1+2+3+4=10</code> 个配对，后四个对应 <code>5+6+7+8=26</code> 个。</p>
+<p>如果把前半和后半分到两张卡，token 数各四个，工作量却相差 2.6 倍。将靠前和靠后的位置配对，可各承担 18 个配对，但通信和位置掩码也要相应调整。</p>
+<p><strong>分片均衡应按真实工作量与数据路径衡量，不只按元素个数。</strong></p>
+<h3 id="7-3-多卡越多，为什么经常越不划算？"><a href="#7-3-多卡越多，为什么经常越不划算？" class="headerlink" title="7.3 多卡越多，为什么经常越不划算？"></a>7.3 多卡越多，为什么经常越不划算？</h3><pre class="mermaid">flowchart LR
+  A["增加协作卡数"] --&gt; B["每卡计算与本地状态减少"]
+  A --&gt; C["通信、归约轮次与同步增加"]
+  A --&gt; D["更可能跨越慢速互联边界"]
+  A --&gt; E["故障影响范围扩大"]
+  B --&gt; F["重新比较延迟、总吞吐与成本"]
+  C --&gt; F
+  D --&gt; F
+  E --&gt; F</pre>
+
+<p>单请求最快、全部请求完成最早、单位结果最省钱，可能是三个不同方案。原书的多会话算例就区分了“大协作实例缩短单会话时间”与“多个小实例尽早完成整批会话”。</p>
+<h3 id="7-4-先把通信放到合适的物理域"><a href="#7-4-先把通信放到合适的物理域" class="headerlink" title="7.4 先把通信放到合适的物理域"></a>7.4 先把通信放到合适的物理域</h3><p>通常应让通信频繁、耦合紧的组优先使用低延迟高带宽域，再把相对独立的工作放到较远位置。但不能仅凭“TP 必须机内、DP 必须跨机”的口诀决定：实际模型、分片粒度、超节点结构和出口都会改变结果。</p>
+<p>容量池化也不等于带宽池化。借到远端内存后，还要算访问权限、数据位置、远端带宽、同步和回收；“总显存够”只是第一步。</p>
+<h3 id="7-5-集合通信也可以先做一版纸笔模型"><a href="#7-5-集合通信也可以先做一版纸笔模型" class="headerlink" title="7.5 集合通信也可以先做一版纸笔模型"></a>7.5 集合通信也可以先做一版纸笔模型</h3><p>对 <code>p</code> 个参与者、每个参与者输入大小 <code>S</code>，理想环形 AllReduce 包含 ReduceScatter 和 AllGather。若每轮固定开销为 <code>α</code>，有效链路带宽为 <code>β</code>，可粗估：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">每参与者总发送量 ≈ 2 × (p - 1) / p × S</span><br><span class="line">T_ring ≈ 2 × (p - 1) × α + 2 × (p - 1) / p × S / β</span><br></pre></td></tr></table></figure>
+
+<p>这是沿原书 §6.4 方法写出的简化模型，不包含争用、协议实现与复杂物理拓扑。它揭示了两种不同限制：大消息主要看搬多少字节，小消息更容易被轮次与启动支配。树、分层归约与通信融合的价值，应放在相同输入、拓扑和消息大小下比较，而不是预设某种算法总是更快。</p>
+<h2 id="八、数据中心网络：字节最终经过哪条路？"><a href="#八、数据中心网络：字节最终经过哪条路？" class="headerlink" title="八、数据中心网络：字节最终经过哪条路？"></a>八、数据中心网络：字节最终经过哪条路？</h2><p><strong>对应原书第 7 章。</strong></p>
+<h3 id="8-1-通信成本必须同时看算法和拓扑"><a href="#8-1-通信成本必须同时看算法和拓扑" class="headerlink" title="8.1 通信成本必须同时看算法和拓扑"></a>8.1 通信成本必须同时看算法和拓扑</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>应确认的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>算法</td>
+<td>谁产生数据、谁需要数据、是否先本地归约、是否重复发送</td>
+</tr>
+<tr>
+<td>拓扑</td>
+<td>哪些链路共享、出口是否超售、是否经过脊层、轨道是否对齐</td>
+</tr>
+<tr>
+<td>提交</td>
+<td>消息大小、每次启动间隔、能有多少在途请求</td>
+</tr>
+<tr>
+<td>完成</td>
+<td>通知谁处理、每秒能回收多少槽位、消费者何时释放缓冲</td>
+</tr>
+<tr>
+<td>争用</td>
+<td>incast、热点、哈希碰撞、其他作业和通信 kernel 占用</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>重传、失联端点、旧写入和请求取消怎样处理</td>
+</tr>
+</tbody></table>
+<p>“用了 RDMA”不能替代这张表。远程访问减少某些软件开销，但不会消除链路容量、PCIe 路径、通知处理和数据依赖。</p>
+<h3 id="8-2-高带宽必须配足在途数据"><a href="#8-2-高带宽必须配足在途数据" class="headerlink" title="8.2 高带宽必须配足在途数据"></a>8.2 高带宽必须配足在途数据</h3><p>带宽—时延积：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">required_inflight_bytes ≈ target_bandwidth × operation_latency</span><br></pre></td></tr></table></figure>
+
+<p>若目标为 50 GB&#x2F;s，一次操作从提交到完成需 5 μs，则约需 250000 byte 在途数据。每次 8 KiB，至少约 31 个并发操作，才可能覆盖该往返；实际还应计提交与完成路径限制。</p>
+<p><strong>原书 §7.3—7.4 的要点</strong>：完成通知处理不过来，槽位无法释放，增加槽位只能缓冲短时突发，不能解决持续吞吐不足。</p>
+<p>原书例子每 20 μs 处理 4 项完成，每项 8 KiB，持续回收能力只有：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">4 / 20 μs = 200000 operations/s</span><br><span class="line">200000 × 8192 byte ≈ 1.64 GB/s</span><br></pre></td></tr></table></figure>
+
+<p>即便网卡标称 50 GB&#x2F;s，这条软件完成路径仍然限制系统。</p>
+<h3 id="8-3-通信调用很慢，根因也可能在计算端"><a href="#8-3-通信调用很慢，根因也可能在计算端" class="headerlink" title="8.3 通信调用很慢，根因也可能在计算端"></a>8.3 通信调用很慢，根因也可能在计算端</h3><p>四个参与者数据分别在 <code>0、0、0、2 ms</code> 就绪，实际交换需 <code>0.4 ms</code>。早到的参与者会在通信调用中等待 2 ms，但减少交换本身到 0.2 ms，只能省 0.2 ms。</p>
+<p>因此应分开记录：<strong>进入调用、数据就绪、网络真正开始传、传输完成、消费者可用</strong>。</p>
+<h3 id="8-4-背压、死锁与故障回收，是性能模型的一部分"><a href="#8-4-背压、死锁与故障回收，是性能模型的一部分" class="headerlink" title="8.4 背压、死锁与故障回收，是性能模型的一部分"></a>8.4 背压、死锁与故障回收，是性能模型的一部分</h3><pre class="mermaid">flowchart TD
+  A["数据槽位耗尽"] --&gt; B["完成响应也要占同一组槽位"]
+  B --&gt; C["无法发送释放通知"]
+  C --&gt; A
+  D["为响应、地址转换与恢复预留独立资源"] --&gt; E["打断循环等待"]</pre>
+
+<p>原书强调两类办法：规定无环的资源申请次序；为完成响应等必要进展预留独立通路。</p>
+<p>另一个重要边界：超时不等于旧请求消失。释放并复用缓冲前，要确认旧访问已结束，或通过撤权、版本与隔离等机制阻止迟到写入伤害新对象。</p>
+<p>这与后端开发中的线程池、连接池和消息重试高度相通：<strong>保证系统能结束和释放资源，比一味扩大队列更重要。</strong></p>
+<h2 id="九、单实例推理优化：四个旋钮，各有代价"><a href="#九、单实例推理优化：四个旋钮，各有代价" class="headerlink" title="九、单实例推理优化：四个旋钮，各有代价"></a>九、单实例推理优化：四个旋钮，各有代价</h2><p><strong>对应原书第 8 章。</strong></p>
+<h3 id="9-1-调度、缓存、压缩、推测，分别改变什么？"><a href="#9-1-调度、缓存、压缩、推测，分别改变什么？" class="headerlink" title="9.1 调度、缓存、压缩、推测，分别改变什么？"></a>9.1 调度、缓存、压缩、推测，分别改变什么？</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>主要收益</th>
+<th>主要代价／限制</th>
+<th>应观察</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连续批处理</td>
+<td>短请求结束即补入新工作，提高执行位置利用</td>
+<td>调度与动态形状管理</td>
+<td>合格吞吐、排队、输出间隔</td>
+</tr>
+<tr>
+<td>Chunked prefill</td>
+<td>限制长输入对已有 decode 的阻塞</td>
+<td>分块开销与 TTFT 取舍</td>
+<td>长短请求混合时的尾延迟</td>
+</tr>
+<tr>
+<td>KV 分页</td>
+<td>按需分配，减少预留和外部碎片</td>
+<td>块表、内部碎片与寻址</td>
+<td>实际可用并发、物理占用</td>
+</tr>
+<tr>
+<td>前缀缓存</td>
+<td>省重复 prefill，并可能共享物理前缀</td>
+<td>保留、取回、维护与兼容性</td>
+<td>净节省，不只命中率</td>
+</tr>
+<tr>
+<td>权重量化</td>
+<td>减少权重容量和相关流量</td>
+<td>scale、转换、kernel 适配与质量</td>
+<td>同质量下速度和并发</td>
+</tr>
+<tr>
+<td>KV 压缩</td>
+<td>降低长上下文容量和读取量</td>
+<td>编解码、误差、维护</td>
+<td>长上下文任务质量与总开销</td>
+</tr>
+<tr>
+<td>权重／KV 卸载</td>
+<td>用较便宜的大容量存储扩大可行范围</td>
+<td>总线搬运与取回等待</td>
+<td>可行性与目标延迟是否同时满足</td>
+</tr>
+<tr>
+<td>推测解码</td>
+<td>一次目标模型验证确定多个输出</td>
+<td>草稿、验证、回退与额外状态</td>
+<td>每个最终输出的平均耗时</td>
+</tr>
+</tbody></table>
+<h3 id="9-2-三种“缓存优化”不可混为一谈"><a href="#9-2-三种“缓存优化”不可混为一谈" class="headerlink" title="9.2 三种“缓存优化”不可混为一谈"></a>9.2 三种“缓存优化”不可混为一谈</h3><ul>
+<li><strong>分页分配</strong>：改变物理空间管理，减少浪费，不等于少做模型计算。</li>
+<li><strong>共享前缀</strong>：多条请求的相同状态只保存一份，分支写入时需要正确处理共享关系。</li>
+<li><strong>前缀计算复用</strong>：已有兼容状态可直接使用，省去重复 prefill；仍要读取状态、处理新增后缀，并执行后续 decode。</li>
+</ul>
+<p>前缀命中不是“后面所有 token 免费”，也不是任意相似文本都能复用。</p>
+<h3 id="9-3-缓存该不该留，可以算期望收益"><a href="#9-3-缓存该不该留，可以算期望收益" class="headerlink" title="9.3 缓存该不该留，可以算期望收益"></a>9.3 缓存该不该留，可以算期望收益</h3><p>原书 §8.3.4：命中概率 <code>p</code>，重算时间 <code>T_r</code>，取回与准备时间 <code>T_f</code>，维护成本 <code>T_m</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">V = p × (T_r - T_f) - T_m</span><br></pre></td></tr></table></figure>
+
+<p>若 <code>T_r &gt; T_f</code>，只看时间收益的准入门槛是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">p &gt; T_m / (T_r - T_f)</span><br></pre></td></tr></table></figure>
+
+<p>还要考虑空间机会成本。同样 1 GiB 可以保留一个大前缀或多个小前缀，至少比较单位容量的期望节省；进一步还应考虑保留时长、请求到达与对活跃请求的挤压。</p>
+<p><strong>原书算例</strong>中，一段 6144-token 前缀的重算、取回与维护成本给出了约 4.8% 的最低命中概率；链路更慢后门槛提高。这个百分比不是缓存系统的固定经验值，而是该组条件的计算结果。</p>
+<h3 id="9-4-推测解码：一次多输出，不等于每次都赚"><a href="#9-4-推测解码：一次多输出，不等于每次都赚" class="headerlink" title="9.4 推测解码：一次多输出，不等于每次都赚"></a>9.4 推测解码：一次多输出，不等于每次都赚</h3><pre class="mermaid">flowchart LR
+  A["草稿产生候选序列"] --&gt; B["目标模型成批验证"]
+  B --&gt; C{"出现分歧？"}
+  C --&gt;|有| D["保留有效前缀，修正该位置，丢弃后续依赖"]
+  C --&gt;|无| E["接受候选，并可能产生额外输出"]
+  D --&gt; F["更新状态，进入下一轮"]
+  E --&gt; F</pre>
+
+<p>性能要用“总时间／总有效输出”，不能把每轮时间直接当 token 时间：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">t_spec = Σ T_round / Σ N_final_tokens</span><br></pre></td></tr></table></figure>
+
+<p>若每轮 8 ms，平均确定 3 个最终输出，则约 2.67 ms&#x2F;token；若平均只确定 1.2 个，变成约 6.67 ms&#x2F;token。与普通 decode 比较时还要包含草稿成本、并发竞争及准备开销。</p>
+<p>正确性同样有要求：贪心验证在第一个不匹配位置后不能继续接受后续草稿；随机采样若要保持目标分布，需要正确的接受概率与拒绝后的残差分布采样，不是简单接受“看起来差不多”的候选。</p>
+<p>高并发时，目标模型已经通过 batch 获得较强权重复用，推测新增的计算可能不如低并发时划算。输出很短、接受率很低、草稿很贵，也可能让收益消失。</p>
+<h3 id="9-5-真正优化的是-SLO-下的有效吞吐"><a href="#9-5-真正优化的是-SLO-下的有效吞吐" class="headerlink" title="9.5 真正优化的是 SLO 下的有效吞吐"></a>9.5 真正优化的是 SLO 下的有效吞吐</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">goodput = 按质量与时限要求合格完成的任务数 / 观察时间</span><br></pre></td></tr></table></figure>
+
+<p>若 batch 加大后总 token&#x2F;s 上升，但大量请求 TTFT 或输出间隔超标，不应宣布服务能力提升。</p>
+<p>准入、限流、取消和及时释放也不是外围功能：过载后仍无限接收请求，会把容量和尾延迟一起拖垮；客户端取消而服务端继续生成，还会浪费最昂贵的资源。</p>
+<h2 id="十、分布式推理：拆分收益要覆盖交接成本"><a href="#十、分布式推理：拆分收益要覆盖交接成本" class="headerlink" title="十、分布式推理：拆分收益要覆盖交接成本"></a>十、分布式推理：拆分收益要覆盖交接成本</h2><p><strong>对应原书第 9 章。</strong></p>
+<h3 id="10-1-多副本、TP-和阶段分离，解决的不是同一个问题"><a href="#10-1-多副本、TP-和阶段分离，解决的不是同一个问题" class="headerlink" title="10.1 多副本、TP 和阶段分离，解决的不是同一个问题"></a>10.1 多副本、TP 和阶段分离，解决的不是同一个问题</h3><table>
+<thead>
+<tr>
+<th>组织方式</th>
+<th>主要目的</th>
+<th>新增问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多个完整副本</td>
+<td>增加独立请求容量、隔离故障</td>
+<td>权重复制、缓存分散与路由</td>
+</tr>
+<tr>
+<td>多卡协作一个实例</td>
+<td>容纳更大模型或加速单请求</td>
+<td>层内／层间通信、同步故障域</td>
+</tr>
+<tr>
+<td>PD 分离</td>
+<td>分别配置 prefill 与 decode 资源，减少互相干扰</td>
+<td>KV 交接、两端排队和容量配比</td>
+</tr>
+<tr>
+<td>AF 分离</td>
+<td>Attention 与 FFN／专家用不同资源执行</td>
+<td>频繁激活传输和每层交接</td>
+</tr>
+<tr>
+<td>专家放置／复制</td>
+<td>分配专家容量并缓解热点</td>
+<td>额外副本、路由、迁移与 skew</td>
+</tr>
+<tr>
+<td>共享 KV 池</td>
+<td>跨实例复用状态、帮助迁移与恢复</td>
+<td>数据路径、目录、发布与一致性</td>
+</tr>
+</tbody></table>
+<h3 id="10-2-PD-分离的容量、流量和服务率要一起算"><a href="#10-2-PD-分离的容量、流量和服务率要一起算" class="headerlink" title="10.2 PD 分离的容量、流量和服务率要一起算"></a>10.2 PD 分离的容量、流量和服务率要一起算</h3><pre class="mermaid">flowchart LR
+  A["请求与前缀查询"] --&gt; B["Prefill 资源池"]
+  B --&gt; C["KV 发布与传输"]
+  C --&gt; D["Decode 资源池"]
+  D --&gt; E["流式输出与新增 KV"]
+  E --&gt; F["保留、共享、迁移或释放"]</pre>
+
+<p>第一版传输预算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">T_handoff &gt;= M_KV_to_transfer / effective_link_bandwidth</span><br></pre></td></tr></table></figure>
+
+<p>如果先写池、再读到 D，KV 会经过两条数据边，而不是“有共享池所以只算一次”。迁移期间源端未释放、目标端已分配，也可能短时持有两份副本。</p>
+<p><strong>工程延伸的粗筛</strong>：P 池每秒能处理多少输入工作、D 池每秒能完成多少输出工作、交接链路每秒能交接多少请求，三者最小能力决定整体上限。必须统一换算到同一种请求分布；不能直接把“输入 token&#x2F;s”和“输出 token&#x2F;s”拿来取最小值。</p>
+<p>更严谨时，应把共享链路上所有方向的流量相加，并加入调度、缓冲、回压与尾部请求。</p>
+<h3 id="10-3-AF-比-PD-更容易受固定延迟影响"><a href="#10-3-AF-比-PD-更容易受固定延迟影响" class="headerlink" title="10.3 AF 比 PD 更容易受固定延迟影响"></a>10.3 AF 比 PD 更容易受固定延迟影响</h3><p>PD 通常在阶段边界交接上下文状态；AF 可能每层都交接激活。即使每次数据量不大，多层、多步的往返仍可能累积成主要等待。</p>
+<p>因此，AF、CPU／GPU 协作与专家卸载应先问：省下的容量或计算成本，是否大于不断重复的交接；micro-batch 流水能否覆盖等待；达到同样质量与 SLO 后是否仍有净收益。</p>
+<h3 id="10-4-路由必须在“缓存命中”和“队列更短”之间取舍"><a href="#10-4-路由必须在“缓存命中”和“队列更短”之间取舍" class="headerlink" title="10.4 路由必须在“缓存命中”和“队列更短”之间取舍"></a>10.4 路由必须在“缓存命中”和“队列更短”之间取舍</h3><p>缓存亲和可以省 prefill，但把所有相同前缀都路由到一个热点实例，也可能让排队更贵。一个可用的判断框架是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">预计完成时间 = 排队 + 状态取回/重算 + 执行 + 结果交付</span><br></pre></td></tr></table></figure>
+
+<p>不是无条件优先缓存最多的节点，也不是只看当前空闲 GPU。</p>
+<h3 id="10-5-共享-KV-先解决“什么状态可以互换”"><a href="#10-5-共享-KV-先解决“什么状态可以互换”" class="headerlink" title="10.5 共享 KV 先解决“什么状态可以互换”"></a>10.5 共享 KV 先解决“什么状态可以互换”</h3><p>原书 §9.5.1 提醒，缓存键不能只靠“看起来一样的文本”。模型与 adapter 版本、token 序列、完整前缀链、位置、编码配置、状态格式等，都可能影响兼容性。</p>
+<table>
+<thead>
+<tr>
+<th>状态问题</th>
+<th>应有的明确约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁生成的？</td>
+<td>模型／adapter／格式版本与位置</td>
+</tr>
+<tr>
+<td>何时能被读取？</td>
+<td>计算完成、对象保存与发布顺序</td>
+</tr>
+<tr>
+<td>元数据在哪？</td>
+<td>标识到位置的目录不等于 KV 对象本身</td>
+</tr>
+<tr>
+<td>目录过期怎么办？</td>
+<td>取回失败有检查与重算／重试路径</td>
+</tr>
+<tr>
+<td>淘汰一份副本后呢？</td>
+<td>其他层级是否还有可用对象，目录能否反映</td>
+</tr>
+<tr>
+<td>故障后能继续吗？</td>
+<td>输出记录与 KV 进度分别到哪里</td>
+</tr>
+</tbody></table>
+<p>多租户场景还需要权限与隔离；这是在原书状态兼容性框架上的工程延伸，不能因 token 相同就默认允许跨租户共享。</p>
+<h3 id="10-6-流式恢复：用户看到的-token-与已保存的-KV-是两条进度线"><a href="#10-6-流式恢复：用户看到的-token-与已保存的-KV-是两条进度线" class="headerlink" title="10.6 流式恢复：用户看到的 token 与已保存的 KV 是两条进度线"></a>10.6 流式恢复：用户看到的 token 与已保存的 KV 是两条进度线</h3><p>原书 §9.6.3 的关键点：<strong>输出已经返回，不表示对应 KV 已经保存；KV 可以按可靠记录的输出重算，但已经发出的输出不应任意重新采样。</strong></p>
+<p>恢复大致分为：</p>
+<ol>
+<li>确认用户已收到的输出序列及确认边界。</li>
+<li>查找兼容 KV 的保存位置。</li>
+<li>对 KV 未覆盖、但已确定的输出执行补算。</li>
+<li>沿原前缀继续生成，并处理重复投递与断线重连。</li>
+</ol>
+<p>输出日志决定“继续哪条序列”；KV 决定“少重做多少计算”。它们不能互相完全替代。</p>
+<h2 id="十一、训练系统：关注有效进度，不是机器忙了多久"><a href="#十一、训练系统：关注有效进度，不是机器忙了多久" class="headerlink" title="十一、训练系统：关注有效进度，不是机器忙了多久"></a>十一、训练系统：关注有效进度，不是机器忙了多久</h2><p><strong>对应原书 §3.4—3.6、第 10 章。</strong></p>
+<h3 id="11-1-6ND-是起点，不是总预算"><a href="#11-1-6ND-是起点，不是总预算" class="headerlink" title="11.1 6ND 是起点，不是总预算"></a>11.1 <code>6ND</code> 是起点，不是总预算</h3><p>稠密主要矩阵工作可用 <code>F_train ≈ 6ND</code> 粗估，<code>N</code> 为参与该近似的参数规模，<code>D</code> 为处理 token 数。但还要核对：</p>
+<ul>
+<li>注意力交互与长序列二次项。</li>
+<li>embedding／词表头是否对所有位置执行完整投影。</li>
+<li>前向重计算、额外模型组件和优化器更新。</li>
+<li>MoE 的实际激活路径与所有专家的状态。</li>
+<li>数据准备、通信、checkpoint 和恢复。</li>
+</ul>
+<p>原书 §3.4.3 的 Qwen3-8B、8192-token 例子中，<code>6ND</code> 粗算约 402.591 TFLOPs，逐项矩阵计算约 431.368 TFLOPs，相差约 7.15%。差距来自漏项和多算项的合并修正，不能先怪实现效率。</p>
+<p>输入 token、参与监督的 token 与有效学习样本也不是同一分母。只监督后缀，主干网络往往仍要处理前缀。</p>
+<h3 id="11-2-训练状态为什么远大于裸权重？"><a href="#11-2-训练状态为什么远大于裸权重？" class="headerlink" title="11.2 训练状态为什么远大于裸权重？"></a>11.2 训练状态为什么远大于裸权重？</h3><p>原书 §10.1.2 的混合精度 Adam 配置：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>byte／参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BF16 模型权重</td>
+<td>2</td>
+<td>前向与反向矩阵工作</td>
+</tr>
+<tr>
+<td>BF16 梯度</td>
+<td>2</td>
+<td>梯度累积与更新</td>
+</tr>
+<tr>
+<td>FP32 主权重</td>
+<td>4</td>
+<td>保留更新精度</td>
+</tr>
+<tr>
+<td>FP32 一阶矩</td>
+<td>4</td>
+<td>优化器历史</td>
+</tr>
+<tr>
+<td>FP32 二阶矩</td>
+<td>4</td>
+<td>优化器历史</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>16</td>
+<td>尚未加入激活、收集缓冲、工作区等</td>
+</tr>
+</tbody></table>
+<p>若梯度改为 FP32，总量成为 18 byte／参数。因此“训练固定是每参数 16 字节”不成立，必须写明配置。</p>
+<p>LoRA 等只训练部分参数的方案会改变梯度与优化器状态，但底座权重、前向及部分反向路径仍在；也不能只用可训练参数数目估算整个任务。</p>
+<h3 id="11-3-ZeRO、重计算、卸载：三种不同的交换"><a href="#11-3-ZeRO、重计算、卸载：三种不同的交换" class="headerlink" title="11.3 ZeRO、重计算、卸载：三种不同的交换"></a>11.3 ZeRO、重计算、卸载：三种不同的交换</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>省什么</th>
+<th>换什么</th>
+<th>重点风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ZeRO-1</td>
+<td>优化器状态副本</td>
+<td>分片更新与同步</td>
+<td>其他状态仍可能完整复制</td>
+</tr>
+<tr>
+<td>ZeRO-2</td>
+<td>再分片梯度</td>
+<td>更细的梯度交换</td>
+<td>通信时机、累积和缓冲</td>
+</tr>
+<tr>
+<td>ZeRO-3／全分片思路</td>
+<td>再分片参数</td>
+<td>按需收集与释放参数</td>
+<td>执行峰值不等于简单除以卡数</td>
+</tr>
+<tr>
+<td>激活重计算</td>
+<td>前向激活长期保留</td>
+<td>反向前重做前向工作</td>
+<td>保存位置与额外算量</td>
+</tr>
+<tr>
+<td>CPU／存储卸载</td>
+<td>GPU 上暂时不用的状态</td>
+<td>跨接口搬运与预取</td>
+<td>链路竞争和来不及取回</td>
+</tr>
+</tbody></table>
+<p>FSDP 管理模型状态的分片与所有权，SP 管理部分激活的执行位置，两者不是同义词。</p>
+<h3 id="11-4-把-micro-batch、梯度累积和全局-batch-分开"><a href="#11-4-把-micro-batch、梯度累积和全局-batch-分开" class="headerlink" title="11.4 把 micro-batch、梯度累积和全局 batch 分开"></a>11.4 把 micro-batch、梯度累积和全局 batch 分开</h3><p>在规则的数据并行设置下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">global_batch = micro_batch_per_rank × accumulation_steps × DP_degree</span><br></pre></td></tr></table></figure>
+
+<p>TP／PP 组中的参与者共同执行一个模型副本，不能不加区分地把总卡数全乘进 DP 度数。</p>
+<p>增加 micro-batch 数可能降低流水气泡，但也会改变激活生命周期、每步时长和更新频率。全局 batch 能否继续扩大，还取决于优化与收敛，不能只为了让设备更忙而无限扩大。</p>
+<h3 id="11-5-通信重叠不是在表格里把通信时间删掉"><a href="#11-5-通信重叠不是在表格里把通信时间删掉" class="headerlink" title="11.5 通信重叠不是在表格里把通信时间删掉"></a>11.5 通信重叠不是在表格里把通信时间删掉</h3><p>梯度分桶后，后面的反向可与已就绪梯度的归约重叠。但成立的条件包括：对应梯度已经产生；网络与计算资源有余量；缓冲足够；没有阻塞必须先完成的依赖。</p>
+<p>同理，异步 checkpoint 仍然读取内存、占用总线和存储；如果与训练争抢同一资源，表面“后台执行”也可能拉长每步。</p>
+<h3 id="11-6-Checkpoint-周期可以推导，不必拍脑袋"><a href="#11-6-Checkpoint-周期可以推导，不必拍脑袋" class="headerlink" title="11.6 Checkpoint 周期可以推导，不必拍脑袋"></a>11.6 Checkpoint 周期可以推导，不必拍脑袋</h3><p>原书 §10.4.4 的一阶模型：同步保存耗时 <code>c</code>，每段有用训练时间 <code>τ</code>，作业故障率 <code>λ</code>，恢复耗时 <code>r</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">L(τ) = c / τ + λτ / 2 + λr</span><br><span class="line">τ_opt = sqrt(2c / λ)</span><br></pre></td></tr></table></figure>
+
+<p>含义：保存越频繁，正常写入成本越高；越稀疏，故障平均丢失的训练越多。</p>
+<pre class="mermaid">flowchart LR
+  A["缩短保存间隔"] --&gt; B["写入成本上升"]
+  A --&gt; C["故障重做减少"]
+  D["卡数与作业中断风险上升"] --&gt; E["重新估计作业故障率"]
+  E --&gt; F["重新选择保存周期"]
+  B --&gt; F
+  C --&gt; F</pre>
+
+<p>边界：该模型假设故障较少、近似独立，且平均丢失半个间隔；不能直接覆盖相关故障、复杂异步保存和严重长尾。这里 <code>λ</code> 是<strong>作业级</strong>故障率，不能未经推导直接使用单卡故障率。</p>
+<p>可恢复状态不只是权重：还可能包括优化器、随机状态、数据读取位置、采样顺序和布局信息。只恢复权重，未必等于恢复原训练进度。</p>
+<h3 id="11-7-MFU-与期限：把峰值换成可交付的训练进度"><a href="#11-7-MFU-与期限：把峰值换成可交付的训练进度" class="headerlink" title="11.7 MFU 与期限：把峰值换成可交付的训练进度"></a>11.7 MFU 与期限：把峰值换成可交付的训练进度</h3><p>MFU（模型 FLOPs 利用率）关注有用模型计算相对于设备理论算力的比例，不能与“GPU 显示 100% 忙碌”混同。采用一致口径时，可写成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">MFU = useful_model_FLOPs_per_step / (device_count × peak_FLOP_per_second × step_time)</span><br></pre></td></tr></table></figure>
+
+<p>重计算是为系统执行付出的额外工作，通常不应混入有用模型 FLOPs 分子，使 MFU 虚高。精度、稠密条件、是否计注意力以及计时区间必须一致。</p>
+<p>期限预算可以用以下顺序建立：</p>
+<ol>
+<li>确定目标训练 token 数、全局 batch 与步数。</li>
+<li>按每步实际图估算计算，或使用同条件实测每步时间。</li>
+<li>累加不在每步计时内的数据准备、保存与恢复。</li>
+<li>加入故障重做、慢节点与必要余量。</li>
+<li>与期限比较，再反推最低执行效率和可承受的停顿。</li>
+</ol>
+<p>若每步实测已经包括通信，就不能再把通信完整加一遍；若利用率来自其他序列长度或并行方案，也不能直接移植。</p>
+<h3 id="11-8-RL-是生成、验证、更新组成的协同系统"><a href="#11-8-RL-是生成、验证、更新组成的协同系统" class="headerlink" title="11.8 RL 是生成、验证、更新组成的协同系统"></a>11.8 RL 是生成、验证、更新组成的协同系统</h3><pre class="mermaid">flowchart LR
+  A["按策略版本生成 rollout"] --&gt; B["工具执行、环境与奖励验证"]
+  B --&gt; C["筛选有效样本并记录行为信息"]
+  C --&gt; D["策略训练与参数更新"]
+  D --&gt; E["同步权重并确认新版本"]
+  E --&gt; A</pre>
+
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>不能只优化什么</th>
+<th>应同时检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rollout</td>
+<td>生成 token&#x2F;s</td>
+<td>有效样本比例、长轨迹与策略版本</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>平均工具耗时</td>
+<td>CPU／环境容量、长尾、失败和释放</td>
+</tr>
+<tr>
+<td>更新</td>
+<td>GPU 占用</td>
+<td>数据质量、更新时效与数值一致性</td>
+</tr>
+<tr>
+<td>异步重叠</td>
+<td>阶段利用率</td>
+<td>策略滞后、过期样本与背压</td>
+</tr>
+<tr>
+<td>跨引擎训推</td>
+<td>接口能跑通</td>
+<td>行为概率、数值路径及专家路由等一致性</td>
+</tr>
+</tbody></table>
+<p>过度追求“生成更多”可能只是更快地产生无效或过期样本。最终应看学习效果与有效样本处理能力。</p>
+<h2 id="十二、Agent-平台：工具环境也是昂贵的有状态服务"><a href="#十二、Agent-平台：工具环境也是昂贵的有状态服务" class="headerlink" title="十二、Agent 平台：工具环境也是昂贵的有状态服务"></a>十二、Agent 平台：工具环境也是昂贵的有状态服务</h2><p><strong>对应原书第 11 章。</strong></p>
+<h3 id="12-1-本书最适合后端工程师迁移的一组算例"><a href="#12-1-本书最适合后端工程师迁移的一组算例" class="headerlink" title="12.1 本书最适合后端工程师迁移的一组算例"></a>12.1 本书最适合后端工程师迁移的一组算例</h3><p>原书 §11.1—11.2 设每秒到达 10 项任务，每项 3 轮；每轮模型 9 秒、工具 1 秒，工具环境为 2 GiB、任务全程保留。忽略其他开销：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">任务时间 = 3 × (9 + 1) = 30 秒</span><br><span class="line">平均任务并发 = 10 × 30 = 300</span><br><span class="line">工具 CPU 需求 = 10 × 3 × 1 = 30 核</span><br><span class="line">平均环境内存 = 300 × 2 = 600 GiB</span><br><span class="line">平均模型调用并发 = 10 × 3 × 9 = 270</span><br></pre></td></tr></table></figure>
+
+<p>给定 48 核、358 GiB 内存主机，即使 CPU 只用了约 62.5%，内存已经无法支持该负载。</p>
+<p>如果每次模型调用变成 12 秒：任务变成 39 秒，平均环境内存升到 780 GiB，工具 CPU 仍为 30 核。<strong>模型服务变慢，会把压力传给工具环境平台。</strong></p>
+<h3 id="12-2-最好的优化可能是缩短生命周期，而不是加机器"><a href="#12-2-最好的优化可能是缩短生命周期，而不是加机器" class="headerlink" title="12.2 最好的优化可能是缩短生命周期，而不是加机器"></a>12.2 最好的优化可能是缩短生命周期，而不是加机器</h3><p>原书的改进方向：在模型工作期间准备环境，只在工具阶段持有必要资源，轮间状态用可恢复形式保存。该章算例把每任务环境面积从 <strong>60 GiB·s 降到 18 GiB·s</strong>，代价是多一些准备工作。</p>
+<pre class="mermaid">flowchart TD
+  A["模型开始生成"] --&gt; B["根据预测的工具需求准备环境"]
+  B --&gt; C["工具调用确定后分配并执行"]
+  C --&gt; D["保存必须跨轮保留的状态"]
+  D --&gt; E["释放可重建的进程与内存"]
+  E --&gt; F["下一轮按需恢复"]</pre>
+
+<p>但不能把“重建环境”理解成安全地杀掉所有进程：必须先确认状态是否可保存、重建是否保持语义、未结束的外部操作如何处理。</p>
+<p>另一个容易遗漏的边界是：<strong>暂停不一定能省内存面积</strong>。原书 §11.2.3 的例子里，间隔 9 秒，保存需 8 秒、恢复需 1 秒，而且保存与恢复期间仍持有环境内存；整段等待都用于转换，内存没有真正空出来。只有状态更小、转换更快或间隔更长，暂停才有正收益。重建、暂停恢复和从模板派生，继承的状态也不同。</p>
+<h3 id="12-3-三种环境策略及其边界"><a href="#12-3-三种环境策略及其边界" class="headerlink" title="12.3 三种环境策略及其边界"></a>12.3 三种环境策略及其边界</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>优点</th>
+<th>代价</th>
+<th>适合先检查的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全程常驻</td>
+<td>恢复简单、工具启动快</td>
+<td>等待期间持续占内存与配额</td>
+<td>状态昂贵、轮间等待短</td>
+</tr>
+<tr>
+<td>按需创建</td>
+<td>释放无工作时的资源</td>
+<td>冷启动、重建与状态恢复</td>
+<td>环境可重建、状态可明确保存</td>
+</tr>
+<tr>
+<td>提前准备／预热池</td>
+<td>将准备放到模型等待窗口</td>
+<td>预测错误、预留浪费与额外调度</td>
+<td>准备可重叠且工具需求可预测</td>
+</tr>
+</tbody></table>
+<p>不要默认容器、虚拟机、进程、工作目录具有相同隔离能力。应分别定义文件、网络、凭据、系统调用、资源和租户边界；这不是由“能跑测试”自动保证的。</p>
+<h3 id="12-4-资源申请要避免只拿到半套"><a href="#12-4-资源申请要避免只拿到半套" class="headerlink" title="12.4 资源申请要避免只拿到半套"></a>12.4 资源申请要避免只拿到半套</h3><p>RL 或复杂任务可能同时需要 GPU、CPU 验证器、内存、环境和模型额度。如果只占着 GPU 等其他资源，昂贵资源就会空转；如果各任务分别持有一部分，又可能形成资源互等。</p>
+<p>调度要处理异构资源、成组分配、放置、优先级与抢占。抢占成本不只是“暂停一下”，还包括保存、恢复、缓存丢失和已做工作的重算。</p>
+<h3 id="12-5-任务恢复不只是重放聊天记录"><a href="#12-5-任务恢复不只是重放聊天记录" class="headerlink" title="12.5 任务恢复不只是重放聊天记录"></a>12.5 任务恢复不只是重放聊天记录</h3><p>原书 §11.5.1 强调持久性语义：向用户报告完成时，究竟保证答案生成了，还是保证消息、工具结果和恢复位置都保存了？</p>
+<p>工程延伸的一条任务记录至少应能关联：</p>
+<ul>
+<li>task、轮次、模型调用与工具调用的标识。</li>
+<li>已确认的模型输出、工具参数与工具结果。</li>
+<li>工作目录／环境快照及外部操作的状态。</li>
+<li>重试次数、幂等键、已对用户确认的边界。</li>
+</ul>
+<p>文件系统日志持久化不自动覆盖数据库和外部 API。对有副作用的工具，“没收到成功”也不等于“没有执行”，必须查询、去重或补偿。</p>
+<h3 id="12-6-API、自建与订阅，只能按完整成功任务比较"><a href="#12-6-API、自建与订阅，只能按完整成功任务比较" class="headerlink" title="12.6 API、自建与订阅，只能按完整成功任务比较"></a>12.6 API、自建与订阅，只能按完整成功任务比较</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">成功任务成本 = 全部尝试的模型、工具、环境及必要服务成本 / 成功任务数</span><br></pre></td></tr></table></figure>
+
+<p>原书比较服务路径、思考预算、缓存、限流和资源占用；工程落地还应把自建的空闲冗余、运维等成本纳入明确口径。订阅／API 的计费与额度规则可能变化，不使用原书价格直接得出当前最优结论。</p>
+<p>如果一个方案更便宜但任务成功率下降，分母会变小；失败与重试仍留在分子里。零成功时不能宣称“单次成功成本为零”，应报告总消耗与无成功结果。</p>
+<h2 id="十三、端边云协同：少做计算不一定更快"><a href="#十三、端边云协同：少做计算不一定更快" class="headerlink" title="十三、端边云协同：少做计算不一定更快"></a>十三、端边云协同：少做计算不一定更快</h2><p><strong>对应原书第 12 章。</strong></p>
+<h3 id="13-1-完整交互预算包含传播、准备和恢复"><a href="#13-1-完整交互预算包含传播、准备和恢复" class="headerlink" title="13.1 完整交互预算包含传播、准备和恢复"></a>13.1 完整交互预算包含传播、准备和恢复</h3><pre class="mermaid">flowchart LR
+  A["采集与输入准备"] --&gt; B["连接与上传"]
+  B --&gt; C["服务排队与模型执行"]
+  C --&gt; D["结果下载与解码"]
+  D --&gt; E["用户看到或听到结果"]
+  E --&gt; F["工具执行、下一轮或取消"]</pre>
+
+<p>一次请求可能只传很少数据，却因连接建立、窗口、反馈和丢包恢复等待很多个 RTT。反过来，高带宽不能缩短物理传播距离。</p>
+<p>对流式语音，还要检查每块音频的生成、到达、解码与播放时间；总字节正确并不等于播放不中断。</p>
+<h3 id="13-2-本地先编码，为什么可能传得更多？"><a href="#13-2-本地先编码，为什么可能传得更多？" class="headerlink" title="13.2 本地先编码，为什么可能传得更多？"></a>13.2 本地先编码，为什么可能传得更多？</h3><p>原书 §12.2.2 的例子：一张压缩截图约 0.8 MB，端侧编码后需要传送完整多组特征，合计 8192000 byte，约 8.2 MB。以 6.4 Mbit&#x2F;s 上行计算，理想上传从约 1 秒变成约 10.2 秒。</p>
+<p>这不是“边缘计算无用”，而是提醒：<strong>模型中间特征可能比压缩原始输入大很多，且不能漏算模型需要的其他特征分支。</strong></p>
+<p>一般比较式：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ΔT = T_encode_local - T_encode_remote</span><br><span class="line">     + T_extra_conversion</span><br><span class="line">     + (S_feature - S_original) / B_upload</span><br></pre></td></tr></table></figure>
+
+<p><code>ΔT &lt; 0</code> 才说明该简化条件下本地编码更快；仍需把质量、功耗、隐私和实现支持纳入可行性判断。</p>
+<h3 id="13-3-网络优化不能拿劣质基线制造奇迹"><a href="#13-3-网络优化不能拿劣质基线制造奇迹" class="headerlink" title="13.3 网络优化不能拿劣质基线制造奇迹"></a>13.3 网络优化不能拿劣质基线制造奇迹</h3><p>原书 §12.3.5 的 Queqiao 案例尤其值得记住：早期相对“新建连接基线”的改善很大；把基线改成调优且保持连接后，大部分差距消失。</p>
+<p>该书给出的该组请求耗时 p50 对照约为：新建连接时直接路径／Queqiao 为 <code>1185.3／301.6 ms</code>，调优保持连接时为 <code>240.9／236.5 ms</code>。这些是原书该实验条件下的数据，不是通用加速比，也不应与任意模型的 TTFT 混为一谈。</p>
+<p>可迁移的方法是：</p>
+<ol>
+<li>统一输入、网络路径、连接状态和计时起止点。</li>
+<li>把冷连接、热连接、窗口、丢包恢复分别计时。</li>
+<li>先让对照组达到合理水平。</li>
+<li>再判断剩余差距来自协议、路径还是传播距离。</li>
+</ol>
+<h3 id="13-4-丢包、拥塞、重传和-FEC-不是同一件事"><a href="#13-4-丢包、拥塞、重传和-FEC-不是同一件事" class="headerlink" title="13.4 丢包、拥塞、重传和 FEC 不是同一件事"></a>13.4 丢包、拥塞、重传和 FEC 不是同一件事</h3><p>随机丢包不一定表示拥塞。按错误原因降速，可能严重低估链路容量；前向纠错可用冗余字节换取较少的反馈等待，但会增加编码成本和发送量。</p>
+<p>QUIC／多流可以改变跨流阻塞和交付组织，但不能消除共享瓶颈、传播、拥塞与应用依赖。双路径也未必独立：共同出口、共同服务器和共同认证故障都可能同时影响两条路。</p>
+<h3 id="13-5-部署位置是动态选择，不是一次决定"><a href="#13-5-部署位置是动态选择，不是一次决定" class="headerlink" title="13.5 部署位置是动态选择，不是一次决定"></a>13.5 部署位置是动态选择，不是一次决定</h3><table>
+<thead>
+<tr>
+<th>条件变化</th>
+<th>应重新比较什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上行变慢</td>
+<td>原始输入／特征／状态的传输量</td>
+</tr>
+<tr>
+<td>任务轮次增多</td>
+<td>每轮 RTT 的累积和会话驻留</td>
+</tr>
+<tr>
+<td>本地设备发热／电量下降</td>
+<td>持续速度与能耗，而非短时峰值</td>
+</tr>
+<tr>
+<td>云端排队增长</td>
+<td>本地／边缘替代与质量变化</td>
+</tr>
+<tr>
+<td>连接经常中断</td>
+<td>checkpoint、恢复与已完成进度</td>
+</tr>
+<tr>
+<td>迁移成本上升</td>
+<td>预期剩余调用是否足够摊销</td>
+</tr>
+</tbody></table>
+<p>迁移是否值得，可先用“剩余调用数 × 每次净节省 &gt; 迁移暴露成本”筛选，再加入波动余量与恢复风险。</p>
+<h2 id="十四、把全书串起来：三个可复算的案例"><a href="#十四、把全书串起来：三个可复算的案例" class="headerlink" title="十四、把全书串起来：三个可复算的案例"></a>十四、把全书串起来：三个可复算的案例</h2><p>以下均为<strong>本文自拟教学算例</strong>，不对应某个已测试的真实部署。</p>
+<h3 id="14-1-一张-24-GiB-卡，为什么不能直接按权重算并发？"><a href="#14-1-一张-24-GiB-卡，为什么不能直接按权重算并发？" class="headerlink" title="14.1 一张 24 GiB 卡，为什么不能直接按权重算并发？"></a>14.1 一张 24 GiB 卡，为什么不能直接按权重算并发？</h3><p>假设：</p>
+<table>
+<thead>
+<tr>
+<th>输入项</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>设备容量</td>
+<td>24 GiB</td>
+</tr>
+<tr>
+<td>权重与相关常驻项</td>
+<td>16 GiB</td>
+</tr>
+<tr>
+<td>工作区、运行时与预留</td>
+<td>2 GiB</td>
+</tr>
+<tr>
+<td>每 token KV</td>
+<td>128 KiB</td>
+</tr>
+<tr>
+<td>每请求最终 KV 长度</td>
+<td>8192 token</td>
+</tr>
+<tr>
+<td>公共前缀</td>
+<td>无</td>
+</tr>
+</tbody></table>
+<p>计算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">可用 KV 容量 = 24 - 16 - 2 = 6 GiB</span><br><span class="line">每请求 KV = 128 KiB × 8192 = 1 GiB</span><br><span class="line">纯容量并发上限 = floor(6 / 1) = 6</span><br></pre></td></tr></table></figure>
+
+<p>这只是该固定长度的容量上限，不是安全生产并发，更不是 SLO 下吞吐。请求还在增长、工作区随 batch 变化、内部分页碎片和突发都可能使可用值更低。</p>
+<p>如果 6 条请求中每条都有相同的 4096-token 前缀，且确实支持单份物理共享，则该时点前缀保存 0.5 GiB，6 个独立尾部合计 3 GiB，总 KV 为 3.5 GiB，而不是 6 GiB。但后续增长与分支写入仍需容量。</p>
+<h3 id="14-2-前缀放远端池：什么时候值得取回？"><a href="#14-2-前缀放远端池：什么时候值得取回？" class="headerlink" title="14.2 前缀放远端池：什么时候值得取回？"></a>14.2 前缀放远端池：什么时候值得取回？</h3><p>假设重算 300 ms，KV 大小 1 GiB，有效取回带宽 10 GiB&#x2F;s，维护成本 20 ms：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">取回时间 = 1 / 10 s = 100 ms</span><br><span class="line">期望净节省 = p × (300 - 100) - 20 ms</span><br><span class="line">正收益要求 p &gt; 0.10</span><br></pre></td></tr></table></figure>
+
+<p>命中概率为 50% 时，期望净节省 80 ms。但若排队与解码格式转换额外增加 180 ms，取回变成 280 ms，门槛变成 <code>p &gt; 1</code>，在这组条件下就没有正净收益。</p>
+<p><strong>缓存不是只看网络带宽：查找、排队、格式转换和维护都要进账。</strong></p>
+<h3 id="14-3-Agent-环境：增加-CPU-不一定增加容量"><a href="#14-3-Agent-环境：增加-CPU-不一定增加容量" class="headerlink" title="14.3 Agent 环境：增加 CPU 不一定增加容量"></a>14.3 Agent 环境：增加 CPU 不一定增加容量</h3><p>假设每秒 5 个任务，每任务 CPU 实际工作 2 秒；环境占 1 GiB，平均存活 40 秒。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">平均 CPU 需求 = 5 × 2 = 10 核</span><br><span class="line">平均环境数 = 5 × 40 = 200</span><br><span class="line">平均环境内存 = 200 GiB</span><br></pre></td></tr></table></figure>
+
+<p>如果主机 32 核、128 GiB，CPU 还有余量，但环境装不下。</p>
+<p>如果能在保持正确恢复语义的前提下，把每任务累计环境面积降至 12 GiB·s，则平均环境内存降为 <code>5 × 12 = 60 GiB</code>。仍需另留系统、环境管理器、突发和其他服务余量。</p>
+<p>这个例子可以迁移到数据库连接、事务锁、文件句柄和对象存储临时空间：<strong>容量压力取决于占用量与持有时间，不只取决于实际计算时间。</strong></p>
+<h2 id="十五、工程决策卡：把笔记变成可执行判断"><a href="#十五、工程决策卡：把笔记变成可执行判断" class="headerlink" title="十五、工程决策卡：把笔记变成可执行判断"></a>十五、工程决策卡：把笔记变成可执行判断</h2><p>本节是基于原书方法整理的<strong>工程延伸</strong>。</p>
+<h3 id="15-1-设计评审的一页账本"><a href="#15-1-设计评审的一页账本" class="headerlink" title="15.1 设计评审的一页账本"></a>15.1 设计评审的一页账本</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>必须写出的信息</th>
+<th>不接受的替代说法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>合格标准</td>
+<td>任务正确率／质量、TTFT、输出节奏、完成期限</td>
+<td>“体验不错”</td>
+</tr>
+<tr>
+<td>负载</td>
+<td>到达轨迹、长度联合分布、轮次、共享和突发</td>
+<td>“日均调用量不大”</td>
+</tr>
+<tr>
+<td>容量</td>
+<td>每设备峰值权重、KV、激活、缓冲与余量</td>
+<td>“总显存够”</td>
+</tr>
+<tr>
+<td>计算</td>
+<td>主要矩阵、注意力、重算和额外组件</td>
+<td>“参数量不大”</td>
+</tr>
+<tr>
+<td>流量</td>
+<td>HBM、主机、卡间、跨机与广域网分别几次</td>
+<td>“带宽很高”</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td>哪些串行、哪些可重叠、何时发布和释放</td>
+<td>“可以异步处理”</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>保存什么、确认边界、幂等与重做量</td>
+<td>“失败重试即可”</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>同质量、同时限下每个成功任务全成本</td>
+<td>“每 token 价格便宜”</td>
+</tr>
+</tbody></table>
+<h3 id="15-2-性能问题的排查顺序"><a href="#15-2-性能问题的排查顺序" class="headerlink" title="15.2 性能问题的排查顺序"></a>15.2 性能问题的排查顺序</h3><pre class="mermaid">flowchart TD
+  A["用户任务慢或系统吞吐低"] --&gt; B["先固定质量、输入与计时边界"]
+  B --&gt; C{"容量或准入已受限？"}
+  C --&gt;|是| D["检查权重、KV、环境驻留、碎片与泄漏"]
+  C --&gt;|否| E{"主要时间在排队？"}
+  E --&gt;|是| F["检查突发、调度、阶段配比和限流"]
+  E --&gt;|否| G{"主要时间在执行？"}
+  G --&gt;|是| H["按计算、读取、同步与通信分解"]
+  G --&gt;|否| I["检查网络、工具、持久化和恢复"]
+  D --&gt; J["一次只改变关键假设，复测任务级结果"]
+  F --&gt; J
+  H --&gt; J
+  I --&gt; J</pre>
+
+<h3 id="15-3-实验记录卡"><a href="#15-3-实验记录卡" class="headerlink" title="15.3 实验记录卡"></a>15.3 实验记录卡</h3><table>
+<thead>
+<tr>
+<th>必填字段</th>
+<th>记录建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份</td>
+<td>模型、权重、量化、框架、驱动和 kernel 版本</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>加速器形态、设备数、拓扑、有效带宽、功耗口径</td>
+</tr>
+<tr>
+<td>请求</td>
+<td>输入／输出长度、到达过程、并发、共享前缀和随机种子</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>冷／热启动、缓存命中、编译／图捕获、连接复用</td>
+</tr>
+<tr>
+<td>指标</td>
+<td>质量、TTFT、token 间隔、任务延迟、goodput、成功成本</td>
+</tr>
+<tr>
+<td>证据</td>
+<td>阶段 trace、峰值内存、失败／取消／重试和异常样本</td>
+</tr>
+<tr>
+<td>结论</td>
+<td>与预测差多少，差距由哪些具体项解释</td>
+</tr>
+</tbody></table>
+<p>测缓存与优化时，要区分冷启动、稳态与混合运行；剔除失败请求会使吞吐和成本看起来虚假地更好。</p>
+<h3 id="15-4-十八个值得反复提醒自己的反直觉结论"><a href="#15-4-十八个值得反复提醒自己的反直觉结论" class="headerlink" title="15.4 十八个值得反复提醒自己的反直觉结论"></a>15.4 十八个值得反复提醒自己的反直觉结论</h3><table>
+<thead>
+<tr>
+<th>直觉说法</th>
+<th>更准确的理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>算力翻倍，速度就翻倍</td>
+<td>只对当前计算瓶颈且其他条件不变的部分成立</td>
+</tr>
+<tr>
+<td>模型装进显存就够了</td>
+<td>KV、工作区、峰值和并发可能才是限制</td>
+</tr>
+<tr>
+<td>KV 没多大，不会成为瓶颈</td>
+<td>一份状态可能被逐步生成反复读取</td>
+</tr>
+<tr>
+<td>Batch 越大越高效</td>
+<td>权重复用改善，但 KV、时延与容量仍增长</td>
+</tr>
+<tr>
+<td>MoE 激活参数少，所以总是便宜</td>
+<td>总容量、批内专家数、热点与通信都可能很贵</td>
+</tr>
+<tr>
+<td>量化到 4 bit 就是两倍速度</td>
+<td>瓶颈、格式、转换和 kernel 决定实际收益</td>
+</tr>
+<tr>
+<td>FlashAttention 是少算注意力</td>
+<td>主要改变分块、在线累计与中间 IO</td>
+</tr>
+<tr>
+<td>多卡总显存大就是统一内存</td>
+<td>数据位置与远程访问成本不会自动消失</td>
+</tr>
+<tr>
+<td>多卡越多越快</td>
+<td>串行、通信、负载偏斜与故障域会增长</td>
+</tr>
+<tr>
+<td>网络调用耗时就是网络慢</td>
+<td>也可能在等其他参与者准备数据</td>
+</tr>
+<tr>
+<td>后台异步就没有成本</td>
+<td>仍占带宽、缓冲和共享执行资源</td>
+</tr>
+<tr>
+<td>缓存命中率越高越好</td>
+<td>取回、维护、空间与热点决定净收益</td>
+</tr>
+<tr>
+<td>PD／AF 是必选升级路线</td>
+<td>交接成本可能大于分工收益</td>
+</tr>
+<tr>
+<td>工具等待不消耗 CPU，所以便宜</td>
+<td>环境、连接、KV 和额度可能持续驻留</td>
+</tr>
+<tr>
+<td>重试总能提高成功率</td>
+<td>也会增加负载、状态、重复副作用和尾延迟</td>
+</tr>
+<tr>
+<td>token&#x2F;s 高就是 RL 训练快</td>
+<td>还取决于验证、有效样本与策略时效</td>
+</tr>
+<tr>
+<td>本地预处理一定省传输</td>
+<td>中间特征可能远大于压缩原始输入</td>
+</tr>
+<tr>
+<td>平均速度达标就能按期完成</td>
+<td>突发、长尾、断连与恢复决定违约风险</td>
+</tr>
+</tbody></table>
+<h2 id="十六、怎样真正学会，而不是只记住术语？"><a href="#十六、怎样真正学会，而不是只记住术语？" class="headerlink" title="十六、怎样真正学会，而不是只记住术语？"></a>十六、怎样真正学会，而不是只记住术语？</h2><p>以下为本文设计的练习，不是原书作业原文。</p>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>动手内容</th>
+<th>可验收成果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 读一个真实模型配置</td>
+<td>列层数、头数、KV 结构、FFN／专家、精度与参数</td>
+<td>权重容量和每 token 状态表，能说明公式边界</td>
+</tr>
+<tr>
+<td>2. 做一个资源计算器</td>
+<td>输入 batch、上下文、输出、带宽和算力</td>
+<td>分开输出容量、流量、计算与下界，不混单位</td>
+</tr>
+<tr>
+<td>3. 比较三组请求</td>
+<td>短入长出、长入短出、长入长出</td>
+<td>预测瓶颈差异，并逐项解释实测偏差</td>
+</tr>
+<tr>
+<td>4. 做混合负载实验</td>
+<td>长 prefill 混入短 decode，观察调度变化</td>
+<td>完整请求 trace、TTFT 与输出间隔分布</td>
+</tr>
+<tr>
+<td>5. 测前缀缓存净收益</td>
+<td>冷热缓存、不同命中率、不同前缀长度</td>
+<td>报告计算节省、内存代价和尾延迟，不只命中率</td>
+</tr>
+<tr>
+<td>6. 画 Agent 资源时间线</td>
+<td>记录模型、工具、环境和状态释放</td>
+<td>CPU·s、GiB·s、任务关键路径与可重叠窗口</td>
+</tr>
+<tr>
+<td>7. 做故障恢复演练</td>
+<td>在已输出／已执行工具后注入失败</td>
+<td>说明重复输出、幂等、副作用与恢复边界</td>
+</tr>
+<tr>
+<td>8. 写一页选型结论</td>
+<td>同质量、同时限比较两个方案</td>
+<td>列出可行区间、失败边界与最敏感的三个参数</td>
+</tr>
+</tbody></table>
+<p>如果主要做 Java／业务后端，不必从写 GPU kernel 开始。优先掌握请求轨迹、容量估算、资源生命周期、背压、幂等和任务级成本；这些能力可以直接用于模型网关、Agent 平台、异步任务和跨服务交付。</p>
+<p>一个合格的学习产出不是“我知道什么是 PD”，而是：</p>
+<blockquote>
+<p>给定输入和输出长度、到达率、KV 大小与链路条件，我能说明当前是否值得 PD 分离；负载改变后，我也能指出哪一项使结论反转。</p>
+</blockquote>
+<h2 id="十七、原书章节回查索引"><a href="#十七、原书章节回查索引" class="headerlink" title="十七、原书章节回查索引"></a>十七、原书章节回查索引</h2><p>本地 EPUB 没有可用于所有阅读器的统一纸书页码，使用章节号定位更可靠。下表保留原书十二章的主题，不把本文重组后的章节号当作原书编号。</p>
+<table>
+<thead>
+<tr>
+<th>原书章节</th>
+<th>本文保留的主要价值</th>
+<th>适合回查的小节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 章 初识 AI Infra</td>
+<td>六层分工、数量级、容量先行、估算与实测</td>
+<td>§1.2、§1.3</td>
+</tr>
+<tr>
+<td>第 2 章 模型架构</td>
+<td>张量、注意力、KV 生命周期、MoE 工作集</td>
+<td>§2.2、§2.3、§2.4、§2.6</td>
+</tr>
+<tr>
+<td>第 3 章 推理与训练负载</td>
+<td>到达过程、任务指标、多轮与状态面积、训练／RL 预算</td>
+<td>§3.1、§3.2、§3.4—3.6</td>
+</tr>
+<tr>
+<td>第 4 章 加速器架构</td>
+<td>矩阵／向量协同、存储层次、搬移、同步与选型</td>
+<td>§4.2—4.5、§4.8</td>
+</tr>
+<tr>
+<td>第 5 章 算子与运行时</td>
+<td>分块、融合、在线 Softmax、编译与执行时间线</td>
+<td>§5.2—5.4及请求分析相关内容</td>
+</tr>
+<tr>
+<td>第 6 章 超节点</td>
+<td>并行轴、集合通信、拓扑、内存池和实例规模</td>
+<td>§6.2—6.7</td>
+</tr>
+<tr>
+<td>第 7 章 数据中心网络</td>
+<td>流量路径、在途请求、完成通知、背压与死锁</td>
+<td>§7.2—7.6</td>
+</tr>
+<tr>
+<td>第 8 章 推理优化</td>
+<td>连续批处理、KV、量化、卸载、推测与 goodput</td>
+<td>§8.2—8.6</td>
+</tr>
+<tr>
+<td>第 9 章 分布式推理</td>
+<td>PD／AF、专家放置、共享 KV、路由与流式恢复</td>
+<td>§9.2—9.7</td>
+</tr>
+<tr>
+<td>第 10 章 训练系统</td>
+<td>状态、ZeRO／FSDP、重计算、流水、checkpoint 与 RL</td>
+<td>§10.1—10.6</td>
+</tr>
+<tr>
+<td>第 11 章 资源调度与运行环境</td>
+<td>环境生命周期、异构调度、调用成本与任务恢复</td>
+<td>§11.1—11.5</td>
+</tr>
+<tr>
+<td>第 12 章 端边云协同</td>
+<td>交互总时间、切分传输、广域网、移动性与恢复</td>
+<td>§12.1—12.5</td>
+</tr>
+</tbody></table>
+<h2 id="最后总结：这本书真正值得长期保留的东西"><a href="#最后总结：这本书真正值得长期保留的东西" class="headerlink" title="最后总结：这本书真正值得长期保留的东西"></a>最后总结：这本书真正值得长期保留的东西</h2><p>第一，<strong>把抽象操作翻译成具体资源</strong>。一次模型调用、一段历史、一个候选分支和一次工具等待，都应能追踪到计算、容量、流量与驻留时间。</p>
+<p>第二，<strong>用依赖关系判断优化是否真的改变完成时间</strong>。工作量更少、某个 kernel 更快，不自动等于用户更早得到合格结果。</p>
+<p>第三，<strong>所有收益都附带条件，而且条件会变</strong>。硬件带宽、上下文结构、请求分布、缓存命中、质量要求和故障概率改变后，应该重新计算，不要继续套上次的最优答案。</p>
+<p>第四，<strong>用成功任务做分母</strong>。不是让每台机器都更忙，而是在质量、期限和恢复要求下，用更合理的资源交付更多有效结果。</p>
+<p>如果只能记住一条操作顺序，就是：</p>
+<p><strong>先定义完成，再算容量；分开计算与搬运，画出依赖与释放；先证可行，再比成本，最后用同条件实测解释差距。</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1/'>
+                            系统设计
+                        </a>
+                    
+                        <a href='/tags/AI-Infra/'>
+                            AI Infra
+                        </a>
+                    
+                        <a href='/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/'>
+                            大模型
+                        </a>
+                    
+                        <a href='/tags/%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/'>
+                            推理优化
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%AD%E7%BB%83/'>
+                            分布式训练
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/the-software-engineers-guidebook/'>阅读笔记——《The Software Engineer’s Guidebook》：从可靠交付到扩大技术影响力</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/ai-agent-design-and-engineering/">《深入理解 AI Agent》读书笔记：从上下文与工具到可靠运行、评估和持续进化</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

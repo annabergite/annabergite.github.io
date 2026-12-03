@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：23.4k</span>
+                     <span>字数总计：25.7k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：81分钟</span>
+                    <span>阅读估时：90分钟</span>
                 
                 
                     
@@ -599,6 +599,24 @@
 <p>这比直接并发双写“数据库＋缓存”更容易控制，但原书对一致性的部分描述偏强。一个必须理解的交错是：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">T1：读请求R发现缓存未命中，开始读数据库，得到旧值V1。</span><br><span class="line">T2：写请求W提交新值V2。</span><br><span class="line">T3：W删除缓存，删除成功。</span><br><span class="line">T4：R把之前读到的V1重新写进缓存。</span><br><span class="line"></span><br><span class="line">结果：数据库为V2，缓存又回到了V1。</span><br></pre></td></tr></table></figure>
 
+<p>**图解｜删除成功之后，旧读仍可能回填。**这是根据原书§2.4.5的读写路径构造的并发反例，属于实践推演，不是作者原图；PDF第122页给出推荐策略，下图补的是该策略没有排除的时序。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Reader as 读请求R
+    participant Cache as 缓存
+    participant DB as 数据库
+    participant Writer as 写请求W
+    Reader-&gt;&gt;Cache: 查询
+    Cache--&gt;&gt;Reader: 未命中
+    Reader-&gt;&gt;DB: T1：读取
+    DB--&gt;&gt;Reader: 返回旧值V1
+    Note over Reader: 暂停，尚未回填
+    Writer-&gt;&gt;DB: T2：提交新值V2
+    DB--&gt;&gt;Writer: 提交成功
+    Writer-&gt;&gt;Cache: T3：删除缓存
+    Cache--&gt;&gt;Writer: 删除成功
+    Reader-&gt;&gt;Cache: T4：回填先前读到的V1
+    Note over Cache,DB: 缓存V1，数据库V2</pre>
+
 <p>所以，<strong>数据库提交成功＋缓存删除成功，仍不足以证明任何并发下都不会出现旧值</strong>。其影响可能由TTL收敛，也可能需要版本化回填、变更驱动失效、延迟再次删除或更严格的读写协议来约束。延迟双删本身同样依赖时间假设，不是通用强一致证明。</p>
 <p>还要处理数据库成功而缓存删除失败：</p>
 <ul>
@@ -672,6 +690,17 @@
 <p>自拟例：三个调用层都允许最多3次尝试，最底层最坏可收到<code>3³ = 27</code>次尝试。如果说“重试3次”实际指初次之外再试3次，就会变成<code>4³ = 64</code>次。评审时必须统一措辞。</p>
 <p>原书提出按窗口控制重试占正常请求的比例。假设重试数&#x2F;原始请求数不超过10%，理想情况下请求放大控制在约1.1倍；<strong>前提是各层共享或正确分配预算，不能每一层各自以为只有自己的10%</strong>。</p>
 <p>工程补充：使用退避与抖动、限制总尝试次数、传递截止时间，并优先查询不确定写入的结果。被取消的上游请求也不一定会让下游已经执行的写入消失。</p>
+<p>**图解｜重试风暴是正反馈，不是单个超时。**按原书§3.2.3—3.2.4（PDF 147—148）归纳因果环；虚线表示治理约束，不表示某个开关能保证故障自行恢复。</p>
+<pre class="mermaid">flowchart TD
+    Load["下游已接近容量上限"] --&gt; Slow["排队增多，响应变慢"]
+    Slow --&gt; Timeout["上游超时或调用失败"]
+    Timeout --&gt; Retry["未受控重试与多层重复重试"]
+    Retry --&gt; More["实际请求量继续放大"]
+    More --&gt; Load
+    Budget["重试预算与总次数上限"] -.-&gt;|限制额外请求| Retry
+    Backoff["退避与抖动"] -.-&gt;|错开重试时机| Retry
+    Ownership["协调重试层级"] -.-&gt;|避免逐层放大| More</pre>
+
 <h3 id="7-2-幂等不是“查一下有没有这个请求ID”"><a href="#7-2-幂等不是“查一下有没有这个请求ID”" class="headerlink" title="7.2 幂等不是“查一下有没有这个请求ID”"></a>7.2 幂等不是“查一下有没有这个请求ID”</h3><p>一个典型错误：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">先记“请求已处理” → 业务写入失败 → 重试因已有标记被忽略。</span><br></pre></td></tr></table></figure>
 
@@ -891,10 +920,29 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">用户 → 设备 → 设备当前连接归属的pusher → 本地连接句柄</span><br></pre></td></tr></table></figure>
 
 <p>业务方不应该知道某个用户此刻连接到哪台机器；推送系统负责路由、编解码与连接管理。若按设备推送，同一用户的多设备策略要显式定义，不能默认一人只有一条连接。</p>
-<h3 id="10-2-两种定位方式，各有一致性代价"><a href="#10-2-两种定位方式，各有一致性代价" class="headerlink" title="10.2 两种定位方式，各有一致性代价"></a>10.2 两种定位方式，各有一致性代价</h3><ol>
-<li><strong>显式映射</strong>：连接建立时记录<code>device_id → pusher</code>。查询直接，但要处理过期路由、断线清理与重连覆盖。</li>
-<li><strong>规则路由</strong>：按设备标识和一致性哈希等规则找到节点。减少集中查询，但扩缩容时路由变化不等于现有连接自动迁移。</li>
-</ol>
+<h3 id="10-2-两种定位方式，各有一致性代价"><a href="#10-2-两种定位方式，各有一致性代价" class="headerlink" title="10.2 两种定位方式，各有一致性代价"></a>10.2 两种定位方式，各有一致性代价</h3><p>以下按原书§6.1.4、§6.2.2与§6.2.5（PDF 236—238、241）比较；表中维护风险延续本笔记的工程归纳，不是两种方案的绝对优劣排名。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>建连与推送怎样定位</th>
+<th>主要收益</th>
+<th>扩缩容与状态风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显式映射</td>
+<td>连接建立时记录<code>device_id → pusher</code>，推送时查询映射</td>
+<td>查询直接；新增节点不要求旧连接按新哈希规则重排</td>
+<td>要处理过期路由、断线清理与重连覆盖；依赖映射存储可用性</td>
+</tr>
+<tr>
+<td>规则路由</td>
+<td>按设备标识和一致性哈希等规则找到节点，建连与推送使用一致规则</td>
+<td>减少集中查询</td>
+<td>扩缩容时路由变化不等于现有连接自动迁移；要协调新规则与仍在旧节点上的连接</td>
+</tr>
+</tbody></table>
 <p>工程补充：重连后新连接已经生效，旧连接晚到的断开事件不能把新路由删掉。可引入连接代次或连接ID，清理时核对“我要删的仍是我这条连接”。这也是版本化状态变更的一个具体应用。</p>
 <h3 id="10-3-单点、多点、全局推送的优化对象不同"><a href="#10-3-单点、多点、全局推送的优化对象不同" class="headerlink" title="10.3 单点、多点、全局推送的优化对象不同"></a>10.3 单点、多点、全局推送的优化对象不同</h3><ul>
 <li><strong>单点</strong>：低成本定位一个设备；</li>
@@ -935,6 +983,17 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">用户提交V2，尚在审核。</span><br><span class="line">用户又提交V3，审核更快，V3先上线。</span><br><span class="line">V2稍后通过审核。</span><br><span class="line"></span><br><span class="line">如果按“最后收到的结果覆盖”，线上就从V3倒退到V2。</span><br></pre></td></tr></table></figure>
 
 <p>因此要验证版本关系，不能只看审核通过与否。原书提出比较版本号；工程上还要结合删除、封禁、撤回等状态，避免晚到的审核结果把已删除内容重新上线。</p>
+<p>**图解｜“审核通过”还不是“可以覆盖线上”。**按原书§7.4.3（PDF 271—272）展开通过回调的版本分支；“当前状态允许生效”是上一段的工程补充，不是原书版本号比较自动提供的保证。拒绝回调另行记录拒绝状态与原因，不进入这张通过分支图。</p>
+<pre class="mermaid">flowchart TD
+    Callback["收到某版本审核通过回调"] --&gt; Record["记录该版本的审核结果"]
+    Record --&gt; Guard{"工程补充：当前状态允许生效？"}
+    Guard --&gt;|已删除或封禁等，不允许| Keep["保留现有禁止展示状态"]
+    Guard --&gt;|允许| Compare{"回调版本与线上版本比较"}
+    Compare --&gt;|更旧| Ignore["忽略旧版本，不回退线上内容"]
+    Compare --&gt;|相同| Review["更新当前版本的复审状态"]
+    Compare --&gt;|更新| Publish["将候选版本替换为线上版本"]</pre>
+
+<p>原书区分“同版本复审”和“新版本发布”，所以不能把所有非更新版本都笼统丢弃。图中检查与更新仍只是逻辑步骤；其间并发发生新发布或删除时，还需实现层防止状态竞争。</p>
 <h3 id="11-3-审核策略是成本与传播风险的权衡"><a href="#11-3-审核策略是成本与传播风险的权衡" class="headerlink" title="11.3 审核策略是成本与传播风险的权衡"></a>11.3 审核策略是成本与传播风险的权衡</h3><p>原书讨论按传播量、创作者影响力、举报等条件触发审核，而非认为所有内容都能以相同强度人工处理。</p>
 <p>可以抽象成：</p>
 <ul>
@@ -994,12 +1053,36 @@
 <h3 id="12-5-异步与写聚合有效，但要留下误差边界"><a href="#12-5-异步与写聚合有效，但要留下误差边界" class="headerlink" title="12.5 异步与写聚合有效，但要留下误差边界"></a>12.5 异步与写聚合有效，但要留下误差边界</h3><p>原书用MQ收集计数变更，再按对象、指标聚合后更新存储。比如同一对象100次点赞只写一次<code>+100</code>。</p>
 <p>收益：减少网络往返、调用次数与热点争用。代价：计数会晚一些更新，聚合缓冲崩溃可能丢失未持久部分，重复消费可能多加。</p>
 <p>工程补充的协议选择：</p>
-<ul>
-<li>增量事件需要事件去重或可验证的消费位置；</li>
-<li>绝对值更新需要实体版本，防止旧快照覆盖新值；</li>
-<li>取消点赞要以关系状态转换为依据，不能每收到一次“取消”就无条件减一；</li>
-<li>周期对账按同一口径比较事实与计数，比如仅计入当前可见评论。</li>
-</ul>
+<p>下表围绕原书§8.3.6—8.3.8（PDF 297—299）的异步增量与计数视图机制，整理已有工程补充；去重、版本与对账要求是实践推演，不是作者已经给出的完整投递协议。</p>
+<table>
+<thead>
+<tr>
+<th>更新或校验方式</th>
+<th>需要守住什么</th>
+<th>防止哪类错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>增量事件</td>
+<td>事件去重或可验证的消费位置</td>
+<td>重复消费导致重复加减</td>
+</tr>
+<tr>
+<td>绝对值更新</td>
+<td>实体版本</td>
+<td>旧快照覆盖新值</td>
+</tr>
+<tr>
+<td>取消点赞</td>
+<td>以关系状态转换为依据，不能每收到一次“取消”就无条件减一</td>
+<td>重复取消造成计数偏低</td>
+</tr>
+<tr>
+<td>周期对账</td>
+<td>按同一口径比较事实与计数，比如仅计入当前可见评论</td>
+<td>不同可见性口径产生无法解释的差额</td>
+</tr>
+</tbody></table>
 <h2 id="十三、第9章：排行榜——精确度本身可以分层"><a href="#十三、第9章：排行榜——精确度本身可以分层" class="headerlink" title="十三、第9章：排行榜——精确度本身可以分层"></a>十三、第9章：排行榜——精确度本身可以分层</h2><p>回查：§9.1—9.6，PDF 301—326。</p>
 <h3 id="13-1-先问清楚排名规则"><a href="#13-1-先问清楚排名规则" class="headerlink" title="13.1 先问清楚排名规则"></a>13.1 先问清楚排名规则</h3><p>Redis ZSET能维护有序成员，但产品规则至少还包括：</p>
 <ul>
@@ -1048,6 +1131,35 @@
 <li>若分数可下降或用户会被移除，只保留Top K不能自动找出被丢掉的第K+1名补位，需要候选池、重建或其他数据源。</li>
 </ul>
 <p>因此，<strong>“头部精确”并非一个数据结构自带的保证，而是数据源、更新协议和补位规则共同保证的性质。</strong></p>
+<p>**方案比较｜先确定查询承诺，再决定精确度。**按原书§9.4—9.6（PDF 313—314、323—326）归纳；最后一列汇总上文的实现边界，并不把书中示例视作已完成故障验证的方案。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>保存什么</th>
+<th>能提供什么</th>
+<th>适用条件与关键代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全量ZSET</td>
+<td>全部成员及排序分值</td>
+<td>成员列表与按既定规则计算的精确排名</td>
+<td>需要完整顺序；承受全量内存、单榜热点与运维成本</td>
+</tr>
+<tr>
+<td>分桶＋线段树</td>
+<td>各分数区间的人数，不保存成员明细</td>
+<td>已知用户分数时查询粗估排名，不能单靠它列出成员</td>
+<td>接受桶内估计，另有用户积分来源；分布更新要正确</td>
+</tr>
+<tr>
+<td>头部ZSET＋全体分布统计</td>
+<td>头部成员明细、各区间人数，另存全体用户积分</td>
+<td>头部列表与精确排名、尾部粗估排名</td>
+<td>产品接受分层精度；补位、版本、重复与跨桶更新不能省略</td>
+</tr>
+</tbody></table>
 <h3 id="13-6-书中的两个小细节也值得主动核对"><a href="#13-6-书中的两个小细节也值得主动核对" class="headerlink" title="13.6 书中的两个小细节也值得主动核对"></a>13.6 书中的两个小细节也值得主动核对</h3><ul>
 <li>§9.3的周期计算公式与随后举例的周期编号存在起点不一致；实现时统一从0还是从1开始，不要复制后再补丁。</li>
 <li>以固定86,400秒划日榜时，还要确认业务是否确实按固定UTC周期定义；“自然日”涉及明确时区，跨夏令时地区不能随意等同。</li>
@@ -1059,6 +1171,16 @@
 <p>单条逻辑关系仍是<code>from_user_id → to_user_id</code>。两张表不是两种业务事实，而是为两个查询方向服务的物理组织。</p>
 <p>在单库中也许两个索引就能覆盖；分库分表后，按关注者路由的表很难高效查询一个大V的全部粉丝，所以需要反向读模型。这是<strong>查询需求推动冗余存储</strong>的典型案例。</p>
 <h3 id="14-2-Following为中心，其他系统是投影"><a href="#14-2-Following为中心，其他系统是投影" class="headerlink" title="14.2 Following为中心，其他系统是投影"></a>14.2 Following为中心，其他系统是投影</h3><p>原书把Following作为主数据表，通过binlog驱动Follower、Redis、计数以及可选图数据库。</p>
+<p>**图解｜一个关系事实，多个查询方向。**下图只画原书§10.4.4（PDF 338—339）的数据库、缓存与计数链路；箭头表示异步投影方向，不代表一次跨存储原子提交。可选图存储与重建约束仍见正文。</p>
+<pre class="mermaid">flowchart LR
+    Change["关注或取关"] --&gt; Following["Following主表&lt;br/&gt;按关注者组织"]
+    Following --&gt; Log["binlog变更"]
+    Log --&gt; Follower["Follower反向表&lt;br/&gt;按被关注者组织"]
+    Log --&gt; Redis["Redis关注与粉丝缓存"]
+    Log --&gt; Count["关注数与粉丝数投影"]
+    QueryFollowing["我关注了谁？"] -.-&gt;|查询方向| Following
+    QueryFollower["谁关注了我？"] -.-&gt;|查询方向| Follower</pre>
+
 <p>工程上要明确：</p>
 <ul>
 <li>关注与取关有唯一业务约束，重复关注不能重复加计数；</li>
@@ -1094,6 +1216,19 @@
 <li>大扇出任务拆成多个子任务并行完成。</li>
 </ul>
 <p>这是“按读写成本与活跃度安排预计算”的思路，不是简单按作者身份二分。</p>
+<p>**图解｜推拉策略要同时看作者与接收者。**依据原书§11.5.1—11.5.2（PDF 351—353）归纳；图中“活跃”沿用书中的策略条件，不新增固定阈值，也不替代下一节对策略切换与历史覆盖的检查。</p>
+<pre class="mermaid">flowchart TD
+    New["作者发布内容"] --&gt; Author{"是否为大V？"}
+    Author --&gt;|否| All["向全部粉丝收件箱推送索引"]
+    Author --&gt;|是| Active{"目标粉丝是否活跃？"}
+    Active --&gt;|是| Part["向该活跃粉丝收件箱推送索引"]
+    Active --&gt;|否| Pull["该粉丝刷新时拉作者发件箱"]
+    All --&gt; Inbox["读取用户收件箱"]
+    Part --&gt; Inbox
+    Inbox --&gt; Merge["与需补拉的有序结果合并"]
+    Pull --&gt; Merge</pre>
+
+<p>一位读者的不同关注对象可能采用不同策略，因此同一页可同时使用收件箱与拉取结果。这里的推送是Feed索引写入，不等于第6章面向设备的长连接消息推送；收件箱只保存ID与发布时间的依据见§11.6.3（PDF 356）。</p>
 <h3 id="15-4-混合模式最大的风险是覆盖范围变更"><a href="#15-4-混合模式最大的风险是覆盖范围变更" class="headerlink" title="15.4 混合模式最大的风险是覆盖范围变更"></a>15.4 混合模式最大的风险是覆盖范围变更</h3><p>工程补充：</p>
 <ul>
 <li>用户从不活跃变活跃时，从哪里补齐原来没推的内容？</li>
@@ -1110,7 +1245,18 @@
 <p>下一页正确的字典序条件是：</p>
 <figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> content_id, publish_time</span><br><span class="line"><span class="keyword">FROM</span> inbox</span><br><span class="line"><span class="keyword">WHERE</span> user_id <span class="operator">=</span> :user_id</span><br><span class="line">  <span class="keyword">AND</span> (</span><br><span class="line">    publish_time <span class="operator">&lt;</span> :last_time</span><br><span class="line">    <span class="keyword">OR</span> (</span><br><span class="line">      publish_time <span class="operator">=</span> :last_time</span><br><span class="line">      <span class="keyword">AND</span> content_id <span class="operator">&lt;</span> :last_id</span><br><span class="line">    )</span><br><span class="line">  )</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> publish_time <span class="keyword">DESC</span>, content_id <span class="keyword">DESC</span></span><br><span class="line">LIMIT :page_size;</span><br></pre></td></tr></table></figure>
 
-<p>这是自拟SQL，参数占位符需按所用驱动处理。原书§11.7小结把条件口头概括为“时间小于或等于ts、ID小于last_id”，这个说法<strong>不能直接翻译成两个AND条件</strong>。不同发布时间之间不应再要求ID也更小。</p>
+<p>这是按本笔记参数形式重写的SQL，参数占位符需按所用驱动处理。回查§11.6.5（PDF 358）可见，原书正文SQL已经使用了相同的OR分支；这里补齐显式的二级排序。需要避免的是§11.7小结把条件口头概括为“时间小于或等于ts、ID小于last_id”后，被误译成两个AND条件；不是说原书正文SQL也犯了这个错误。不同发布时间之间不应再要求ID也更小。</p>
+<p>**图解｜游标比较的是排序元组，不是两个独立上界。**按原书正文的筛选解释归纳，假设仍按<code>(publish_time DESC, content_id DESC)</code>排序，图中T、I分别是上一页末尾的时间和ID。</p>
+<pre class="mermaid">flowchart TD
+    Candidate["候选内容"] --&gt; Earlier{"发布时间早于T？"}
+    Earlier --&gt;|是| Include["纳入下一页候选"]
+    Earlier --&gt;|否| Same{"发布时间等于T？"}
+    Same --&gt;|否：晚于T| Exclude["排除"]
+    Same --&gt;|是| Smaller{"内容ID小于I？"}
+    Smaller --&gt;|是| Include
+    Smaller --&gt;|否| Exclude
+    Include --&gt; Sort["按时间与ID双降序取前N条"]</pre>
+
 <p>反例：上一页末尾为<code>(10:00, 100)</code>，更早的一条为<code>(09:59, 200)</code>。它按排序应当进入下一页，但<code>time &lt;= 10:00 AND id &lt; 100</code>会错误排除它。</p>
 <p>相关索引可按访问模式考虑<code>(user_id, publish_time, content_id)</code>，实际扫描方向、执行计划和性能必须在目标数据库验证。</p>
 <h3 id="15-6-ZSET同分排序不能忽略字符串规则"><a href="#15-6-ZSET同分排序不能忽略字符串规则" class="headerlink" title="15.6 ZSET同分排序不能忽略字符串规则"></a>15.6 ZSET同分排序不能忽略字符串规则</h3><p>如果发布时间是score、内容ID是member，同一时间戳下的成员按字典序比较。数字字符串<code>&quot;9&quot;</code>与<code>&quot;10&quot;</code>的字典顺序不是数值顺序。</p>
@@ -1172,6 +1318,21 @@
 </ul>
 <p>用图结构可以自然表示关系，不意味着深路径查询没有成本。产品限制展示深度、折叠楼层，也是一种明确成本边界的设计。</p>
 <h3 id="16-4-热评与时间序的混排，本质上是分页状态机"><a href="#16-4-热评与时间序的混排，本质上是分页状态机" class="headerlink" title="16.4 热评与时间序的混排，本质上是分页状态机"></a>16.4 热评与时间序的混排，本质上是分页状态机</h3><p>原书先展示一段热门评论，再衔接时间序，响应中携带<code>from_where</code>和偏移，以区分下一次访问哪类列表。</p>
+<p>**图解｜跨列表翻页时，偏移量必须换口径。**按原书§12.6.5（PDF 397—398）的16条热评、每页10条示例归纳；状态标签是“下一请求携带的来源与偏移”，不是全局已展示条数。</p>
+<pre class="mermaid">stateDiagram-v2
+    state "hot / offset=0" as HotStart
+    state "hot / offset=10" as HotNext
+    state "time / offset=4" as TimeStart
+    state "time / offset=14" as TimeNext
+    state "time / offset=下一位置" as TimeMore
+    [*] --&gt; HotStart
+    HotStart --&gt; HotNext: 第1页取10条热评
+    HotNext --&gt; TimeStart: 第2页取余下6条热评，再从时间序起点补4条
+    TimeStart --&gt; TimeNext: 第3页取时间序第5至14条
+    TimeNext --&gt; TimeMore: 后续沿时间序推进其偏移
+    TimeMore --&gt; TimeMore: 继续更新为新的时间序偏移</pre>
+
+<p>所以第2页结束后传回的是时间序偏移4，而不是总计展示数20。该图只说明原书的静态示例；热度变动、重复与可见性过滤仍受下面的工程边界约束，不由这套offset状态自动解决。</p>
 <p>这比只传页码更明确，但还有工程补充：</p>
 <ul>
 <li>热度会变，offset可能因为插入与重排导致重复或漏项；</li>
@@ -1231,8 +1392,21 @@
 <li>合并去重，收到101后推进连续前沿；</li>
 <li>重连后从持久化进度继续同步。</li>
 </ol>
+<p>**图解｜收到更大Seq，不能直接推进连续前沿。**依据§13.5末段（PDF 418）重绘机制，沿用本笔记的100、101、102自拟编号，不照搬原书示例数字；先暂存102，补到101后才能连续推进。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Server as IM服务
+    participant Client as 客户端
+    Note over Client: 最后连续Seq=100
+    Server--xClient: Seq=101推送丢失
+    Server-&gt;&gt;Client: 收到Seq=102
+    Note over Client: 暂存102，连续前沿仍为100
+    Client-&gt;&gt;Server: 补拉缺失范围101
+    Server--&gt;&gt;Client: 返回Seq=101
+    Note over Client: 合并去重，按序展示101与102&lt;br/&gt;连续前沿推进到102
+    Note over Server,Client: 周期拉取也是原书已有机制&lt;br/&gt;不能只等后续推送暴露空洞</pre>
+
 <p>工程补充：Seq是否真的连续必须在服务端协议中保证。若序列分配失败产生合法空号，服务端应能返回跳过标记或明确可推进的边界，否则客户端会无限请求一个永远不存在的消息。</p>
-<h3 id="17-6-最后一条推送丢失时，仅靠“收到后续Seq”还不够"><a href="#17-6-最后一条推送丢失时，仅靠“收到后续Seq”还不够" class="headerlink" title="17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够"></a>17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够</h3><p>这是对原书补偿思路的一个重要扩展：如果102丢了，后来再没有103，客户端不会因为后续消息而发现空洞。</p>
+<h3 id="17-6-最后一条推送丢失时，仅靠“收到后续Seq”还不够"><a href="#17-6-最后一条推送丢失时，仅靠“收到后续Seq”还不够" class="headerlink" title="17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够"></a>17.6 最后一条推送丢失时，仅靠“收到后续Seq”还不够</h3><p>原书在§13.5末段（PDF 418）已经明确要求周期拉取与空洞补偿同时存在；这里用“最后一条丢失”解释周期拉取的必要性，属于笔记推演，不把周期拉取本身说成新增方案。如果102丢了，后来再没有103，客户端不会因为后续消息而发现空洞。</p>
 <p>所以可靠同步还要有其他触发，例如重连握手、会话最新Seq比较或定期轻量同步。<strong>推送负责低延迟，拉取协议负责最终补齐；两者缺一，可靠性就有盲区。</strong></p>
 <h3 id="17-7-回执至少分三层"><a href="#17-7-回执至少分三层" class="headerlink" title="17.7 回执至少分三层"></a>17.7 回执至少分三层</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">服务端已接收或已持久化：系统对发送方的承诺。</span><br><span class="line">客户端已送达：某个设备已接收。</span><br><span class="line">用户已读：产品定义的阅读进度。</span><br></pre></td></tr></table></figure>
 
@@ -1670,8 +1844,8 @@
 </tr>
 <tr>
 <td>§13.5 顺序</td>
-<td>413—417</td>
-<td>会话顺序、用户顺序、连续Seq与丢失检测</td>
+<td>413—418</td>
+<td>会话顺序、用户顺序、连续Seq、周期拉取与丢失检测</td>
 </tr>
 <tr>
 <td>§13.7—13.10</td>
@@ -1708,6 +1882,10 @@
                             分布式系统
                         </a>
                     
+                        <a href='/tags/Redis/'>
+                            Redis
+                        </a>
+                    
                         <a href='/tags/%E9%AB%98%E5%B9%B6%E5%8F%91/'>
                             高并发
                         </a>
@@ -1718,10 +1896,6 @@
                     
                         <a href='/tags/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/'>
                             系统架构
-                        </a>
-                    
-                        <a href='/tags/Redis/'>
-                            Redis
                         </a>
                     
                 </span>

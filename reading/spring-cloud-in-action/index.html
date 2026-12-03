@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：16.3k</span>
+                     <span>字数总计：18.7k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：57分钟</span>
+                    <span>阅读估时：66分钟</span>
                 
                 
                     
@@ -509,9 +509,23 @@
 </tbody></table>
 <p>同一个服务既能是提供者，也能是消费者；这是相对于一次调用而言的角色。</p>
 <h3 id="5-2-为什么启动后暂时调不到，宕机后却仍会被调用？"><a href="#5-2-为什么启动后暂时调不到，宕机后却仍会被调用？" class="headerlink" title="5.2 为什么启动后暂时调不到，宕机后却仍会被调用？"></a>5.2 为什么启动后暂时调不到，宕机后却仍会被调用？</h3><p>原书讨论了租约、注册表缓存和客户端定期获取。理解它们之后，两个现象就连起来了：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">实例状态改变</span><br><span class="line">  → 注册中心处理</span><br><span class="line">  → 集群传播与服务端缓存更新</span><br><span class="line">  → 消费者下一次拉取</span><br><span class="line">  → 本地实例列表更新</span><br><span class="line">  → 客户端选择新列表中的地址</span><br></pre></td></tr></table></figure>
+<p>下面按第 3 章“服务治理机制”归纳注册与调用时序，不是作者原图。重点是<strong>发现信息经过传播和缓存，但业务调用不必逐次经过注册中心</strong>。</p>
+<pre class="mermaid">sequenceDiagram
+    participant P as 服务实例
+    participant R as 注册中心集群
+    participant C as 消费者及本地清单
+    P-&gt;&gt;R: 注册实例身份与地址
+    Note over R: 节点间同步，更新服务端清单与缓存
+    loop 周期性任务，彼此并非同步屏障
+        P-&gt;&gt;R: 续约租约
+        C-&gt;&gt;R: 获取服务清单
+        R--&gt;&gt;C: 返回当时可见的清单
+    end
+    C-&gt;&gt;C: 从本地候选实例中选择地址
+    C-&gt;&gt;P: 直接发起业务请求
+    Note over P,C: 清单仍含某地址，不保证此刻业务请求成功</pre>
 
-<p>它们是不同任务，不共享一个“瞬间一致”的时钟。原书中的典型默认值包括 30 秒续约、90 秒租约过期、60 秒剔除检查以及 30 秒客户端拉取；这些是<strong>该历史版本的参数背景</strong>，不能机械相加得出每次故障的准确恢复时间，更不是业务恢复 SLA。</p>
+<p>实例状态改变后，还要经过注册中心处理、集群传播、缓存与消费者本地列表更新。它们是不同任务，不共享一个“瞬间一致”的时钟；图中的循环也不表示续约与拉取一一对应。原书中的典型默认值包括 30 秒续约、90 秒租约过期、60 秒剔除检查以及 30 秒客户端拉取；这些是<strong>该历史版本的参数背景</strong>，不能机械相加得出每次故障的准确恢复时间，更不是业务恢复 SLA。</p>
 <h3 id="5-3-自我保护是一次取舍，不是一个应该默认关闭的告警"><a href="#5-3-自我保护是一次取舍，不是一个应该默认关闭的告警" class="headerlink" title="5.3 自我保护是一次取舍，不是一个应该默认关闭的告警"></a>5.3 自我保护是一次取舍，不是一个应该默认关闭的告警</h3><p>当大量预期续约没有到达时，可能是实例真的故障，也可能是注册中心所在网络出问题。贸然剔除全部实例，可能让实际仍然可互通的服务失去发现信息。</p>
 <p>自我保护倾向于保留已有注册信息，代价是消费者可能得到陈旧地址。因此：</p>
 <ul>
@@ -526,7 +540,17 @@
 <p>需要明确区分：进程存活、是否接流量、依赖状态、业务探测。检查粒度和摘流策略属于应用与部署设计，不能只靠 Eureka 页面上的绿色状态代替。</p>
 <p>来源：第 3 章“基础架构”“服务治理机制”“配置详解”。</p>
 <h2 id="6-第-4-章：Ribbon-揭示客户端负载均衡的工作分层"><a href="#6-第-4-章：Ribbon-揭示客户端负载均衡的工作分层" class="headerlink" title="6. 第 4 章：Ribbon 揭示客户端负载均衡的工作分层"></a>6. 第 4 章：Ribbon 揭示客户端负载均衡的工作分层</h2><h3 id="6-1-一次调用实际上做了哪些事？"><a href="#6-1-一次调用实际上做了哪些事？" class="headerlink" title="6.1 一次调用实际上做了哪些事？"></a>6.1 一次调用实际上做了哪些事？</h3><p>原书的 <code>@LoadBalanced RestTemplate</code> 示例可以分解为：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">调用方使用逻辑服务名构造请求</span><br><span class="line">  → 拦截器识别目标服务</span><br><span class="line">  → 取得候选实例列表</span><br><span class="line">  → 结合区域、存活或统计信息过滤</span><br><span class="line">  → 按规则选择实例</span><br><span class="line">  → 重建实际请求地址</span><br><span class="line">  → HTTP 客户端发起调用</span><br></pre></td></tr></table></figure>
+<p>下图依据第 4 章“源码分析”“负载均衡器”归纳；筛选与选址的实现可能组合在一起，并非每种策略都有一套完全相同的独立过滤阶段。</p>
+<pre class="mermaid">flowchart TD
+    A["调用方以逻辑服务名构造请求"] --&gt; B["拦截器识别目标服务"]
+    B --&gt; C["取得该客户端的候选实例列表"]
+    C --&gt; D["按配置的筛选与选择规则处理"]
+    M["区域、存活状态、运行统计等信息"] -.-&gt; D
+    D --&gt; E{"能否选出实例？"}
+    E --&gt;|能| F["将逻辑地址重建为实例地址"]
+    F --&gt; G["HTTP 客户端执行实际请求"]
+    E --&gt;|不能| H["报告选址失败，交由调用保护处理"]
+    G --&gt; I["成功或调用失败，仍需独立判断"]</pre>
 
 <p>因此，“服务发现正常但请求失败”完全可能：问题可能在实例列表、筛选、选址、连接或目标业务中。对逻辑服务名使用了未配置相应能力的普通客户端，还可能误当 DNS 主机名解析。</p>
 <h3 id="6-2-不同策略各自利用什么信息？"><a href="#6-2-不同策略各自利用什么信息？" class="headerlink" title="6.2 不同策略各自利用什么信息？"></a>6.2 不同策略各自利用什么信息？</h3><table>
@@ -581,7 +605,20 @@
 
 <p>服务拆成不同进程只能隔开直接崩溃，<strong>不能自动隔开资源等待和流量放大</strong>。</p>
 <h3 id="7-2-命令执行管线比一个注解更值得记"><a href="#7-2-命令执行管线比一个注解更值得记" class="headerlink" title="7.2 命令执行管线比一个注解更值得记"></a>7.2 命令执行管线比一个注解更值得记</h3><p>原书将调用封装为命令，并围绕命令处理缓存、断路器、隔离、超时、回退和统计。可概括为：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">构造命令 → 检查请求缓存 → 检查断路器 → 申请隔离资源</span><br><span class="line">                                             │</span><br><span class="line">                                       执行依赖调用</span><br><span class="line">                                             │</span><br><span class="line">                         成功返回 / 失败、超时、拒绝</span><br><span class="line">                                             │</span><br><span class="line">                              记录指标并按条件执行回退</span><br></pre></td></tr></table></figure>
+<p>以下按第 5 章“工作流程”整理正常结果和拒绝分支，不是作者原图；省略 Observable 的转换细节。图中的“允许执行”包括断路器闭合或获准进行恢复试探，不是简单地只看打开标志。</p>
+<pre class="mermaid">flowchart TD
+    A["构造并调用命令"] --&gt; B{"请求缓存命中？"}
+    B --&gt;|是| C["返回缓存结果"]
+    B --&gt;|否| D{"断路器允许执行？"}
+    D --&gt;|否：短路| J["按失败原因记录指标并尝试回退"]
+    D --&gt;|是| E{"隔离资源允许进入？"}
+    E --&gt;|否：拒绝| J
+    E --&gt;|是| F["执行依赖调用并施加超时保护"]
+    F --&gt;|正常完成| G["记录成功并返回结果"]
+    F --&gt;|异常或超时| J
+    J --&gt; K{"回退是否可用且成功？"}
+    K --&gt;|是| L["返回明确的降级结果"]
+    K --&gt;|否| M["向调用者传播失败"]</pre>
 
 <p>不同拒绝原因应分开统计：没被允许执行、资源满了、远端失败、响应太慢，不是同一种问题。</p>
 <h3 id="7-3-四个概念不能混用"><a href="#7-3-四个概念不能混用" class="headerlink" title="7.3 四个概念不能混用"></a>7.3 四个概念不能混用</h3><table>
@@ -619,6 +656,20 @@
 <li><strong>打开</strong>：快速拒绝正常执行，按配置走回退。</li>
 <li><strong>试探恢复</strong>：休眠期之后允许有限试探；成功后恢复，否则继续保护。</li>
 </ul>
+<p>下面按第 5 章“断路器原理”的 <code>isOpen()</code>、<code>allowSingleTest()</code> 与 <code>markSuccess()</code> 整理状态关系，<strong>仅表示正常自动判定路径</strong>，不含强制打开&#x2F;强制闭合开关。“试探恢复”是行为层面的半开状态，不表示源码一定有一个同名枚举。</p>
+<pre class="mermaid">stateDiagram-v2
+    state "闭合：允许正常调用" as Closed
+    state "打开：快速短路" as Open
+    state "试探恢复：有限放行" as Probe
+    [*] --&gt; Closed
+    Closed --&gt; Closed: 样本量不足，或错误比例未达门槛
+    Closed --&gt; Open: 样本量达到门槛，且错误比例达到阈值
+    Open --&gt; Open: 休眠窗口未结束，不执行依赖调用
+    Open --&gt; Probe: 休眠结束后有请求到达，获准试探
+    Probe --&gt; Closed: 试探成功，重置相应统计
+    Probe --&gt; Open: 试探失败，继续等待下一窗口</pre>
+
+<p>时间到了不表示定时器会主动完成恢复；需要后续请求触发试探。降级返回成功也不能代替依赖调用本身的成功，从而直接推出断路器应闭合。</p>
 <p>这里的 20 是窗口内请求量门槛，<strong>不是 20 QPS</strong>。低流量依赖可能长时间达不到统计门槛；高流量依赖则可能很快触发。同一个配置值对不同流量结构的效果不同。</p>
 <h3 id="7-5-线程池隔离和信号量隔离"><a href="#7-5-线程池隔离和信号量隔离" class="headerlink" title="7.5 线程池隔离和信号量隔离"></a>7.5 线程池隔离和信号量隔离</h3><table>
 <thead>
@@ -675,6 +726,41 @@
 <li>有没有在指标里区分用户请求数与底层实际尝试数？</li>
 </ol>
 <h3 id="8-4-超时不是事务回滚，也不是可靠取消"><a href="#8-4-超时不是事务回滚，也不是可靠取消" class="headerlink" title="8.4 超时不是事务回滚，也不是可靠取消"></a>8.4 超时不是事务回滚，也不是可靠取消</h3><p>调用方停止等待、线程收到中断，不保证底层连接已终止，更不保证远端已停止执行。对于扣款、预占、发券等动作，响应丢失以后，应能通过业务操作标识查询最终结果，避免把“不知道结果”当成“可以放心重做”。</p>
+<p>把前面的判断清单合并成决策表如下。<strong>这是实践推演，不是原书重试参数表</strong>：依据第 4 章“重试机制”和第 5 章关于超时后命令可能仍执行的说明，补入本节已有的幂等与业务状态约束。</p>
+<table>
+<thead>
+<tr>
+<th>当前已知的结果</th>
+<th>决策前必须确认</th>
+<th>重试或恢复方向</th>
+<th>要守住的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明确的参数错误、鉴权失败或业务拒绝</td>
+<td>是否需要先修正输入、凭据或业务条件</td>
+<td>不按暂时性故障盲重试</td>
+<td>重试不会自行修复确定性错误</td>
+</tr>
+<tr>
+<td>可恢复的连接或依赖故障</td>
+<td>该错误在具体客户端中是否允许重试，操作是否可安全重复</td>
+<td>在指定层按有限次数、退避和剩余预算尝试</td>
+<td>换实例不是无限增加尝试的理由</td>
+</tr>
+<tr>
+<td>超时或响应丢失，副作用结果未知</td>
+<td>同一操作标识能否查结果，是否具备幂等保障</td>
+<td>先核实；安全重复有保障时才考虑有界重试，否则进入受控核对&#x2F;恢复</td>
+<td>不把未知当未执行，不重新生成操作 ID 掩盖重复</td>
+</tr>
+<tr>
+<td>总期限或尝试次数已耗尽</td>
+<td>是否仍有在途工作，如何向用户表达状态</td>
+<td>停止追加同步尝试，按业务语义降级或恢复</td>
+<td>停止等待不等于远端回滚</td>
+</tr>
+</tbody></table>
 <h2 id="9-降级、缓存、请求合并：不要把优化做成语义错误"><a href="#9-降级、缓存、请求合并：不要把优化做成语义错误" class="headerlink" title="9. 降级、缓存、请求合并：不要把优化做成语义错误"></a>9. 降级、缓存、请求合并：不要把优化做成语义错误</h2><h3 id="9-1-降级必须由业务定义"><a href="#9-1-降级必须由业务定义" class="headerlink" title="9.1 降级必须由业务定义"></a>9.1 降级必须由业务定义</h3><table>
 <thead>
 <tr>
@@ -763,6 +849,36 @@
 <h3 id="12-2-配置更新有四层状态"><a href="#12-2-配置更新有四层状态" class="headerlink" title="12.2 配置更新有四层状态"></a>12.2 配置更新有四层状态</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">仓库文件已经改变</span><br><span class="line">  ≠ Config Server 已经取得对应版本</span><br><span class="line">  ≠ 客户端 Environment 已经更新</span><br><span class="line">  ≠ 已创建的业务对象已经按新值工作</span><br></pre></td></tr></table></figure>
 
 <p>原书用 <code>@RefreshScope</code> 与刷新端点演示动态更新。保留的判断是：<strong>刷新属性来源与重建使用属性的对象不是同一动作。</strong></p>
+<p>按第 8 章“动态刷新配置”的修改前后对照示例，可以把确认生效拆成下面四步。检查证据是笔记的实践归纳，不表示原书提供了统一的集群验证接口。</p>
+<table>
+<thead>
+<tr>
+<th>要确认的层次</th>
+<th>可以采用的检查证据</th>
+<th>仍然不能据此推出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仓库内容</td>
+<td>预期文件、应用&#x2F;环境&#x2F;Label 与对应提交</td>
+<td>配置服务已经读取该提交</td>
+</tr>
+<tr>
+<td>Config Server 返回</td>
+<td>指定应用与环境的配置查询结果及其来源</td>
+<td>每个目标客户端都已经重新获取</td>
+</tr>
+<tr>
+<td>客户端配置环境</td>
+<td>实例实际加载的属性值及覆盖来源，检查时脱敏</td>
+<td>已创建对象已经重建或重新绑定</td>
+</tr>
+<tr>
+<td>业务对象与外显行为</td>
+<td>在目标实例上执行安全的行为探测，确认新值影响</td>
+<td>所有实例同时生效，或所有类型的配置都支持热更新</td>
+</tr>
+</tbody></table>
 <p>实践延伸：构造时读一次的值、静态变量、连接池、定时任务和缓存参数，不应假定都会按预期热更新。要列出可动态调整项、需重建项、需重启项，并逐项验证。</p>
 <h3 id="12-3-启动失败与回退必须明确"><a href="#12-3-启动失败与回退必须明确" class="headerlink" title="12.3 启动失败与回退必须明确"></a>12.3 启动失败与回退必须明确</h3><p>原书讨论指定 Config URI、通过服务发现定位配置服务、快速失败和重试。设计时要回答：</p>
 <ul>
@@ -783,7 +899,28 @@
 <h3 id="12-5-配置回滚不是只回退-Git-提交"><a href="#12-5-配置回滚不是只回退-Git-提交" class="headerlink" title="12.5 配置回滚不是只回退 Git 提交"></a>12.5 配置回滚不是只回退 Git 提交</h3><p>实践延伸：仓库回退后，还要让目标实例重新获取并实际使用，确认效果。多实例刷新存在过渡窗口，旧配置和新配置可能并存。影响协议、消息格式和数据解释的配置，尤其需要前后兼容。</p>
 <p>来源：第 8 章“配置规则详解”“服务端详解”“客户端详解”。</p>
 <h2 id="13-第-9-章：Bus-是控制事件广播，不是配置已经一致的证明"><a href="#13-第-9-章：Bus-是控制事件广播，不是配置已经一致的证明" class="headerlink" title="13. 第 9 章：Bus 是控制事件广播，不是配置已经一致的证明"></a>13. 第 9 章：Bus 是控制事件广播，不是配置已经一致的证明</h2><h3 id="13-1-它省掉的是逐个通知实例"><a href="#13-1-它省掉的是逐个通知实例" class="headerlink" title="13.1 它省掉的是逐个通知实例"></a>13.1 它省掉的是逐个通知实例</h3><p>原书通过 RabbitMQ 和 Kafka 构建消息总线，传播刷新事件。可以概括为：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">配置变更并提交</span><br><span class="line">  → 受控触发刷新事件</span><br><span class="line">  → 消息代理传播</span><br><span class="line">  → 匹配目标范围的实例收到事件</span><br><span class="line">  → 各实例获取配置并刷新</span><br></pre></td></tr></table></figure>
+<p>下图把第 9 章“原理分析”“指定刷新范围”“架构优化”合并成一个简化时序：采用配置服务接收触发的优化形态，客户端只画一个代表实例；不是作者原图。</p>
+<pre class="mermaid">sequenceDiagram
+    participant O as 变更发起方
+    participant G as 配置仓库
+    participant S as Config Server
+    participant B as Bus 消息代理
+    participant C as 客户端实例
+    O-&gt;&gt;G: 提交配置变更
+    Note over G,C: 仅有仓库变更不会自动完成客户端刷新
+    O-&gt;&gt;S: 受控触发刷新，指定目标范围
+    S-&gt;&gt;B: 发布刷新事件
+    B--&gt;&gt;C: 传播事件
+    alt 实例匹配目标范围
+        C-&gt;&gt;S: 重新获取配置
+        S-&gt;&gt;G: 按配置规则获取仓库内容
+        G--&gt;&gt;S: 返回对应配置
+        S--&gt;&gt;C: 返回属性来源
+        C-&gt;&gt;C: 更新环境并刷新可刷新的对象
+    else 实例不匹配
+        Note over C: 忽略本次刷新
+    end
+    Note over S,C: 各实例独立执行，不是同步切换屏障</pre>
 
 <p>刷新事件通常负责“通知需要更新”，不要把它理解成一个把所有配置内容强制写入所有进程的全局事务。</p>
 <p><strong>Bus 与 Stream 的用途不要混淆</strong>：本书的 Bus 主要传播刷新等控制事件，Stream 主要提供业务消息接入和处理抽象。即便使用同一消息代理，控制事件与业务事件仍应分别设计权限、目的地、失败策略和监控，不能因底层都是消息就共用全部治理规则。</p>
@@ -818,8 +955,18 @@
 <td>按 <code>orderId</code> 或 <code>accountId</code> 分区</td>
 </tr>
 </tbody></table>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">order-created</span><br><span class="line">  ├─ inventory 组：实例 I1、I2 竞争处理该组的投递</span><br><span class="line">  └─ notification 组：实例 N1、N2 竞争处理该组的投递</span><br></pre></td></tr></table></figure>
+<p>下图依据第 10 章“消费组”重画组间订阅与组内分配关系；订单主题和组名沿用本节自拟示例，不是作者原例。</p>
+<pre class="mermaid">flowchart TD
+    E["order-created：一条事件"] --&gt; A["inventory 组获得该事件的投递"]
+    E --&gt; B["notification 组获得该事件的投递"]
+    A --&gt; X{"本次组内分配：选择一个实例"}
+    B --&gt; Y{"本次组内分配：选择一个实例"}
+    X --&gt;|可能选 I1| I1["库存实例 I1"]
+    X --&gt;|也可能选 I2| I2["库存实例 I2"]
+    Y --&gt;|可能选 N1| N1["通知实例 N1"]
+    Y --&gt;|也可能选 N2| N2["通知实例 N2"]</pre>
 
+<p>每个分支菱形表示一次投递的<strong>择一</strong>，不是向组内所有实例广播；后续重投仍可能由另一个成员处理。它也没有表示分区绑定关系，分区约束见 §14.4。</p>
 <p>两个组代表两个独立业务订阅，都应处理；同组多个实例主要用于分摊负载和接替处理。忘记声明稳定消费组，可能得到不符合预期的独立订阅行为；持久化和离线消息行为还需结合 Binder 配置确认。</p>
 <h3 id="14-3-“同组一个实例处理”不等于副作用只发生一次"><a href="#14-3-“同组一个实例处理”不等于副作用只发生一次" class="headerlink" title="14.3 “同组一个实例处理”不等于副作用只发生一次"></a>14.3 “同组一个实例处理”不等于副作用只发生一次</h3><p>自拟故障场景：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">消费者完成数据库更新</span><br><span class="line">  → 进程在消息确认之前退出</span><br><span class="line">  → 消息再次投递给另一个实例</span><br><span class="line">  → 相同业务动作再次执行</span><br></pre></td></tr></table></figure>
@@ -850,6 +997,22 @@
 <li><strong>父子关系与传播</strong>：让多个服务的局部工作能组成一条调用关系。</li>
 </ul>
 <p>原书通过 HTTP 头及消息上下文传播关联标识，用日志、Logstash 与 Zipkin 展示收集和查询。</p>
+<p>按第 11 章“跟踪原理”归纳，<strong>传播上下文和导出数据是两条不同的链</strong>。下图不规定具体头名和 Span 数量，也不表示每个参与方只创建一个 Span；它不是作者原图。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 服务 A
+    participant B as 服务 B
+    participant Z as 追踪收集与查询系统
+    Note over A: 建立或恢复 Trace 上下文
+    A-&gt;&gt;B: 业务请求，同时传播跟踪上下文
+    B-&gt;&gt;B: 恢复上下文，关联本地处理 Span
+    B--&gt;&gt;A: 返回业务结果
+    Note over A,B: 本地记录各自工作单元及因果关系
+    opt 按采样策略需要导出
+        A--&gt;&gt;Z: 导出本地跟踪数据
+        B--&gt;&gt;Z: 导出本地跟踪数据
+    end</pre>
+
+<p>图中的导出只是逻辑表达，不限定为业务响应后同步执行；原书分别讨论 HTTP 与消息代理收集。传播保持关联，不意味着所有 Span 都成功送达或保留；采样边界见 §15.3。</p>
 <h3 id="15-2-三类观察回答不同问题"><a href="#15-2-三类观察回答不同问题" class="headerlink" title="15.2 三类观察回答不同问题"></a>15.2 三类观察回答不同问题</h3><table>
 <thead>
 <tr>
@@ -910,6 +1073,28 @@
 <li>通知消费端可能在发送完成、确认消息之前退出，导致消息再次投递。</li>
 <li>若响应和指标只记录“已走 fallback”，用户会看到“失败”，后台却可能保留部分成功状态。</li>
 </ol>
+<p>下面只放大第 3—4 步，避免把整条交易链塞入一张图。<strong>这是本笔记自拟的故障与恢复推演，不是原书的交易方案</strong>：依赖第 5 章超时不保证命令停止的机制，以及第 4 章重试会再次发起调用的机制；幂等查询与业务操作 ID 的设计属于实践延伸。</p>
+<pre class="mermaid">sequenceDiagram
+    participant O as 订单服务
+    participant I as 库存服务
+    O-&gt;&gt;I: 发起预占，操作标识 K
+    I-&gt;&gt;I: 预占已经成功
+    I--xO: 成功响应丢失
+    Note over O: 等待超时，只能判断本次未收到结果
+    alt 没有安全重复保障却盲目重试
+        O-&gt;&gt;I: 再次预占
+        Note over I: 可能产生重复副作用
+    else 具备按操作标识查询的设计
+        O-&gt;&gt;I: 查询 K 的结果
+        alt 查到成功
+            I--&gt;&gt;O: 返回已成功事实
+            O-&gt;&gt;O: 据此继续业务处理
+        else 暂时无法确认
+            Note over O: 保留未知状态，进入受控核对与恢复
+        end
+    end</pre>
+
+<p>查询本身也可能不可用；图中没有承诺一次查询就能完成闭环，更没有把超时等同于库存回滚。只有安全重复与剩余预算都明确时，才适合考虑同一操作的有界重试，参见 §8.4。</p>
 <h3 id="16-3-每个组件负责到哪里"><a href="#16-3-每个组件负责到哪里" class="headerlink" title="16.3 每个组件负责到哪里"></a>16.3 每个组件负责到哪里</h3><table>
 <thead>
 <tr>

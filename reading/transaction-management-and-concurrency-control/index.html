@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《数据库事务处理的艺术：事务管理与并发控制》读书笔记：从业务不变量到锁、快照与失败窗口" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《数据库事务处理的艺术：事务管理与并发控制》读书笔记：从业务不变量到锁、快照与失败窗口
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：21.4k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：75分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BA%8B%E5%8A%A1%E5%A4%84%E7%90%86%E7%9A%84%E8%89%BA%E6%9C%AF%EF%BC%9A%E4%BA%8B%E5%8A%A1%E7%AE%A1%E7%90%86%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《数据库事务处理的艺术：事务管理与并发控制》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据与版本边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E4%B8%80%E5%BC%A0%E4%BA%8B%E5%8A%A1%E5%88%A4%E6%96%AD%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">一、先建立一张事务判断地图</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E5%85%A8%E4%B9%A6%E4%B8%8D%E6%98%AF%E5%9B%9B%E7%A7%8D%E6%95%B0%E6%8D%AE%E5%BA%93%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C"><span class="post-toc-text">1.1 全书不是四种数据库操作手册</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-%E5%8D%81%E4%B8%AA%E7%9C%9F%E6%AD%A3%E4%BC%9A%E6%94%B9%E5%8F%98%E5%88%A4%E6%96%AD%E7%9A%84%E5%91%BD%E9%A2%98"><span class="post-toc-text">1.2 十个真正会改变判断的命题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-3-%E4%B8%8D%E8%A6%81%E6%8A%8A%E5%8E%9F%E7%90%86%E3%80%81%E5%AE%9E%E7%8E%B0%E3%80%81%E7%AD%96%E7%95%A5%E5%8E%8B%E6%88%90%E4%B8%80%E5%B1%82"><span class="post-toc-text">1.3 不要把原理、实现、策略压成一层</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E4%BB%8E%E5%BC%82%E5%B8%B8%E5%8F%8D%E6%8E%A8%E9%9C%80%E8%A6%81%E4%BF%9D%E6%8A%A4%E7%9A%84%E4%B8%9A%E5%8A%A1%E4%BA%8B%E5%AE%9E"><span class="post-toc-text">二、从异常反推需要保护的业务事实</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E5%85%AD%E7%B1%BB%E5%BC%82%E5%B8%B8%EF%BC%8C%E6%AF%94%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E5%90%8D%E5%AD%97%E6%9B%B4%E5%AE%9E%E7%94%A8"><span class="post-toc-text">2.1 六类异常，比隔离级别名字更实用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E5%86%99%E5%81%8F%E5%BA%8F%EF%BC%9A%E8%AF%BB%E5%88%B0%E4%B8%80%E8%87%B4%E7%9A%84%E8%BF%87%E5%8E%BB%EF%BC%8C%E4%B9%9F%E8%83%BD%E5%85%B1%E5%90%8C%E5%88%9B%E9%80%A0%E9%94%99%E8%AF%AF%E7%9A%84%E6%9C%AA%E6%9D%A5"><span class="post-toc-text">2.2 写偏序：读到一致的过去，也能共同创造错误的未来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E4%B8%89%E7%A7%8D%E4%BF%AE%E5%A4%8D%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%89%E7%A7%8D%E4%B8%87%E8%83%BD%E9%93%B6%E5%BC%B9"><span class="post-toc-text">2.3 三种修复，不是三种万能银弹</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-4-%E5%8F%AF%E4%B8%B2%E8%A1%8C%E5%8C%96%E4%B9%9F%E4%B8%8D%E6%A3%80%E6%9F%A5%E4%B8%9A%E5%8A%A1%E7%AE%97%E6%B3%95"><span class="post-toc-text">2.4 可串行化也不检查业务算法</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E8%B0%83%E5%BA%A6%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7%E4%B8%8D%E6%AD%A2%E2%80%9C%E6%98%AF%E5%90%A6%E6%88%90%E7%8E%AF%E2%80%9D"><span class="post-toc-text">三、调度的正确性不止“是否成环”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E4%B8%B2%E8%A1%8C%E3%80%81%E5%8F%AF%E4%B8%B2%E8%A1%8C%E5%8C%96%E3%80%81%E5%8F%AF%E6%81%A2%E5%A4%8D%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">3.1 串行、可串行化、可恢复，不是同一件事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E7%94%A8%E4%B8%80%E4%B8%AA%E5%8F%8D%E4%BE%8B%E7%90%86%E8%A7%A3%E5%8F%AF%E6%81%A2%E5%A4%8D%E6%80%A7"><span class="post-toc-text">3.2 用一个反例理解可恢复性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E6%8F%90%E4%BA%A4%E9%A1%BA%E5%BA%8F%E4%B8%8D%E6%98%AF%E5%94%AF%E4%B8%80%E7%9A%84%E4%B8%B2%E8%A1%8C%E5%8C%96%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">3.3 提交顺序不是唯一的串行化顺序</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E9%94%81%E5%8D%8F%E8%AE%AE%EF%BC%9A%E6%8A%8A%E5%86%B2%E7%AA%81%E6%8F%90%E5%89%8D%E5%8F%98%E6%88%90%E7%AD%89%E5%BE%85"><span class="post-toc-text">四、锁协议：把冲突提前变成等待</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%A4%E9%98%B6%E6%AE%B5%E9%94%81%E5%88%B0%E5%BA%95%E5%88%86%E5%93%AA%E4%B8%A4%E9%98%B6%E6%AE%B5"><span class="post-toc-text">4.1 两阶段锁到底分哪两阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E9%94%81%E4%B8%8D%E6%98%AF%E5%8F%AA%E6%9C%89-S-%E4%B8%8E-X-%E4%B8%A4%E4%B8%AA%E5%AD%97%E6%AF%8D"><span class="post-toc-text">4.2 锁不是只有 S 与 X 两个字母</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E7%B3%BB%E7%BB%9F%E9%94%81%E4%B8%8E%E4%BA%8B%E5%8A%A1%E9%94%81%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80%E6%8E%92%E9%9A%9C"><span class="post-toc-text">4.3 系统锁与事务锁必须分开排障</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E9%94%81%E5%B0%91%E4%B8%8D%E4%B8%80%E5%AE%9A%E5%BF%AB%EF%BC%8C%E9%94%81%E7%BB%86%E4%B9%9F%E4%B8%8D%E4%B8%80%E5%AE%9A%E6%80%BB%E5%A5%BD"><span class="post-toc-text">4.4 锁少不一定快，锁细也不一定总好</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-%E6%97%B6%E9%97%B4%E6%88%B3%E6%8E%92%E5%BA%8F%EF%BC%9A%E5%85%88%E8%A7%84%E5%AE%9A%E9%80%BB%E8%BE%91%E9%A1%BA%E5%BA%8F%EF%BC%8C%E5%86%8D%E6%8B%92%E7%BB%9D%E8%BF%9D%E8%83%8C%E9%A1%BA%E5%BA%8F%E7%9A%84%E6%93%8D%E4%BD%9C"><span class="post-toc-text">4.5 时间戳排序：先规定逻辑顺序，再拒绝违背顺序的操作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-6-OCC%EF%BC%9A%E5%B0%91%E7%AD%89%E5%BE%85%EF%BC%8C%E4%BD%86%E9%9C%80%E8%A6%81%E4%B8%BA%E7%99%BD%E5%81%9A%E7%9A%84%E5%B7%A5%E4%BD%9C%E4%B9%B0%E5%8D%95"><span class="post-toc-text">4.6 OCC：少等待，但需要为白做的工作买单</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81MVCC%EF%BC%9A%E4%B8%8D%E6%98%AF%E2%80%9C%E6%97%A0%E9%94%81%E2%80%9D%EF%BC%8C%E8%80%8C%E6%98%AF%E6%8A%8A%E8%B0%81%E8%83%BD%E7%9C%8B%E8%A7%81%E4%BB%80%E4%B9%88%E5%BD%A2%E5%BC%8F%E5%8C%96"><span class="post-toc-text">五、MVCC：不是“无锁”，而是把谁能看见什么形式化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-MVCC-%E8%87%B3%E5%B0%91%E7%94%B1%E5%9B%9B%E4%BB%B6%E4%BA%8B%E7%BB%84%E6%88%90"><span class="post-toc-text">5.1 MVCC 至少由四件事组成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%BF%AB%E7%85%A7%E4%B8%8D%E6%98%AF%E6%8A%8A%E6%95%B0%E6%8D%AE%E5%BA%93%E5%A4%8D%E5%88%B6%E4%B8%80%E4%BB%BD"><span class="post-toc-text">5.2 快照不是把数据库复制一份</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-PostgreSQL%EF%BC%9A%E5%85%83%E7%BB%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%8A%A0%E4%BA%8B%E5%8A%A1%E7%8A%B6%E6%80%81"><span class="post-toc-text">5.3 PostgreSQL：元组生命周期加事务状态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-InnoDB%EF%BC%9ARead-View-%E9%80%89%E6%8B%A9-undo-%E9%93%BE%E4%B8%AD%E7%9A%84%E5%90%88%E9%80%82%E7%89%88%E6%9C%AC"><span class="post-toc-text">5.4 InnoDB：Read View 选择 undo 链中的合适版本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-5-RC-%E4%B8%8E-RR-%E7%9A%84%E9%87%8D%E8%A6%81%E5%B7%AE%E5%88%AB%EF%BC%8C%E6%98%AF%E4%BD%95%E6%97%B6%E9%87%8D%E6%96%B0%E5%8F%96%E5%BF%AB%E7%85%A7"><span class="post-toc-text">5.5 RC 与 RR 的重要差别，是何时重新取快照</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-6-%E7%89%88%E6%9C%AC%E5%AD%98%E5%82%A8%E9%80%89%E6%8B%A9%E5%86%B3%E5%AE%9A%E7%BB%B4%E6%8A%A4%E6%88%90%E6%9C%AC"><span class="post-toc-text">5.6 版本存储选择决定维护成本</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81SI-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%A4%9F%EF%BC%8CSSI-%E5%8F%88%E4%BB%98%E5%87%BA%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">六、SI 为什么不够，SSI 又付出了什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-SI-%E8%A7%A3%E5%86%B3%E8%AF%BB%E5%86%99%E7%AD%89%E5%BE%85%EF%BC%8C%E4%BD%86%E6%B2%A1%E6%9C%89%E8%AF%86%E5%88%AB%E6%89%80%E6%9C%89%E8%AF%AD%E4%B9%89%E4%BE%9D%E8%B5%96"><span class="post-toc-text">6.1 SI 解决读写等待，但没有识别所有语义依赖</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E7%94%A8%E4%BE%9D%E8%B5%96%E6%96%B9%E5%90%91%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E7%94%A8%E2%80%9C%E8%B0%81%E4%BE%9D%E8%B5%96%E8%B0%81%E2%80%9D%E7%9A%84%E5%8F%A3%E8%AF%AD%E7%90%86%E8%A7%A3"><span class="post-toc-text">6.2 用依赖方向，而不是用“谁依赖谁”的口语理解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E6%A3%80%E6%B5%8B%E5%8D%B1%E9%99%A9%E7%BB%93%E6%9E%84%EF%BC%8C%E4%B8%8D%E5%BF%85%E7%B2%BE%E7%A1%AE%E7%BB%B4%E6%8A%A4%E5%AE%8C%E6%95%B4%E7%8E%AF"><span class="post-toc-text">6.3 检测危险结构，不必精确维护完整环</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-SIREAD-%E6%98%AF%E8%AF%81%E6%8D%AE%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%99%AE%E9%80%9A%E9%98%BB%E5%A1%9E%E8%AF%BB%E9%94%81"><span class="post-toc-text">6.4 SIREAD 是证据，不是普通阻塞读锁</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-5-%E5%8F%AA%E8%AF%BB%E4%BA%8B%E5%8A%A1%E4%B9%9F%E6%9C%89%E2%80%9C%E5%AE%89%E5%85%A8%E5%BF%AB%E7%85%A7%E2%80%9D%E9%97%AE%E9%A2%98"><span class="post-toc-text">6.5 只读事务也有“安全快照”问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-6-SSI-%E5%A4%B1%E8%B4%A5%E8%A6%81%E9%87%8D%E8%B7%91%E7%9A%84%E6%98%AF%E5%86%B3%E7%AD%96%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E6%9D%A1%E6%8A%A5%E9%94%99-SQL"><span class="post-toc-text">6.6 SSI 失败要重跑的是决策，不是一条报错 SQL</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-7-WSI%EF%BC%9A%E5%8F%A6%E4%B8%80%E6%9D%A1%E6%80%9D%E8%B7%AF%E6%98%AF%E9%AA%8C%E8%AF%81%E8%AF%BB%E8%BF%87%E7%9A%84%E4%BA%8B%E5%AE%9E%E6%9C%89%E6%B2%A1%E6%9C%89%E8%A2%AB%E6%94%B9%E5%86%99"><span class="post-toc-text">6.7 WSI：另一条思路是验证读过的事实有没有被改写</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E5%9B%9B%E7%A7%8D%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E4%BB%B7%E5%80%BC%EF%BC%8C%E5%9C%A8%E4%BA%8E%E5%B1%95%E7%A4%BA%E2%80%9C%E5%90%8C%E5%90%8D%E4%B8%8D%E5%90%8C%E4%B9%89%E2%80%9D"><span class="post-toc-text">七、四种数据库的价值，在于展示“同名不同义”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%8D%E6%8A%8A%E7%AC%AC%E4%BA%8C%E7%AF%87%E8%AF%BB%E6%88%90%E4%BA%A7%E5%93%81%E4%BC%98%E5%8A%A3%E6%A6%9C"><span class="post-toc-text">7.1 不把第二篇读成产品优劣榜</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-Informix-%E6%8F%90%E9%86%92%E6%88%91%E4%BB%AC%EF%BC%9A%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E8%BF%98%E4%BC%9A%E5%8F%97%E8%BF%90%E8%A1%8C%E6%A8%A1%E5%BC%8F%E5%BD%B1%E5%93%8D"><span class="post-toc-text">7.2 Informix 提醒我们：隔离级别还会受运行模式影响</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-PostgreSQL-%E6%8F%90%E9%86%92%E6%88%91%E4%BB%AC%EF%BC%9A%E9%94%81%E5%90%8D%E4%B8%AD%E7%9A%84-Row-%E4%B8%8D%E7%AD%89%E4%BA%8E%E8%A1%8C%E9%94%81"><span class="post-toc-text">7.3 PostgreSQL 提醒我们：锁名中的 Row 不等于行锁</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-InnoDB-%E6%8F%90%E9%86%92%E6%88%91%E4%BB%AC%EF%BC%9A%E6%99%AE%E9%80%9A%E8%AF%BB%E4%B8%80%E8%87%B4%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E6%89%80%E6%9C%89%E5%86%99%E5%85%A5%E4%B9%9F%E6%8C%89%E6%97%A7%E5%BF%AB%E7%85%A7%E6%89%A7%E8%A1%8C"><span class="post-toc-text">7.4 InnoDB 提醒我们：普通读一致，不代表所有写入也按旧快照执行</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-Oracle-%E6%8F%90%E9%86%92%E6%88%91%E4%BB%AC%EF%BC%9A%E5%8E%86%E5%8F%B2%E6%9D%90%E6%96%99%E4%B9%9F%E6%98%AF%E6%9C%89%E9%99%90%E8%B5%84%E6%BA%90"><span class="post-toc-text">7.5 Oracle 提醒我们：历史材料也是有限资源</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E4%BA%8B%E5%8A%A1%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%9A%E6%8F%90%E4%BA%A4%E6%98%AF%E4%B8%80%E4%B8%AA%E8%BF%87%E7%A8%8B%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B8%83%E5%B0%94%E5%80%BC"><span class="post-toc-text">八、事务生命周期：提交是一个过程，不是一个布尔值</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E4%BB%8E%E7%8A%B6%E6%80%81%E6%9C%BA%E7%9C%8B%E4%BA%8B%E5%8A%A1%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%8F%AA%E7%9C%8B-BEGIN-COMMIT"><span class="post-toc-text">8.1 从状态机看事务，而不是只看 BEGIN &#x2F; COMMIT</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-PostgreSQL-%E7%9A%84%E8%B5%84%E6%BA%90%E7%BB%84%E7%BB%87%EF%BC%8C%E5%80%BC%E5%BE%97%E6%A8%A1%E5%9D%97-owner-%E5%80%9F%E9%89%B4"><span class="post-toc-text">8.2 PostgreSQL 的资源组织，值得模块 owner 借鉴</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E4%BF%9D%E5%AD%98%E7%82%B9%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%8B%AC%E7%AB%8B%E6%8F%90%E4%BA%A4"><span class="post-toc-text">8.3 保存点不等于独立提交</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E5%87%BA%E9%94%99%E4%BB%A5%E5%90%8E%EF%BC%8C%E4%BA%8B%E5%8A%A1%E6%98%AF%E5%90%A6%E8%BF%98%E5%8F%AF%E7%BB%A7%E7%BB%AD%EF%BC%9F"><span class="post-toc-text">8.4 出错以后，事务是否还可继续？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-5-Mini-transaction-%E6%98%AF%E7%89%A9%E7%90%86%E4%B8%80%E8%87%B4%E6%80%A7%E5%8D%95%E4%BD%8D%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%BF%B7%E4%BD%A0%E4%B8%9A%E5%8A%A1%E4%BA%8B%E5%8A%A1"><span class="post-toc-text">8.5 Mini-transaction 是物理一致性单位，不是迷你业务事务</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-6-%E4%BA%8B%E5%8A%A1%E6%A8%A1%E5%9E%8B%E5%86%B3%E5%AE%9A%E2%80%9C%E5%B1%80%E9%83%A8%E6%88%90%E5%8A%9F%E2%80%9D%E5%A6%82%E4%BD%95%E5%90%91%E4%B8%8A%E4%BC%A0%E6%92%AD"><span class="post-toc-text">8.6 事务模型决定“局部成功”如何向上传播</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81InnoDB-%E7%9A%84%E9%94%81%EF%BC%9A%E7%B4%A2%E5%BC%95%E3%80%81%E9%97%B4%E9%9A%99%E4%B8%8E%E5%85%83%E6%95%B0%E6%8D%AE%E8%A6%81%E4%B8%80%E8%B5%B7%E7%9C%8B"><span class="post-toc-text">九、InnoDB 的锁：索引、间隙与元数据要一起看</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E9%94%81%E7%9A%84%E8%8C%83%E5%9B%B4%E6%9D%A5%E8%87%AA%E5%AE%9E%E9%99%85%E8%AE%BF%E9%97%AE%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E4%B8%9A%E5%8A%A1%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">9.1 锁的范围来自实际访问，而不只是业务条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E4%B8%8D%E8%A6%81%E6%8A%8A-RR-%E6%98%AF%E5%90%A6%E6%9C%89%E5%B9%BB%E8%AF%BB%E5%8E%8B%E6%88%90%E4%B8%80%E9%81%93%E5%8D%95%E9%80%89%E9%A2%98"><span class="post-toc-text">9.2 不要把 RR 是否有幻读压成一道单选题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E5%8D%8A%E4%B8%80%E8%87%B4%E6%80%A7%E8%AF%BB%EF%BC%9A%E5%85%88%E8%BF%87%E6%BB%A4%EF%BC%8C%E5%86%8D%E6%89%BF%E6%8B%85%E5%BF%85%E9%A1%BB%E7%9A%84%E9%94%81%E7%AD%89%E5%BE%85"><span class="post-toc-text">9.3 半一致性读：先过滤，再承担必须的锁等待</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-MDL-%E8%A7%A3%E9%87%8A%E4%BA%86%E4%B8%BA%E4%BB%80%E4%B9%88-DDL-%E5%8F%AF%E8%83%BD%E6%8A%8A%E6%99%AE%E9%80%9A%E6%B5%81%E9%87%8F%E5%8D%B7%E5%85%A5%E7%AD%89%E5%BE%85"><span class="post-toc-text">9.4 MDL 解释了为什么 DDL 可能把普通流量卷入等待</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%8F%90%E4%BA%A4%E3%80%81WAL-%E4%B8%8E-XA%EF%BC%9A%E5%BF%85%E9%A1%BB%E6%B2%BF%E5%A4%B1%E8%B4%A5%E7%AA%97%E5%8F%A3%E6%8E%A8%E7%90%86"><span class="post-toc-text">十、提交、WAL 与 XA：必须沿失败窗口推理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E2%80%9C%E6%8F%90%E4%BA%A4%E6%88%90%E5%8A%9F%E2%80%9D%E8%87%B3%E5%B0%91%E6%9C%89%E5%9B%9B%E4%B8%AA%E8%A7%82%E5%AF%9F%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">10.1 “提交成功”至少有四个观察位置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E8%AF%BB%E7%AC%AC-10-%E7%AB%A0%E6%97%B6%EF%BC%8C%E4%B8%8D%E5%BA%94%E7%85%A7%E6%8A%84%E2%80%9CInnoDB-%E4%B8%8D%E7%AC%A6%E5%90%88-WAL%E2%80%9D"><span class="post-toc-text">10.2 读第 10 章时，不应照抄“InnoDB 不符合 WAL”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E4%B8%80%E5%BC%A0%E6%AF%94%E2%80%9C%E5%85%88%E5%86%99%E6%97%A5%E5%BF%97%E2%80%9D%E6%9B%B4%E6%9C%89%E7%94%A8%E7%9A%84%E5%A4%B1%E8%B4%A5%E7%AA%97%E5%8F%A3%E8%A1%A8"><span class="post-toc-text">10.3 一张比“先写日志”更有用的失败窗口表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-XA-2PC-%E4%BF%9D%E6%8A%A4%E7%9A%84%E6%98%AF%E6%8F%90%E4%BA%A4%E5%86%B3%E5%AE%9A%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%85%A8%E9%83%A8%E4%B8%9A%E5%8A%A1%E8%AF%AD%E4%B9%89"><span class="post-toc-text">10.4 XA &#x2F; 2PC 保护的是提交决定，不是全部业务语义</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%BB%99-Java-%E6%A8%A1%E5%9D%97-owner-%E7%9A%84%E4%B8%89%E4%B8%AA%E5%AE%8C%E6%95%B4%E6%8E%A8%E6%BC%94"><span class="post-toc-text">十一、给 Java 模块 owner 的三个完整推演</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E6%89%A3%E5%BA%93%E5%AD%98%EF%BC%9A%E6%8A%8A%E6%9D%A1%E4%BB%B6%E4%B8%8E%E4%BF%AE%E6%94%B9%E6%94%BE%E5%88%B0%E5%90%8C%E4%B8%80%E4%B8%AA%E5%8F%97%E4%BF%9D%E6%8A%A4%E5%8A%A8%E4%BD%9C%E4%B8%AD"><span class="post-toc-text">11.1 扣库存：把条件与修改放到同一个受保护动作中</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E9%A2%9D%E5%BA%A6%E5%AE%A1%E6%89%B9%EF%BC%9A%E5%8D%95%E8%A1%8C%E4%B9%90%E8%A7%82%E9%94%81%E4%B8%8D%E8%87%AA%E5%8A%A8%E4%BF%9D%E6%8A%A4%E8%B7%A8%E8%A1%8C%E6%80%BB%E9%A2%9D"><span class="post-toc-text">11.2 额度审批：单行乐观锁不自动保护跨行总额</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E5%8F%91%E5%88%B8%E6%8E%A5%E5%8F%A3%EF%BC%9A-Transactional-%E4%B8%8D%E8%83%BD%E6%92%A4%E5%9B%9E%E5%B7%B2%E7%BB%8F%E5%8F%91%E5%87%BA%E5%8E%BB%E7%9A%84%E5%88%B8"><span class="post-toc-text">11.3 发券接口：@Transactional 不能撤回已经发出去的券</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%8A%8A%E6%8E%92%E9%9A%9C%E4%BB%8E%E2%80%9C%E9%94%81%E8%A1%A8%E6%88%AA%E5%9B%BE%E2%80%9D%E5%8D%87%E7%BA%A7%E4%B8%BA%E5%B9%B6%E5%8F%91%E5%8E%86%E5%8F%B2"><span class="post-toc-text">十二、把排障从“锁表截图”升级为并发历史</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E7%AC%AC%E4%B8%80%E8%BD%AE%E5%85%88%E5%88%86%E5%9E%8B%EF%BC%8C%E4%B8%8D%E8%A6%81%E5%85%88%E6%94%B9%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB"><span class="post-toc-text">12.1 第一轮先分型，不要先改隔离级别</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E4%B8%80%E4%BB%BD%E8%83%BD%E8%BF%98%E5%8E%9F%E9%97%AE%E9%A2%98%E7%9A%84%E6%9C%80%E5%B0%8F%E8%AF%81%E6%8D%AE%E5%8C%85"><span class="post-toc-text">12.2 一份能还原问题的最小证据包</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E6%AD%BB%E9%94%81%E3%80%81%E6%99%AE%E9%80%9A%E7%AD%89%E5%BE%85%E4%B8%8E%E5%BA%8F%E5%88%97%E5%8C%96%E5%A4%B1%E8%B4%A5%E8%A6%81%E5%8C%BA%E5%88%AB%E5%A4%84%E7%90%86"><span class="post-toc-text">12.3 死锁、普通等待与序列化失败要区别处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E9%95%BF%E4%BA%8B%E5%8A%A1%E6%9C%89%E4%B8%89%E7%A7%8D%E4%B8%8D%E5%90%8C%E2%80%9C%E9%95%BF%E6%B3%95%E2%80%9D"><span class="post-toc-text">12.4 长事务有三种不同“长法”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E8%BF%99%E6%9C%AC%E4%B9%A6%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E8%A6%81%E2%80%9C%E5%B8%A6%E7%9D%80%E5%8F%8D%E9%97%AE%E2%80%9D%E8%AF%BB"><span class="post-toc-text">十三、这本书哪些地方要“带着反问”读</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E5%AF%B9%E6%97%A7%E6%BA%90%E7%A0%81%E6%9C%80%E6%9C%89%E7%94%A8%E7%9A%84%E9%98%85%E8%AF%BB%E5%A7%BF%E5%8A%BF"><span class="post-toc-text">13.1 对旧源码最有用的阅读姿势</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%8A%8A%E7%90%86%E8%A7%A3%E5%8F%98%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">十四、把理解变成可执行工作卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%B8%80%EF%BC%9A%E4%BA%8B%E5%8A%A1%E8%AE%BE%E8%AE%A1%E8%AF%84%E5%AE%A1%E5%8D%A1"><span class="post-toc-text">工作卡一：事务设计评审卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%BA%8C%EF%BC%9A%E5%8F%8C%E4%BC%9A%E8%AF%9D%E5%B9%B6%E5%8F%91%E5%AE%9E%E9%AA%8C%E5%8D%A1"><span class="post-toc-text">工作卡二：双会话并发实验卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%B8%89%EF%BC%9A%E6%AD%BB%E9%94%81%E5%A4%8D%E7%9B%98%E5%8D%A1"><span class="post-toc-text">工作卡三：死锁复盘卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E5%9B%9B%EF%BC%9A%E4%B8%80%E5%91%A8%E5%86%85%E5%AE%8C%E6%88%90%E7%9A%84%E6%A8%A1%E5%9D%97%E6%94%B9%E8%BF%9B"><span class="post-toc-text">工作卡四：一周内完成的模块改进</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%AB%A0%E8%8A%82%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">十五、章节回查索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%BB%93%E8%AF%AD%EF%BC%9A%E5%AD%A6%E4%BC%9A%E8%A7%A3%E9%87%8A%E4%B8%80%E6%AE%B5%E5%8E%86%E5%8F%B2%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E7%BB%99%E6%95%B0%E6%8D%AE%E5%BA%93%E8%B4%B4%E6%A0%87%E7%AD%BE"><span class="post-toc-text">结语：学会解释一段历史，而不是给数据库贴标签</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《数据库事务处理的艺术：事务管理与并发控制》读书笔记"><a href="#《数据库事务处理的艺术：事务管理与并发控制》读书笔记" class="headerlink" title="《数据库事务处理的艺术：事务管理与并发控制》读书笔记"></a>《数据库事务处理的艺术：事务管理与并发控制》读书笔记</h1><blockquote>
+<p><strong>事务设计最重要的不是“有没有加事务”，而是：哪些事实必须一起成立，另一个事务能在什么时刻改变这些事实，数据库又通过等待、旧版本、验证和回滚中的哪一种手段，阻止错误结果被共同提交。</strong></p>
+</blockquote>
+<p>很多数据库问题不是不知道 ACID，而是把几个本来不同的承诺混成了一句话：以为写操作有行锁，先查后改就安全；以为两次查询结果一样，整个事务就可串行化；以为看到提交标志，数据已经获得同样强度的持久性；以为没有行锁等待，只读长事务就没有代价。</p>
+<p>这本书适合纠正这种“知道名词、缺少执行模型”的理解。它的主要价值在三层对照：先解释并发异常与调度性质，再比较四种数据库的外在行为，最后进入 PostgreSQL 和 InnoDB 的事务、锁和可见性实现。读完之后应该能够画出一个并发历史，而不是只背一张隔离级别表。</p>
+<h2 id="阅读依据与版本边界"><a href="#阅读依据与版本边界" class="headerlink" title="阅读依据与版本边界"></a>阅读依据与版本边界</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本次材料与范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>书名</td>
+<td>《数据库事务处理的艺术：事务管理与并发控制》，数据库技术丛书</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>版权页署“李海翔 等著”；本文按这一署名记录，不自行补全联合作者名单</td>
+</tr>
+<tr>
+<td>出版信息</td>
+<td>机械工业出版社，纸版于 2017 年出版；电子版由华章分社制作发行</td>
+</tr>
+<tr>
+<td>ISBN</td>
+<td>978-7-111-58235-9</td>
+</tr>
+<tr>
+<td>本地原书</td>
+<td>用户指定 EPUB，按 OPF spine 解包提取，而非根据书名生成</td>
+</tr>
+<tr>
+<td>完整性</td>
+<td>共 93 个 spine 文档，含版权、目录、六篇推荐序、前言、四篇十二章和 TDSQL 附录；未发现预览稿或缺章标识</td>
+</tr>
+<tr>
+<td>源码基线</td>
+<td>前言明确为 PostgreSQL 9.6.1、MySQL 5.7.17；第 5 章示例另外出现 MySQL 5.7.11，第 6 章写偏序示例使用 Oracle 11g</td>
+</tr>
+<tr>
+<td>阅读方式</td>
+<td>全部章节文本已提取，围绕机制、关键代码和跨章比较阅读；不声称逐行验证全书源码；图片表格另抽查关键并发案例</td>
+</tr>
+<tr>
+<td>主题边界</td>
+<td>重点是事务管理和并发控制；日志恢复、XA 只取与本书主线有关的部分，附录不是现行产品评测</td>
+</tr>
+</tbody></table>
+<p><strong>内容标识</strong>：“原书归纳”表示对相应章、节的提炼；“工程延伸”“自拟案例”“练习”是整理者的推演，不冒充原书案例。图表为重新组织，不复刻原书插图。</p>
+<p><strong>版本纪律</strong>：下文涉及结构体、函数名和产品行为时，默认指上述书中版本。本文不声称介绍当前数据库最新版，不提供未经目标版本验证的运维命令。没有稳定印刷页码，因此采用章、节定位。本文不使用外网补充，也不把原书中的历史性能数字转成当前选型依据。</p>
+<p><strong>阅读提醒</strong>：原书有一些过度概括或容易混淆层次的表述，尤其是“内存提交与 WAL”“只读长事务的危害”“内部元组锁的释放”。本文会保留机制线索，但不直接继承这些结论，相关边界集中在第十三节。</p>
+<span id="more"></span>
+
+<h2 id="一、先建立一张事务判断地图"><a href="#一、先建立一张事务判断地图" class="headerlink" title="一、先建立一张事务判断地图"></a>一、先建立一张事务判断地图</h2><h3 id="1-1-全书不是四种数据库操作手册"><a href="#1-1-全书不是四种数据库操作手册" class="headerlink" title="1.1 全书不是四种数据库操作手册"></a>1.1 全书不是四种数据库操作手册</h3><p><strong>原书归纳｜前言，第 1—2 章。</strong> 主线可以重组为五个问题：</p>
+<ol>
+<li>一个事务独立执行时，能否把合法状态变成另一个合法状态？</li>
+<li>多个正确事务并发时，是否还等价于某种串行执行？</li>
+<li>事务失败时，谁可能已经读到它的结果，谁又必须等待它结束？</li>
+<li>为减少等待，能否让读操作使用旧版本，代价转移到了哪里？</li>
+<li>代码中哪个状态、哪个锁、哪条日志和哪个快照，真正承担了上述承诺？</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    A["业务不变量：什么绝不能同时发生"] --&gt; B["事务边界：哪些操作必须共同提交"]
+    B --&gt; C["并发历史：读什么、写什么、何时提交"]
+    C --&gt; D["锁：把冲突变成等待"]
+    C --&gt; E["多版本：把读取转向历史版本"]
+    C --&gt; F["验证：把危险并发变成中止"]
+    D --&gt; G["恢复与持久性：失败后保留什么"]
+    E --&gt; G
+    F --&gt; G
+    G --&gt; H["工程代价：延迟、重试、版本保留、运维复杂度"]</pre>
+
+<p>先从不变量开始，而不是先选隔离级别，是本文最重要的工程延伸。隔离级别是实现约束的工具，不是业务正确性的替代说明。</p>
+<h3 id="1-2-十个真正会改变判断的命题"><a href="#1-2-十个真正会改变判断的命题" class="headerlink" title="1.2 十个真正会改变判断的命题"></a>1.2 十个真正会改变判断的命题</h3><table>
+<thead>
+<tr>
+<th>命题</th>
+<th>它纠正什么误解</th>
+<th>原书主要位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ACID 不是业务逻辑自动正确的证明</td>
+<td>事务里写错的扣款逻辑，串行执行也会错</td>
+<td>1.1—1.2</td>
+</tr>
+<tr>
+<td>三种读异常不是并发错误全集</td>
+<td>写偏序可以没有脏读、没有重复读取差异</td>
+<td>1.1.3—1.1.5</td>
+</tr>
+<tr>
+<td>可串行化不等于物理串行</td>
+<td>可以并行，只要求结果及依赖关系符合某个串行历史</td>
+<td>1.2、2.2</td>
+</tr>
+<tr>
+<td>可恢复性与可串行化是不同维度</td>
+<td>“没有依赖环”不能替代失败后的提交约束</td>
+<td>1.2.2</td>
+</tr>
+<tr>
+<td>两阶段锁的“两阶段”不是两阶段提交</td>
+<td>一个约束锁生命周期，一个协调提交决定</td>
+<td>2.2.1、2.5</td>
+</tr>
+<tr>
+<td>MVCC 是一组机制，不是某个隔离级别</td>
+<td>多版本、快照、可见性和写冲突处理要一起看</td>
+<td>2.2.4、6.3、9、12 章</td>
+</tr>
+<tr>
+<td>读不阻塞写，不代表读不影响系统</td>
+<td>历史版本和冲突信息可能必须继续保留</td>
+<td>9.4、12.3</td>
+</tr>
+<tr>
+<td>隔离级别同名，不保证产品行为相同</td>
+<td>必须比较实际历史、快照范围和失败方式</td>
+<td>3—6 章</td>
+</tr>
+<tr>
+<td>锁的名称不等于锁的作用域</td>
+<td>RowExclusiveLock 的名字不能被直接翻译成行级独占锁</td>
+<td>4.2、8.3</td>
+</tr>
+<tr>
+<td>源码中的“完成”通常只是某一层完成</td>
+<td>用户事务、mini-transaction、内存提交和持久提交不同</td>
+<td>7.3、10.3</td>
+</tr>
+</tbody></table>
+<h3 id="1-3-不要把原理、实现、策略压成一层"><a href="#1-3-不要把原理、实现、策略压成一层" class="headerlink" title="1.3 不要把原理、实现、策略压成一层"></a>1.3 不要把原理、实现、策略压成一层</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>需要回答的问题</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正确性规格</td>
+<td>哪些历史允许被共同提交？</td>
+<td>是否允许两个值班人员都离岗</td>
+</tr>
+<tr>
+<td>并发控制机制</td>
+<td>如何阻止不允许的历史？</td>
+<td>范围封锁、SI、SSI、OCC</td>
+</tr>
+<tr>
+<td>产品实现</td>
+<td>用什么对象和状态记录这些关系？</td>
+<td>快照活动事务集合、元组头、undo 链、SIREAD</td>
+</tr>
+<tr>
+<td>运行策略</td>
+<td>冲突发生时怎样恢复服务？</td>
+<td>超时、死锁受害者、重试预算、限流</td>
+</tr>
+<tr>
+<td>应用语义</td>
+<td>重试是否会重复外部效果？</td>
+<td>发券、支付请求、消息发送</td>
+</tr>
+</tbody></table>
+<p><strong>工程延伸</strong>：线上最常见的讨论失焦，是一个人谈规格，另一个人拿实现细节回答。例如，“这个库 UPDATE 会加锁”不能回答“跨两行的余额总额能否超限”；“我们设置了重试”也不能回答“第二次扣款是否使用同一个业务请求身份”。</p>
+<h2 id="二、从异常反推需要保护的业务事实"><a href="#二、从异常反推需要保护的业务事实" class="headerlink" title="二、从异常反推需要保护的业务事实"></a>二、从异常反推需要保护的业务事实</h2><h3 id="2-1-六类异常，比隔离级别名字更实用"><a href="#2-1-六类异常，比隔离级别名字更实用" class="headerlink" title="2.1 六类异常，比隔离级别名字更实用"></a>2.1 六类异常，比隔离级别名字更实用</h3><p><strong>原书归纳｜1.1.3—1.1.5。</strong> 读读通常不构成数据冲突；读写、写读、写写才是分析重点。但不能只盯着“同一行是否被两个事务写了”，还要追踪一个事务根据哪些读取作出了写入决定。</p>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>最小关系</th>
+<th>自拟业务表现</th>
+<th>不能靠什么证明安全</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>脏读</td>
+<td>读取了另一个未提交事务的写入，后者回滚</td>
+<td>展示了最终并未生效的余额</td>
+<td>“读操作没报错”</td>
+</tr>
+<tr>
+<td>不可重复读</td>
+<td>同一事务再次读取同一对象，看到已提交变化</td>
+<td>两次校验用户等级不一致</td>
+<td>“每条语句都只读已提交”</td>
+</tr>
+<tr>
+<td>幻读</td>
+<td>同一谓词对应的记录集合发生变化</td>
+<td>两次统计空闲名额数量不同</td>
+<td>“已有行被保护了”</td>
+</tr>
+<tr>
+<td>脏写</td>
+<td>覆盖另一个未完成事务的写入，破坏回滚边界</td>
+<td>回滚时覆盖了别人的有效修改</td>
+<td>“最后一个写入看起来正确”</td>
+</tr>
+<tr>
+<td>丢失更新</td>
+<td>基于旧值计算出的结果覆盖另一项更新</td>
+<td>两次各减一，最终只减一次</td>
+<td>“两个 UPDATE 执行时都拿到了锁”</td>
+</tr>
+<tr>
+<td>写偏序</td>
+<td>事务读取相互关联的数据，却分别写不同对象</td>
+<td>两个人都看到对方在岗，于是都离岗</td>
+<td>“没有写同一行”“读到的都是一致快照”</td>
+</tr>
+</tbody></table>
+<p>这里的“丢失更新”必须落在具体历史上：把旧值读到 Java 内存，计算后用常量覆盖，与在数据库内对当前值做原子递减，不是同一个协议。是否被数据库拒绝，也取决于产品和隔离机制，不能把异常名称直接等同于某个数据库必然出现的结果。</p>
+<h3 id="2-2-写偏序：读到一致的过去，也能共同创造错误的未来"><a href="#2-2-写偏序：读到一致的过去，也能共同创造错误的未来" class="headerlink" title="2.2 写偏序：读到一致的过去，也能共同创造错误的未来"></a>2.2 写偏序：读到一致的过去，也能共同创造错误的未来</h3><p><strong>自拟案例，依据原书 1.1.5、2.2.4、9.3。</strong> 值班表有 A、B 两行，初始两人都在岗。约束是“至少一人在岗”。每个人的离岗事务先查询在岗人数，大于一才把自己的行设为离岗。</p>
+<table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>事务 T1：A 离岗</th>
+<th>事务 T2：B 离岗</th>
+<th>全局意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t1</td>
+<td>读取 A、B 都在岗</td>
+<td>尚未读取</td>
+<td>T1 的判断依赖 B 保持在岗</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>等待继续</td>
+<td>读取 A、B 都在岗</td>
+<td>T2 的判断依赖 A 保持在岗</td>
+</tr>
+<tr>
+<td>t3</td>
+<td>更新 A 为离岗</td>
+<td>不修改 A</td>
+<td>写集合不同</td>
+</tr>
+<tr>
+<td>t4</td>
+<td>不修改 B</td>
+<td>更新 B 为离岗</td>
+<td>没有同一行的写写冲突</td>
+</tr>
+<tr>
+<td>t5</td>
+<td>提交</td>
+<td>提交</td>
+<td>如果两者都被接受，最终无人值班</td>
+</tr>
+</tbody></table>
+<p>任何串行顺序都不会得到这个结果：先离岗的一人成功后，后一个事务应当看到只剩一人并拒绝离岗。所以这不是“有点旧但还能接受”，而是不存在等价串行解释。</p>
+<pre class="mermaid">flowchart LR
+    A["T1读取B在岗"] --&gt; B["T1决定让A离岗"]
+    C["T2读取A在岗"] --&gt; D["T2决定让B离岗"]
+    A -. "B被T2改写：T1到T2的rw反依赖" .-&gt; D
+    C -. "A被T1改写：T2到T1的rw反依赖" .-&gt; B
+    B --&gt; E["两事务都提交：业务约束被破坏"]
+    D --&gt; E</pre>
+
+<p><strong>关键点</strong>：业务约束的范围大于单条写记录。写写互斥只能保护各自写入对象，无法自动保护“我之所以敢写，是因为刚才看到另一个对象满足条件”这层关系。</p>
+<h3 id="2-3-三种修复，不是三种万能银弹"><a href="#2-3-三种修复，不是三种万能银弹" class="headerlink" title="2.3 三种修复，不是三种万能银弹"></a>2.3 三种修复，不是三种万能银弹</h3><p><strong>工程延伸</strong>：对这个案例，可以选择让数据库检测危险依赖，也可以把语义约束转成更直接的冲突。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>为什么能起作用</th>
+<th>代价与前提</th>
+<th>容易误用的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>使用可串行化执行协议</td>
+<td>不接受无等价串行解释的共同提交历史</td>
+<td>必须处理等待或序列化失败；相关访问路径都遵守协议</td>
+<td>只给某一个入口升隔离级别，其他入口仍绕过约束</td>
+</tr>
+<tr>
+<td>先锁定同一值班组的守卫记录</td>
+<td>所有离岗决策竞争同一资源，然后重新读取条件</td>
+<td>守卫必须稳定存在，所有修改入口按同一顺序加锁</td>
+<td>只锁自己要修改的那一行</td>
+</tr>
+<tr>
+<td>把容量变更聚合到单个可原子更新的对象</td>
+<td>把跨行条件压缩成同一行上的条件更新</td>
+<td>需要维护聚合值与明细的一致性，可能形成热点</td>
+<td>聚合值异步更新，却继续把它当强约束依据</td>
+</tr>
+</tbody></table>
+<p>若用“锁当前查到的行”保护“目前没有记录”，要格外小心：查不到行，不等于已经保护了不存在的那个业务实体。唯一约束、可锁定的父记录或合适的范围保护，需要按业务条件具体设计。</p>
+<h3 id="2-4-可串行化也不检查业务算法"><a href="#2-4-可串行化也不检查业务算法" class="headerlink" title="2.4 可串行化也不检查业务算法"></a>2.4 可串行化也不检查业务算法</h3><p>如果每个事务都允许把库存扣成负数，那么串行执行同样会超卖。可串行化提供的是并发语义，不是业务审计。</p>
+<p><strong>工程延伸</strong>：正确性的完整说法应该是：</p>
+<ul>
+<li>每个事务在合法初始状态上独立运行，都会维护业务不变量；</li>
+<li>并发控制保证允许提交的并发历史满足所需的等价关系；</li>
+<li>所有修改入口、必要约束和外部效果都在明确边界内。</li>
+</ul>
+<p>缺少第一条，最高隔离级别也不能拯救错误算法；缺少第三条，一条运维脚本或异步任务就可能绕开所有应用约定。</p>
+<h2 id="三、调度的正确性不止“是否成环”"><a href="#三、调度的正确性不止“是否成环”" class="headerlink" title="三、调度的正确性不止“是否成环”"></a>三、调度的正确性不止“是否成环”</h2><h3 id="3-1-串行、可串行化、可恢复，不是同一件事"><a href="#3-1-串行、可串行化、可恢复，不是同一件事" class="headerlink" title="3.1 串行、可串行化、可恢复，不是同一件事"></a>3.1 串行、可串行化、可恢复，不是同一件事</h3><p><strong>原书归纳｜1.2.2、2.3。</strong> 书里强调两个不同问题：并发结果能否与串行执行等价；失败事务的影响是否会污染已提交事务。前者讨论隔离，后者讨论恢复关系。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>要约束的事情</th>
+<th>可以怎样记忆</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>串行执行</td>
+<td>一个事务完成后才执行另一个</td>
+<td>物理上排队</td>
+</tr>
+<tr>
+<td>冲突可串行化</td>
+<td>冲突操作的先后关系可对应某个串行顺序</td>
+<td>依赖关系可排成无环顺序</td>
+</tr>
+<tr>
+<td>视图可串行化</td>
+<td>保持谁读谁的写入及最终写入等视图关系</td>
+<td>更广的等价关系，不在本文展开算法</td>
+</tr>
+<tr>
+<td>可恢复</td>
+<td>如果 T2 依赖 T1 的写入，T2 不能先于 T1 提交</td>
+<td>别把可能撤销的依据先永久化</td>
+</tr>
+<tr>
+<td>避免级联中止</td>
+<td>只读取已提交事务产生的相关值</td>
+<td>不让一次失败传播到一串读者</td>
+</tr>
+<tr>
+<td>严格调度</td>
+<td>未完成写事务的对象不被其他事务读写覆盖</td>
+<td>同时保护读取与回滚边界</td>
+</tr>
+</tbody></table>
+<p>不要把“严格”理解成“所有事务一律按开始时间提交”。这些约束针对有依赖或冲突的操作，并非要求所有并发事务排成全局 FIFO。</p>
+<h3 id="3-2-用一个反例理解可恢复性"><a href="#3-2-用一个反例理解可恢复性" class="headerlink" title="3.2 用一个反例理解可恢复性"></a>3.2 用一个反例理解可恢复性</h3><p><strong>自拟历史</strong>：T1 写入 X&#x3D;10，尚未提交；T2 读取 X&#x3D;10，根据它写 Y&#x3D;20，并先提交；然后 T1 回滚。</p>
+<p>即使只看某些操作顺序能画出一个看似简单的依赖链，T2 的已提交结果仍建立在不存在的事实之上。此时“把 T1 自己回滚”并没有恢复业务世界，因为 T2 已经不能当作普通未提交事务撤销。</p>
+<p>这就是为什么要分别问两遍：<strong>结果能不能串行解释？失败影响能不能安全撤销？</strong></p>
+<h3 id="3-3-提交顺序不是唯一的串行化顺序"><a href="#3-3-提交顺序不是唯一的串行化顺序" class="headerlink" title="3.3 提交顺序不是唯一的串行化顺序"></a>3.3 提交顺序不是唯一的串行化顺序</h3><p>原书 2.6 很重视提交顺序，提示读者不要把它当作无关细节。这个提醒有价值，但不能进一步泛化成“所有系统的可串行顺序都等于事务 ID、开始顺序或物理提交顺序”。</p>
+<p><strong>整理者边界</strong>：应当先给出依赖边的定义，再判断允许的等价串行顺序。事务 ID 是识别和比较的一种材料；提交顺序是恢复、复制和某些算法中的重要条件；它们不是同一个概念。尤其不要看到较小 ID，就推出“先提交、已提交、一定可见”三个结论。</p>
+<h2 id="四、锁协议：把冲突提前变成等待"><a href="#四、锁协议：把冲突提前变成等待" class="headerlink" title="四、锁协议：把冲突提前变成等待"></a>四、锁协议：把冲突提前变成等待</h2><h3 id="4-1-两阶段锁到底分哪两阶段"><a href="#4-1-两阶段锁到底分哪两阶段" class="headerlink" title="4.1 两阶段锁到底分哪两阶段"></a>4.1 两阶段锁到底分哪两阶段</h3><p><strong>原书归纳｜2.2.1、2.3.2。</strong> 基础两阶段锁协议的核心不是“每次都先读后写”，而是：增长阶段可以获取锁，缩减阶段开始释放锁后，不再获取新锁。</p>
+<pre class="mermaid">flowchart LR
+    A["增长阶段：可以获得新锁"] --&gt; B["封锁点：所需锁已达到峰值"]
+    B --&gt; C["缩减阶段：释放锁，不再获取新锁"]
+    A --&gt; D["严格变体：写锁保留到事务结束"]
+    D --&gt; E["强严格变体：读写锁都保留到事务结束"]</pre>
+
+<p>图中下支路是在说明锁的保留约束，不表示一个事务要依次执行三套协议。</p>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>主要约束</th>
+<th>它解决什么</th>
+<th>它不保证什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2PL</td>
+<td>加锁与解锁阶段不交错</td>
+<td>建立冲突可串行化的基础</td>
+<td>不自动消除死锁，也不自动解决全部恢复问题</td>
+</tr>
+<tr>
+<td>S2PL，书中的严格两阶段锁</td>
+<td>在 2PL 基础上保留写锁至结束</td>
+<td>降低未完成写入对其他事务的污染</td>
+<td>不等于所有读锁都保留到结束</td>
+</tr>
+<tr>
+<td>SS2PL，书中的强两阶段锁</td>
+<td>相关读写锁都保留至结束</td>
+<td>结束阶段统一释放，协议更强</td>
+<td>并发等待和长事务代价依然存在</td>
+</tr>
+<tr>
+<td>2PC</td>
+<td>先准备，再决定提交或回滚</td>
+<td>协调多个参与方的原子提交决定</td>
+<td>不直接提供事务之间的隔离，也不消除等待</td>
+</tr>
+</tbody></table>
+<p>同一本书也有个别把“封锁”与“提交”混写的句子。理解时应始终用功能区分，而不是沿着“两阶段”三个字联想。</p>
+<h3 id="4-2-锁不是只有-S-与-X-两个字母"><a href="#4-2-锁不是只有-S-与-X-两个字母" class="headerlink" title="4.2 锁不是只有 S 与 X 两个字母"></a>4.2 锁不是只有 S 与 X 两个字母</h3><p><strong>原书归纳｜2.2、3.2、8.1—8.4、11.1—11.4。</strong> 至少需要同时问五个维度：锁什么、用什么模式、谁持有、持有多久、冲突后怎么等待。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>具体问题</th>
+<th>漏掉后容易发生的误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对象</td>
+<td>行、索引项、间隙、表、元数据，还是共享内存结构？</td>
+<td>以为锁住一行就保护了整个谓词</td>
+</tr>
+<tr>
+<td>模式</td>
+<td>共享、排他、意向或产品定义的模式？</td>
+<td>从锁名猜兼容性</td>
+</tr>
+<tr>
+<td>属主</td>
+<td>会话、事务、子事务，还是内部操作？</td>
+<td>连接归还池后误以为一定释放干净</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>语句、事务、mini-transaction、显式解锁？</td>
+<td>把内部短锁释放当成业务写保护结束</td>
+</tr>
+<tr>
+<td>队列</td>
+<td>已授予锁冲突，还是排队请求造成等待？</td>
+<td>只找直接持锁者，漏掉队列顺序</td>
+</tr>
+</tbody></table>
+<p><strong>意向锁的价值</strong>是协调层次：如果表上已经声明存在某种下层加锁意图，另一种大范围请求不必扫描全部行锁才能判断是否冲突。它不是“稍后才真正加锁”的普通提示，更不是业务授权。</p>
+<h3 id="4-3-系统锁与事务锁必须分开排障"><a href="#4-3-系统锁与事务锁必须分开排障" class="headerlink" title="4.3 系统锁与事务锁必须分开排障"></a>4.3 系统锁与事务锁必须分开排障</h3><p><strong>原书归纳｜8.2、11.2、11.6。</strong> 内核要保护自己的共享结构；用户事务要保护逻辑数据和可见性。两者都叫锁，但目的、持有时间和诊断路径不同。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>书中示例</th>
+<th>保护目标</th>
+<th>典型观察方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统短临界区锁</td>
+<td>PostgreSQL SpinLock、LWLock；InnoDB mutex、rw-lock</td>
+<td>锁表、缓冲区、共享状态自身不被并发破坏</td>
+<td>CPU、自旋、内部等待热点</td>
+</tr>
+<tr>
+<td>事务数据保护</td>
+<td>行或记录相关锁、范围相关锁</td>
+<td>防止业务操作产生不允许的并发历史</td>
+<td>长事务、热点对象、访问顺序</td>
+</tr>
+<tr>
+<td>元数据保护</td>
+<td>PostgreSQL 关系锁；MySQL Server MDL</td>
+<td>SQL 使用对象期间，对象定义不能被不兼容修改</td>
+<td>DDL 队列、未结束事务、元数据访问</td>
+</tr>
+<tr>
+<td>SSI 读集合记录</td>
+<td>PostgreSQL SIREAD</td>
+<td>为危险依赖检测保留“读过什么”的证据</td>
+<td>序列化失败、谓词记录粒度、保留期</td>
+</tr>
+</tbody></table>
+<p>因此，“数据库 CPU 很高”与“行锁等待很长”不能直接归为同一个问题；“没有发现阻塞行锁”也不能排除元数据等待或内部锁竞争。</p>
+<h3 id="4-4-锁少不一定快，锁细也不一定总好"><a href="#4-4-锁少不一定快，锁细也不一定总好" class="headerlink" title="4.4 锁少不一定快，锁细也不一定总好"></a>4.4 锁少不一定快，锁细也不一定总好</h3><p>更细的锁能减少不相关操作的互斥，却增加锁对象、查找、队列和检测成本。更少的共享读锁能提高读写并发，却可能把代价转移给旧版本和提交验证。需要比较的是<strong>有效吞吐和尾延迟</strong>，而不是锁条目的绝对数量。</p>
+<p><strong>工程延伸</strong>：一个高冲突热点上，允许一百个事务同时计算，最后中止九十个，可能比有序等待更差；一个几乎无冲突的只读查询系统上，过早加大范围锁又可能白白损失并发。先识别冲突分布，再讨论乐观还是悲观。</p>
+<h3 id="4-5-时间戳排序：先规定逻辑顺序，再拒绝违背顺序的操作"><a href="#4-5-时间戳排序：先规定逻辑顺序，再拒绝违背顺序的操作" class="headerlink" title="4.5 时间戳排序：先规定逻辑顺序，再拒绝违背顺序的操作"></a>4.5 时间戳排序：先规定逻辑顺序，再拒绝违背顺序的操作</h3><p><strong>原书归纳｜2.2.2。</strong> 时间戳排序不是让所有线程按时间轮流执行，而是为事务分配排序身份，令冲突操作不得破坏该逻辑顺序。数据项保留相关读写时间戳，调度器根据比较结果决定接受、拒绝或按协议等待。</p>
+<p><strong>自拟示意</strong>：事务 T_old 的排序时间戳是 10，T_new 是 20。如果新事务已经读取了某个数据项，旧事务才尝试补写一个按逻辑顺序本应在它之前出现的值，就可能破坏新事务已经作出的读取解释。协议不能因为“旧事务先开始”就无条件让这个迟到写入通过。</p>
+<p>这说明时间戳是<strong>顺序约束</strong>，不是“事务当前正在运行的墙上时间”。还要区分事务的排序时间戳，与数据项记录的读写时间戳，不能把几个值统一理解成 SQL 发出的物理时刻。</p>
+<p>书中介绍 Thomas 写规则：对特定已过时写入，在满足协议条件时可忽略该写入，而不是让整个事务一律回滚。它体现的是在特定等价性条件下减少无效工作，绝不是允许应用把自己认为“不重要”的数据库写入随手跳过。</p>
+<h3 id="4-6-OCC：少等待，但需要为白做的工作买单"><a href="#4-6-OCC：少等待，但需要为白做的工作买单" class="headerlink" title="4.6 OCC：少等待，但需要为白做的工作买单"></a>4.6 OCC：少等待，但需要为白做的工作买单</h3><p><strong>原书归纳｜2.2.3、2.3。</strong> 乐观有效性检查把工作分成读取&#x2F;计算、验证、写入等阶段，利用读写集合和阶段之间的时间关系检查是否能保持规定顺序。验证失败，之前的计算就可能没有形成有效提交。</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>主要把冲突成本放在哪里</th>
+<th>更适合观察的信号</th>
+<th>最容易误读的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>封锁</td>
+<td>访问冲突资源时等待，并可能检测死锁</td>
+<td>锁等待、持有时长、热点范围</td>
+<td>等待少就代表正确性更差</td>
+</tr>
+<tr>
+<td>时间戳排序</td>
+<td>拒绝不符合逻辑顺序的操作，必要时重新开始</td>
+<td>中止率、长短事务之间的干扰</td>
+<td>不等锁就没有活性与饥饿问题</td>
+</tr>
+<tr>
+<td>OCC</td>
+<td>先执行，再验证，失败则浪费本轮工作</td>
+<td>验证失败率、每次尝试的计算成本</td>
+<td>乐观就一定高吞吐</td>
+</tr>
+<tr>
+<td>多版本</td>
+<td>保留历史、判断可见性，并另行处理写冲突</td>
+<td>版本链、回收滞后、快照寿命</td>
+<td>多版本可以替代所有其他协议</td>
+</tr>
+<tr>
+<td>SSI</td>
+<td>追踪依赖、保守拒绝危险结构</td>
+<td>序列化失败、冲突状态内存、重试成本</td>
+<td>每次失败都意味着已经形成完整依赖环</td>
+</tr>
+</tbody></table>
+<p><strong>工程延伸</strong>：应用里 <code>WHERE version = :old_version</code> 的条件更新，可以类比局部乐观验证，但不等于实现了数据库级 OCC。它只验证某个显式版本对象；如果业务判断还依赖另一张表的数量或其他行的状态，验证范围仍可能不完整。</p>
+<h2 id="五、MVCC：不是“无锁”，而是把谁能看见什么形式化"><a href="#五、MVCC：不是“无锁”，而是把谁能看见什么形式化" class="headerlink" title="五、MVCC：不是“无锁”，而是把谁能看见什么形式化"></a>五、MVCC：不是“无锁”，而是把谁能看见什么形式化</h2><h3 id="5-1-MVCC-至少由四件事组成"><a href="#5-1-MVCC-至少由四件事组成" class="headerlink" title="5.1 MVCC 至少由四件事组成"></a>5.1 MVCC 至少由四件事组成</h3><p><strong>原书归纳｜2.2.4、6.3、9.1—9.2、12.1—12.3。</strong></p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>作用</th>
+<th>缺少它会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多版本存储</td>
+<td>当前值变化后仍能找到历史值</td>
+<td>只能阻塞读者，或让读者看到不合适的新值</td>
+</tr>
+<tr>
+<td>快照</td>
+<td>保存某个读取范围的事务边界及活动集合</td>
+<td>无法区分“很早开始但还没提交”与“已经完成”</td>
+</tr>
+<tr>
+<td>可见性规则</td>
+<td>把版本元信息与快照、事务状态结合</td>
+<td>有版本也不知道该读哪一个</td>
+</tr>
+<tr>
+<td>回收规则</td>
+<td>判断旧版本何时不再被任何需要它的操作使用</td>
+<td>要么过早删除破坏读取，要么无限累积</td>
+</tr>
+</tbody></table>
+<p>写写冲突仍然需要处理。两个事务都声称要基于同一行的当前状态完成排他更新，不会因为存在旧版本就自动变成互不影响。</p>
+<h3 id="5-2-快照不是把数据库复制一份"><a href="#5-2-快照不是把数据库复制一份" class="headerlink" title="5.2 快照不是把数据库复制一份"></a>5.2 快照不是把数据库复制一份</h3><p>快照通常首先是一组<strong>可见性判断材料</strong>，而不是把所有数据物理复制一遍。以书中两种实现为例，都要记录边界和快照生成时仍活动的事务。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>只看一个时间或一个 ID 的错误理解</th>
+<th>更可靠的思考</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ID 小于我是否可见？</td>
+<td>认为它一定已经提交</td>
+<td>它可能很早开始，但生成快照时仍活动</td>
+</tr>
+<tr>
+<td>现在已经提交是否可见？</td>
+<td>认为立即进入所有读者视野</td>
+<td>旧快照可能继续排除它</td>
+</tr>
+<tr>
+<td>本事务自己的修改是否可见？</td>
+<td>机械按外部快照排除</td>
+<td>自己的写入和命令顺序需要特殊处理</td>
+</tr>
+<tr>
+<td>行已经被删除是否不可见？</td>
+<td>只看当前删除标志</td>
+<td>要判断删除事务对该快照的关系</td>
+</tr>
+<tr>
+<td>大于快照右边界是否可见？</td>
+<td>因为现在已经提交就接受</td>
+<td>对既定快照，它仍属于“之后”的变化</td>
+</tr>
+</tbody></table>
+<p><strong>工程延伸</strong>：不要把“时间点”理解成墙上时钟的精确时间戳。这里重要的是提交、活动集合与版本之间的逻辑关系。一个快照能否满足某个业务查询，也不取决于机器时钟显示相同。</p>
+<h3 id="5-3-PostgreSQL：元组生命周期加事务状态"><a href="#5-3-PostgreSQL：元组生命周期加事务状态" class="headerlink" title="5.3 PostgreSQL：元组生命周期加事务状态"></a>5.3 PostgreSQL：元组生命周期加事务状态</h3><p><strong>原书归纳｜9.1、9.2。</strong> 书中围绕 <code>SnapshotData</code> 和元组头解释可见性。快照侧有 <code>xmin</code>、<code>xmax</code>、活动事务集合 <code>xip</code>，还要处理子事务；元组侧有创建者、删除或锁定相关事务信息，以及命令序号。</p>
+<p>这里要注意同一个名字在两个对象里的含义不同：<strong>快照 xmin 是快照边界，元组 xmin 是该版本的创建事务标识。</strong> 不加主语地谈 xmin，很容易把两个问题混在一起。</p>
+<p>更新在逻辑上会使旧元组版本结束，并生成新元组版本。读取时不能只比较两个整数，还要判断：创建事务是否中止、是否仍活动、删除是否真正生效、是否只是锁定、是否属于当前事务，以及同一事务内命令的可见性。</p>
+<pre class="mermaid">flowchart TD
+    A["取到候选元组版本"] --&gt; B["创建事务是否有效并对快照可见"]
+    B --&gt;|"否"| C["此版本不可读"]
+    B --&gt;|"是"| D["删除或更新信息是否对快照生效"]
+    D --&gt;|"尚未生效或只是锁定"| E["旧版本仍可能可读"]
+    D --&gt;|"已经生效"| F["此版本不再作为可见结果"]
+    E --&gt; G["结合自身事务、子事务与命令顺序"]</pre>
+
+<p>这是概念图，不是 <code>HeapTupleSatisfiesMVCC()</code> 的逐分支复刻。真实函数比图复杂，正因为不同状态组合不能靠“版本号小就可见”覆盖。</p>
+<h3 id="5-4-InnoDB：Read-View-选择-undo-链中的合适版本"><a href="#5-4-InnoDB：Read-View-选择-undo-链中的合适版本" class="headerlink" title="5.4 InnoDB：Read View 选择 undo 链中的合适版本"></a>5.4 InnoDB：Read View 选择 undo 链中的合适版本</h3><p><strong>原书归纳｜12.1、12.2。</strong> <code>ReadView</code> 的命名容易记反：书中代码的 <code>m_up_limit_id</code> 是较低 ID 边界，<code>m_low_limit_id</code> 是较高 ID 边界。与其背中文“上下限”，不如直接看比较符号。</p>
+<table>
+<thead>
+<tr>
+<th>条件，限书中 <code>changes_visible()</code> 语境</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>版本事务 ID 等于创建此 Read View 的自身事务 ID</td>
+<td>自身修改按相应规则可见</td>
+</tr>
+<tr>
+<td>版本事务 ID 小于 <code>m_up_limit_id</code></td>
+<td>在该判断中可见</td>
+</tr>
+<tr>
+<td>版本事务 ID 大于等于 <code>m_low_limit_id</code></td>
+<td>不可见</td>
+</tr>
+<tr>
+<td>位于两个边界之间，且在快照活动集合 <code>m_ids</code> 中</td>
+<td>不可见</td>
+</tr>
+<tr>
+<td>位于两个边界之间，且不在快照活动集合中</td>
+<td>在该判断中可见</td>
+</tr>
+</tbody></table>
+<p>这不是完整的存储层可见性规范：它不能代替对版本是否存在、删除标记以及回滚等情况的处理。</p>
+<p><strong>自拟数值练习</strong>：假设较低边界为 40，较高边界为 50，活动集合为 <code>&#123;40, 43, 47&#125;</code>，自身事务 ID 为 45。当前记录版本由 47 生成，它对这个 Read View 不可见；沿 undo 找到 43 的版本仍不可见；再找到 42 的有效旧版本，才可能返回给上层。</p>
+<p>注意：哪怕 47 在读取前刚刚提交，也不会因此进入已经建立的旧 Read View。这个事实解释了“刚提交了，为什么另一个事务还看不到”，并不必然是复制延迟或缓存故障。</p>
+<pre class="mermaid">flowchart LR
+    A["索引中的当前记录：事务47"] --&gt;|"不可见，沿回滚指针"| B["undo重建版本：事务43"]
+    B --&gt;|"仍在活动集合，继续回溯"| C["undo重建版本：事务42"]
+    C --&gt;|"满足可见性条件"| D["返回给当前快照"]
+    E["Read View：边界40和50，活动40、43、47"] -. "参与每一步判断" .-&gt; A
+    E -.-&gt; B
+    E -.-&gt; C</pre>
+
+<h3 id="5-5-RC-与-RR-的重要差别，是何时重新取快照"><a href="#5-5-RC-与-RR-的重要差别，是何时重新取快照" class="headerlink" title="5.5 RC 与 RR 的重要差别，是何时重新取快照"></a>5.5 RC 与 RR 的重要差别，是何时重新取快照</h3><p><strong>原书归纳｜9.5、12.1、12.4。</strong> 对普通一致性读，RC 通常讨论语句级的一致视图；RR 则保留事务中的既定快照。书中 PostgreSQL 的 <code>GetTransactionSnapshot()</code> 以及 InnoDB 的 Read View 生命周期，都在解释这个差异。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>需要问什么</th>
+<th>典型判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RC 事务中前后两条 SELECT 不同</td>
+<td>两条语句是否取得不同快照？</td>
+<td>可能是设计允许的行为，不是脏读</td>
+</tr>
+<tr>
+<td>RR 开始后很久才第一次普通查询</td>
+<td>快照究竟何时建立？</td>
+<td>不要一律把 <code>BEGIN</code> 时刻当快照时刻</td>
+</tr>
+<tr>
+<td>普通 SELECT 后执行 UPDATE</td>
+<td>两者是否使用同一种读取路径？</td>
+<td>不能拿前一次历史读取结果推断更新时的加锁对象</td>
+</tr>
+<tr>
+<td>同一事务看到自己的修改</td>
+<td>是否走自身事务的可见性例外？</td>
+<td>不等于外部新提交都已进入旧快照</td>
+</tr>
+<tr>
+<td>SERIALIZABLE</td>
+<td>产品选择封锁还是快照验证？</td>
+<td>不能一律沿用普通 MVCC SELECT 的无阻塞描述</td>
+</tr>
+</tbody></table>
+<p>原书也讨论“快照读”“当前读”的术语是否有必要。对于应用开发，保留这种区分仍很有帮助：目的不是发明名词，而是提醒自己，<strong>用于展示的历史读取，与用于占用资源和做条件更新的读取，不是同一份承诺。</strong></p>
+<h3 id="5-6-版本存储选择决定维护成本"><a href="#5-6-版本存储选择决定维护成本" class="headerlink" title="5.6 版本存储选择决定维护成本"></a>5.6 版本存储选择决定维护成本</h3><table>
+<thead>
+<tr>
+<th>实现，限原书讨论</th>
+<th>历史版本主要组织方式</th>
+<th>读取与维护上的直观后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PostgreSQL</td>
+<td>堆中保留多个元组版本，通过版本元信息及链接判断</td>
+<td>可见性与元组清理紧密相关，需要回收不再可见的版本</td>
+</tr>
+<tr>
+<td>InnoDB</td>
+<td>当前记录配合 undo 信息重建历史版本</td>
+<td>长版本链增加回溯成本，purge 受历史读取需求约束</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>以 undo &#x2F; 回滚信息构造一致性读取，书中强调块级重构</td>
+<td>历史材料的保留与复用影响长查询，存在旧快照所需材料不可得的问题</td>
+</tr>
+</tbody></table>
+<p>“没有独立 undo 子系统”不等于 PostgreSQL 不需要撤销效果；“使用 undo”也不等于 undo 是一套与事务无关的备份。版本布局是恢复、查询和清理策略一起选择的结果。</p>
+<h2 id="六、SI-为什么不够，SSI-又付出了什么"><a href="#六、SI-为什么不够，SSI-又付出了什么" class="headerlink" title="六、SI 为什么不够，SSI 又付出了什么"></a>六、SI 为什么不够，SSI 又付出了什么</h2><h3 id="6-1-SI-解决读写等待，但没有识别所有语义依赖"><a href="#6-1-SI-解决读写等待，但没有识别所有语义依赖" class="headerlink" title="6.1 SI 解决读写等待，但没有识别所有语义依赖"></a>6.1 SI 解决读写等待，但没有识别所有语义依赖</h3><p><strong>原书归纳｜2.2.4—2.2.5、9.3。</strong> 快照隔离让事务读取某个一致视图，并处理同一写对象上的竞争。但值班例子中两个事务写不同的行，仍可能形成读取旧事实后相互破坏依据的环。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>不是什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MVCC</td>
+<td>使用版本与可见性控制并发访问的一组机制</td>
+<td>一个唯一确定的隔离语义</td>
+</tr>
+<tr>
+<td>SI</td>
+<td>基于一致快照并约束写冲突的隔离方式</td>
+<td>可串行化的同义词</td>
+</tr>
+<tr>
+<td>SSI</td>
+<td>在快照执行基础上追踪并阻止危险依赖组合</td>
+<td>把所有 SELECT 变成阻塞写者的普通共享锁</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-用依赖方向，而不是用“谁依赖谁”的口语理解"><a href="#6-2-用依赖方向，而不是用“谁依赖谁”的口语理解" class="headerlink" title="6.2 用依赖方向，而不是用“谁依赖谁”的口语理解"></a>6.2 用依赖方向，而不是用“谁依赖谁”的口语理解</h3><p><strong>原书归纳并规范化表达｜9.3.1。</strong> 本文的箭头统一表示某种串行化顺序约束：箭头前面的事务应在相应逻辑顺序中位于前面，不使用容易歧义的“前者依赖后者的新值”说法。</p>
+<table>
+<thead>
+<tr>
+<th>边</th>
+<th>含义</th>
+<th>简单理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1 → T2，wr</td>
+<td>T2 读取 T1 产生的版本</td>
+<td>写入者在读它的人之前</td>
+</tr>
+<tr>
+<td>T1 → T2，ww</td>
+<td>T2 的写版本在相应版本顺序中继 T1 之后</td>
+<td>后写不能在这个版本顺序里反排</td>
+</tr>
+<tr>
+<td>T1 → T2，rw 反依赖</td>
+<td>T1 读了 T2 新写入之前的旧状态</td>
+<td>若要保留这次读取解释，读者应放在改写者之前</td>
+</tr>
+</tbody></table>
+<p>值班例子里，T1 读到 B 在岗，但 T2 改写了 B，于是出现 T1 → T2；反方向也一样，构成环。</p>
+<h3 id="6-3-检测危险结构，不必精确维护完整环"><a href="#6-3-检测危险结构，不必精确维护完整环" class="headerlink" title="6.3 检测危险结构，不必精确维护完整环"></a>6.3 检测危险结构，不必精确维护完整环</h3><p>原书 9.3 先用简化算法介绍思想，9.4 再讨论 PostgreSQL 的实际实现。核心是利用 SI 下不可串行化历史的结构性质，追踪相邻 rw 反依赖以及相关提交顺序，尽早阻止危险历史。</p>
+<pre class="mermaid">flowchart LR
+    A["事务T1"] --&gt;|"rw反依赖"| B["事务T2：轴心"]
+    B --&gt;|"rw反依赖"| C["事务T3"]
+    C -. "结合并发关系和提交顺序，可能闭合危险历史" .-&gt; A
+    B --&gt; D["检测器选择可中止事务"]
+    D --&gt; E["拒绝一项执行，阻止危险共同提交"]</pre>
+
+<p><strong>重要限制</strong>：两条边本身不是“已经证明必有完整环”。检测器可以保守拒绝，因此会有假阳性。实际实现还使用提交顺序、只读特征和状态信息减少不必要的中止。不要把上图当作全部 PostgreSQL 检测代码。</p>
+<h3 id="6-4-SIREAD-是证据，不是普通阻塞读锁"><a href="#6-4-SIREAD-是证据，不是普通阻塞读锁" class="headerlink" title="6.4 SIREAD 是证据，不是普通阻塞读锁"></a>6.4 SIREAD 是证据，不是普通阻塞读锁</h3><p><strong>原书归纳｜9.3.2、9.4.3—9.4.5。</strong> SIREAD 记录“某事务读过哪些对象或范围”，供之后的写者与冲突检测识别 rw 关系。</p>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>为什么这样设计</th>
+<th>对排障的含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不按普通读锁方式阻塞写者</td>
+<td>保留快照读写并发优势</td>
+<td>看到 SIREAD 不能直接认定它是阻塞链根因</td>
+</tr>
+<tr>
+<td>可能在事务提交后继续保留</td>
+<td>仍与其他活动事务存在并发重叠，检测还需证据</td>
+<td>已提交不等于所有 SSI 状态立即消失</td>
+</tr>
+<tr>
+<td>记录可能合并到更粗粒度</td>
+<td>内存有限，不能为无限访问无限留精细记录</td>
+<td>误判范围可能扩大，不能只看业务碰撞行数</td>
+</tr>
+<tr>
+<td>已提交事务信息可以汇总</td>
+<td>保留必要冲突事实，减少状态占用</td>
+<td>原始事务对象消失不等于历史关系被忘记</td>
+</tr>
+<tr>
+<td>与 prepare 状态交互复杂</td>
+<td>已进入某些提交阶段的事务不能任意当受害者</td>
+<td>XA &#x2F; 2PC 与 SSI 不能各自孤立分析</td>
+</tr>
+</tbody></table>
+<p>这个机制还揭示一个通用系统设计思想：<strong>状态压缩不一定删除安全性，只要保留足以作出保守判断的证据；代价可能是精度下降，而不是正确性下降。</strong></p>
+<h3 id="6-5-只读事务也有“安全快照”问题"><a href="#6-5-只读事务也有“安全快照”问题" class="headerlink" title="6.5 只读事务也有“安全快照”问题"></a>6.5 只读事务也有“安全快照”问题</h3><p><strong>原书归纳｜9.4.2。</strong> 一个事务不写数据，并不代表它对所有复杂并发历史天然安全。书中讨论 Safe Snapshot 与 Deferrable Transaction：某些只读可串行化事务可以先等待，直到取得适合的安全快照，再减少后续追踪和失败风险。</p>
+<p>这不是“只读查询都先睡一会儿就更快”，而是把成本从执行后的中止，转移到执行前的等待。对于执行很久、重跑代价高的报告任务，等待一个安全起点可能值得；对于毫秒级交互请求，等待本身可能就是主要损失。</p>
+<h3 id="6-6-SSI-失败要重跑的是决策，不是一条报错-SQL"><a href="#6-6-SSI-失败要重跑的是决策，不是一条报错-SQL" class="headerlink" title="6.6 SSI 失败要重跑的是决策，不是一条报错 SQL"></a>6.6 SSI 失败要重跑的是决策，不是一条报错 SQL</h3><p><strong>工程延伸，依据 9.4 的 safe retry 讨论。</strong> 如果事务读到“有两个在岗人员”后决定离岗，最后因序列化失败被中止，不能只重新执行最后一条 UPDATE。重试必须重新读取人数、重新决定能否离岗、重新执行写入。</p>
+<p>安全重试还需要：错误已确认属于可重试类别、旧事务确已结束、尝试次数有限、包含随机退避或竞争治理，并且外部效果不会因重跑而重复发生。数据库内部的“安全重试”性质，不等于对支付、邮件或 HTTP 调用自动实现 exactly-once。</p>
+<h3 id="6-7-WSI：另一条思路是验证读过的事实有没有被改写"><a href="#6-7-WSI：另一条思路是验证读过的事实有没有被改写" class="headerlink" title="6.7 WSI：另一条思路是验证读过的事实有没有被改写"></a>6.7 WSI：另一条思路是验证读过的事实有没有被改写</h3><p><strong>原书归纳｜6.3.4。</strong> 书中还介绍 <code>write-snapshot isolation</code>，引用《A Critique of Snapshot Isolation》讨论其算法与可串行化性质。这是出版时的技术讨论，不应读成“Oracle 已实现了 WSI”，也不是某个现行 SQL 隔离选项。</p>
+<p>该节最值得留下的比较是：SI 的简化提交检查重视写集合之间的竞争；WSI 的介绍则把本事务读过的数据项纳入验证，检查其在相关窗口中是否已被其他事务提交修改。<strong>读取过的事实也是决策输入，因此可以成为提交验证的对象。</strong></p>
+<table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>书中 SI 简化算法</th>
+<th>书中 WSI 讨论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提交时主要看什么</td>
+<td>写过哪些对象，是否发生不允许的写写冲突</td>
+<td>读过哪些对象，相关提交修改是否破坏读取依据</td>
+</tr>
+<tr>
+<td>思考重点</td>
+<td>同一对象是否被两个事务竞争写入</td>
+<td>已用来决策的旧事实是否仍能接受</td>
+</tr>
+<tr>
+<td>对应用的启发</td>
+<td>不要忽略写冲突</td>
+<td>不要只给写对象加版本号而漏掉读取前提</td>
+</tr>
+</tbody></table>
+<p>原书把部分验证失败解释成可能引发“脏读”一类问题，本文不沿用这个宽泛称法：如果当时读到的是合法旧快照，更准确的讨论是<strong>这次读取与之后的写入能否共同获得要求的串行解释</strong>，不是必然读到了未提交数据。这里也没有重做论文证明，不把简化表当作可直接实现的完整算法。</p>
+<h2 id="七、四种数据库的价值，在于展示“同名不同义”"><a href="#七、四种数据库的价值，在于展示“同名不同义”" class="headerlink" title="七、四种数据库的价值，在于展示“同名不同义”"></a>七、四种数据库的价值，在于展示“同名不同义”</h2><h3 id="7-1-不把第二篇读成产品优劣榜"><a href="#7-1-不把第二篇读成产品优劣榜" class="headerlink" title="7.1 不把第二篇读成产品优劣榜"></a>7.1 不把第二篇读成产品优劣榜</h3><p><strong>原书归纳｜第 3—6 章。</strong> 本书通过相似操作观察不同数据库的事务开始、保存点、错误处理、锁与隔离行为。最值得学的不是某个旧版本的命令拼写，而是比较的方法。</p>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>书中突出机制</th>
+<th>最值得带走的判断</th>
+<th>不应直接推广的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Informix</td>
+<td>封锁协议、锁粒度、日志模式与隔离语义</td>
+<td><code>Repeatable Read</code> 在本书所述机制下可比字面标准表更强；日志模式也会改变事务能力</td>
+<td>所有产品的 RR 等价；日志模式只是性能开关</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>MVCC、语句&#x2F;事务快照、SSI、事务状态机</td>
+<td>快照可见性与可串行化检测要分开理解</td>
+<td>“有 MVCC 就没有锁”“RR 没幻读就等于可串行化”</td>
+</tr>
+<tr>
+<td>MySQL &#x2F; InnoDB</td>
+<td>Server 与引擎分层、索引记录&#x2F;范围锁、Read View、undo</td>
+<td>SQL 语义、执行路径与索引共同影响保护范围</td>
+<td>一张锁表能解释 Server 与引擎的全部等待</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>SCN、一致性读、undo 与快照材料保留</td>
+<td>名为 SERIALIZABLE 的语义仍需用实际异常历史验证；书中 Oracle 11g 有写偏序案例</td>
+<td>旧版本示例足以描述当前所有 Oracle 行为</td>
+</tr>
+</tbody></table>
+<p>这里只比较书中证据，不把四者整理成一张“现行产品全部功能”的速查表。</p>
+<h3 id="7-2-Informix-提醒我们：隔离级别还会受运行模式影响"><a href="#7-2-Informix-提醒我们：隔离级别还会受运行模式影响" class="headerlink" title="7.2 Informix 提醒我们：隔离级别还会受运行模式影响"></a>7.2 Informix 提醒我们：隔离级别还会受运行模式影响</h3><p><strong>原书归纳｜3.1—3.3。</strong> 书中既比较 Dirty Read、Committed Read、Cursor Stability、Repeatable Read，也讨论无日志、缓冲日志、非缓冲日志和 ANSI 日志模式。</p>
+<p>这带来两个容易被忽视的问题：</p>
+<ul>
+<li>如果不记录足以支持事务处理的材料，“开启事务”未必有你想象中的语义；不能只检查客户端能否写出 BEGIN。</li>
+<li>某种隔离级别的加锁和持锁策略，要放在访问方式、锁粒度与模式里理解。书中 Cursor Stability 的解释还特别区分索引访问情形。</li>
+</ul>
+<p><strong>工程延伸</strong>：复现环境至少记录产品版本、存储方式、事务&#x2F;日志模式、隔离级别和访问计划。缺这些条件的“双窗口复现”，往往只能证明某一次实验发生了什么。</p>
+<h3 id="7-3-PostgreSQL-提醒我们：锁名中的-Row-不等于行锁"><a href="#7-3-PostgreSQL-提醒我们：锁名中的-Row-不等于行锁" class="headerlink" title="7.3 PostgreSQL 提醒我们：锁名中的 Row 不等于行锁"></a>7.3 PostgreSQL 提醒我们：锁名中的 Row 不等于行锁</h3><p><strong>原书归纳｜4.2、8.3、8.6。</strong> <code>AccessShareLock</code>、<code>RowShareLock</code>、<code>RowExclusiveLock</code> 等是一组关系级锁模式。要看对象和兼容性，不能凭字面翻译。</p>
+<p>例如，普通查询与数据修改可以在兼容的关系锁模式下并发；某些 DDL 需要更强锁模式，可能与普通读取冲突。MVCC 处理数据版本，不意味着对表定义的并发变更也可以完全无约束。</p>
+<p>书中还分析本地锁信息、共享锁表、快速路径、锁请求和锁属主的对应关系。对应用开发，最有价值的结论是：<strong>观察到的“锁”是实现系统的一部分视图，不能把它当作全部逻辑保护状态的直接镜像。</strong></p>
+<h3 id="7-4-InnoDB-提醒我们：普通读一致，不代表所有写入也按旧快照执行"><a href="#7-4-InnoDB-提醒我们：普通读一致，不代表所有写入也按旧快照执行" class="headerlink" title="7.4 InnoDB 提醒我们：普通读一致，不代表所有写入也按旧快照执行"></a>7.4 InnoDB 提醒我们：普通读一致，不代表所有写入也按旧快照执行</h3><p><strong>原书归纳｜5.2—5.4、11.3、12.4。</strong> 普通查询可以基于 Read View；UPDATE 等操作还要读取、判断和锁定写入目标。两条语句都“读了数据”，不能推出它们读的是同一个逻辑时间范围。</p>
+<p>原书第 5 章用黑白颜色互换例子讨论写偏序。其中 RR 实验出现等待后继续更新，最终全部同色；作者也指出该结果能由某个串行顺序解释，那个实验没有发生写偏序。</p>
+<p><strong>整理者边界</strong>：这个案例说明某一执行历史被处理成了可串行解释的结果，<strong>不证明 InnoDB RR 对所有跨行不变量都等同于可串行化</strong>。一个案例没有失败，不等于该隔离级别排除了所有反例。应继续使用“读取两行、分别写不同一行”的值班历史，检查目标版本与具体协议。</p>
+<h3 id="7-5-Oracle-提醒我们：历史材料也是有限资源"><a href="#7-5-Oracle-提醒我们：历史材料也是有限资源" class="headerlink" title="7.5 Oracle 提醒我们：历史材料也是有限资源"></a>7.5 Oracle 提醒我们：历史材料也是有限资源</h3><p><strong>原书归纳｜6.3、6.4。</strong> 一致性读需要能找到合适的历史材料。原书讨论 undo 的复用以及 <code>snapshot too old</code>：如果旧读取需要的材料已不可取得，查询可能无法继续得到那个快照的结果。</p>
+<p>不能把这种资源失败直接等同于“已提交历史违反可串行化”。二者不同：一个是系统能否完成查询，另一个是允许成功提交的历史是否符合隔离保证。原书把这些话题并列讨论时，读者应主动拆开。</p>
+<p>对于书中 Oracle 11g 的写偏序示例，其真正证据是并发事务共同成功后无法得到串行解释的结果，而不是仅仅出现过某种错误信息。</p>
+<h2 id="八、事务生命周期：提交是一个过程，不是一个布尔值"><a href="#八、事务生命周期：提交是一个过程，不是一个布尔值" class="headerlink" title="八、事务生命周期：提交是一个过程，不是一个布尔值"></a>八、事务生命周期：提交是一个过程，不是一个布尔值</h2><h3 id="8-1-从状态机看事务，而不是只看-BEGIN-COMMIT"><a href="#8-1-从状态机看事务，而不是只看-BEGIN-COMMIT" class="headerlink" title="8.1 从状态机看事务，而不是只看 BEGIN &#x2F; COMMIT"></a>8.1 从状态机看事务，而不是只看 BEGIN &#x2F; COMMIT</h3><p><strong>原书归纳｜7.2—7.4、10.2—10.4。</strong> 事务开始要建立环境、资源属主、内存上下文或事务对象；执行中关联快照、锁和版本材料；提交或中止后还要进行资源清理。SQL 命令状态与内部事务状态不一定一一对应。</p>
+<pre class="mermaid">stateDiagram-v2
+    state "空闲" as Idle
+    state "活动事务" as Active
+    state "准备提交" as Preparing
+    state "提交结束后的清理" as CommitCleanup
+    state "中止与撤销" as Aborting
+    state "失败后的清理" as AbortCleanup
+    [*] --&gt; Idle
+    Idle --&gt; Active: "开始或隐式启动"
+    Active --&gt; Preparing: "请求提交"
+    Preparing --&gt; CommitCleanup: "完成相应提交协议"
+    Active --&gt; Aborting: "错误或主动回滚"
+    Preparing --&gt; Aborting: "允许中止且提交未完成"
+    Aborting --&gt; AbortCleanup: "撤销或标记失败完成"
+    CommitCleanup --&gt; Idle: "释放资源"
+    AbortCleanup --&gt; Idle: "释放资源"</pre>
+
+<p>这是综合示意，不是两种数据库内部枚举的映射，也没有纳入全部子事务和 XA 状态。</p>
+<p><strong>工程延伸</strong>：看事务日志或调用栈时，先确认记录的是哪个状态机。<code>commit</code> 出现在 mini-transaction、引擎事务、Server 协调器和应用方法名里，含义可能不同。</p>
+<h3 id="8-2-PostgreSQL-的资源组织，值得模块-owner-借鉴"><a href="#8-2-PostgreSQL-的资源组织，值得模块-owner-借鉴" class="headerlink" title="8.2 PostgreSQL 的资源组织，值得模块 owner 借鉴"></a>8.2 PostgreSQL 的资源组织，值得模块 owner 借鉴</h3><p><strong>原书归纳｜7.2、7.3。</strong> 书中展示 <code>TransactionStateData</code>、事务内存上下文和资源管理的组织。事务不是一串 SQL 的标签，而是执行期间资源的归属边界。</p>
+<table>
+<thead>
+<tr>
+<th>内核设计问题</th>
+<th>数据库中的处理线索</th>
+<th>自拟模块设计转译</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>资源归谁负责释放？</td>
+<td>事务及子事务上下文、资源属主</td>
+<td>请求上下文统一登记可关闭资源</td>
+</tr>
+<tr>
+<td>失败后如何避免半初始化对象泄漏？</td>
+<td>开始、中止、清理分阶段</td>
+<td>把创建、执行、终结拆开，不只写成功路径</td>
+</tr>
+<tr>
+<td>子操作失败是否影响父操作？</td>
+<td>子事务状态与父事务状态关联</td>
+<td>明确局部失败可恢复还是整个请求已失效</td>
+</tr>
+<tr>
+<td>状态迁移在哪里合法？</td>
+<td>有限状态机分发事务命令</td>
+<td>不让任意函数随手更改“已完成”布尔值</td>
+</tr>
+<tr>
+<td>只读任务是否需要全部写事务成本？</td>
+<td>书中讨论延迟分配事务 ID 等优化</td>
+<td>延迟申请昂贵资源，但保持外部语义不变</td>
+</tr>
+</tbody></table>
+<p>这不是建议 Java 项目照搬数据库资源管理器，而是建议把“谁拥有、谁终结、失败能停在哪里”作为模块接口的一部分。</p>
+<h3 id="8-3-保存点不等于独立提交"><a href="#8-3-保存点不等于独立提交" class="headerlink" title="8.3 保存点不等于独立提交"></a>8.3 保存点不等于独立提交</h3><p><strong>原书归纳｜3.1、4.1、5.1、7.4、10.3.8。</strong> 保存点提供局部回退边界，不意味着该部分效果可以脱离父事务永久存在。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>可以理解成什么</th>
+<th>不应理解成什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建立保存点</td>
+<td>给当前事务内部的某个位置命名</td>
+<td>创建一个完全独立的顶层事务</td>
+</tr>
+<tr>
+<td>回滚到保存点</td>
+<td>撤销指定局部范围的效果，按产品规则恢复可继续状态</td>
+<td>全部外部副作用也能倒退</td>
+</tr>
+<tr>
+<td>释放保存点</td>
+<td>移除相应局部控制边界</td>
+<td>这部分业务已经持久化成功</td>
+</tr>
+<tr>
+<td>顶层事务回滚</td>
+<td>父事务中尚未独立于它的修改全部失效</td>
+<td>已释放的保存点对应修改仍保留</td>
+</tr>
+</tbody></table>
+<p>PostgreSQL 的书中实现通过子事务块及相关上下文组织保存点；InnoDB 则利用 undo 序号记录可回退位置。实现方式不同，但“不能把保存点释放当独立提交”是应用需要保留的共同边界。</p>
+<p>关于保存点操作后究竟释放哪类锁，不要把某个代码片段概括成统一规则。应在目标数据库验证对应操作和锁类别；尤其不能假定“回滚了一部分数据，所以所有相关占用都结束”。</p>
+<h3 id="8-4-出错以后，事务是否还可继续？"><a href="#8-4-出错以后，事务是否还可继续？" class="headerlink" title="8.4 出错以后，事务是否还可继续？"></a>8.4 出错以后，事务是否还可继续？</h3><p><strong>原书归纳并加边界｜3.1.5、4.1、5.1。</strong> 书中对比了不同数据库的错误处理方式。对应用开发，最重要的是不要把“语句失败”“整个事务已回滚”“事务进入失败状态等待结束”当作同义词。</p>
+<table>
+<thead>
+<tr>
+<th>看到的现象</th>
+<th>必须继续确认</th>
+<th>错误做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>某条 SQL 返回错误</td>
+<td>整个事务状态是否已失效？</td>
+<td>捕获异常后直接继续业务流程</td>
+</tr>
+<tr>
+<td>某次更新等待超时</td>
+<td>只取消语句还是终止整个事务？</td>
+<td>默认此前修改已自动全部撤销</td>
+</tr>
+<tr>
+<td>发生死锁</td>
+<td>数据库选择了哪个受害者、撤销范围是什么？</td>
+<td>在同一失效上下文里只重发最后一条 SQL</td>
+</tr>
+<tr>
+<td>应用方法抛异常</td>
+<td>框架是否把它判为回滚？</td>
+<td>把 Java 异常类型和数据库实际状态混为一谈</td>
+</tr>
+<tr>
+<td>COMMIT 返回错误或连接断开</td>
+<td>是确定失败，还是结果未知？</td>
+<td>立刻以新业务身份重做扣款</td>
+</tr>
+</tbody></table>
+<p>书中用“事务块自动回滚”作说明时，应用仍需区分服务端已做撤销，与协议上尚需结束失败事务块的状态。本文不把这些历史描述扩展成所有错误类型的现行保证。</p>
+<h3 id="8-5-Mini-transaction-是物理一致性单位，不是迷你业务事务"><a href="#8-5-Mini-transaction-是物理一致性单位，不是迷你业务事务" class="headerlink" title="8.5 Mini-transaction 是物理一致性单位，不是迷你业务事务"></a>8.5 Mini-transaction 是物理一致性单位，不是迷你业务事务</h3><p><strong>原书归纳｜10.3.6—10.3.7、11.6.1。</strong> InnoDB 内部需要对页和内部结构进行成组修改，并关联短期 latch 与日志记录。一个用户事务可以跨越多个 mini-transaction。</p>
+<p>它的“提交”不代表订单已经成功；它结束也不表示该用户事务的所有锁已经释放。外层事务回滚不能简单理解为“把每个内部提交反过来播放一次”。用户级 undo 与内部物理维护承担不同职责。</p>
+<p><strong>工程延伸</strong>：类似的分层也会出现在批处理、工作流引擎和 AI Agent 状态系统中。一个 checkpoint 写成功，只说明某种执行状态有了记录，不等于整个业务原子完成，更不意味着外部操作可自动撤销。</p>
+<h3 id="8-6-事务模型决定“局部成功”如何向上传播"><a href="#8-6-事务模型决定“局部成功”如何向上传播" class="headerlink" title="8.6 事务模型决定“局部成功”如何向上传播"></a>8.6 事务模型决定“局部成功”如何向上传播</h3><p><strong>原书归纳｜1.3、10.4。</strong> 书中还比较平板、带保存点的平板、链式、嵌套、分布式和多层次事务。不能把它们简单排成从低级到高级的一条链，因为有的区分失败边界，有的区分执行位置，有的区分对象层次。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>最值得问的问题</th>
+<th>应用层的对应误区</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平板事务</td>
+<td>这一个边界内是否共同成功或共同失败？</td>
+<td>认为方法调用层级自然就是事务层级</td>
+</tr>
+<tr>
+<td>带保存点的平板事务</td>
+<td>哪一段能局部退回，父事务最后如何决定？</td>
+<td>把局部释放当独立持久成功</td>
+</tr>
+<tr>
+<td>链式事务</td>
+<td>提交后如何衔接下一事务，哪些上下文保留？</td>
+<td>认为连续处理就没有中间提交边界</td>
+</tr>
+<tr>
+<td>嵌套事务</td>
+<td>子操作的结果如何汇入父操作，父失败如何影响它？</td>
+<td>看到内层有 COMMIT 字样就认为不受父事务影响</td>
+</tr>
+<tr>
+<td>分布式事务</td>
+<td>多个资源管理器如何形成统一决定？</td>
+<td>认为分布式只是在本地事务外加一次远程调用</td>
+</tr>
+<tr>
+<td>多层次事务</td>
+<td>对象操作与底层页面操作如何分层组织并发？</td>
+<td>把内部物理动作与业务动作混成同一层提交</td>
+</tr>
+</tbody></table>
+<p>Java 框架中的事务传播语义需要另外核实，不能直接与这些内核模型一一对应。尤其要问清内层使用的是父事务资源、保存点，还是独立事务：同样叫“子方法成功”，对父事务回滚的结果可能完全不同。</p>
+<h2 id="九、InnoDB-的锁：索引、间隙与元数据要一起看"><a href="#九、InnoDB-的锁：索引、间隙与元数据要一起看" class="headerlink" title="九、InnoDB 的锁：索引、间隙与元数据要一起看"></a>九、InnoDB 的锁：索引、间隙与元数据要一起看</h2><h3 id="9-1-锁的范围来自实际访问，而不只是业务条件"><a href="#9-1-锁的范围来自实际访问，而不只是业务条件" class="headerlink" title="9.1 锁的范围来自实际访问，而不只是业务条件"></a>9.1 锁的范围来自实际访问，而不只是业务条件</h3><p><strong>原书归纳｜5.2、11.3、11.5。</strong> InnoDB 的记录保护与索引结构密切相关。业务写的是 WHERE 条件，执行器实际沿某条索引路径访问记录，再根据隔离级别、操作语义和约束检查决定保护方式。</p>
+<table>
+<thead>
+<tr>
+<th>保护方式</th>
+<th>主要对象</th>
+<th>主要用途</th>
+<th>边界提醒</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>记录锁</td>
+<td>索引记录</td>
+<td>保护实际记录的并发操作</td>
+<td>不能仅凭它推导相邻空隙不能插入</td>
+</tr>
+<tr>
+<td>间隙相关保护</td>
+<td>索引记录之间的范围</td>
+<td>约束会进入相关范围的新记录</td>
+<td>兼容语义不能简单照搬普通行 S&#x2F;X 锁</td>
+</tr>
+<tr>
+<td>Next-key</td>
+<td>记录及其相邻间隙组成的范围</td>
+<td>把存在的记录和可能的新记录一起纳入保护</td>
+<td>范围与实际索引顺序和访问条件有关</td>
+</tr>
+<tr>
+<td>插入意向相关锁</td>
+<td>插入位置及对应范围</td>
+<td>协调插入与已有范围保护</td>
+<td>不是业务层的“以后可能插入”标记</td>
+</tr>
+<tr>
+<td>空间索引谓词锁</td>
+<td>书中以 MBR 等空间范围判断</td>
+<td>空间对象无法完全套用单维有序间隙模型</td>
+<td>不能与 PostgreSQL 非阻塞 SIREAD 混为一谈</td>
+</tr>
+</tbody></table>
+<p>“同一条 SQL 在测试很顺畅，生产却锁住更多记录”，首先应检查数据分布与访问计划是否相同，而不是马上判断数据库随机失效。</p>
+<h3 id="9-2-不要把-RR-是否有幻读压成一道单选题"><a href="#9-2-不要把-RR-是否有幻读压成一道单选题" class="headerlink" title="9.2 不要把 RR 是否有幻读压成一道单选题"></a>9.2 不要把 RR 是否有幻读压成一道单选题</h3><p>对于普通一致性读，旧快照可以让新插入的行不进入当前视图；对于锁定读和修改，系统还可能通过索引范围保护约束插入。它们都与“幻象”有关，却是不同机制。</p>
+<p><strong>工程延伸</strong>：讨论“有没有幻读”至少先补齐：</p>
+<ol>
+<li>是普通读取、显式锁定读取，还是 UPDATE 的搜索过程？</li>
+<li>谓词对应哪条索引访问路径？是唯一点查还是范围扫描？</li>
+<li>快照什么时候建立，之后是否复用？</li>
+<li>隔离级别和相关选项是什么？</li>
+<li>关心的是重复查询的集合稳定，还是跨集合的业务不变量？</li>
+</ol>
+<p>回答最后一个问题尤其重要：即使重复查询结果不变，也不能据此断言值班约束已经安全。</p>
+<h3 id="9-3-半一致性读：先过滤，再承担必须的锁等待"><a href="#9-3-半一致性读：先过滤，再承担必须的锁等待" class="headerlink" title="9.3 半一致性读：先过滤，再承担必须的锁等待"></a>9.3 半一致性读：先过滤，再承担必须的锁等待</h3><p><strong>原书归纳｜12.4.2。</strong> 在书中讨论的特定隔离级别与选项条件下，UPDATE 遇到被锁记录时，可先使用最新已提交版本判断是否匹配条件。若确认需要更新，再重新读取并锁定或等待。</p>
+<p>价值在于避免给本来就不匹配的行承担不必要的锁处理成本。但不要误解为“UPDATE 先随便看一眼，然后无锁修改”；进入实际更新仍然要满足相应并发保护。</p>
+<p>这也是一个通用工程思想：把便宜的排除性检查放前面，但<strong>不能把用于过滤的旧检查结果，当作实际执行时仍有效的授权</strong>。库存、权限、额度等场景同样需要在真正修改处维持条件。</p>
+<h3 id="9-4-MDL-解释了为什么-DDL-可能把普通流量卷入等待"><a href="#9-4-MDL-解释了为什么-DDL-可能把普通流量卷入等待" class="headerlink" title="9.4 MDL 解释了为什么 DDL 可能把普通流量卷入等待"></a>9.4 MDL 解释了为什么 DDL 可能把普通流量卷入等待</h3><p><strong>原书归纳｜11.4、11.5。</strong> MySQL Server 的元数据锁与 InnoDB 内部记录锁不是同一套对象。事务访问表时，要维持对象定义在相应生命周期内可使用；DDL 又可能需要不兼容的元数据锁。</p>
+<pre class="mermaid">flowchart TD
+    A["旧事务访问表后迟迟不结束"] --&gt; B["保留相关元数据使用关系"]
+    B --&gt; C["DDL申请不兼容的元数据锁"]
+    C --&gt; D["DDL进入等待"]
+    D --&gt; E["后续请求的命运受锁兼容性和队列策略影响"]
+    E --&gt; F["应用连接占用增加，端到端延迟上升"]
+    F --&gt; G["排障必须同时看旧事务、DDL和等待队列"]</pre>
+
+<p>这里特意没有画成“任何 DDL 等待都必然阻塞全部后续查询”，因为队列规则、锁模式和操作类型需要具体分析。</p>
+<p><strong>工程延伸</strong>：变更前不仅检查表多大，还要检查有没有长期不结束的事务、变更需要什么锁、等待预算和撤销方案是什么。应用显示“什么都没做”的空闲连接，可能仍保留未结束事务。</p>
+<h2 id="十、提交、WAL-与-XA：必须沿失败窗口推理"><a href="#十、提交、WAL-与-XA：必须沿失败窗口推理" class="headerlink" title="十、提交、WAL 与 XA：必须沿失败窗口推理"></a>十、提交、WAL 与 XA：必须沿失败窗口推理</h2><h3 id="10-1-“提交成功”至少有四个观察位置"><a href="#10-1-“提交成功”至少有四个观察位置" class="headerlink" title="10.1 “提交成功”至少有四个观察位置"></a>10.1 “提交成功”至少有四个观察位置</h3><p><strong>阅读线索｜7.3、10.3.3—10.3.4。</strong> 原书花了不少篇幅分析设置提交状态、释放锁、写日志与刷日志的关系。真正应该保留的是分层观察，而不是把一个内部标志当成整个提交协议的最终结论。</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>它说明什么</th>
+<th>它单独不能说明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存中生成了提交相关状态</td>
+<td>运行时状态机前进了一步</td>
+<td>断电后该状态还能恢复</td>
+</tr>
+<tr>
+<td>相关写入对其他事务可见</td>
+<td>并发访问协议开始允许读取</td>
+<td>客户端已经收到成功、所有相关日志都已满足承诺</td>
+</tr>
+<tr>
+<td>日志满足规定的持久条件</td>
+<td>对相应故障模型有恢复材料</td>
+<td>用户端已经知道结果</td>
+</tr>
+<tr>
+<td>客户端收到成功</td>
+<td>应用获得某种提交确认</td>
+<td>外部消息与数据库效果天然原子化</td>
+</tr>
+</tbody></table>
+<p>持久性承诺还依赖配置、操作系统与存储语义，不能把日志从用户态缓冲写出，与真正满足约定的持久条件直接画等号。</p>
+<h3 id="10-2-读第-10-章时，不应照抄“InnoDB-不符合-WAL”"><a href="#10-2-读第-10-章时，不应照抄“InnoDB-不符合-WAL”" class="headerlink" title="10.2 读第 10 章时，不应照抄“InnoDB 不符合 WAL”"></a>10.2 读第 10 章时，不应照抄“InnoDB 不符合 WAL”</h3><p>原书 10.3.3 根据“内存标记提交、释放锁在前，某些日志刷出在后”的代码顺序，提出 InnoDB 不符合 WAL 的结论。</p>
+<p><strong>整理者审慎判断</strong>：本文不采纳这个笼统结论。WAL 首先约束相关日志与数据页持久化的先后，事务提交确认还需要单独讨论持久性条件；“对其他事务可见”“内部提交状态”“数据页写入稳定存储”“客户端收到成功”不是同一件事。仅从前两者早于某次刷日志，不能完成对整个 WAL 与恢复协议的判定。</p>
+<p>更值得做的工作是逐个失败窗口问：崩溃发生后哪些日志存在，数据页处于什么状态，哪些事务曾收到成功，依赖事务是否也需要覆盖到足够日志位置。本文没有在本地旧版本内核上做故障注入，因此不以这篇笔记宣称完成了源码级证明或给出版本缺陷判定。</p>
+<h3 id="10-3-一张比“先写日志”更有用的失败窗口表"><a href="#10-3-一张比“先写日志”更有用的失败窗口表" class="headerlink" title="10.3 一张比“先写日志”更有用的失败窗口表"></a>10.3 一张比“先写日志”更有用的失败窗口表</h3><p><strong>工程延伸，依据原书提交与恢复讨论。</strong> 以下是设计审查问题，不是某个版本的完整崩溃恢复时序。</p>
+<table>
+<thead>
+<tr>
+<th>失败位置</th>
+<th>应用可能知道什么</th>
+<th>应检查的数据库语义</th>
+<th>应用策略</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SQL 还没执行</td>
+<td>通常没有业务写入</td>
+<td>请求是否可能已抵达服务端？</td>
+<td>可在确认未执行时重试</td>
+</tr>
+<tr>
+<td>事务已修改但未完成提交</td>
+<td>一般不能声称成功</td>
+<td>中止、恢复与连接终止规则</td>
+<td>结束旧事务，按完整决策重试</td>
+</tr>
+<tr>
+<td>提交请求已发送，响应未到</td>
+<td>不知道是否提交</td>
+<td>是否存在可查询的业务完成记录？</td>
+<td>使用原业务键查询或幂等重试</td>
+</tr>
+<tr>
+<td>数据库已确认成功，应用崩溃</td>
+<td>数据可能成功，后续动作没做</td>
+<td>提交持久承诺与后续补偿流程</td>
+<td>恢复后发现并续做，而不是凭内存进度</td>
+</tr>
+<tr>
+<td>数据库提交成功，消息没发送</td>
+<td>本地事实存在，外部不可见</td>
+<td>本地事务未覆盖消息系统</td>
+<td>使用明确的可靠投递或补偿协议</td>
+</tr>
+<tr>
+<td>外部效果成功，数据库回滚</td>
+<td>外部世界已经改变</td>
+<td>数据库回滚不撤销外部调用</td>
+<td>需要业务幂等、补偿或重新设计边界</td>
+</tr>
+</tbody></table>
+<p>不要用“网络异常意味着数据库回滚”安慰自己。<strong>未知结果是一种独立状态</strong>，必须有查询和归并策略。</p>
+<h3 id="10-4-XA-2PC-保护的是提交决定，不是全部业务语义"><a href="#10-4-XA-2PC-保护的是提交决定，不是全部业务语义" class="headerlink" title="10.4 XA &#x2F; 2PC 保护的是提交决定，不是全部业务语义"></a>10.4 XA &#x2F; 2PC 保护的是提交决定，不是全部业务语义</h3><p><strong>原书归纳｜2.5、3.1.4、4.1、5.1、10.3.9。</strong> XA 模型区分应用程序、事务管理器 TM、资源管理器 RM。准备阶段要求参与方具备按统一决定完成的能力；第二阶段通知提交或回滚。</p>
+<pre class="mermaid">sequenceDiagram
+    participant AP as "应用"
+    participant TM as "事务管理器"
+    participant R1 as "资源管理器甲"
+    participant R2 as "资源管理器乙"
+    AP-&gt;&gt;TM: "请求完成全局事务"
+    TM-&gt;&gt;R1: "Prepare"
+    TM-&gt;&gt;R2: "Prepare"
+    R1--&gt;&gt;TM: "已准备"
+    R2--&gt;&gt;TM: "已准备"
+    Note over TM: "形成并保存必要的提交决定"
+    TM-&gt;&gt;R1: "Commit"
+    TM-&gt;&gt;R2: "Commit"
+    R1--&gt;&gt;TM: "完成"
+    R2--&gt;&gt;TM: "完成"
+    TM--&gt;&gt;AP: "报告结果"</pre>
+
+<p>这是成功路径。真正需要评审的是：甲已经准备好、乙还没答复时怎么办；TM 在决定之后、通知之前故障怎么办；参与方重启后如何找回准备状态和决定；长期不决会占住哪些资源。</p>
+<p><strong>工程延伸</strong>：不能把“用了 XA”当作不需要重试、不需要幂等、可以在任意外部接口上自动提供原子性的理由。2PC 本身也不替代每个数据库对本地事务的隔离机制。至于 Saga、Outbox 等替代方案，属于书外架构话题，本文只在应用边界处点到，不把它们包装成本书完整讲授的内容。</p>
+<h2 id="十一、给-Java-模块-owner-的三个完整推演"><a href="#十一、给-Java-模块-owner-的三个完整推演" class="headerlink" title="十一、给 Java 模块 owner 的三个完整推演"></a>十一、给 Java 模块 owner 的三个完整推演</h2><p>以下均为<strong>自拟工程案例</strong>，目的是把原书的执行模型用于需求评审和故障定位，不是某个框架的即用教程。</p>
+<h3 id="11-1-扣库存：把条件与修改放到同一个受保护动作中"><a href="#11-1-扣库存：把条件与修改放到同一个受保护动作中" class="headerlink" title="11.1 扣库存：把条件与修改放到同一个受保护动作中"></a>11.1 扣库存：把条件与修改放到同一个受保护动作中</h3><p>需求：库存初始 10，两个请求各扣 1，最终应为 8，并且库存不能为负。</p>
+<p>错误历史是两个事务都先读 10，在 Java 中各算出 9，再各自把 9 写回。更新时即便互斥，后写入的常量也可能覆盖前一项业务效果；产品也可能在某些隔离级别拒绝其中一项，需要按实际协议判断。</p>
+<p><strong>概念 SQL，不是跨数据库已验证教程：</strong></p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">UPDATE</span> inventory</span><br><span class="line"><span class="keyword">SET</span> available <span class="operator">=</span> available <span class="operator">-</span> :quantity</span><br><span class="line"><span class="keyword">WHERE</span> sku_id <span class="operator">=</span> :sku_id</span><br><span class="line">  <span class="keyword">AND</span> available <span class="operator">&gt;=</span> :quantity;</span><br></pre></td></tr></table></figure>
+
+<p>调用方必须检查受影响行数。它把“是否还有足够库存”和“实际扣减”合并到了同一受并发保护的数据库动作中，但仍然不解决重复请求、订单插入失败、扣减多个 SKU 的顺序等问题。</p>
+<table>
+<thead>
+<tr>
+<th>需求事实</th>
+<th>保护方法示意</th>
+<th>验收证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单个 SKU 不超扣</td>
+<td>条件修改，判断结果</td>
+<td>并发扣减后库存非负，成功数量与变化一致</td>
+</tr>
+<tr>
+<td>同一请求只能扣一次</td>
+<td>稳定业务请求身份及数据库约束&#x2F;状态协议</td>
+<td>相同请求多次到达，只产生一次业务效果</td>
+</tr>
+<tr>
+<td>扣库存与生成订单一起成功</td>
+<td>放入同一适当本地事务边界</td>
+<td>故障注入后不存在孤立扣减或孤立订单</td>
+</tr>
+<tr>
+<td>多个 SKU 减少死锁概率</td>
+<td>所有路径采用相同资源排序</td>
+<td>反向输入仍使用统一执行顺序</td>
+</tr>
+<tr>
+<td>结果未知可恢复</td>
+<td>业务记录可按原请求身份查询</td>
+<td>丢失提交响应后能归并到同一结果</td>
+</tr>
+</tbody></table>
+<p>如果“受影响行数为 0”既可能是 SKU 不存在，也可能是库存不足，需要明确业务如何区分；不能把所有失败都当成并发冲突重试。</p>
+<h3 id="11-2-额度审批：单行乐观锁不自动保护跨行总额"><a href="#11-2-额度审批：单行乐观锁不自动保护跨行总额" class="headerlink" title="11.2 额度审批：单行乐观锁不自动保护跨行总额"></a>11.2 额度审批：单行乐观锁不自动保护跨行总额</h3><p>需求：同一客户当天已批准的额度总和不能超过 100。两个请求各申请 60，都先查询当前总额 0，然后分别插入不同审批行。</p>
+<p>即使每张审批单都有 <code>version</code> 字段，也可能毫无帮助，因为两个事务修改的不是同一个版本对象。它们共享的是“客户当天总额度”这个谓词事实。</p>
+<pre class="mermaid">flowchart TD
+    A["额度总和不能超过100"] --&gt; B["两个请求各申请60"]
+    B --&gt; C["分别读取旧总和0"]
+    C --&gt; D["分别插入不同审批行"]
+    D --&gt; E["没有同一审批行的版本冲突"]
+    E --&gt; F["两个请求都成功，总额120"]
+    A --&gt; G["修复：让全部审批竞争同一客户日额度对象"]
+    A --&gt; H["或使用覆盖全部相关决策的可串行化协议"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>候选方案</th>
+<th>真正保护的对象</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>给每张审批单加版本号</td>
+<td>单张审批单</td>
+<td>不能单独保护总和</td>
+</tr>
+<tr>
+<td>读取明细后在 Java 内求和</td>
+<td>当前读取结果</td>
+<td>不能防止并发加入其他明细</td>
+</tr>
+<tr>
+<td>统一锁客户日额度守卫行，再检查</td>
+<td>同一客户同一天的决策入口</td>
+<td>热点、行创建竞争、全入口协议要求</td>
+</tr>
+<tr>
+<td>单行额度余额条件扣减并记录明细</td>
+<td>可原子修改的额度池</td>
+<td>明细与额度池必须同事务维护</td>
+</tr>
+<tr>
+<td>覆盖相关操作的可串行化事务</td>
+<td>整个决策的依赖关系</td>
+<td>序列化失败与完整事务重试</td>
+</tr>
+</tbody></table>
+<p>设计评审应问：“若审批来自另一个服务、定时补单或人工脚本，它是否仍走同一保护协议？”只有主接口正确，不能证明数据库中的全部历史正确。</p>
+<h3 id="11-3-发券接口：-Transactional-不能撤回已经发出去的券"><a href="#11-3-发券接口：-Transactional-不能撤回已经发出去的券" class="headerlink" title="11.3 发券接口：@Transactional 不能撤回已经发出去的券"></a>11.3 发券接口：<code>@Transactional</code> 不能撤回已经发出去的券</h3><p>需求：保存领取记录，同时调用外部发券接口。把 HTTP 调用放进数据库事务，并不会让两者成为原子操作。</p>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>失败点</th>
+<th>最终可能状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>先调用外部接口，再提交数据库</td>
+<td>外部成功，数据库失败</td>
+<td>券已发出，但本地查不到成功记录</td>
+</tr>
+<tr>
+<td>先提交数据库，再调用外部接口</td>
+<td>进程在中间崩溃</td>
+<td>本地记录成功，券未发出</td>
+</tr>
+<tr>
+<td>在事务中调用外部接口，超时后重试</td>
+<td>第一次其实已成功，只是响应丢失</td>
+<td>重复发券，同时延长本地锁占用</td>
+</tr>
+<tr>
+<td>把事务异常吞掉并返回成功</td>
+<td>实际处于失败或未知状态</td>
+<td>上游误判，后续补偿更困难</td>
+</tr>
+</tbody></table>
+<p><strong>工程延伸</strong>：应明确本地事实、投递意图、外部幂等键和可查询状态，而不是企图用更大的数据库事务包住网络世界。是否采用本地事件记录、可靠投递或补偿，需要单独设计；本书不能替代这部分协议论证。</p>
+<p>对 AI 工程同理：Agent 在一个步骤里先执行工具调用、再写任务状态，失败后重跑可能重复下单。模型是否“记得刚才成功”，不是事务保证。外部工具的幂等身份与宿主的恢复协议，比提示模型“不要重复调用”更可靠。</p>
+<h2 id="十二、把排障从“锁表截图”升级为并发历史"><a href="#十二、把排障从“锁表截图”升级为并发历史" class="headerlink" title="十二、把排障从“锁表截图”升级为并发历史"></a>十二、把排障从“锁表截图”升级为并发历史</h2><h3 id="12-1-第一轮先分型，不要先改隔离级别"><a href="#12-1-第一轮先分型，不要先改隔离级别" class="headerlink" title="12.1 第一轮先分型，不要先改隔离级别"></a>12.1 第一轮先分型，不要先改隔离级别</h3><p><strong>工程延伸，依据第 8、9、11、12 章。</strong></p>
+<pre class="mermaid">flowchart TD
+    A["请求慢、失败或结果异常"] --&gt; B{"是否在等待数据库资源"}
+    B --&gt;|"是"| C{"等待对象是什么"}
+    C --&gt;|"记录或范围"| D["检查热点、访问计划、长事务和顺序"]
+    C --&gt;|"元数据"| E["检查旧事务、DDL和队列"]
+    C --&gt;|"内部短锁"| F["检查共享结构热点与自旋"]
+    B --&gt;|"否"| G{"是否为并发验证拒绝"}
+    G --&gt;|"是"| H["检查读写集合、事务长度和重试方式"]
+    G --&gt;|"否"| I["检查快照范围、版本链、业务不变量与外部效果"]</pre>
+
+<p>提高超时只能改变愿意等多久，不能消除依赖环；降低隔离级别可能减少等待，却也可能让原本依靠它维持的约束失效。</p>
+<h3 id="12-2-一份能还原问题的最小证据包"><a href="#12-2-一份能还原问题的最小证据包" class="headerlink" title="12.2 一份能还原问题的最小证据包"></a>12.2 一份能还原问题的最小证据包</h3><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>要记录的内容</th>
+<th>它回答什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务不变量</td>
+<td>可检查的谓词与范围</td>
+<td>到底哪种结果不允许出现？</td>
+</tr>
+<tr>
+<td>事务身份</td>
+<td>业务请求 ID、连接&#x2F;会话、数据库事务标识</td>
+<td>哪些事件属于同一尝试？</td>
+</tr>
+<tr>
+<td>事务边界</td>
+<td>开始、首个读取、各次写入、提交请求与响应</td>
+<td>锁和快照可能从何时开始保留？</td>
+</tr>
+<tr>
+<td>环境</td>
+<td>产品版本、隔离级别、自动提交与必要配置</td>
+<td>适用哪套语义？</td>
+</tr>
+<tr>
+<td>SQL 与参数</td>
+<td>不能只记录 SQL 模板</td>
+<td>是否命中同一对象或同一范围？</td>
+</tr>
+<tr>
+<td>访问计划</td>
+<td>索引、扫描方向、实际数据分布</td>
+<td>为什么保护范围与想象不同？</td>
+</tr>
+<tr>
+<td>等待关系</td>
+<td>请求者、持有者、锁对象、模式、队列</td>
+<td>是一条链，还是一个环？</td>
+</tr>
+<tr>
+<td>失败结果</td>
+<td>错误类别、事务是否结束、提交是否未知</td>
+<td>应重试、回滚、查询还是人工处置？</td>
+</tr>
+<tr>
+<td>外部效果</td>
+<td>已发请求、幂等身份、回执</td>
+<td>重试是否会重复改变外部世界？</td>
+</tr>
+</tbody></table>
+<p>不要为了记全日志而记录敏感字段原值；能区分冲突对象的脱敏业务身份通常比大段请求体更有排障价值。</p>
+<h3 id="12-3-死锁、普通等待与序列化失败要区别处理"><a href="#12-3-死锁、普通等待与序列化失败要区别处理" class="headerlink" title="12.3 死锁、普通等待与序列化失败要区别处理"></a>12.3 死锁、普通等待与序列化失败要区别处理</h3><p><strong>原书归纳｜8.5、11.3、11.4、9.4。</strong> PostgreSQL 的死锁分析不仅讨论已持有锁构成的硬边，也讨论等待队列顺序引入的软边，并可能通过重新安排队列避免某些死锁。它提示我们，等待图不总能由“谁持有锁”这一项还原。</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>结构含义</th>
+<th>优先措施</th>
+<th>不应做的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通锁等待</td>
+<td>A 等 B，但没有构成环</td>
+<td>缩短 B 的持锁范围，检查热点与慢 SQL</td>
+<td>一律称为死锁</td>
+</tr>
+<tr>
+<td>死锁</td>
+<td>等待关系中存在无法按现状推进的环</td>
+<td>统一访问顺序，减少无必要资源，接受受害者回滚</td>
+<td>无限加等待时间</td>
+</tr>
+<tr>
+<td>序列化失败</td>
+<td>并发历史被验证器拒绝，不一定有阻塞环</td>
+<td>完整决策重试，缩小窗口，检查热点模式</td>
+<td>只在锁表里找环</td>
+</tr>
+<tr>
+<td>版本读取很慢</td>
+<td>回溯或可见性维护成本高</td>
+<td>检查长快照、更新密度与版本清理</td>
+<td>认为所有慢都来自锁</td>
+</tr>
+<tr>
+<td>结果未知</td>
+<td>客户端无法确认提交结局</td>
+<td>以原业务身份查询和归并</td>
+<td>换一个新请求 ID 再执行</td>
+</tr>
+</tbody></table>
+<p>死锁是协议允许并发后的一种可能结果，并不必然是数据库 bug。真正的系统缺陷，可能是应用没有设计受害者回滚后的安全恢复。</p>
+<h3 id="12-4-长事务有三种不同“长法”"><a href="#12-4-长事务有三种不同“长法”" class="headerlink" title="12.4 长事务有三种不同“长法”"></a>12.4 长事务有三种不同“长法”</h3><p><strong>工程延伸，依据 2.5、9.4、12.3。</strong></p>
+<table>
+<thead>
+<tr>
+<th>长的内容</th>
+<th>主要风险</th>
+<th>典型成因</th>
+<th>可行动改进</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>长时间保留写锁</td>
+<td>等待链和死锁窗口扩大</td>
+<td>事务中远程调用、人工停顿、大批量更新</td>
+<td>移出无关等待，缩小批次或边界</td>
+</tr>
+<tr>
+<td>长时间保留历史快照</td>
+<td>旧版本与 undo 保留、清理边界迟迟不前</td>
+<td>长报告、未结束只读事务</td>
+<td>约束查询时长，结束旧快照，按一致性需求拆分任务</td>
+</tr>
+<tr>
+<td>长时间保留提交相关状态</td>
+<td>SSI 证据或 prepare 资源不能回收</td>
+<td>长并发重叠、未完成 XA 决定</td>
+<td>查清终结条件和恢复责任，不能盲目删除状态</td>
+</tr>
+</tbody></table>
+<p>只读不写可能没有第一种风险，但仍有第二种。反过来，也不能为了消除长快照就随意把一个必须同视图的财务报告拆成多次 RC 查询；那是用业务一致性换取资源回收，需要明确授权。</p>
+<h2 id="十三、这本书哪些地方要“带着反问”读"><a href="#十三、这本书哪些地方要“带着反问”读" class="headerlink" title="十三、这本书哪些地方要“带着反问”读"></a>十三、这本书哪些地方要“带着反问”读</h2><p>尊重原书，不等于把每一段源码解读都当作无需验证的事实。它最有价值的是比较方法与内核线索；某些结论需要限定甚至拒绝直接沿用。</p>
+<table>
+<thead>
+<tr>
+<th>原书位置与表述倾向</th>
+<th>容易造成的误用</th>
+<th>本文保留的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10.3.3：依据内存提交与刷日志顺序概括 InnoDB 不符合 WAL</td>
+<td>把内存可见与数据页持久化混同，直接宣判持久性缺陷</td>
+<td>分别检查数据页&#x2F;日志顺序、成功确认、依赖事务及恢复过程；本文未做故障验证，不作缺陷结论</td>
+</tr>
+<tr>
+<td>12.3.4：把只读长事务危害描述得很轻，甚至称不影响 purge</td>
+<td>以为只读事务可以无限挂着</td>
+<td>同节也指出最老活跃快照决定清理边界；只读旧快照仍可能保留历史版本，不能从“不更新”推出“无资源影响”</td>
+</tr>
+<tr>
+<td>8.3、7.3：某些内部元组锁在操作结束时释放</td>
+<td>以为写 SQL 返回后，其他事务即可随意改同一行</td>
+<td>内部锁对象生命周期不等于事务级逻辑写保护；必须结合元组状态、事务等待和完整调用路径</td>
+</tr>
+<tr>
+<td>1.5：把 PostgreSQL 恢复简化成只重做已提交事务</td>
+<td>以为恢复阶段不会碰到未提交事务造成的物理修改</td>
+<td>应拆开物理恢复与事务可见性；不能据此生成实现教程或判断所有 WAL 重放行为</td>
+</tr>
+<tr>
+<td>6.4：把 <code>snapshot too old</code> 与不可串行化混作论证</td>
+<td>用资源不足的报错证明隔离语义不正确</td>
+<td>资源失败与成功历史不满足串行解释是两个维度；写偏序反例才是后者的关键证据</td>
+</tr>
+<tr>
+<td>9.3 开头与 9.4.1 对 SSI 历史版本表述不一致</td>
+<td>在版本时间线上随意选一个说法</td>
+<td>本文只以明确源码基线 9.6.1 分析，不靠这处文字确定引入版本</td>
+</tr>
+<tr>
+<td>2.6：提交顺序与算法特点的概括较强</td>
+<td>从事务 ID 推导提交顺序和可见性</td>
+<td>用明确定义的依赖关系与算法规则判断，不混用几个顺序</td>
+</tr>
+<tr>
+<td>5.4 某次颜色实验没发生写偏序</td>
+<td>推出 RR 普遍可串行化</td>
+<td>记录实验说明的范围，继续寻找不同读写集合的反例</td>
+</tr>
+<tr>
+<td>附录给出 TDSQL 性能与可靠性描述</td>
+<td>当作当前版本的选型结论或无条件承诺</td>
+<td>视为出版时产品介绍，本文不移植性能数字，不外推故障模型</td>
+</tr>
+</tbody></table>
+<p>这些限制不削弱阅读价值，反而说明技术书最该学的是<strong>如何检查论证链</strong>：一个函数名不能证明整个系统；一个成功实验不能排除所有异常；一个资源错误不能单独证明隔离错误。</p>
+<h3 id="13-1-对旧源码最有用的阅读姿势"><a href="#13-1-对旧源码最有用的阅读姿势" class="headerlink" title="13.1 对旧源码最有用的阅读姿势"></a>13.1 对旧源码最有用的阅读姿势</h3><p><strong>工程延伸</strong>：不要追求把所有调用栈记在脑中，而是给每条核心结论找四个锚点：</p>
+<ol>
+<li><strong>规格锚点</strong>：它承诺排除什么并发历史？</li>
+<li><strong>状态锚点</strong>：哪个对象记录了事务、锁或版本关系？</li>
+<li><strong>时序锚点</strong>：它在哪个事件之前或之后更新？</li>
+<li><strong>反例锚点</strong>：移除这一步，会出现哪种错误或资源泄漏？</li>
+</ol>
+<p>例如理解 <code>ReadView::changes_visible()</code>，最重要的不是背函数签名，而是说明“为什么快照生成时还活动的事务，后来提交了也不能突然进入这个旧视图”。</p>
+<h2 id="十四、把理解变成可执行工作卡"><a href="#十四、把理解变成可执行工作卡" class="headerlink" title="十四、把理解变成可执行工作卡"></a>十四、把理解变成可执行工作卡</h2><h3 id="工作卡一：事务设计评审卡"><a href="#工作卡一：事务设计评审卡" class="headerlink" title="工作卡一：事务设计评审卡"></a>工作卡一：事务设计评审卡</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>必须产出的答案</th>
+<th>不合格回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务不变量是什么？</td>
+<td>能写成谓词及对象范围</td>
+<td>“保持一致性”</td>
+</tr>
+<tr>
+<td>一次成功改变哪些事实？</td>
+<td>读集合、写集合、外部效果</td>
+<td>“这个方法都加事务”</td>
+</tr>
+<tr>
+<td>最危险的并发历史是什么？</td>
+<td>至少两事务按事件交错的表</td>
+<td>“并发一般没问题”</td>
+</tr>
+<tr>
+<td>哪一步阻止错误共同提交？</td>
+<td>锁对象&#x2F;范围、约束或验证规则</td>
+<td>“数据库会加锁”</td>
+</tr>
+<tr>
+<td>失败后撤销到哪里？</td>
+<td>语句、保存点、整个事务或未知结果</td>
+<td>“异常就重试”</td>
+</tr>
+<tr>
+<td>所有入口是否遵守？</td>
+<td>API、任务、补单、脚本的协议清单</td>
+<td>“主接口已经改了”</td>
+</tr>
+<tr>
+<td>协议成本是什么？</td>
+<td>等待、中止、历史保留、热点</td>
+<td>“性能应该还可以”</td>
+</tr>
+<tr>
+<td>如何证明它成立？</td>
+<td>可控交错测试与断言</td>
+<td>“压测没有报错”</td>
+</tr>
+</tbody></table>
+<p>评审会的终点不是大家同意使用某个注解，而是大家能指出：哪种错误历史被哪一步排除了。</p>
+<h3 id="工作卡二：双会话并发实验卡"><a href="#工作卡二：双会话并发实验卡" class="headerlink" title="工作卡二：双会话并发实验卡"></a>工作卡二：双会话并发实验卡</h3><p><strong>练习，不依赖某个现行命令接口。</strong> 选择本地可隔离的数据库环境，不在生产执行。</p>
+<ol>
+<li>写下版本、隔离级别、自动提交、表结构、索引和初始数据。</li>
+<li>为两条执行路径标出屏障：读之前、读之后、写之前、提交之前。</li>
+<li>用明确同步控制交错，不靠“同时点两次”或随机 sleep 碰运气。</li>
+<li>每次只改变一个条件，例如普通读改为锁定读、RC 改为 RR、去掉某条索引。</li>
+<li>同时记录结果与失败方式：谁等待，谁中止，谁成功，最终是否满足不变量。</li>
+<li>把一个事务回滚、断开连接、丢失提交响应也加入实验。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>预期学会的区分</th>
+<th>最终断言</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同行旧值覆盖与条件原子修改</td>
+<td>写锁不等于应用计算结果自动合并</td>
+<td>成功业务效果与最终库存变化一致</td>
+</tr>
+<tr>
+<td>值班人员分别离岗</td>
+<td>SI 与可串行化不同</td>
+<td>至少一人在岗，或明确有一事务被拒绝</td>
+</tr>
+<tr>
+<td>无记录时先查再插入</td>
+<td>查询空集不自动保护业务唯一性</td>
+<td>同一业务键最多一条有效记录</td>
+</tr>
+<tr>
+<td>长快照期间持续更新</td>
+<td>无阻塞读仍占用历史资源</td>
+<td>查询语义正确，同时记录版本保留变化</td>
+</tr>
+<tr>
+<td>DDL 与未结束事务交错</td>
+<td>元数据锁与记录锁不同</td>
+<td>等待关系能解释观察到的延迟</td>
+</tr>
+<tr>
+<td>提交响应丢失后重试</td>
+<td>失败与未知结果不同</td>
+<td>同一业务请求只归并成一个结果</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡三：死锁复盘卡"><a href="#工作卡三：死锁复盘卡" class="headerlink" title="工作卡三：死锁复盘卡"></a>工作卡三：死锁复盘卡</h3><p>不要把数据库吐出的死锁片段直接贴到复盘报告就结束。至少补上以下因果链：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>要写出的事实</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>确认身份</td>
+<td>事务甲、乙对应哪个业务入口和请求尝试</td>
+</tr>
+<tr>
+<td>还原资源顺序</td>
+<td>甲先得到什么再申请什么，乙顺序如何</td>
+</tr>
+<tr>
+<td>确认资源类型</td>
+<td>记录、范围、元数据，还是内部对象</td>
+</tr>
+<tr>
+<td>解释为何持锁这么久</td>
+<td>SQL 慢、外部等待、批次太大，还是忘了结束事务</td>
+</tr>
+<tr>
+<td>判断能否减少环</td>
+<td>统一顺序、缩小范围、提前计算与索引改进</td>
+</tr>
+<tr>
+<td>保留安全回退</td>
+<td>无法完全避免时，谁重试、重试哪个完整决策</td>
+</tr>
+<tr>
+<td>验证无新异常</td>
+<td>降低冲突后，业务不变量是否仍成立</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡四：一周内完成的模块改进"><a href="#工作卡四：一周内完成的模块改进" class="headerlink" title="工作卡四：一周内完成的模块改进"></a>工作卡四：一周内完成的模块改进</h3><p><strong>工程延伸</strong>：不要为了读完一本书重构整个数据访问层。挑一个高价值事务，用一次小闭环验证是否真的学会。</p>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>实际动作</th>
+<th>产物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一天</td>
+<td>选择扣库存、额度或状态迁移中的一个接口，写不变量</td>
+<td>一页正确性说明</td>
+</tr>
+<tr>
+<td>第二天</td>
+<td>从调用链找全读写集合与事务外操作</td>
+<td>一张边界图</td>
+</tr>
+<tr>
+<td>第三天</td>
+<td>设计两种最危险交错，加入可控屏障</td>
+<td>两个能稳定复现的实验</td>
+</tr>
+<tr>
+<td>第四天</td>
+<td>只改一个根因，如条件修改或守卫对象</td>
+<td>最小改动及反例证明</td>
+</tr>
+<tr>
+<td>第五天</td>
+<td>加入完整事务重试或未知结果归并测试</td>
+<td>失败恢复证据</td>
+</tr>
+<tr>
+<td>第六天</td>
+<td>观察冲突率、事务时长和尾延迟</td>
+<td>与改动前同口径比较</td>
+</tr>
+<tr>
+<td>第七天</td>
+<td>用工作卡复盘，决定保留还是撤回</td>
+<td>一份能交给其他 owner 的协议说明</td>
+</tr>
+</tbody></table>
+<p>这比“背熟四种隔离级别”更接近本书的实际价值：把数据库承诺转译成可检验的业务协议。</p>
+<h2 id="十五、章节回查索引"><a href="#十五、章节回查索引" class="headerlink" title="十五、章节回查索引"></a>十五、章节回查索引</h2><table>
+<thead>
+<tr>
+<th>原书位置</th>
+<th>核心内容</th>
+<th>本文对应问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前言</td>
+<td>三层比较法、主题边界、源码版本</td>
+<td>阅读依据；为什么同时看理论与两个内核</td>
+</tr>
+<tr>
+<td>第 1 章 1.1</td>
+<td>读异常、写异常、语义约束与写偏序</td>
+<td>第二节；为什么三种读异常不是全集</td>
+</tr>
+<tr>
+<td>第 1 章 1.2—1.5</td>
+<td>ACID、调度性质、模型、日志恢复概览</td>
+<td>第三、十节；串行化与可恢复性如何分开</td>
+</tr>
+<tr>
+<td>第 2 章 2.1—2.4</td>
+<td>隔离、锁、时间戳、OCC、SI、SSI 与比较</td>
+<td>第四至六节；冲突如何转化为不同成本</td>
+</tr>
+<tr>
+<td>第 2 章 2.5—2.6</td>
+<td>事务管理、长事务、XA、事务标识与提交顺序</td>
+<td>第八、十、十二节；事务边界与恢复责任</td>
+</tr>
+<tr>
+<td>第 3 章</td>
+<td>Informix 事务、封锁、日志模式和异常</td>
+<td>第七节；名称和模式为什么影响语义</td>
+</tr>
+<tr>
+<td>第 4 章</td>
+<td>PostgreSQL SQL、锁观察、隔离与写偏序</td>
+<td>第七节；同名锁与实际对象</td>
+</tr>
+<tr>
+<td>第 5 章</td>
+<td>InnoDB 事务模型、锁、MVCC、隔离实验</td>
+<td>第七、九节；一次成功实验能证明什么</td>
+</tr>
+<tr>
+<td>第 6 章 6.1—6.4</td>
+<td>Oracle 事务、封锁、SCN、undo、MVCC 进阶和异常</td>
+<td>第五、七、十三节；旧版本材料与资源失败的边界</td>
+</tr>
+<tr>
+<td>第 7 章 7.1—7.4</td>
+<td>PostgreSQL 架构、事务状态、提交中止、子事务</td>
+<td>第八节；状态与资源归属</td>
+</tr>
+<tr>
+<td>第 8 章 8.1—8.6</td>
+<td>系统锁、事务锁、锁管理、硬软边与死锁</td>
+<td>第四、七、十二节；等待关系如何还原</td>
+</tr>
+<tr>
+<td>第 9 章 9.1—9.2</td>
+<td>快照、元组与可见性</td>
+<td>第五节；不是版本号小就可见</td>
+</tr>
+<tr>
+<td>第 9 章 9.3—9.4</td>
+<td>SSI 原理、SIREAD、安全快照、冲突、汇总</td>
+<td>第六节；如何从版本读取走向可串行化</td>
+</tr>
+<tr>
+<td>第 9 章 9.5</td>
+<td>隔离级别下快照创建和复用</td>
+<td>第五节；RC 与 RR 的时间边界</td>
+</tr>
+<tr>
+<td>第 10 章 10.1—10.2、10.4</td>
+<td>Server&#x2F;引擎层次、事务结构与模型</td>
+<td>第八节；多层状态不能压成一个布尔值</td>
+</tr>
+<tr>
+<td>第 10 章 10.3</td>
+<td>提交、刷日志、回滚、mini-transaction、保存点、XA</td>
+<td>第八、十、十三节；失败窗口与批判性阅读</td>
+</tr>
+<tr>
+<td>第 11 章 11.1—11.3</td>
+<td>系统锁、记录锁、间隙与隔离级别</td>
+<td>第四、九、十二节；实际保护范围</td>
+</tr>
+<tr>
+<td>第 11 章 11.4—11.7</td>
+<td>MDL、SQL 语义定义锁、mini-transaction、空间谓词锁、事务关联</td>
+<td>第九节；跨层等待与特殊索引</td>
+</tr>
+<tr>
+<td>第 12 章 12.1—12.4</td>
+<td>Read View、可见性、undo、多版本回收、一致性与半一致性读</td>
+<td>第五、九、十二节；旧快照为何有成本</td>
+</tr>
+<tr>
+<td>附录</td>
+<td>出版时 TDSQL 产品介绍</td>
+<td>仅作历史背景，不作为当前产品能力与性能证据</td>
+</tr>
+</tbody></table>
+<h2 id="结语：学会解释一段历史，而不是给数据库贴标签"><a href="#结语：学会解释一段历史，而不是给数据库贴标签" class="headerlink" title="结语：学会解释一段历史，而不是给数据库贴标签"></a>结语：学会解释一段历史，而不是给数据库贴标签</h2><p>读完这本书，最值得保留的能力是：面对“为什么会超卖”“为什么只读查询拖住了系统”“为什么没有死锁却被回滚”“为什么提交后还查不到”等问题，能够先写下事务身份、读取依据、写入对象、快照边界、提交与失败事件，再选择相关机制解释。</p>
+<p><strong>如果不能指出业务不变量由哪一步保护，“用了事务”就只是实现描述；如果不能画出失败窗口，“提交成功”就只是未经拆解的语言。</strong></p>
+<p>本书给出了追进内核的路径，工程工作则要求再往外走一步：把这些内核承诺转换成所有入口共同遵守、失败后能够恢复、并且可以通过实验反驳的业务协议。这一步完成，读书才真正进入了交付能力。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/MySQL/'>
+                            MySQL
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/'>
+                            数据库
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%8B%E5%8A%A1/'>
+                            事务
+                        </a>
+                    
+                        <a href='/tags/%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6/'>
+                            并发控制
+                        </a>
+                    
+                        <a href='/tags/PostgreSQL/'>
+                            PostgreSQL
+                        </a>
+                    
+                        <a href='/tags/MVCC/'>
+                            MVCC
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/mckinsey-effective-work-nine-books/'>《麦肯锡高效工作法》（套装共9册）读书笔记：从忙于做事，到定义问题、推动行动与持续更新</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/redis-development-and-operations/">《Redis开发与运维》读书笔记：从命令使用到故障窗口、容量预算与缓存治理</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

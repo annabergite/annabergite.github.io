@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：18.4k</span>
+                     <span>字数总计：20.7k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：65分钟</span>
+                    <span>阅读估时：74分钟</span>
                 
                 
                     
@@ -416,6 +416,18 @@
 </tr>
 </tbody></table>
 <p><code>EXPLAIN</code>出现<code>Using index</code>、<code>Using index condition</code>、索引名，含义不同，不应合并成“命中索引，没问题”。</p>
+<p>**图解：二级索引访问中的两道分流。**依据第04—05讲的回表、覆盖索引与索引下推解释归纳，非作者原图。只展开选定二级索引后的取数路径，不包含优化器选计划、全部Server过滤与排序过程。</p>
+<pre class="mermaid">flowchart TD
+    Entry["沿二级索引定位并扫描候选记录"] --&gt; Push{"有适用且启用的ICP条件？"}
+    Push --&gt;|有| Check{"索引记录满足下推条件？"}
+    Check --&gt;|否| Next["跳过当前记录，继续扫描"]
+    Check --&gt;|是| Cover{"索引已包含查询所需列？"}
+    Push --&gt;|无| Cover
+    Cover --&gt;|是| Result["从索引提供所需列"]
+    Cover --&gt;|否| Lookup["按主键回聚簇索引取行"]
+    Lookup --&gt; Result</pre>
+
+<p>这里的覆盖分支表示不必<strong>为了补取结果列</strong>而回表，不把MVCC可见性检查的实现细节画成“绝无聚簇索引访问”的承诺。ICP与覆盖索引也不是必须同时发生的两个固定步骤；图中“有适用条件”的判断正是为了保留这种区别。</p>
 <h3 id="3-4-为什么优化器会选错"><a href="#3-4-为什么优化器会选错" class="headerlink" title="3.4 为什么优化器会选错"></a>3.4 为什么优化器会选错</h3><p>优化器基于估算成本，而不是真正把每个计划完整跑一遍。采样统计、值分布偏斜、相关列、预计扫描量、回表代价和排序成本，都可能让估算偏离现实。</p>
 <p>诊断顺序：</p>
 <ol>
@@ -426,12 +438,36 @@
 <li>只有验证过的短期干预才考虑索引提示，并记录撤销条件。</li>
 </ol>
 <p><code>ANALYZE TABLE</code>不是万能修复；<code>FORCE INDEX</code>也只是固定一个选择，数据增长后可能变成新的问题。<code>EXPLAIN ANALYZE</code>会执行查询，不能当成线上无成本的静态查看。</p>
-<h3 id="3-5-字符串索引的取舍"><a href="#3-5-字符串索引的取舍" class="headerlink" title="3.5 字符串索引的取舍"></a>3.5 字符串索引的取舍</h3><ul>
-<li><strong>完整索引</strong>：表达直接，可能支持覆盖，但更宽。</li>
-<li><strong>前缀索引</strong>：用更小索引换取候选集过滤；前缀重复多时，回表次数上升，不能把它当作完整字符串的覆盖索引。</li>
-<li><strong>倒序存储</strong>：当有效区分信息集中在末尾时可考虑，但查询和维护都要配合，不适用于所有模式。</li>
-<li><strong>哈希辅助列</strong>：用于等值候选定位，必须同时校验原值处理碰撞；不保留范围和字典序能力。</li>
-</ul>
+<h3 id="3-5-字符串索引的取舍"><a href="#3-5-字符串索引的取舍" class="headerlink" title="3.5 字符串索引的取舍"></a>3.5 字符串索引的取舍</h3><p>依据第11讲的四种方案与代价比较，整理成下表；属于笔记归纳，不是新的选型排名。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>适用线索与收益</th>
+<th>成本与不能省略的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完整索引</td>
+<td>表达直接；需要完整值参与索引访问或希望覆盖时可考虑</td>
+<td>索引更宽，空间和维护成本更高；能否覆盖仍取决于查询所需列</td>
+</tr>
+<tr>
+<td>前缀索引</td>
+<td>较短前缀已有足够区分度，用更小索引筛选候选</td>
+<td>前缀重复多时扫描与回表上升；不能把它当作完整字符串的覆盖索引</td>
+</tr>
+<tr>
+<td>倒序存储后建前缀索引</td>
+<td>有效区分信息集中在末尾，可绕开原始前缀重复</td>
+<td>查询和维护都要配合；倒序后的顺序不代表原值顺序，不适合原值范围查询等模式</td>
+</tr>
+<tr>
+<td>哈希辅助列</td>
+<td>用摘要定位等值候选，适合不需要原值有序访问的场景</td>
+<td>额外存储与计算；必须同时校验原值处理碰撞，不保留原值范围和字典序能力</td>
+</tr>
+</tbody></table>
 <p>选择前缀长度时，比较不同长度的去重比例，并用真实参数测试候选集大小，而不是凭感觉设成10或20。</p>
 <h3 id="3-6-隐式转换：危险的是转换落在索引列上"><a href="#3-6-隐式转换：危险的是转换落在索引列上" class="headerlink" title="3.6 隐式转换：危险的是转换落在索引列上"></a>3.6 隐式转换：危险的是转换落在索引列上</h3><p>原书用函数计算、数字与字符串比较、连接字段字符集不一致三个案例说明同一件事：<strong>语义上等价的条件，不一定保留索引的有序定位能力。</strong></p>
 <p>例如时间范围优先写为半开区间，而不是对每行调用<code>MONTH(created_at)</code>；字符串编号以字符串参数绑定，不让数据库把整列当数字转换。跨表关联字段应统一类型、字符集和排序规则。</p>
@@ -479,6 +515,24 @@
 <li>A执行<code>UPDATE account SET balance = balance + 10 WHERE id = 1</code>，更新需要基于能够取得锁的当前记录，不是拿旧快照的100直接做加法。</li>
 </ol>
 <p>所以“RR中每条语句都只操作事务开始时的数据”是错误模型。当前读遇到别的事务未提交修改，也可能先等待，不能理解成无等待地读取未提交最新值。</p>
+<p>**图解：把上面的余额推演放进时间线。**快照建立、自身修改可见和更新采用当前读的机制，依据第08讲；余额100／120／130是本笔记的应用推演，不是原书数值或实测记录。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 事务A（RR）
+    participant DB as InnoDB
+    participant B as 事务B
+    A-&gt;&gt;DB: BEGIN后首次普通SELECT
+    DB--&gt;&gt;A: 建立快照，余额100
+    B-&gt;&gt;DB: 更新余额为120并COMMIT
+    A-&gt;&gt;DB: 普通SELECT
+    DB--&gt;&gt;A: 复用快照，仍为100
+    A-&gt;&gt;DB: SELECT FOR UPDATE
+    DB--&gt;&gt;A: 当前读取得锁，余额120
+    A-&gt;&gt;DB: UPDATE balance = balance + 10
+    A-&gt;&gt;DB: 普通SELECT
+    DB--&gt;&gt;A: 自己修改的版本可见，为130
+    A-&gt;&gt;DB: COMMIT，释放事务锁</pre>
+
+<p>这条时间线特意把B的提交放在A的锁定读之前；若B尚未提交，A可能需要先等待。最后读到130并不表示A的整个快照刷新，不能据此推断其他行也都读到了最新版本。</p>
 <h3 id="4-4-长事务为什么有系统性伤害"><a href="#4-4-长事务为什么有系统性伤害" class="headerlink" title="4.4 长事务为什么有系统性伤害"></a>4.4 长事务为什么有系统性伤害</h3><p>长快照阻碍仍被需要的旧版本清理；长写事务持锁；大修改产生更多undo、redo和binlog；提交后又可能带来复制延迟。即使事务里没有继续发SQL，连接处于空闲状态，也可能仍持有这些资源。</p>
 <p><strong>应用推演：Java事务边界</strong></p>
 <ul>
@@ -520,6 +574,17 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">InnoDB进入prepare</span><br><span class="line">  → 持久化协议所需的redo与binlog</span><br><span class="line">  → InnoDB完成commit</span><br><span class="line">  → 向客户端确认</span><br></pre></td></tr></table></figure>
 
 <p>异常发生后，恢复过程结合事务标识和完整binlog等信息判断prepare事务应提交还是回滚。不能只看到“没有redo commit记录”就断言必须回滚。</p>
+<p>**图解：恢复时如何判定已留下完整事务状态的记录。**按第15讲“时刻B”及XID关联解释归纳，非作者原图。以下仅展开已有完整commit或完整prepare的两个讨论分支，不企图覆盖所有日志损坏、硬件故障或恢复实现。</p>
+<pre class="mermaid">flowchart TD
+    Recovery["恢复扫描到事务记录"] --&gt; Committed{"已有完整redo commit标识？"}
+    Committed --&gt;|是| Commit["按已提交事务恢复"]
+    Committed --&gt;|否| Prepared{"是否有完整redo prepare？"}
+    Prepared --&gt;|是| Binlog{"按XID找到对应且完整的binlog？"}
+    Binlog --&gt;|是| Commit
+    Binlog --&gt;|否| Rollback["回滚该prepare事务"]
+    Prepared --&gt;|否| Outside["不属于本图展开的完整状态分支"]</pre>
+
+<p>决定prepare事务去向的是对应事务binlog是否完整，不是“磁盘上存在某个binlog文件”。这也解释了为什么客户端没收到成功确认，恢复后事务仍可能已经提交。</p>
 <p>**这不是Java业务跨数据库、MQ和HTTP的万能原子提交。**MySQL内部协调成功，并不让<code>提交数据库 → 发消息</code>天然原子。</p>
 <h3 id="5-4-“双1”与组提交"><a href="#5-4-“双1”与组提交" class="headerlink" title="5.4 “双1”与组提交"></a>5.4 “双1”与组提交</h3><p>原书重点讨论<code>innodb_flush_log_at_trx_commit=1</code>与<code>sync_binlog=1</code>，目的在于加强提交确认前的日志持久化。实际保证仍依赖设备、文件系统与故障模型；本机日志可靠不等于整机房故障后数据仍在。</p>
 <p>组提交把多个事务的日志刷新合并，一次持久化可以覆盖多个事务，因此不能用“每笔事务需要刷盘”推断“每笔事务独占一次物理I&#x2F;O”。增加组提交等待可能提升吞吐，但也会增加延迟；单线程压测与高并发业务得到的结果可以很不同。</p>
@@ -565,6 +630,18 @@
 <h3 id="6-2-小表加字段也能造成大事故"><a href="#6-2-小表加字段也能造成大事故" class="headerlink" title="6.2 小表加字段也能造成大事故"></a>6.2 小表加字段也能造成大事故</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">A：长事务访问过表，持续持有MDL</span><br><span class="line">B：ALTER TABLE等待更强MDL</span><br><span class="line">C、D、E：后续业务访问也开始排队</span><br><span class="line">连接和线程被占住，故障扩散</span><br></pre></td></tr></table></figure>
 
 <p>危险不只在于DDL执行多久，也在于<strong>取得锁之前等多久，以及排队期间影响谁</strong>。Online DDL不是全程无锁；INPLACE也不是不重建、不写临时文件。上线前应检查长事务、操作支持的算法、磁盘预算、锁等待上限和可撤销方案。</p>
+<p>**图解：MDL等待如何被流量放大。**第06讲以MySQL5.6的会话排队案例解释这条链；图是笔记归纳，不把该案例的排队策略推广为所有版本、所有DDL的固定行为。</p>
+<pre class="mermaid">flowchart TD
+    Long["长事务访问过表，尚未结束"] --&gt; Hold["持续持有MDL读锁"]
+    Hold --&gt; DDL["DDL申请MDL写锁，进入等待"]
+    DDL --&gt; Queue["案例中的后续读写也排队"]
+    Queue --&gt; Occupy["连接与线程持续被占用"]
+    Occupy --&gt; Spread["故障影响由单表等待扩散"]
+    Queue --&gt; Retry["若客户端超时后新增请求重试"]
+    Retry --&gt; More["待处理请求进一步增加"]
+    More --&gt; Occupy</pre>
+
+<p>图中的重试是<strong>条件性放大器</strong>，不是DDL阻塞必然发生的步骤；这也是为什么排查时要同时看长事务、DDL等待和客户端重试，而不是只看表大小。</p>
 <h3 id="6-3-两阶段锁决定了事务里的语句顺序有价值"><a href="#6-3-两阶段锁决定了事务里的语句顺序有价值" class="headerlink" title="6.3 两阶段锁决定了事务里的语句顺序有价值"></a>6.3 两阶段锁决定了事务里的语句顺序有价值</h3><p>InnoDB行锁一般随事务结束释放，而不是每条语句执行完就释放。高冲突操作放得太早，会让后续所有工作都延长热点锁的占有时间。</p>
 <p>可采用的方向：缩短整个事务，把与锁无关的计算前置；在不破坏业务原子性的前提下，让高冲突操作尽量靠近提交。涉及多个对象时，同时保持全局一致的访问顺序，不能为了“热点后置”制造相反锁顺序。</p>
 <h3 id="6-4-为什么锁住已有行还不够"><a href="#6-4-为什么锁住已有行还不够" class="headerlink" title="6.4 为什么锁住已有行还不够"></a>6.4 为什么锁住已有行还不够</h3><p>假设业务想锁住“某个范围内的全部记录”再修改。如果只锁已存在的记录，另一个事务仍可能往范围中插入新记录，破坏后续当前读及修改要维护的约束。</p>
@@ -585,6 +662,19 @@
 <li><strong>热点排队</strong>：很多事务按顺序争同一行，不一定死锁，却会造成等待堆积。更大的连接池可能只增加排队与检测成本。</li>
 </ul>
 <p>优化热点可考虑入口限流、按业务键串行化、拆分计数、批量合并、减小事务。每种方式都要检查是否改变准确性、顺序和失败恢复语义。关闭死锁检测并不是通用提速手段：它会把一部分问题转给锁等待超时。</p>
+<p>**图解：同样叫“等待”，有没有闭环是关键区别。**依据第07讲的两事务示例与热点行讨论归纳；图中箭头统一表示“等待谁”，不是语句执行顺序。它也对应第十九节的自拟死锁实验。</p>
+<pre class="mermaid">flowchart LR
+    subgraph Cycle["死锁：相互依赖成环"]
+        TxA["A已持有id=1的锁"] --&gt;|等待id=2的持有者| TxB["B已持有id=2的锁"]
+        TxB --&gt;|等待id=1的持有者| TxA
+    end
+    subgraph Hotspot["热点排队：此例没有环"]
+        WaitC["事务C"] --&gt;|等待热点行| Holder["持锁事务H"]
+        WaitD["事务D"] --&gt;|等待热点行| Holder
+        WaitE["事务E"] --&gt;|等待热点行| Holder
+    end</pre>
+
+<p>开启死锁检测时可以选取并回滚一个牺牲事务来打破左侧环，不能预先保证牺牲者一定是谁；右侧即使没检测出死锁，等待与检测成本仍可能很高。真实系统还可能出现更长的环，必须以完整等待图判断。</p>
 <h3 id="6-7-INSERT-不代表“基本不加锁”"><a href="#6-7-INSERT-不代表“基本不加锁”" class="headerlink" title="6.7 INSERT 不代表“基本不加锁”"></a>6.7 INSERT 不代表“基本不加锁”</h3><p>插入可能涉及自增分配、唯一键冲突、插入意向锁和已有间隙锁。<code>INSERT ... SELECT</code>还可能读取并锁定源端，具体取决于隔离级别和执行方式。报唯一键冲突后，如果事务仍未结束，相关锁可能继续存在；应用不能只捕获异常然后让事务挂着。</p>
 <h2 id="七、缓冲、刷脏与空间：异步工作的代价不会消失"><a href="#七、缓冲、刷脏与空间：异步工作的代价不会消失" class="headerlink" title="七、缓冲、刷脏与空间：异步工作的代价不会消失"></a>七、缓冲、刷脏与空间：异步工作的代价不会消失</h2><p>来源：第09、12、13、33讲。</p>
 <h3 id="7-1-Buffer-Pool、redo-buffer、change-buffer-分别是什么"><a href="#7-1-Buffer-Pool、redo-buffer、change-buffer-分别是什么" class="headerlink" title="7.1 Buffer Pool、redo buffer、change buffer 分别是什么"></a>7.1 Buffer Pool、redo buffer、change buffer 分别是什么</h3><ul>
@@ -598,6 +688,18 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">写入持续产生脏页</span><br><span class="line">  → 后台刷脏能力跟不上</span><br><span class="line">  → 可复用日志空间或可用内存受压</span><br><span class="line">  → 前台请求被迫等待后台追赶</span><br></pre></td></tr></table></figure>
 
 <p>调参前先测真实I&#x2F;O能力和延迟，观察工作集、写入速率、刷脏速率、日志压力。不要把“IOPS标称值”当成当前实例在混合负载下能稳定提供的能力，也不要把HDD时代的邻居刷页经验机械搬到SSD。</p>
+<p>**图解：两个压力入口，汇合到前台等待。**依据第12讲“日志写满”和“内存需要淘汰脏页”两种场景归纳，非作者原图；正常后台刷脏是持续工作，不意味着每次刷脏都发生下图的阻塞。</p>
+<pre class="mermaid">flowchart TD
+    Dirty["写入持续产生脏页"] --&gt; LogPressure["刷脏推进落后于redo空间需求"]
+    LogPressure --&gt; LogFull["可复用redo空间不足"]
+    LogFull --&gt; Checkpoint["等待相关脏页落盘，推进checkpoint"]
+    NeedPage["新访问需要可用内存页"] --&gt; Evict{"被选作淘汰的页是脏页？"}
+    Evict --&gt;|否| Reuse["可直接复用该页空间"]
+    Evict --&gt;|是| Flush["先刷脏，再复用页空间"]
+    Checkpoint --&gt; Wait["前台请求可能等待，延迟上升"]
+    Flush --&gt; Wait</pre>
+
+<p>日志空间压力分支的关键是通过刷脏推进checkpoint来释放可复用空间，不是“把redo再刷一次就自动有空位”；淘汰分支则只对需要先写回的脏页增加这项代价。</p>
 <h3 id="7-3-DELETE-为什么不让文件等比例缩小"><a href="#7-3-DELETE-为什么不让文件等比例缩小" class="headerlink" title="7.3 DELETE 为什么不让文件等比例缩小"></a>7.3 DELETE 为什么不让文件等比例缩小</h3><p>删除先让记录变为可回收状态；在版本不再被需要并完成清理后，空间可被后续数据复用。页内空洞、页合并与把文件空间归还操作系统，是不同层次。</p>
 <p>因此“删除了一半行”不保证<code>.ibd</code>立即缩小一半。想归还空间，常需重建等操作；是否独立表空间、具体DDL算法、并发更新、临时空间和切换时的MDL都要检查。</p>
 <p><strong>重建前的预算</strong>：原表＋新结构／临时文件＋并发变更空间＋日志增长＋安全余量。即使使用INPLACE，也不能只预留很小空间；不要在磁盘几乎已满时临时发起重建。</p>
@@ -740,6 +842,27 @@
 </tr>
 </tbody></table>
 <p>指定屏障时，应针对实际要读取的副本，并在等待成功后启动适当的新读取语句／事务；一个早已建立的RR快照，不会因为副本后来追上就自动刷新。</p>
+<p>**图解：等待的是指定副本应用指定事务，不是睡够一段时间。**复制接收／应用分层及GTID等待机制依据第24、28讲；以下是笔记对一次“副本尚未追上”的请求时序归纳。新快照与超时降级属于本笔记明确的实践边界，不是作者原图。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Client as 应用
+    participant Primary as 主库
+    participant Replica as 选定副本
+    Client-&gt;&gt;Primary: 提交写事务T
+    Primary--&gt;&gt;Client: 提交成功，取得对应GTID信息
+    Client-&gt;&gt;Replica: 有界等待T进入已执行集合
+    Note over Primary,Replica: 此例日志尚未应用；传输与请求可交叠
+    Primary--&gt;&gt;Replica: 传输binlog，接收至relay log
+    Replica-&gt;&gt;Replica: 应用T并提交
+    alt 等待在超时前成功
+        Replica--&gt;&gt;Client: T已执行
+        Client-&gt;&gt;Replica: 以合适的新快照读取
+        Replica--&gt;&gt;Client: 返回包含T效果的可见结果
+    else 等待超时或出错
+        Replica--&gt;&gt;Client: 未建立读取屏障
+        Note over Client: 受控回源、降级或明确失败，不假定已读到T
+    end</pre>
+
+<p>图中的GTID信息需要通过实际连接或代理所支持的机制取得，并不表示每个普通<code>COMMIT</code>响应都自动附带它。超时也不是“T未发生”的证明；若选择回源，还要遵守前文的主库容量预算。</p>
 <h3 id="11-2-半同步不是“读所有副本都最新”"><a href="#11-2-半同步不是“读所有副本都最新”" class="headerlink" title="11.2 半同步不是“读所有副本都最新”"></a>11.2 半同步不是“读所有副本都最新”</h3><p>半同步确认重点在于满足配置条件的副本已接收相关日志，不表示所有副本应用完毕，更不代表任意后续读路由都会选择已确认的那个副本。还需检查超时退化策略和候选新主的选择。</p>
 <h3 id="11-3-可靠性优先与可用性优先"><a href="#11-3-可靠性优先与可用性优先" class="headerlink" title="11.3 可靠性优先与可用性优先"></a>11.3 可靠性优先与可用性优先</h3><p>原书比较两种切换取舍：</p>
 <ul>
@@ -790,6 +913,20 @@
 <li>记录实际恢复时间、数据缺口和预防措施。</li>
 </ol>
 <p>复制会把误删传播到其他节点，因此副本不等于备份；延迟副本提供反应窗口，但也不是永久历史档案。</p>
+<p>**图解：恢复与回补之间必须有验证闸门。**第31讲支持“备份＋日志恢复到临时实例”和按误操作位置控制回放；下图在此机制上串联本节既有七步，属于实践推演，不是作者给出的通用一键恢复程序。</p>
+<pre class="mermaid">flowchart TD
+    Incident["发现误操作"] --&gt; Protect["保护现场、备份和日志，限制继续损害"]
+    Protect --&gt; Locate["确认事故类型、事务边界与影响对象"]
+    Locate --&gt; Restore["在隔离实例恢复可用备份"]
+    Restore --&gt; Replay["按目标与事务边界控制日志回放"]
+    Replay --&gt; Verify{"数据与业务约束核验通过？"}
+    Verify --&gt;|否| Diagnose["定位备份、回放范围或校验问题"]
+    Diagnose --&gt; Replay
+    Verify --&gt;|是| Reconcile["核对事故后的合法变更，制定回补方案"]
+    Reconcile --&gt; Repair["受控回补并验证业务"]
+    Repair --&gt; Review["记录实际RPO与RTO，复盘预防措施"]</pre>
+
+<p>若定位到备份本身有缺陷，应重新选择并恢复备份，而不只是重复回放。该图只展开本节的备份＋日志路线；行级反向构造等方案仍受上表条件限制，不能在未知后续写入时直接套用。</p>
 <h3 id="12-3-RPO-与-RTO-需要一起预算"><a href="#12-3-RPO-与-RTO-需要一起预算" class="headerlink" title="12.3 RPO 与 RTO 需要一起预算"></a>12.3 RPO 与 RTO 需要一起预算</h3><p>更频繁全备通常减少要回放的日志量，有助于缩短RTO；如果binlog完整保留，备份频率本身不直接决定能恢复到哪个事务。RPO还取决于日志是否存在且可用、是否异地保存，以及哪些故障会同时损坏数据和日志。</p>
 <p>恢复演练至少记录：备份校验、传输耗时、还原耗时、回放耗时、业务核验耗时。不能只报“备份任务成功率100%”。</p>
 <h2 id="十三、临时止血：哪些做法是在借未来的钱"><a href="#十三、临时止血：哪些做法是在借未来的钱" class="headerlink" title="十三、临时止血：哪些做法是在借未来的钱"></a>十三、临时止血：哪些做法是在借未来的钱</h2><p>来源：第22、23、32讲。</p>

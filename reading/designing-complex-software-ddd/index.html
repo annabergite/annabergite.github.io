@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：11.2k</span>
+                     <span>字数总计：13.1k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：38分钟</span>
+                    <span>阅读估时：45分钟</span>
                 
                 
                     
@@ -551,6 +551,19 @@
 </tr>
 </tbody></table>
 <p>领域事件不等于“任何字段变化”。<code>status</code> 从1变2，不如“申请已被拒绝”清楚；但事件也不能只剩好听名字，必须能回答业务上究竟确认了什么。</p>
+<p><strong>命令—事件因果图（依据2.4.1—2.4.3归纳，非作者原图）</strong>：一项意图不保证成功；上一步的事实也只是下一步决策的输入，不能跳过下一步的规则。</p>
+<pre class="mermaid">flowchart TD
+    intent["用户或流程提出意图"] --&gt; command["发出命令"]
+    command --&gt; decide{"聚合依据当前规则接受吗？"}
+    decide --&gt;|否| reject["拒绝请求并说明原因"]
+    decide --&gt;|是| change["执行业务动作并保持不变量"]
+    change --&gt; event["形成已发生的领域事实"]
+    event --&gt; policy{"是否触发后续策略？"}
+    policy --&gt;|是| next["发出下一项命令"]
+    next --&gt; decide
+    policy --&gt;|否| stop["本环节结束"]</pre>
+
+<p>回路表示同一因果结构可在后续环节再次出现，不表示所有环节属于同一聚合、事务或消息主题。</p>
 <h3 id="4-3-一场有价值的讨论应留下什么"><a href="#4-3-一场有价值的讨论应留下什么" class="headerlink" title="4.3 一场有价值的讨论应留下什么"></a>4.3 一场有价值的讨论应留下什么</h3><p>最少留下四类产物：</p>
 <ol>
 <li>正常、异常与人工处理的关键场景；</li>
@@ -586,6 +599,35 @@
 <li><strong>业务流程承诺</strong>：跨步骤操作是否需要“处理中”“待补偿”等显式状态？</li>
 </ul>
 <p>不要为了迎合一个聚合规则，把真实需要的强约束偷偷降级成最终一致。</p>
+<p><strong>一致性要求的比较（依据3.1.2、3.2.5与第6章归纳，处理建议为实践推演）</strong>：先辨别承诺，再决定聚合与流程如何配合。</p>
+<table>
+<thead>
+<tr>
+<th>要保护的承诺</th>
+<th>必须先确认的条件</th>
+<th>设计时优先验证</th>
+<th>不能用什么偷换</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一次决策后立即成立的不变量</td>
+<td>业务是否完全不能容忍短暂违约</td>
+<td>原子提交与并发裁决是否覆盖相关状态</td>
+<td>用“最终会修复”替代正确性</td>
+</tr>
+<tr>
+<td>可以延后的派生结果</td>
+<td>哪些读者可接受多大的滞后</td>
+<td>投影更新、失败恢复与延迟可见性</td>
+<td>把旧读模型当成当前写入依据</td>
+</tr>
+<tr>
+<td>跨时间、跨系统的业务流程</td>
+<td>中间状态是否可见，哪些动作可补偿</td>
+<td>步骤状态、超时、补偿与人工责任</td>
+<td>用一个大聚合假装整个流程原子完成</td>
+</tr>
+</tbody></table>
 <h3 id="5-3-聚合根的责任：阻止非法状态转换"><a href="#5-3-聚合根的责任：阻止非法状态转换" class="headerlink" title="5.3 聚合根的责任：阻止非法状态转换"></a>5.3 聚合根的责任：阻止非法状态转换</h3><p>对复杂订单而言，下面的接口很可疑：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">setStatus(CONFIRMED)</span><br><span class="line">setTotalAmount(...)</span><br><span class="line">setPaymentState(...)</span><br></pre></td></tr></table></figure>
 
@@ -640,6 +682,25 @@
 <li>把同一决策范围的命令交给可证明正确的顺序执行机制。</li>
 </ul>
 <p>采用哪一种取决于负载与存储模型。<strong>聚合定义“谁负责正确”，事务与并发控制落实“多个请求同时发生时如何仍然正确”。</strong></p>
+<p><strong>版本冲突时序（上述额度例子的工程推演，非原书实现）</strong>：依托3.1.2与3.2.5的一致性要求，画出一种乐观并发方案；版本号只是示意。</p>
+<pre class="mermaid">sequenceDiagram
+    participant RequestA as 请求A
+    participant Store as 聚合存储
+    participant RequestB as 请求B
+    RequestA-&gt;&gt;Store: 读取剩余额度与版本
+    Store--&gt;&gt;RequestA: 额度100，版本7
+    RequestB-&gt;&gt;Store: 读取剩余额度与版本
+    Store--&gt;&gt;RequestB: 额度100，版本7
+    Note over RequestA,RequestB: 各申请80，本地校验都通过
+    RequestA-&gt;&gt;Store: 仅版本仍为7时提交扣减80
+    Store--&gt;&gt;RequestA: 提交成功，额度20，版本8
+    RequestB-&gt;&gt;Store: 仅版本仍为7时提交扣减80
+    Store--&gt;&gt;RequestB: 版本冲突，不提交
+    RequestB-&gt;&gt;Store: 重新读取
+    Store--&gt;&gt;RequestB: 额度20，版本8
+    Note right of RequestB: 重新判断额度不足，拒绝本次申请</pre>
+
+<p>这里假设条件检查与写入是一个原子动作；冲突后不能仅把版本号改成8再提交旧决定。它也不表示所有冲突都必须自动重试。</p>
 <h2 id="六、实体与值对象：把隐含知识写进类型"><a href="#六、实体与值对象：把隐含知识写进类型" class="headerlink" title="六、实体与值对象：把隐含知识写进类型"></a>六、实体与值对象：把隐含知识写进类型</h2><h3 id="6-1-实体的关键是身份连续，不是自增主键"><a href="#6-1-实体的关键是身份连续，不是自增主键" class="headerlink" title="6.1 实体的关键是身份连续，不是自增主键"></a>6.1 实体的关键是身份连续，不是自增主键</h3><p>第4章讨论实体标识、设计与创建。判断实体，要问：属性变化之后，业务上是否仍需追踪为同一个对象？</p>
 <ul>
 <li>客户改名后仍是同一个客户；</li>
@@ -647,6 +708,41 @@
 <li>两笔金额完全相同的订单仍是两笔订单。</li>
 </ul>
 <p>主键可以实现身份，但“有主键”不足以证明业务上应建模为实体。数据库也会给纯值记录加技术 ID，不能据此推导领域身份。</p>
+<p><strong>实体与值对象的判断表（依据4.2.1、4.3.1归纳）</strong>：先确定上下文中的关注点，再讨论存储。</p>
+<table>
+<thead>
+<tr>
+<th>判断维度</th>
+<th>实体</th>
+<th>值对象</th>
+<th>易混淆之处</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是否需要追踪同一个对象</td>
+<td>身份跨属性变化延续</td>
+<td>关心相关属性表达的值</td>
+<td>值一样的两个实体仍可能不同</td>
+</tr>
+<tr>
+<td>如何理解变化</td>
+<td>同一身份经历状态变化</td>
+<td>通常以新值替换旧值</td>
+<td>不可变字段本身不等于领域建模完成</td>
+</tr>
+<tr>
+<td>地址例子</td>
+<td>地址簿中需要独立维护的记录</td>
+<td>订单确认的收货地址内容</td>
+<td>同名概念可因用途而不同</td>
+</tr>
+<tr>
+<td>是否持久化</td>
+<td>可以持久化</td>
+<td>也可以持久化</td>
+<td>不能用“是否入库”划分二者</td>
+</tr>
+</tbody></table>
 <h3 id="6-2-值对象的价值不止于不可变"><a href="#6-2-值对象的价值不止于不可变" class="headerlink" title="6.2 值对象的价值不止于不可变"></a>6.2 值对象的价值不止于不可变</h3><p>值对象表达的是“这个值意味着什么”，按相关属性判断等价。</p>
 <table>
 <thead>
@@ -769,6 +865,24 @@
 <li>对真正要求即时一致的操作，保留相应的一致性读取方式。</li>
 </ul>
 <p>要衡量投影延迟、积压、失败与重建时间，而不只关注消息是否“发出去了”。</p>
+<p><strong>读写时间差（依据5.3.4、5.4.3归纳，界面反馈为实践推演）</strong>：只展示选择了异步投影的情形，不把异步当成CQRS的定义。</p>
+<pre class="mermaid">sequenceDiagram
+    participant User as 调用者
+    participant Write as 写侧
+    participant Projection as 投影更新器
+    participant Read as 读侧
+    User-&gt;&gt;Write: 提交命令
+    Write-&gt;&gt;Write: 校验规则并提交状态
+    Write--&gt;&gt;User: 已确认的写入结果与标识
+    Note over Write,Read: 异步同步尚未完成，读侧可能仍旧
+    User-&gt;&gt;Read: 立即查询
+    Read--&gt;&gt;User: 可能是旧状态
+    Write--&gt;&gt;Projection: 变更进入异步更新路径
+    Projection-&gt;&gt;Read: 应用变更并更新投影
+    User-&gt;&gt;Read: 投影追上后再次查询
+    Read--&gt;&gt;User: 更新后的视图</pre>
+
+<p>图中不保证投影一定晚于第一次查询；它刻意展示可能出现的竞争窗口。投递可靠性、失败重试与如何判断“已追上”，仍需另外设计。</p>
 <h3 id="8-4-查询可以绕过聚合，业务决定不能绕过规则"><a href="#8-4-查询可以绕过聚合，业务决定不能绕过规则" class="headerlink" title="8.4 查询可以绕过聚合，业务决定不能绕过规则"></a>8.4 查询可以绕过聚合，业务决定不能绕过规则</h3><p>直接 SQL 或专用查询模型适合展示与分析，不意味着可以直接更新状态表绕过聚合校验。</p>
 <p>特别要防止：读侧展示“剩余额度100”，写侧就无条件批准80。读侧给的是信息快照，写侧仍需在提交时裁决当前是否允许。</p>
 <h2 id="九、事件与事件溯源：把容易混淆的四件事拆开"><a href="#九、事件与事件溯源：把容易混淆的四件事拆开" class="headerlink" title="九、事件与事件溯源：把容易混淆的四件事拆开"></a>九、事件与事件溯源：把容易混淆的四件事拆开</h2><table>
@@ -813,6 +927,20 @@
 <li>用事件更新投影及推动外部协作。</li>
 </ol>
 <p>**重放旧事件不能再次扣款、再次发邮件或再次调用外部系统。**重建状态与执行副作用要隔离。</p>
+<p><strong>恢复与新决策的分界（依据6.1—6.2归纳，并保留本节的工程约束，非作者原图）</strong>：历史事件是输入事实，新命令才需要重新裁决；冲突时回到最新事实，而不是强行追加。</p>
+<pre class="mermaid">flowchart TD
+    history["读取有序的已提交事件流"] --&gt; replay["从初始状态重放"]
+    replay --&gt; state["恢复聚合状态与当前版本"]
+    state --&gt; check{"新命令符合当前规则吗？"}
+    command["收到新命令"] --&gt; check
+    check --&gt;|否| reject["拒绝，不追加成功事件"]
+    check --&gt;|是| pending["产生待追加的新事件"]
+    pending --&gt; append{"按预期版本原子追加成功吗？"}
+    append --&gt;|冲突| history
+    append --&gt;|成功| committed["形成新的已提交事实"]
+    committed --&gt; consumers["更新投影及按约定处理外部协作"]</pre>
+
+<p>“重放”路径只恢复状态；图中“外部协作”也不是让事件重放直接再次执行不可逆动作。版本冲突处理与副作用隔离属于笔记的工程补充，不是原书关于无锁或分布式原子性的证明。</p>
 <h3 id="9-2-收益要和长期负担一起计算"><a href="#9-2-收益要和长期负担一起计算" class="headerlink" title="9.2 收益要和长期负担一起计算"></a>9.2 收益要和长期负担一起计算</h3><p>可能的收益：追踪业务演化、解释结果来源、构建新投影、在明确前提下重建状态。</p>
 <p>需要承担的负担：</p>
 <ul>
@@ -842,6 +970,25 @@
 <li>流程中的中间状态可能对其他人可见。</li>
 </ul>
 <p>所以应显式建模：等待、完成、取消中、补偿中、补偿失败及人工介入。把异常都写进日志，却没有可恢复业务状态，流程仍然不完整。</p>
+<p><strong>失败后的流程状态（依据6.4.2的协调与补偿机制推演，沿用本节订单案例）</strong>：仅展示“已完成前置步骤，后续发运失败”的分支，不覆盖所有取消或未知结果场景。</p>
+<pre class="mermaid">stateDiagram-v2
+    state "前置库存与付款步骤已完成" as Ready
+    state "等待发运结果" as Waiting
+    state "流程完成" as Completed
+    state "补偿中" as Compensating
+    state "已补偿结束" as Compensated
+    state "补偿失败待处置" as Failed
+    state "人工介入" as Manual
+    [*] --&gt; Ready
+    Ready --&gt; Waiting: 请求创建发运
+    Waiting --&gt; Completed: 已确认发运成功
+    Waiting --&gt; Compensating: 已确认失败且业务决定终止
+    Compensating --&gt; Compensated: 必需补偿均完成
+    Compensating --&gt; Failed: 补偿未成功
+    Failed --&gt; Compensating: 按策略重试
+    Failed --&gt; Manual: 需要人工裁决</pre>
+
+<p>超时但结果未知时，不能未经核实就断言发运失败；必须先按协议查询或对账。补偿成功也只意味着约定的补救动作完成，不是删除已经发生的历史。</p>
 <h3 id="10-3-“受理成功”与“业务成功”必须分开"><a href="#10-3-“受理成功”与“业务成功”必须分开" class="headerlink" title="10.3 “受理成功”与“业务成功”必须分开"></a>10.3 “受理成功”与“业务成功”必须分开</h3><p>自拟异步任务例子：接口返回任务 ID，只表示请求被受理；执行完成、结果合格、客户可取用，是后续不同的事实。</p>
 <p>对每一阶段分别定义：谁负责、如何查询、何时超时、是否可重试、失败后怎样继续。这样才不会把“消息发了”“任务启动了”误当成交付完成。</p>
 <h2 id="十一、货物运输案例：最值得学习的是重命名背后的发现"><a href="#十一、货物运输案例：最值得学习的是重命名背后的发现" class="headerlink" title="十一、货物运输案例：最值得学习的是重命名背后的发现"></a>十一、货物运输案例：最值得学习的是重命名背后的发现</h2><h3 id="11-1-原始需求常带着现有操作方式"><a href="#11-1-原始需求常带着现有操作方式" class="headerlink" title="11.1 原始需求常带着现有操作方式"></a>11.1 原始需求常带着现有操作方式</h3><p>第7章从受理流程与作业流程展开。需求中的“制作计划大表”听起来像做一个录入页面，但进一步追问会发现：需要根据路线、运输工具和时间安排，把货物分配到合适的运输行程，提升利用率与效率。</p>
@@ -859,6 +1006,17 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">输入：起点、终点、截止时间、货物约束、必要标识</span><br><span class="line">输出：候选行程、预计时效、适用条件或不可安排原因</span><br><span class="line">受理侧：依据自身规则决定是否接受和绑定该安排</span><br></pre></td></tr></table></figure>
 
 <p>这不是把 Java 对象序列化发送过去就完成了防腐。外部契约与内部模型可以不同，接收方需要解释与验证。</p>
+<p><strong>要求、安排与绑定的责任（依据7.5.2—7.5.3归纳，契约结构为本节推演）</strong>：图中是概念与责任流，不规定RPC、消息或部署方式。</p>
+<pre class="mermaid">flowchart LR
+    cargo["预订受理：货物委托"] --&gt; spec["路线要求与必要约束"]
+    spec --&gt; planning["运输作业：安排候选行程"]
+    voyage["行程段与运输工具时间计划"] --&gt; planning
+    planning --&gt; result["行程方案或无法安排的原因"]
+    result --&gt; accept{"受理侧验证是否满足要求"}
+    accept --&gt;|满足| bind["绑定可接受的行程"]
+    accept --&gt;|不满足| revise["拒绝或继续调整安排"]</pre>
+
+<p>这保留了“运输要求不等于具体行程”的区别，也避免把“需要安排”误画成必然能找到满足条件的方案。</p>
 <h3 id="11-4-不要复制案例中的架构推导捷径"><a href="#11-4-不要复制案例中的架构推导捷径" class="headerlink" title="11.4 不要复制案例中的架构推导捷径"></a>11.4 不要复制案例中的架构推导捷径</h3><p>书中为了阐释模型，部分段落直接从依赖和时效推导调用方向与同步方式。实际系统还要结合可用性、超时、批量调度、数据新鲜度、失败恢复与组织边界。</p>
 <p>同样，“委托受理、确认、生成编号属于同一聚合”并不能直接证明它们在现实中必须处于一次数据库事务。如果中间存在人工等待，它们通常是多个业务时间点。要区分<strong>长期流程中的一致性要求</strong>与<strong>一次提交的原子性要求</strong>。</p>
 <h2 id="十二、贯通练习：把数据任务平台建成能解释结果的模型"><a href="#十二、贯通练习：把数据任务平台建成能解释结果的模型" class="headerlink" title="十二、贯通练习：把数据任务平台建成能解释结果的模型"></a>十二、贯通练习：把数据任务平台建成能解释结果的模型</h2><p>以下为自拟案例，用于将书中方法迁移到 Java 后端与数据协作场景，不代表用户现有项目的真实架构。</p>

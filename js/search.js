@@ -63,7 +63,7 @@
 
         return {
             title,
-            link: safeUrl(entry.url || ''),
+            link: safeUrl(String(entry.url || '').trim().replace(/^\/{2,}/, '/')),
             excerpt: content,
             searchText: `${title} ${content}`.toLowerCase()
         };

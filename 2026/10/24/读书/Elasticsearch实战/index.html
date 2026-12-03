@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：18.6k</span>
+                     <span>字数总计：20.7k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：66分钟</span>
+                    <span>阅读估时：74分钟</span>
                 
                 
                     
@@ -400,6 +400,19 @@
 <p><strong>边界</strong>：不要把它简化成“全文检索从 O(n) 变为 O(1)”。读取长倒排列表、组合条件、算分、取前 K、跨分片归并、抓取原文都仍有成本。高频词、前导通配符、大候选集合也可能昂贵。</p>
 <h3 id="3-2-为什么不可变分段同时带来快与贵"><a href="#3-2-为什么不可变分段同时带来快与贵" class="headerlink" title="3.2 为什么不可变分段同时带来快与贵"></a>3.2 为什么不可变分段同时带来快与贵</h3><p><strong>原书机制</strong>：Lucene 索引由多个不可变分段构成。新增内容形成新分段；更新通常索引新版本，并把旧版本标记删除；合并时再回收被删除的旧内容。</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">新增文档 → 缓冲与新分段</span><br><span class="line">更新文档 → 新版本 + 旧版本删除标记</span><br><span class="line">删除文档 → 删除标记</span><br><span class="line">后台合并 → 读旧分段、写新分段、清理可回收内容</span><br></pre></td></tr></table></figure>
+
+<p><strong>机制图（笔记归纳，依据原书3.6.2“分段与合并”、10.2.2；非作者原图）</strong>：下图补足上面简图中“更新同时产生新旧两个版本”的关系；不表示每篇文档单独生成一个分段。</p>
+<pre class="mermaid">flowchart TD
+    Insert["新增文档"] --&gt; New["新内容进入后续分段"]
+    Update["更新文档"] --&gt; New
+    Update --&gt; Mark["旧版本标记删除"]
+    Delete["删除文档"] --&gt; Mark
+    New --&gt; Segments["多个不可变分段"]
+    Segments --&gt; Merge["后台合并：读取旧分段并写新分段"]
+    Mark --&gt; Omit["合并时跳过被删除内容"]
+    Omit --&gt; Merge
+    Merge --&gt; Result["分段数量受控；可回收旧内容被清理"]
+    Merge -.-&gt; Cost["消耗 CPU、I/O 与临时空间"]</pre>
 
 <p>因此：</p>
 <ul>
@@ -601,10 +614,30 @@
 </ul>
 <p>那么品牌筛选可只作用于 hits，而品牌聚集仍基于较宽的可售跑鞋集合。若希望品牌聚集也仅统计 A，则应把品牌条件放入共同的查询范围。</p>
 <p><strong>安全边界（工程延伸）</strong>：租户或权限条件不能只放 <code>post_filter</code>，否则 hits 隐藏了，聚集仍可能暴露越权数据的数量或分布。也不能把 <code>global</code> 聚集当成“自动继承全部业务过滤”。任何扩大统计范围的操作都要重新核对授权边界。</p>
+<p><strong>集合关系图（笔记归纳＋实践推演）</strong>：原书7.1.2—7.1.3及图7-3、7-4解释聚集与后过滤器的范围；下图将其应用于本节商品页。它表示数据范围，不是承诺底层按箭头逐步执行的物理计划，也不包含 <code>global</code> 等另行改变范围的聚集。</p>
+<pre class="mermaid">flowchart TD
+    All["搜索目标中的文档"] --&gt; Common["共同查询约束：租户授权、可售、跑鞋匹配"]
+    Common --&gt; Scope["共同命中集合"]
+    Scope --&gt; Aggregation["品牌聚集：展示各品牌数量"]
+    Scope --&gt; Post["post_filter：用户选中的品牌 A"]
+    Post --&gt; Hits["最终 hits：品牌 A 的可售跑鞋"]
+    Move["若品牌 A 也放入共同查询约束"] -.-&gt; Narrow["聚集与 hits 的范围都会缩小"]</pre>
+
 <h2 id="七、第5章：分析器决定搜索系统理解什么语言"><a href="#七、第5章：分析器决定搜索系统理解什么语言" class="headerlink" title="七、第5章：分析器决定搜索系统理解什么语言"></a>七、第5章：分析器决定搜索系统理解什么语言</h2><h3 id="7-1-不是“按空格切一下”"><a href="#7-1-不是“按空格切一下”" class="headerlink" title="7.1 不是“按空格切一下”"></a>7.1 不是“按空格切一下”</h3><p><strong>原书机制</strong>：分析器通常由字符过滤器、分词器、分词过滤器组成，输出词条流；词条还可能带位置和字符偏移。</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">原始文本</span><br><span class="line">  → 字符级规范化：如清理标记、字符替换</span><br><span class="line">  → tokenizer：确定词条边界</span><br><span class="line">  → token filters：大小写、词形、停用词、同义词等</span><br><span class="line">  → token、position、offset 等信息</span><br></pre></td></tr></table></figure>
 
 <p>这决定了什么能够被找到、短语如何匹配、原文何处能够高亮。</p>
+<p><strong>双路径图（笔记归纳，依据原书5.1—5.3；非作者原图）</strong>：原书解释分析步骤及分析器的选择；下图强调两侧产物需要兼容，而非要求分析配置完全相同。查询侧只画会进行文本分析的全文查询，不代表 <code>term</code> 也经过这一流程。</p>
+<pre class="mermaid">flowchart LR
+    Document["文档中的被分析文本字段"] --&gt; IndexChars["索引侧：字符过滤"]
+    IndexChars --&gt; IndexTokens["分词器 → 分词过滤器"]
+    IndexTokens --&gt; Terms["索引词条及位置等信息"]
+    Input["全文查询的输入文本"] --&gt; SearchAnalysis["查询侧所选分析器"]
+    SearchAnalysis --&gt; QueryTerms["查询词条及匹配条件"]
+    Terms --&gt; Match["检查词条兼容性；按查询语义匹配"]
+    QueryTerms --&gt; Match
+    Exact["term：直接使用给定词条或值"] --&gt; Match</pre>
+
 <h3 id="7-2-索引与查询要“兼容”，不必“一模一样”"><a href="#7-2-索引与查询要“兼容”，不必“一模一样”" class="headerlink" title="7.2 索引与查询要“兼容”，不必“一模一样”"></a>7.2 索引与查询要“兼容”，不必“一模一样”</h3><p>旧稿“索引和搜索要经过同样的分析”过于绝对。真正要求是二者能够得到符合检索意图的匹配关系。</p>
 <p>例如，索引期可为自动完成建立许多前缀片段，查询期只需要分析输入本身；如果查询也生成同样多的片段，可能引入过多宽松匹配。</p>
 <p><strong>工程延伸</strong>：为每个关键字段保留一组分析测试：</p>
@@ -678,14 +711,46 @@
 </tbody></table>
 <p><strong>工程延伸算例</strong>：一个长度为 10 的词，仅取长度 2—5 的内部片段，数量是 <code>9 + 8 + 7 + 6 = 30</code>；同样长度范围的前缀只有 4 个。真实成本还受过滤顺序、重复片段和文档分布影响，但这个算式足以说明“包含任意子串”为什么不是免费的。</p>
 <h3 id="7-5-搜不到，先看词条，再改权重"><a href="#7-5-搜不到，先看词条，再改权重" class="headerlink" title="7.5 搜不到，先看词条，再改权重"></a>7.5 搜不到，先看词条，再改权重</h3><p>原书推荐分析 API 和词条向量 API。可形成下面的排查顺序：</p>
-<ol>
-<li>看源文档是否存在于预期索引。</li>
-<li>看字段映射及其实际分析器。</li>
-<li>用 <code>_analyze</code> 检查文档文本和用户输入如何变成词条。</li>
-<li>需要时看词条向量中的词频、位置等信息。</li>
-<li>再检查 <code>term</code> &#x2F; <code>match</code>、布尔组合、路由、过滤范围。</li>
-<li>确认能匹配以后，才进入得分解释。</li>
-</ol>
+<p><strong>排查表（笔记归纳）</strong>：分析与词条证据依据原书5.3及6.4；索引位置、路由和过滤范围结合第4章、9.8归纳。顺序是定位策略，不是 ES 固定执行步骤。</p>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>原有检查动作</th>
+<th>证据与下一步判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>看源文档是否存在于预期索引。</td>
+<td>先核对目标索引与文档，不能把位置错误当成分词错误</td>
+</tr>
+<tr>
+<td>2</td>
+<td>看字段映射及其实际分析器。</td>
+<td>确认查的是全文表示还是精确值表示，避免只凭 JSON 外观判断</td>
+</tr>
+<tr>
+<td>3</td>
+<td>用 <code>_analyze</code> 检查文档文本和用户输入如何变成词条。</td>
+<td>比较实际词条，定位大小写、边界、标准化等差异</td>
+</tr>
+<tr>
+<td>4</td>
+<td>需要时看词条向量中的词频、位置等信息。</td>
+<td>进一步检查文档侧证据，尤其是短语与词序问题</td>
+</tr>
+<tr>
+<td>5</td>
+<td>再检查 <code>term</code> &#x2F; <code>match</code>、布尔组合、路由、过滤范围。</td>
+<td>词条能对上，不表示组合条件与搜索范围一定允许命中</td>
+</tr>
+<tr>
+<td>6</td>
+<td>确认能匹配以后，才进入得分解释。</td>
+<td>用解释 API 分析排序因素，不以提高 boost 掩盖召回问题</td>
+</tr>
+</tbody></table>
 <p>**无匹配时提高 boost 没有用。**它只能调整被相关查询命中的候选得分，不能凭空创造不存在的词条。</p>
 <h2 id="八、第6章：相关性优化是一项可测量的产品工作"><a href="#八、第6章：相关性优化是一项可测量的产品工作" class="headerlink" title="八、第6章：相关性优化是一项可测量的产品工作"></a>八、第6章：相关性优化是一项可测量的产品工作</h2><h3 id="8-1-先理解-TF、IDF-和长度归一化解决什么"><a href="#8-1-先理解-TF、IDF-和长度归一化解决什么" class="headerlink" title="8.1 先理解 TF、IDF 和长度归一化解决什么"></a>8.1 先理解 TF、IDF 和长度归一化解决什么</h3><p><strong>原书机制</strong>：词在某文档出现更多，往往意味着更相关；但在所有文档中都很常见的词，区分能力更低；字段长度也会影响判断。原书默认算法语境是经典 TF-IDF，并介绍 BM25 作为替代。</p>
 <p><strong>版本校正</strong>：8.19 默认 similarity 是 BM25，它同样使用词频与逆文档频率思想，但有词频饱和和文档长度归一化等机制。不能把现代默认打分说成简单的 <code>TF × IDF</code>。[官2]</p>
@@ -736,6 +801,17 @@
 <li>第二阶段是否真的改善前几位结果。</li>
 <li>在分布式搜索中，窗口的实际作用范围是否符合版本文档。</li>
 </ul>
+<p><strong>候选边界图（笔记归纳，依据原书6.5及代码清单6-10；非作者原图）</strong>：重点是昂贵计算只作用于已选候选；不把图中窗口说成跨全部分片的统一全局窗口。</p>
+<pre class="mermaid">flowchart LR
+    Documents["待检索文档"] --&gt; First["第一阶段：较经济的匹配与评分"]
+    First --&gt; Window["按实际窗口语义保留候选"]
+    Window --&gt; Second["第二阶段：更贵的短语或脚本评分"]
+    Second --&gt; Rank["组合评分，形成后续排序"]
+    First --&gt; Outside["未进入候选窗口的文档"]
+    Outside --&gt; Boundary["本轮重排无法救回"]
+    Larger["扩大窗口"] -.-&gt; Tradeoff["可能增加候选覆盖，也增加计算成本"]
+    Tradeoff -.-&gt; Window</pre>
+
 <h3 id="8-5-explain-回答原因，评价集回答好坏"><a href="#8-5-explain-回答原因，评价集回答好坏" class="headerlink" title="8.5 _explain 回答原因，评价集回答好坏"></a>8.5 <code>_explain</code> 回答原因，评价集回答好坏</h3><p><strong>原书机制</strong>：解释 API 可拆解文档为什么命中、如何得分，甚至帮助解释某篇文档为什么没有匹配。</p>
 <p><strong>工程延伸：相关性实验最小闭环</strong>：</p>
 <ol>
@@ -812,6 +888,16 @@
 
 <p>“存在红色”与“存在 L”都成立，却不存在“红色 L 这一款”。这就是跨对象匹配错误。</p>
 <p><strong>原书机制（8.1—8.3）</strong>：nested 为数组中的内部对象建立独立 Lucene 文档，并使用 nested 查询维持对象内部关联边界。</p>
+<p><strong>约束范围图（实践推演）</strong>：依据原书8.1.1—8.1.2、8.3对对象边界与 nested 的解释，将本节原创 SKU 案例并列展开。三种写法问的不是同一个问题；图不是作者原例或原图。</p>
+<pre class="mermaid">flowchart TD
+    Question["目标：是否存在同一 SKU 为红色且尺码 L？"] --&gt; Object["普通对象数组：分别检查两个字段"]
+    Question --&gt; One["同一个 nested 查询中组合红色与 L"]
+    Question --&gt; Two["两个 nested 查询分别检查红色和 L"]
+    Object --&gt; Cross["红色来自 s1，L 来自 s2：可能误命中"]
+    One --&gt; Correct["s1 是红色 S；s2 是蓝色 L：不命中"]
+    Two --&gt; Separate["各自存在一个子对象满足：仍可能误命中"]
+    Correct --&gt; Meaning["保留同一个子实体同时满足条件的语义"]</pre>
+
 <h3 id="10-2-五种模型的取舍"><a href="#10-2-五种模型的取舍" class="headerlink" title="10.2 五种模型的取舍"></a>10.2 五种模型的取舍</h3><table>
 <thead>
 <tr>
@@ -902,7 +988,44 @@
 </ol>
 <p>为什么不能“先全量导入，切完再开增量”？因为全量期间的新变化可能漏掉；如果“先开增量再导全量”，旧快照又可能覆盖新状态。必须有顺序或版本协议。</p>
 <p><strong>版本校正</strong>：8.19 支持在一个原子操作中执行别名 actions；多个索引可通过明确的写索引配置承担写入目标。原子别名更新不等于数据库、消费者和在途请求在同一时刻整体切换。[官7]</p>
+<p><strong>迁移门禁图（实践推演）</strong>：原书9.7支撑“别名解耦物理索引”；下面把本节已有重建步骤组织为门禁，而不是声称作者给出过这套跨系统一致性协议。</p>
+<pre class="mermaid">flowchart TD
+    Create["定义新模型并创建新索引"] --&gt; Boundary["确定全量边界与增量接续协议"]
+    Boundary --&gt; Load["全量装载并接续增量"]
+    Load --&gt; Changes["处理更新、删除、权限变化与乱序"]
+    Changes --&gt; Check["校验文档、查询、聚集及失败项"]
+    Check --&gt; Ready{"核验通过且追赶到可接受切换点？"}
+    Ready --&gt;|否| Repair["修复或继续追赶；暂不切换"]
+    Repair --&gt; Changes
+    Ready --&gt;|是| Alias["执行别名切换"]
+    Alias --&gt; Observe["观察结果与性能，保留有条件的回滚窗口"]</pre>
+
 <h3 id="12-3-回滚也有数据条件"><a href="#12-3-回滚也有数据条件" class="headerlink" title="12.3 回滚也有数据条件"></a>12.3 回滚也有数据条件</h3><p>如果 v2 已接受新写入，而 v1 不再同步，直接把别名切回 v1 会退回旧数据。回滚方案必须说明：旧索引是否继续追增量、是否需要重放、是否只能向前修复。</p>
+<p><strong>回滚决策表（实践推演）</strong>：基于原书9.7的别名寻址机制与本节迁移案例整理。别名能够改指向，并不证明旧索引中的业务数据仍满足恢复要求；下列判断不是作者给出的通用回滚算法。</p>
+<table>
+<thead>
+<tr>
+<th>切回前的状态</th>
+<th>还需要确认什么</th>
+<th>不能直接作出的承诺</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>v1 持续同步变更</td>
+<td>是否已覆盖切换后的更新、删除与权限变化，且查询核验通过</td>
+<td>“有持续同步”不等于没有漏项或延迟</td>
+</tr>
+<tr>
+<td>v1 停止同步，但保留可重放变更</td>
+<td>能否先补齐缺口、核验结果，再切回</td>
+<td>别名切回不会自动补数据</td>
+</tr>
+<tr>
+<td>v1 停止同步，缺失变更无法补齐</td>
+<td>旧数据是否仍满足已约定的恢复点；若不满足，应评估重建或向前修复</td>
+<td>不能承诺无数据退回的回滚</td>
+</tr>
+</tbody></table>
 <p><strong>别名降低的是寻址耦合，不会凭空消除迁移期间的数据竞争。</strong></p>
 <h2 id="十三、第10章：refresh、flush、merge、translog，分别保护什么"><a href="#十三、第10章：refresh、flush、merge、translog，分别保护什么" class="headerlink" title="十三、第10章：refresh、flush、merge、translog，分别保护什么"></a>十三、第10章：refresh、flush、merge、translog，分别保护什么</h2><p>这是全书最应反复消化的一组机制，不能用一个“刷盘”统称。</p>
 <table>
@@ -939,6 +1062,17 @@
 
 <p>这些不是严格按用户感知排序的单一“状态机”，而是不同机制建立的保证。需要针对请求、持久性配置、刷新与备份分别说明。</p>
 <p><strong>版本校正</strong>：8.19 默认 translog durability 为 <code>request</code>，确认与主分片及相关已分配副本上的 translog fsync 相关；改为 <code>async</code> 会引入已确认操作在故障时丢失的窗口。默认值不能替代对实际配置和故障模型的检查。[官11]</p>
+<p><strong>保证边界图（笔记归纳）</strong>：原书10.2.1明确刷新与冲刷不是同一过程；现代术语沿用本文已核对的[官4][官11]。三条分支表示不同保证，不是一次请求必须依次经过的串行关卡；它也不是复制协议或断电恢复的完整时序图。</p>
+<pre class="mermaid">flowchart TD
+    Write["写入处理与相关索引内容"] --&gt; Refresh["refresh：打开新的搜索视图"]
+    Refresh --&gt; Visible["新内容可被 search 看见"]
+    Write --&gt; Log["操作记录进入 translog"]
+    Log --&gt; Sync["满足所配置的同步与确认条件"]
+    Sync --&gt; Ack["可确认写入；不因此保证 search 已可见"]
+    Write --&gt; Flush["flush：执行 Lucene commit"]
+    Flush --&gt; Generation["开始新的 translog 代际"]
+    Log -.-&gt; Replay["故障恢复时，重放尚未进入提交点的已持久化操作"]</pre>
+
 <h3 id="13-2-典型故障：写入返回成功，立刻搜索没有"><a href="#13-2-典型故障：写入返回成功，立刻搜索没有" class="headerlink" title="13.2 典型故障：写入返回成功，立刻搜索没有"></a>13.2 典型故障：写入返回成功，立刻搜索没有</h3><p>正确排查路径：</p>
 <ol>
 <li>写入到底成功了哪些项？检查 item 级结果。</li>
@@ -979,6 +1113,20 @@
 </tr>
 </tbody></table>
 <p>只检查 HTTP 状态码，不检查 <code>errors</code> 与每项结果，会把部分丢数据包装成“导入成功”。</p>
+<p><strong>处理分支图（原书机制＋实践推演）</strong>：原书10.1.1确认 bulk 各项独立、需要逐项查看响应；错误分类、隔离与安全重放来自本节已有工程建议，非作者原图。图中“成功”指单项写入结果，不等于搜索可见或跨系统事务已完成。</p>
+<pre class="mermaid">flowchart TD
+    Send["发送一个 bulk 请求"] --&gt; Response{"是否取得可判定的响应？"}
+    Response --&gt;|否：超时或断连| Unknown["结果不确定：按幂等与版本协议核实或安全重放"]
+    Response --&gt;|是| Items["查看 errors 并逐项检查 items"]
+    Items --&gt; Kind{"该项的处理结果？"}
+    Kind --&gt;|成功| Done["记录该项完成"]
+    Kind --&gt;|确定性数据或映射错误| Quarantine["隔离并告警；修正数据或模型"]
+    Kind --&gt;|暂时性资源错误| Retry["有限退避重试；控制并发与重复副作用"]
+    Done --&gt; Track["分别跟踪完成、待修复与待重试项"]
+    Quarantine --&gt; Track
+    Retry --&gt; Track
+    Unknown --&gt; Track</pre>
+
 <h3 id="14-2-批次不是越大越好，并发也不是越高越好"><a href="#14-2-批次不是越大越好，并发也不是越高越好" class="headerlink" title="14.2 批次不是越大越好，并发也不是越高越好"></a>14.2 批次不是越大越好，并发也不是越高越好</h3><p>原书建议从一个可测的起点逐步增加，而不是给出通用最佳值。需要同时记录：</p>
 <ul>
 <li>每批字节数与文档数：一千篇短日志与一千篇长文章不是同一负载。</li>
@@ -1490,6 +1638,10 @@
                             阅读笔记
                         </a>
                     
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BB%BA%E6%A8%A1/'>
+                            数据建模
+                        </a>
+                    
                         <a href='/tags/Elasticsearch/'>
                             Elasticsearch
                         </a>
@@ -1500,10 +1652,6 @@
                     
                         <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
                             分布式系统
-                        </a>
-                    
-                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BB%BA%E6%A8%A1/'>
-                            数据建模
                         </a>
                     
                 </span>

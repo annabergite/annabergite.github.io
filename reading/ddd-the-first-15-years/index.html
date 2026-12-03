@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：11k</span>
+                     <span>字数总计：12.3k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：38分钟</span>
+                    <span>阅读估时：43分钟</span>
                 
                 
                     
@@ -458,6 +458,18 @@
 </tr>
 </tbody></table>
 <p>作者特别提醒，发现“重复事件”时，别急着去重。有人说“日程已准备”，有人说“日程已发布”，差异可能对应准备完毕与对外承诺两个不同事实。</p>
+<p><strong>边界发现的判断回路（依据Brandolini文中的线索归纳，非作者原图）</strong>：线索只产生候选，不是自动切分规则。</p>
+<pre class="mermaid">flowchart TD
+    timeline["梳理业务时间线与分歧"] --&gt; clues["观察转折事件、泳道与语言差异"]
+    clues --&gt; meaning{"是否对应不同目的、意义或规则？"}
+    meaning --&gt;|尚不清楚| investigate["补充故事并澄清未知"]
+    investigate --&gt; timeline
+    meaning --&gt;|只是同一模型的不同视角| keep["保留一个模型并澄清表达"]
+    meaning --&gt;|有差异证据| candidate["提出不同模型与上下文候选"]
+    candidate --&gt; validate["用场景与模型交互检验边界"]
+    validate --&gt;|发现矛盾| timeline</pre>
+
+<p>图中没有从“泳道”直达“微服务”的箭头；界面不同、名词相同或部门不同，都不足以独立决定边界。</p>
 <h3 id="4-3-两个上下文交流，通常涉及第三种模型"><a href="#4-3-两个上下文交流，通常涉及第三种模型" class="headerlink" title="4.3 两个上下文交流，通常涉及第三种模型"></a>4.3 两个上下文交流，通常涉及第三种模型</h3><p>不仅有A的内部语言和B的内部语言，还存在双方交换信息的契约语言。</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A内部模型 → 集成契约 → B内部模型</span><br></pre></td></tr></table></figure>
 
@@ -481,6 +493,17 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">已舍入金额 + 剩余的精确差额</span><br></pre></td></tr></table></figure>
 
 <p>是否需要余数台账，要由交易规模和领域要求决定，不能把文章的具体精度规定推广到所有系统。</p>
+<p><strong>金额精化图（依据Verraes的舍入与Ledger讨论归纳，非作者原图）</strong>：显示一次转换产生的两类信息，而不是把舍入误当成无损格式化。</p>
+<pre class="mermaid">flowchart LR
+    precise["高精度金额"] --&gt; rounding["按约定精度与规则舍入"]
+    rounding --&gt; rounded["已舍入金额"]
+    rounding --&gt; remainder["剩余精确差额"]
+    rounded --&gt; output["用于要求该精度的展示或交换"]
+    remainder --&gt; required{"领域需要追踪余数吗？"}
+    required --&gt;|需要| ledger["记录到舍入余数台账"]
+    required --&gt;|不需要| bounded["不引入该台账机制"]</pre>
+
+<p>两种输出不能因底层都是数值而随意互换；是否入账、怎样累计和结转，仍是领域决策。</p>
 <h3 id="5-3-概念精化之后，再看上下文"><a href="#5-3-概念精化之后，再看上下文" class="headerlink" title="5.3 概念精化之后，再看上下文"></a>5.3 概念精化之后，再看上下文</h3><p>目录展示可能只关心简单价格；销售计算需要高精度；内部报表可能采用另一表达；合规报告有自己的要求。</p>
 <p>当这些差异变得明确，边界不再靠“我感觉这里应该拆”，而是有具体证据：<strong>不同能力需要不同规则与表示。</strong></p>
 <p>这给旧系统重构一个很实用的方向：先从最容易误用的局部概念入手，用类型与操作揭露知识，再逐步调整模块边界；不必等“大领域模型设计完毕”才开始改善。</p>
@@ -535,18 +558,57 @@
 <p>因此“统一语言”与“多模型”并不矛盾：前者要求在适用范围内清晰一致，后者承认不同范围有不同需要。</p>
 <h2 id="七、代数数据类型：让类型替你排除一部分错误"><a href="#七、代数数据类型：让类型替你排除一部分错误" class="headerlink" title="七、代数数据类型：让类型替你排除一部分错误"></a>七、代数数据类型：让类型替你排除一部分错误</h2><p><strong>来源：Scott Wlaschin，PDF第119—140页。</strong></p>
 <h3 id="7-1-建模不仅能用对象与继承"><a href="#7-1-建模不仅能用对象与继承" class="headerlink" title="7.1 建模不仅能用对象与继承"></a>7.1 建模不仅能用对象与继承</h3><p>文章以函数式方式展示：领域概念可以通过组合类型、选择类型、包装类型和函数签名表达，DDD并不依赖面向对象实现。</p>
-<ul>
-<li><strong>组合类型</strong>：一个值同时包含A和B，例如姓名与地址。</li>
-<li><strong>选择类型</strong>：一个值属于A或B之一，例如现金支付或银行卡支付。</li>
-<li><strong>包装类型</strong>：区分底层相同但语义不同的值，例如邮箱与客户标识都是字符串。</li>
-<li><strong>函数类型</strong>：表达一个业务转换从什么状态进入、可能产生什么结果。</li>
-</ul>
+<p><strong>表达方式比较（依据Wlaschin文章归纳，例子沿用本笔记）</strong>：四种方式可以组合，不是互相排斥的架构方案。</p>
+<table>
+<thead>
+<tr>
+<th>表达方式</th>
+<th>表达的关系</th>
+<th>例子或用途</th>
+<th>不能独自解决什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组合类型</td>
+<td>一个值同时包含A和B</td>
+<td>姓名与地址</td>
+<td>有了字段组合，不等于字段之间的业务规则已验证</td>
+</tr>
+<tr>
+<td>选择类型</td>
+<td>一个值属于A或B之一</td>
+<td>现金支付或银行卡支付</td>
+<td>选择了状态，不等于定义了所有合法转换</td>
+</tr>
+<tr>
+<td>包装类型</td>
+<td>区分底层相同但语义不同的值</td>
+<td>邮箱与客户标识都是字符串，但类型不同</td>
+<td>包装为类型，不等于外部事实真实有效</td>
+</tr>
+<tr>
+<td>函数类型</td>
+<td>表达一个业务转换从什么状态进入、可能产生什么结果</td>
+<td>以输入、输出与失败表示业务步骤</td>
+<td>签名不能替代实现正确性与提交时的并发保护</td>
+</tr>
+</tbody></table>
 <h3 id="7-2-用状态空间看“字段堆”有什么问题"><a href="#7-2-用状态空间看“字段堆”有什么问题" class="headerlink" title="7.2 用状态空间看“字段堆”有什么问题"></a>7.2 用状态空间看“字段堆”有什么问题</h3><p>自拟例子：两个独立布尔值 <code>isPaid</code>、<code>isCancelled</code>，形成四种组合。如果业务不允许“已付款且已取消”这一直接终态，通用字段结构仍允许它出现，程序员必须在每个入口记得禁止。</p>
 <p>可以改为显式选择：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">OrderState =</span><br><span class="line">    Draft</span><br><span class="line">  | AwaitingPayment</span><br><span class="line">  | Paid(PaymentReceipt)</span><br><span class="line">  | Cancelled(CancellationReason)</span><br></pre></td></tr></table></figure>
 
 <p>这能排除部分无意义组合，也能让只有在付款后才存在的数据归属于付款状态。</p>
 <p>但真实业务如果允许付款后取消并退款，就不能为追求“漂亮类型”把该过程删掉。应该补充退款中、已退款等实际状态。</p>
+<p><strong>选择类型的结构（上述订单例子的实践推演，机制来自Wlaschin文章）</strong>：连线表示构造分支与所带数据，不表示状态转换顺序。</p>
+<pre class="mermaid">flowchart TD
+    order["OrderState：一次取一个分支"] --&gt; draft["Draft"]
+    order --&gt; awaiting["AwaitingPayment"]
+    order --&gt; paid["Paid"]
+    order --&gt; cancelled["Cancelled"]
+    paid --&gt; receipt["必须携带PaymentReceipt"]
+    cancelled --&gt; reason["必须携带CancellationReason"]</pre>
+
+<p>这种结构减少了“已付款但没有付款凭证”等表示上的漏洞；是否允许从付款进入退款流程，仍需另行建立规则，而不是从此图推导。</p>
 <h3 id="7-3-Java中的轻量映射"><a href="#7-3-Java中的轻量映射" class="headerlink" title="7.3 Java中的轻量映射"></a>7.3 Java中的轻量映射</h3><p>以下是本笔记的伪代码，不是原书代码，也不是已编译的完整实现：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">CustomerId 与 OrderId：不同类型，而不是两个随便互换的 String</span><br><span class="line">UnvalidatedOrder → ValidatedOrder：验证成功后才获得后者</span><br><span class="line">ValidatedOrder → AcceptedOrder 或 Rejection：结果显式表达成功与失败</span><br><span class="line">PaidOrder：包含 PaymentReceipt，而不是付款凭证永远可空</span><br></pre></td></tr></table></figure>
 
@@ -607,7 +669,18 @@
 <p>启发式的价值在缩短思考，不在终止思考。</p>
 <h2 id="十、把人工判断逐步转化成可回放的决策"><a href="#十、把人工判断逐步转化成可回放的决策" class="headerlink" title="十、把人工判断逐步转化成可回放的决策"></a>十、把人工判断逐步转化成可回放的决策</h2><p><strong>来源：Jef Claes，PDF第209—215页。</strong></p>
 <h3 id="10-1-不必从“全自动”开始"><a href="#10-1-不必从“全自动”开始" class="headerlink" title="10.1 不必从“全自动”开始"></a>10.1 不必从“全自动”开始</h3><p>文章用魔术商店的售后决策故事展示一条渐进路径：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">人查看信息并决定</span><br><span class="line">  → 系统保留当时的信息快照和选择</span><br><span class="line">  → 系统给出建议，由人决定</span><br><span class="line">  → 比较建议与实际决策</span><br><span class="line">  → 对足够明确的情况自动执行</span><br><span class="line">  → 保留检查、调整与例外处理</span><br></pre></td></tr></table></figure>
+<p><strong>渐进自动化回路（依据Claes故事归纳，非作者原图）</strong>：保留原有渐进路径，并把需要回到人工的分支显式化；不是通用自动化验收标准。</p>
+<pre class="mermaid">flowchart TD
+    human["人查看信息并决定"] --&gt; snapshot["保留当时的信息快照和选择"]
+    snapshot --&gt; suggest["系统给出建议，由人决定"]
+    suggest --&gt; compare["比较建议与实际决策"]
+    compare --&gt; ready{"哪些情况足够明确？"}
+    ready --&gt;|尚不明确| refine["询问原因并调整规则"]
+    refine --&gt; suggest
+    ready --&gt;|选定子集| automate["对该子集自动执行"]
+    automate --&gt; observe["保留检查、调整与例外处理"]
+    observe --&gt;|需要人工| human
+    observe --&gt;|规则需调整| refine</pre>
 
 <p>重点是把过去只在人脑中的判断过程，变成可观察、可比较、可改进的对象。</p>
 <h3 id="10-2-为什么必须保存决策时的信息"><a href="#10-2-为什么必须保存决策时的信息" class="headerlink" title="10.2 为什么必须保存决策时的信息"></a>10.2 为什么必须保存决策时的信息</h3><p>如果今天重新读取客户状态，再判断三个月前是否该退款，得到的不是当时决策的复现，而是用新事实重做旧决定。</p>
@@ -634,11 +707,35 @@
 <h3 id="11-1-时间变化背后有业务意义"><a href="#11-1-时间变化背后有业务意义" class="headerlink" title="11.1 时间变化背后有业务意义"></a>11.1 时间变化背后有业务意义</h3><p>文章强调，系统状态变化总有原因；有时真正重要的不是“到了16点”，而是“市场收盘了”。如果只把规则写在定时器里，遇到提前休市等例外时，就会发现时间与业务含义混在一起。</p>
 <p>因此，应寻找“什么业务事件发生了”，而不只是“哪个线程在什么时候跑”。</p>
 <h3 id="11-2-应用时至少区分三个时间"><a href="#11-2-应用时至少区分三个时间" class="headerlink" title="11.2 应用时至少区分三个时间"></a>11.2 应用时至少区分三个时间</h3><p>以下为工程推演：</p>
-<ul>
-<li><strong>事实发生时间</strong>：现实中什么时候发生；</li>
-<li><strong>系统获知时间</strong>：我们什么时候收到并记录；</li>
-<li><strong>业务生效时间</strong>：规则认为它从什么时候开始影响判断。</li>
-</ul>
+<p><strong>时间语义比较（基于Chassaing的因果建模提醒作工程推演，并非原文的三分法）</strong>：三项分别回答不同问题，没有固定的统一先后顺序。</p>
+<table>
+<thead>
+<tr>
+<th>时间语义</th>
+<th>回答的问题</th>
+<th>沿用本节例子</th>
+<th>混为一谈的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事实发生时间</td>
+<td>现实中什么时候发生</td>
+<td>付款实际发生在昨天</td>
+<td>将回调迟到误认为今天才付款</td>
+</tr>
+<tr>
+<td>系统获知时间</td>
+<td>我们什么时候收到并记录</td>
+<td>今天才收到昨天的付款回调</td>
+<td>无法解释延迟获知和当时的判断依据</td>
+</tr>
+<tr>
+<td>业务生效时间</td>
+<td>规则认为从何时开始影响判断</td>
+<td>今天发布的规则下周才生效</td>
+<td>用发布时间代替适用时间</td>
+</tr>
+</tbody></table>
 <p>一笔迟到的付款回调，可能今天收到、昨天发生；一项新规则今天发布，下周生效。只保留一个 <code>createTime</code> 往往不足以解释这些场景。</p>
 <h3 id="11-3-超时也需要业务命名"><a href="#11-3-超时也需要业务命名" class="headerlink" title="11.3 超时也需要业务命名"></a>11.3 超时也需要业务命名</h3><p>“定时器触发了”是技术事实；“付款等待期已结束”才可能是业务概念。</p>
 <p>一旦命名清楚，就能继续问：等待期从哪次事件开始？能延长吗？消息延迟导致已经付款但尚未获知时如何处理？</p>
@@ -654,7 +751,16 @@
 <h3 id="12-3-Kenny-Baas-Schwegler：建模不是一次交付物"><a href="#12-3-Kenny-Baas-Schwegler：建模不是一次交付物" class="headerlink" title="12.3 Kenny Baas-Schwegler：建模不是一次交付物"></a>12.3 Kenny Baas-Schwegler：建模不是一次交付物</h3><p><strong>来源：PDF第228—233页。</strong></p>
 <p>文章把模型探索漩涡与事件风暴、Example Mapping结合，用具体场景持续挑战模型。</p>
 <p>可以转化成一个工作循环：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">收集参考场景与已有知识</span><br><span class="line">  → 探索候选模型</span><br><span class="line">  → 用具体规则、例子和反例检查</span><br><span class="line">  → 编码或原型试验</span><br><span class="line">  → 根据新发现再精化</span><br></pre></td></tr></table></figure>
+<p><strong>模型探索回路（依据Baas-Schwegler的EventStorming、Example Mapping与代码探针讨论归纳，非作者原图）</strong>：用具体例子连接共同讨论和实现反馈。</p>
+<pre class="mermaid">flowchart TD
+    collect["收集参考场景与已有知识"] --&gt; explore["探索候选模型"]
+    explore --&gt; examples["用具体规则、例子和反例检查"]
+    examples --&gt; clear{"知识是否足够支持下一步？"}
+    clear --&gt;|有关键未知| questions["记录问题并补充共同探索"]
+    questions --&gt; collect
+    clear --&gt;|可作局部试验| probe["编码或原型试验"]
+    probe --&gt; refine["根据新发现再精化"]
+    refine --&gt; explore</pre>
 
 <p>这不是要求每次都开大型研讨会。一个需求卡，也可以补三条规则、两组例子、一个没弄清的问题；问题太多则说明尚不适合直接估时实现。</p>
 <h3 id="12-4-Mel-Conway：编码开始，不应成为合作结束"><a href="#12-4-Mel-Conway：编码开始，不应成为合作结束" class="headerlink" title="12.4 Mel Conway：编码开始，不应成为合作结束"></a>12.4 Mel Conway：编码开始，不应成为合作结束</h3><p><strong>来源：PDF第252—264页。</strong></p>
@@ -725,6 +831,13 @@
 <h3 id="14-3-子域类别会变"><a href="#14-3-子域类别会变" class="headerlink" title="14.3 子域类别会变"></a>14.3 子域类别会变</h3><p>文章中，支持性能力可能因发现变现机会而转为核心；已有自研能力也可能被成熟开源产品替代，变为通用能力。</p>
 <p>重要结论：<strong>核心性是某个时期、某个商业模式下的判断，不是模块出生时永久携带的属性。</strong></p>
 <p>因此，架构要允许调整投入：原来简单的部分值得精化时，要能演进；已经通用化的部分，也要愿意停止自研。</p>
+<p><strong>子域定位变化（依据Khononov的实际案例归纳，非普遍演进路线）</strong>：箭头表示出现特定业务条件后重新分类，不表示模块必经的成熟阶段。</p>
+<pre class="mermaid">flowchart LR
+    support["支持子域"] --&gt;|发现新的变现机会| core["核心子域"]
+    support --&gt;|成熟产品可替代自研| generic["通用子域"]
+    core --&gt;|关键能力改由通用托管服务承担| generic</pre>
+
+<p>分类改变应触发投入与边界复查，不意味着仅因买了一个组件，就能断言本公司的差异化能力已经消失。</p>
 <h3 id="14-4-CQRS不必拘泥于命令一律不返回数据"><a href="#14-4-CQRS不必拘泥于命令一律不返回数据" class="headerlink" title="14.4 CQRS不必拘泥于命令一律不返回数据"></a>14.4 CQRS不必拘泥于命令一律不返回数据</h3><p>文章明确讨论命令响应：用户需要知道成功还是失败、失败原因，也可能需要刚提交的结果。</p>
 <p>更重要的界限是：命令响应中的已确认数据来自写侧裁决，不要用尚未追上的异步投影假装即时权威状态。</p>
 <p>这是一条很实用的反教条经验：分离职责不是剥夺正常反馈。</p>
@@ -733,13 +846,36 @@
 <h2 id="十五、ERP案例：收益与代价要放在同一张纸上"><a href="#十五、ERP案例：收益与代价要放在同一张纸上" class="headerlink" title="十五、ERP案例：收益与代价要放在同一张纸上"></a>十五、ERP案例：收益与代价要放在同一张纸上</h2><p><strong>来源：Machiel de Graaf、Michiel Overeem，PDF第289—294页。</strong></p>
 <p>文章讨论ERP中重复逻辑、跨能力关系及模型组织的难题，介绍通过上下文与生成方式应对复杂性的探索。</p>
 <p>关键阅读边界：**作者在文中明确说明，当时新系统尚未投入生产，经验来自模拟环境测试。**因此不能把它写成“已被大规模生产验证的最佳实践”。</p>
-<p>文章没有只讲好处，也承认：</p>
-<ul>
-<li>多个松耦合服务的升级比单体蓝绿发布更复杂；</li>
-<li>找到正确边界需要实质工作；</li>
-<li>转到生成的JSON等形式后，失去了原先编译器提供的部分安全检查；</li>
-<li>需要通过提供与依赖的契约、关系图等手段补充一致性检查。</li>
-</ul>
+<p>文章没有只讲好处，也承认代价。<strong>下面按原文取舍归纳；最后一列是评审时可提出的问题，不是新增的效果证明。</strong></p>
+<table>
+<thead>
+<tr>
+<th>变化或做法</th>
+<th>原文指出的代价或补救</th>
+<th>实践中需要追问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多个松耦合服务代替单体的统一升级</td>
+<td>升级比单体蓝绿发布更复杂</td>
+<td>相关服务升级期间怎样保持兼容？</td>
+</tr>
+<tr>
+<td>明确划分上下文</td>
+<td>找到正确边界需要实质工作</td>
+<td>有哪些规则与依赖证据支持这次划分？</td>
+</tr>
+<tr>
+<td>使用生成的JSON等形式</td>
+<td>失去了原先编译器提供的部分安全检查</td>
+<td>哪些不一致将不再由编译器发现？</td>
+</tr>
+<tr>
+<td>显式记录提供与依赖的契约、关系图</td>
+<td>用这些手段补充一致性检查</td>
+<td>检查覆盖了哪些关系，尚遗漏什么？</td>
+</tr>
+</tbody></table>
 <p>可迁移的判断：把复杂度从某处移走，不代表它消失。引入生成器、DSL或微服务后，要问<strong>哪些检查能力丢失了，谁来补上，如何验证</strong>。</p>
 <h2 id="十六、Julie-Lerman的结语：边界是活的"><a href="#十六、Julie-Lerman的结语：边界是活的" class="headerlink" title="十六、Julie Lerman的结语：边界是活的"></a>十六、Julie Lerman的结语：边界是活的</h2><p><strong>来源：PDF第295页。</strong></p>
 <p>作者用细胞与膜类比边界，也强调DDD及其社区需要继续演化。</p>

@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：18.7k</span>
+                     <span>字数总计：21k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：66分钟</span>
+                    <span>阅读估时：74分钟</span>
                 
                 
                     
@@ -613,6 +613,19 @@
 <li><strong>结果回写边界</strong>：检查连接和会话是否仍有效；需要串行修改的状态回到相应执行上下文处理。</li>
 </ol>
 <p>保持网络事件顺序，不等于业务任务完成顺序；“全部交给线程池”不是完整答案。</p>
+<p>**【笔记归纳 + 实践推演】线程隔离后的两条执行路径。**依据原书 4.3.1、9.4.4 的线程分离机制，将本节已有的有界队列、拒绝与结果有效性检查放在对应位置；这些治理分支不是原书完整实现，也不表示所有消息都必须卸载。</p>
+<pre class="mermaid">flowchart TD
+    Entry["EventLoop：快速解码、校验与分派"] --&gt; Slow{"需要耗时业务处理？"}
+    Slow --&gt;|否| Fast["在预算内完成短处理"]
+    Slow --&gt;|是| Queue{"业务池与有界队列接受任务？"}
+    Queue --&gt;|否| Reject["按策略拒绝或降级，并清理资源"]
+    Queue --&gt;|是| Work["业务线程执行；排队也计入总预算"]
+    Entry -.-&gt; Continue["提交后 EventLoop 继续推进其他事件"]
+    Work --&gt; Valid{"结果对应的会话与请求仍有效？"}
+    Valid --&gt;|否| Drop["丢弃迟到结果并清理"]
+    Valid --&gt;|是| Apply["按顺序策略应用结果；需串行的状态回到相应上下文"]</pre>
+
+<p>图中把“IO 不再等待业务”和“业务结果仍需正确收尾”分开了；有界队列不负责保证同一会话的完成顺序，后者仍需前述顺序策略。</p>
 <h2 id="七、Future：把等待结果改成组织后续动作"><a href="#七、Future：把等待结果改成组织后续动作" class="headerlink" title="七、Future：把等待结果改成组织后续动作"></a>七、Future：把等待结果改成组织后续动作</h2><p>**【书中，第5章】**用泡茶案例说明任务依赖，再从 <code>join()</code>、<code>FutureTask</code> 过渡到 Guava 和 Netty 的监听式结果通知。</p>
 <table>
 <thead>
@@ -716,6 +729,16 @@
 <li><code>ctx.fireChannelRead(...)</code> 将入站事件交给后面的处理器。</li>
 </ul>
 <p>**【核对，来源 5】**因此，编码器放在业务 Handler 哪一侧，要结合调用起点判断，不能只背“编码器先加&#x2F;后加”。</p>
+<p>**【笔记归纳】同一条物理链，传播方向与调用起点是两组信息。**依据原书 6.6.1—6.6.3 的顺序示例与 Context 解释重绘，沿用本节链布局；不是作者原图。</p>
+<pre class="mermaid">flowchart LR
+    Head["Head"] --&gt;|入站| Frame["FrameDecoder"]
+    Frame --&gt;|入站| Decode["MessageDecoder"]
+    Decode --&gt;|入站跳过出站编码器| Business["BusinessHandler"]
+    Business --&gt;|ctx.write 向前寻找| Encode["MessageEncoder"]
+    Channel["channel.write：从尾部开始寻找"] --&gt; Encode
+    Encode --&gt;|出站跳过入站解码器| Head</pre>
+
+<p>图中按职责假设解码器仅处理入站、编码器仅处理出站；线条表示事件传播，<strong>不是另一条独立 Pipeline，也不是 TCP 数据自己往返</strong>。若改动处理器布局或使用双向 Handler，仍需按实际链与起点重新判断。</p>
 <h3 id="9-2-消费、传递、拒绝是三个不同动作"><a href="#9-2-消费、传递、拒绝是三个不同动作" class="headerlink" title="9.2 消费、传递、拒绝是三个不同动作"></a>9.2 消费、传递、拒绝是三个不同动作</h3><p>处理入站消息后：</p>
 <table>
 <thead>
@@ -809,6 +832,20 @@
 </tr>
 </tbody></table>
 <p><strong>【推导】</strong>“retain&#x2F;release 必须在同一个方法里出现”不是普遍规则。跨异步边界时，它们可能跨方法配对；真正要守的是每一份持有权都有唯一清理路径。</p>
+<p>**【实践推演】自动释放回调跨到异步任务时，哪两份持有权要收尾？**原书 6.7.6、6.7.10、6.8.3 支持引用计数、匹配消息自动释放和共享数据区的机制；下图将本节的异步提交与拒绝边界展开，不是原书给出的异步实现。</p>
+<pre class="mermaid">flowchart TD
+    Input["默认自动释放的 Handler 收到匹配消息"] --&gt; Need{"回调返回后还要异步使用？"}
+    Need --&gt;|否| Original["回调退出：自动释放原持有权"]
+    Need --&gt;|是| Retain["提交前 retain：新增任务持有权"]
+    Retain --&gt; Submit{"任务提交成功？"}
+    Submit --&gt;|否| Undo["提交失败路径：释放新增持有权"]
+    Undo --&gt; Original
+    Submit --&gt;|是| Task["任务结束：finally 释放任务持有权"]
+    Submit --&gt;|是| Original
+    Task -.-&gt; Balance["全部持有权归还后，才可回收底层资源"]
+    Original -.-&gt; Balance</pre>
+
+<p>成功分支的两次释放分别属于任务与原回调，<strong>没有固定先后顺序</strong>。前提是成功接收的任务最终必经清理；若任务取消后根本不运行，还要由取消路径归还任务持有权，不能只依赖任务体里的 <code>finally</code>。此图不适用于所有 Adapter，也不替代继续向后传播时的责任转移规则。</p>
 <h3 id="10-4-浅复制与深复制"><a href="#10-4-浅复制与深复制" class="headerlink" title="10.4 浅复制与深复制"></a>10.4 浅复制与深复制</h3><table>
 <thead>
 <tr>
@@ -926,6 +963,21 @@
 <li>拒绝超大声明后是否关闭连接或进入明确丢弃策略，不能无限等内存。</li>
 </ul>
 <p><strong>【推导】协议里的长度字段来自不可信输入，它首先是资源边界，其次才是解码便利。</strong></p>
+<p>**【笔记归纳 + 实践推演】从“读够长度字段”到“产出一帧”的门禁。**回查原书 7.2.3、9.1.2 的长度判断与不足回退逻辑，下图使用本节自拟的 8 字节头协议组织判断；它不是 Netty 内置解码器源码流程图。</p>
+<pre class="mermaid">flowchart TD
+    Bytes["累计本轮与此前残留字节"] --&gt; Header{"至少有完整 8 字节固定头？"}
+    Header --&gt;|否| Wait["保留字节与帧起点，等待后续输入"]
+    Header --&gt;|是| Peek["窥读长度字段，按约定算出完整帧长"]
+    Peek --&gt; Limit{"长度语义合法且整帧不超上限？"}
+    Limit --&gt;|否| Reject["按约定关闭或丢弃；不继续解析该帧"]
+    Limit --&gt;|是| Full{"累计字节已覆盖整帧？"}
+    Full --&gt;|否| Wait
+    Full --&gt;|是| Consume["按整帧边界消费，再按参数剥头"]
+    Consume --&gt; Decode["交给头部校验与对象解码步骤"]
+    Decode --&gt;|成功后检查残留，可能还有下一帧| Header
+    Wait -.-&gt;|新字节到达再尝试| Bytes</pre>
+
+<p>图只突出长度与消费位置：魔数、版本、payload 校验失败仍应走各自的拒绝策略；校验并不因“长度足够”自动成功。也不能把此图误读为可以无限等待半帧，等待上限仍需单独设计。</p>
 <h2 id="十三、静态审视书中自定义解码器：为什么不能照抄示例"><a href="#十三、静态审视书中自定义解码器：为什么不能照抄示例" class="headerlink" title="十三、静态审视书中自定义解码器：为什么不能照抄示例"></a>十三、静态审视书中自定义解码器：为什么不能照抄示例</h2><p>**【书中，9.1.2】**示例的核心思路是标记起点、检查头长度、读取长度、不足则回退，再解析 Protobuf。这个思想值得学，但代码需要独立验证。</p>
 <p><strong>【推导，以下为对 EPUB 代码文本的静态分析，未运行复现】</strong>：</p>
 <ol>
@@ -1024,6 +1076,23 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">1. 旧连接 A 登录，路由为 user → A。</span><br><span class="line">2. 网络抖动，新连接 B 登录，路由改为 user → B。</span><br><span class="line">3. A 的关闭回调迟到，直接删除 user 的路由。</span><br><span class="line">4. B 仍在线，但系统已经查不到它。</span><br></pre></td></tr></table></figure>
 
 <p>解决方向不是“Map 换成并发 Map”就结束，而是<strong>条件清理</strong>：只有存储中的会话身份&#x2F;代次仍等于 A 时，A 才能删除它。业务状态需要版本，不能只靠线程安全容器。</p>
+<p>**【实践推演】把旧连接晚到的清理放到时间线上。**原书 9.5.2—9.5.3 明确 <code>sessionId</code> 区分会话并用 SessionMap 管理；下图讨论本节自拟的“同一用户&#x2F;设备只保留当前会话路由”策略，不是说书中的 <code>sessionId → Session</code> Map 已经发生了按用户误删。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Old as 旧连接 A
+    participant Route as 当前会话路由
+    participant New as 新连接 B
+    Old-&gt;&gt;Route: 登录后设置 user/device → sessionA
+    New-&gt;&gt;Route: 重连成功，改为 sessionB
+    Old-&gt;&gt;Route: 关闭回调迟到，要求清理 sessionA
+    alt 无条件删除 user/device
+        Route--&gt;&gt;New: B 仍在线，但其路由被误删
+    else 原子比较当前会话后再删
+        Route-&gt;&gt;Route: 当前为 sessionB，与 sessionA 不同
+        Route--&gt;&gt;Old: 不删除当前路由
+        Note over Route,New: 保留 B；A 的其余资源仍需幂等清理
+    end</pre>
+
+<p>“比较后删除”必须是该路由存储上的条件操作，不能拆成一次普通读取和一次无条件删除，否则二者之间仍可能切换会话。</p>
 <h3 id="16-3-一个关闭动作的清理清单"><a href="#16-3-一个关闭动作的清理清单" class="headerlink" title="16.3 一个关闭动作的清理清单"></a>16.3 一个关闭动作的清理清单</h3><ul>
 <li>使该会话不可再接收新业务。</li>
 <li>取消其定时任务与过期等待。</li>
@@ -1177,6 +1246,20 @@
 </ol>
 <h3 id="21-1-为什么只监听前驱"><a href="#21-1-为什么只监听前驱" class="headerlink" title="21.1 为什么只监听前驱"></a>21.1 为什么只监听前驱</h3><p>所有等待者都监听同一个持有者，释放一次会唤醒许多竞争者。前驱链将唤醒范围缩小到相邻等待者，减少羊群效应。</p>
 <p>顺序节点的公平性，是针对其排队语义而言，不应进一步承诺跨网络异常、重试后的业务请求仍严格按最初发起时间服务。</p>
+<p>**【笔记归纳 + 实践推演】只监听前驱，但每次唤醒都重新判定。**原书 10.6.2—10.6.4 支持排号、监听前驱和再争夺；图中“注册时前驱已消失”的回查分支是下一节讨论的竞态防护，并非声称书中示例已完整覆盖。</p>
+<pre class="mermaid">flowchart TD
+    Create["创建自己的临时顺序节点"] --&gt; List["读取并排序竞争者"]
+    List --&gt; First{"自己是否最小？"}
+    First --&gt;|是| Hold["取得当前锁资格，执行业务"]
+    Hold --&gt; Release["结束后清理自己的节点"]
+    First --&gt;|否| Watch["只为紧邻前驱设置监听"]
+    Watch --&gt; Exists{"注册时前驱仍存在？"}
+    Exists --&gt;|否，前驱已消失| List
+    Exists --&gt;|是| Wait["等待前驱删除提示或退出条件"]
+    Wait --&gt;|前驱删除提示| List
+    Wait --&gt;|超时或中断，决定退出| Exit["清理本次竞争节点，不进入业务"]</pre>
+
+<p>此图只展开正常会话下的排队与退出，不覆盖创建结果未知、会话失效和旧持有者继续写入；后面三节的资格确认与资源隔离边界仍然必须保留。</p>
 <h3 id="21-2-最容易遗漏的加锁竞争"><a href="#21-2-最容易遗漏的加锁竞争" class="headerlink" title="21.2 最容易遗漏的加锁竞争"></a>21.2 最容易遗漏的加锁竞争</h3><p>**【推导】**读取子节点列表后，前驱可能在“准备注册监听”时就已被删除。正确实现要检查存在性、设置监听并在竞争情况下重新判断，不能永远等待一个已经过去的事件。</p>
 <p>此外还要处理：创建结果未知时如何确认自己是否已入队、超时退出如何清理、线程中断如何退出、谁有权释放、可重入次数如何计数。正因如此，理解算法后优先使用成熟 recipe，而非把课堂实现直接搬入核心系统。</p>
 <h3 id="21-3-失去锁之后，旧进程可能还在运行"><a href="#21-3-失去锁之后，旧进程可能还在运行" class="headerlink" title="21.3 失去锁之后，旧进程可能还在运行"></a>21.3 失去锁之后，旧进程可能还在运行</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">A 获得锁 → A 长时间暂停</span><br><span class="line">  → A 的会话过期，节点删除</span><br><span class="line">  → B 获得锁，开始处理</span><br><span class="line">  → A 恢复，继续向业务数据库写入</span><br></pre></td></tr></table></figure>
@@ -1339,6 +1422,24 @@
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">读请求 R：缓存未命中 → 读到数据库旧值</span><br><span class="line">写请求 W：提交新值 → 删除缓存</span><br><span class="line">读请求 R：把刚才的旧值写回缓存</span><br></pre></td></tr></table></figure>
 
 <p>“先更新数据库，再删缓存”是常见起点，但单靠这个动作仍不能消除所有并发窗口。</p>
+<p>**【实践推演】数据库已提交，为什么缓存还能被旧值填回？**原书 11.5.1、11.6.3—11.6.4 支持“未命中回源再填充”与缓存更新&#x2F;清除的独立操作；下图是本节已有竞态的时序展开，并非原书承诺或已复现的实验结果。</p>
+<pre class="mermaid">sequenceDiagram
+    participant Read as 读请求 R
+    participant Cache as 缓存
+    participant DB as 数据库
+    participant Write as 写请求 W
+    Read-&gt;&gt;Cache: 查询 key
+    Cache--&gt;&gt;Read: 未命中
+    Read-&gt;&gt;DB: 查询当前值
+    DB--&gt;&gt;Read: 旧值 v1，暂存在 R 中
+    Write-&gt;&gt;DB: 更新并提交 v2
+    DB--&gt;&gt;Write: 提交成功
+    Write-&gt;&gt;Cache: 删除 key
+    Note over Read,Cache: W 已删除，并不能撤销 R 持有的旧结果
+    Read-&gt;&gt;Cache: 回填之前读到的 v1
+    Note over Cache,DB: 缓存为 v1，数据库为 v2</pre>
+
+<p>图展示的是一种允许出现的交错，不是说每次写后删除都会失败；本节随后按陈旧容忍度选择 TTL、版本或可靠失效机制，不能由此直接推导一个适用于所有业务的万能顺序。</p>
 <p>先按业务要求选择允许的陈旧程度：</p>
 <ul>
 <li>可短暂陈旧：TTL、失效重试、必要时读修复。</li>
@@ -1392,6 +1493,20 @@
 <h3 id="26-2-一条跨节点消息的完整查找路径"><a href="#26-2-一条跨节点消息的完整查找路径" class="headerlink" title="26.2 一条跨节点消息的完整查找路径"></a>26.2 一条跨节点消息的完整查找路径</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">客户端 A</span><br><span class="line">  → Worker X 接收并鉴权</span><br><span class="line">  → 根据目标用户/设备查询会话位置</span><br><span class="line">  → 本地目标：直接交给目标会话</span><br><span class="line">  → 远程目标：经节点转发通道发到 Worker Y</span><br><span class="line">  → Y 校验目标会话代次并投递</span><br><span class="line">  → 按协议返回处理/投递确认</span><br></pre></td></tr></table></figure>
 
 <p>书中的 <code>WorkerRouter</code> 订阅节点变化、维护远程节点信息；<code>WorkerReSender</code> 作为 Netty 客户端持有到其他 Worker 的连接。<strong>发现有哪些节点，与查询某用户在哪个节点，是两个不同问题。</strong></p>
+<p>**【笔记归纳 + 实践推演】发现面准备通道，消息面定位用户。**原书 12.4—12.4.2 支持节点监听、转发器和跨 Worker 投递；“会话位置查询”和代次校验沿用本节工程抽象，不指定为每条消息都查 Redis 或 ZooKeeper。</p>
+<pre class="mermaid">flowchart TD
+    Registry["ZooKeeper：Worker 节点变化"] -.-&gt; Router["WorkerRouter：维护节点与转发器"]
+    Router -.-&gt; Sender["WorkerReSender：准备到远端的通道"]
+    Receive["Worker X 收到并鉴权消息"] --&gt; Locate["定位目标用户或设备的会话位置"]
+    Locate --&gt; Local{"目标位于本机？"}
+    Local --&gt;|是| Session["定位本地目标会话"]
+    Local --&gt;|否| Transfer["选择目标 Worker 的转发通道"]
+    Sender -.-&gt; Transfer
+    Transfer --&gt; Remote["Worker Y：校验目标会话代次并投递"]
+    Session --&gt; Client["目标客户端"]
+    Remote --&gt; Client</pre>
+
+<p>虚线是发现&#x2F;通道准备关系，实线是该消息的数据路径。节点发现成功不等于目标用户在线，通道已建立也不等于本次投递成功；确认语义仍按第十七节定义。</p>
 <h3 id="26-3-连接拓扑也有规模代价"><a href="#26-3-连接拓扑也有规模代价" class="headerlink" title="26.3 连接拓扑也有规模代价"></a>26.3 连接拓扑也有规模代价</h3><p>**【推导】**若每个 Worker 都主动向其他 Worker 建一条连接，N 个节点会有约 <code>N × (N - 1)</code> 条有向连接。若双向复用且每对仅建一条，则约 <code>N × (N - 1) / 2</code> 条。</p>
 <p>1000 个节点时，分别接近 100 万和 50 万条节点间连接。这不是说网状一定不可用，而是要计算转发器对象、事件循环、连接数、重连风暴与发现缓存的成本。还要避免给每个远程节点各新建一套过大的线程组。</p>
 <h2 id="二十七、负载均衡与重连：最低连接数只是第一版策略"><a href="#二十七、负载均衡与重连：最低连接数只是第一版策略" class="headerlink" title="二十七、负载均衡与重连：最低连接数只是第一版策略"></a>二十七、负载均衡与重连：最低连接数只是第一版策略</h2><p>**【书中，12.2—12.3】**Worker 用临时顺序节点注册，把 IP、端口、连接负载等写进元数据；WebGate 取节点列表，按负载排序，返回较空闲节点。</p>

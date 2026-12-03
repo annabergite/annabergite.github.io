@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《Serverless架构：无服务器应用与AWS Lambda》：从函数拼装到可运行的事件系统" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《Serverless架构：无服务器应用与AWS Lambda》：从函数拼装到可运行的事件系统
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-03</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：16.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：56分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AServerless%E6%9E%B6%E6%9E%84%EF%BC%9A%E6%97%A0%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%BA%94%E7%94%A8%E4%B8%8EAWS-Lambda%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Serverless架构：无服务器应用与AWS Lambda》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E%EF%BC%9A%E8%BF%99%E6%9C%AC%E6%97%A7%E4%B9%A6%EF%BC%8C%E5%93%AA%E4%BA%9B%E5%80%BC%E5%BE%97%E4%BF%9D%E7%95%99%EF%BC%8C%E5%93%AA%E4%BA%9B%E4%B8%8D%E8%83%BD%E7%85%A7%E6%8A%84"><span class="post-toc-text">阅读说明：这本旧书，哪些值得保留，哪些不能照抄</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8B%BF%E8%B5%B0%E6%9C%80%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84-12-%E4%B8%AA%E5%88%A4%E6%96%AD"><span class="post-toc-text">一、先拿走最有价值的 12 个判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E4%BA%94%E9%A1%B9%E5%8E%9F%E5%88%99%EF%BC%9A%E7%9C%9F%E6%AD%A3%E6%94%B9%E5%8F%98%E7%9A%84%E6%98%AF%E5%BA%94%E7%94%A8%E6%80%8E%E6%A0%B7%E8%A2%AB%E6%8B%86%E5%88%86"><span class="post-toc-text">二、五项原则：真正改变的是应用怎样被拆分</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E8%B4%A3%E4%BB%BB%E5%87%8F%E5%B0%91%E4%B8%8E%E8%B4%A3%E4%BB%BB%E4%BF%9D%E7%95%99"><span class="post-toc-text">责任减少与责任保留</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%85%AD%E7%B1%BB%E6%9E%B6%E6%9E%84%EF%BC%9A%E5%85%88%E5%86%B3%E5%AE%9A%E5%87%BD%E6%95%B0%E6%89%AE%E6%BC%94%E4%BB%80%E4%B9%88%E8%A7%92%E8%89%B2"><span class="post-toc-text">三、六类架构：先决定函数扮演什么角色</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E2%80%9C%E5%90%8E%E7%AB%AF%E2%80%9D%E4%B8%8E%E2%80%9C%E8%83%B6%E6%B0%B4%E2%80%9D%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="post-toc-text">“后端”与“胶水”的区别</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E8%B4%AF%E7%A9%BF%E5%85%A8%E4%B9%A6%E7%9A%84%E6%A1%88%E4%BE%8B%EF%BC%9A24-%E5%B0%8F%E6%97%B6%E8%A7%86%E9%A2%91%E7%BD%91%E7%AB%99%E5%A6%82%E4%BD%95%E9%95%BF%E5%87%BA%E6%9D%A5"><span class="post-toc-text">四、贯穿全书的案例：24 小时视频网站如何长出来</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E4%BA%94%E7%A7%8D%E6%A8%A1%E5%BC%8F%EF%BC%9A%E5%9B%BE%E7%94%BB%E5%BE%97%E5%87%BA%E6%9D%A5%EF%BC%8C%E8%BF%98%E8%A6%81%E8%AF%B4%E5%BE%97%E6%B8%85%E5%A4%B1%E8%B4%A5"><span class="post-toc-text">五、五种模式：图画得出来，还要说得清失败</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%89%E6%9D%A1%E5%80%BC%E5%BE%97%E7%89%A2%E8%AE%B0%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">三条值得牢记的边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E4%BA%8B%E4%BB%B6%E5%A5%91%E7%BA%A6%EF%BC%9A%E6%8A%8A%E9%9A%90%E5%90%AB%E5%81%87%E8%AE%BE%E5%86%99%E5%87%BA%E6%9D%A5"><span class="post-toc-text">六、事件契约：把隐含假设写出来</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%8D%E8%A6%81%E6%8A%8A%E4%B8%89%E7%A7%8D%E6%80%A7%E8%B4%A8%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88"><span class="post-toc-text">不要把三种性质混为一谈</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B9%82%E7%AD%89%E5%A4%84%E7%90%86%E7%9A%84%E9%9A%BE%E7%82%B9%E5%9C%A8%E5%89%AF%E4%BD%9C%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">幂等处理的难点在副作用边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81Lambda-%E6%89%A7%E8%A1%8C%E6%A8%A1%E5%9E%8B%EF%BC%9A%E7%90%86%E8%A7%A3%E5%AE%83%EF%BC%8C%E6%89%8D%E4%B8%8D%E4%BC%9A%E8%AF%AF%E7%94%A8%E5%AE%83"><span class="post-toc-text">七、Lambda 执行模型：理解它，才不会误用它</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E6%8A%8A%E2%80%9C%E6%98%AF%E5%90%A6%E5%A4%8D%E7%94%A8%E2%80%9D%E8%A7%86%E4%B8%BA%E6%80%A7%E8%83%BD%E5%8F%98%E9%87%8F%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%AD%A3%E7%A1%AE%E6%80%A7%E5%89%8D%E6%8F%90"><span class="post-toc-text">7.1 把“是否复用”视为性能变量，而不是正确性前提</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%86%B7%E5%90%AF%E5%8A%A8%E4%BC%98%E5%8C%96%E5%BA%94%E5%9B%9E%E5%88%B0%E7%94%A8%E6%88%B7%E4%BD%93%E9%AA%8C"><span class="post-toc-text">7.2 冷启动优化应回到用户体验</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%B9%B6%E5%8F%91%E4%B8%8D%E6%98%AF%E5%90%9E%E5%90%90%E7%9A%84%E5%90%8C%E4%B9%89%E8%AF%8D"><span class="post-toc-text">7.3 并发不是吞吐的同义词</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E4%BB%A3%E7%A0%81%E7%BB%84%E7%BB%87%E4%B8%8E%E6%B5%8B%E8%AF%95%EF%BC%9A%E6%8A%8A%E4%B8%9A%E5%8A%A1%E4%BB%8E%E5%B9%B3%E5%8F%B0%E8%83%B6%E6%B0%B4%E9%87%8C%E5%88%86%E7%A6%BB"><span class="post-toc-text">八、代码组织与测试：把业务从平台胶水里分离</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%9C%AC%E5%9C%B0%E6%B5%8B%E8%AF%95%E4%B8%8D%E8%83%BD%E6%9B%BF%E4%BB%A3%E4%BA%91%E7%AB%AF%E9%9B%86%E6%88%90%E6%B5%8B%E8%AF%95"><span class="post-toc-text">本地测试不能替代云端集成测试</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81IAM%EF%BC%9A%E8%87%B3%E5%B0%91%E5%88%86%E6%B8%85%E4%B8%89%E7%A7%8D%E2%80%9C%E8%BA%AB%E4%BB%BD%E2%80%9D"><span class="post-toc-text">九、IAM：至少分清三种“身份”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E6%AC%A1%E6%88%90%E5%8A%9F%E8%AE%BF%E9%97%AE%EF%BC%8C%E9%9C%80%E8%A6%81%E5%A4%9A%E9%81%93%E9%97%A8%E5%90%8C%E6%97%B6%E6%94%BE%E8%A1%8C"><span class="post-toc-text">一次成功访问，需要多道门同时放行</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E8%AE%A4%E8%AF%81%E4%B8%8E%E6%8E%88%E6%9D%83%EF%BC%9AJWT-%E6%98%AF%E4%B8%80%E7%A7%8D%E8%BD%BD%E4%BD%93%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%9C%80%E7%BB%88%E6%9D%83%E9%99%90%E7%BB%93%E8%AE%BA"><span class="post-toc-text">十、认证与授权：JWT 是一种载体，不是最终权限结论</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%BB%8E%E6%A1%88%E4%BE%8B%E8%B5%B0%E5%88%B0%E5%AE%9E%E9%99%85%E7%B3%BB%E7%BB%9F%EF%BC%8C%E5%BA%94%E8%A1%A5%E9%BD%90%E4%BB%80%E4%B9%88"><span class="post-toc-text">从案例走到实际系统，应补齐什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81API-Gateway%EF%BC%9A%E7%AE%A1%E7%90%86%E8%BE%B9%E7%95%8C%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E5%8F%88%E4%B8%80%E5%B1%82%E8%BD%AC%E5%8F%91%E2%80%9D"><span class="post-toc-text">十一、API Gateway：管理边界，而不是“又一层转发”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E4%B8%89%E4%B8%AA%E7%89%B9%E5%88%AB%E5%80%BC%E5%BE%97%E7%95%99%E4%B8%8B%E7%9A%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">11.1 三个特别值得留下的判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E9%99%90%E6%B5%81%E5%BA%94%E6%B2%BF%E6%95%B4%E6%9D%A1%E9%93%BE%E8%B7%AF%E9%A2%84%E7%AE%97"><span class="post-toc-text">11.2 限流应沿整条链路预算</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93%EF%BC%9A%E8%AE%A9%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%E6%8E%88%E6%9D%83%EF%BC%8C%E8%AE%A9%E5%AD%98%E5%82%A8%E6%89%BF%E6%8E%A5%E6%95%B0%E6%8D%AE"><span class="post-toc-text">十二、文件传输：让函数管理授权，让存储承接数据</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E6%8E%A7%E5%88%B6%E9%9D%A2%E4%B8%8E%E6%95%B0%E6%8D%AE%E9%9D%A2%E5%88%86%E7%A6%BB"><span class="post-toc-text">12.1 控制面与数据面分离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E4%B8%8A%E4%BC%A0%E6%8E%88%E6%9D%83%E9%9C%80%E8%A6%81%E7%BA%A6%E6%9D%9F%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E7%AD%BE%E4%B8%80%E4%B8%AA%E5%90%8D"><span class="post-toc-text">12.2 上传授权需要约束，而不只是签一个名</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E9%A2%84%E7%AD%BE%E5%90%8D-URL-%E6%98%AF%E5%8F%97%E9%99%90%E8%83%BD%E5%8A%9B%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%86%8D%E6%AC%A1%E8%AE%A4%E8%AF%81"><span class="post-toc-text">12.3 预签名 URL 是受限能力，不是再次认证</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E5%AD%98%E5%82%A8%E8%AE%BE%E8%AE%A1%EF%BC%9A%E5%AF%B9%E8%B1%A1%E4%B8%8D%E4%BB%85%E8%A6%81%E8%83%BD%E4%BF%9D%E5%AD%98%EF%BC%8C%E8%BF%98%E8%A6%81%E8%83%BD%E8%A2%AB%E6%B2%BB%E7%90%86"><span class="post-toc-text">十三、存储设计：对象不仅要能保存，还要能被治理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%95%B0%E6%8D%AE%E5%88%A0%E9%99%A4%E5%BA%94%E5%BD%93%E6%98%AF%E4%B8%80%E6%9D%A1%E4%B8%9A%E5%8A%A1%E6%B5%81%E7%A8%8B"><span class="post-toc-text">数据删除应当是一条业务流程</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81Firebase%EF%BC%9A%E5%AE%9E%E6%97%B6%E6%95%B0%E6%8D%AE%E5%BA%93%E8%A7%A3%E5%86%B3%E4%BD%93%E9%AA%8C%EF%BC%8C%E4%B9%9F%E6%94%B9%E5%8F%98%E6%95%B0%E6%8D%AE%E5%BB%BA%E6%A8%A1"><span class="post-toc-text">十四、Firebase：实时数据库解决体验，也改变数据建模</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%95%E5%85%A5%E5%AE%83"><span class="post-toc-text">14.1 为什么引入它</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E4%B8%8D%E8%A6%81%E6%8A%8A%E5%AF%B9%E8%B1%A1%E9%94%AE%E3%80%81%E4%B8%9A%E5%8A%A1%E6%A0%87%E8%AF%86%E5%92%8C%E6%8E%88%E6%9D%83%E9%93%BE%E6%8E%A5%E6%B7%B7%E6%88%90%E4%B8%80%E4%B8%AA%E4%B8%9C%E8%A5%BF"><span class="post-toc-text">14.2 不要把对象键、业务标识和授权链接混成一个东西</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E4%B8%80%E9%A1%B5%E8%A7%86%E9%A2%91%E8%83%BD%E6%8A%8A%E7%B3%BB%E7%BB%9F%E6%94%BE%E5%A4%A7%E5%A4%9A%E5%B0%91%E5%80%8D"><span class="post-toc-text">14.3 一页视频能把系统放大多少倍</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%8A%B6%E6%80%81%E4%B8%8E%E7%BC%96%E6%8E%92%EF%BC%9A%E8%AE%A9%E2%80%9C%E6%AD%A3%E5%9C%A8%E5%A4%84%E7%90%86%E2%80%9D%E6%88%90%E4%B8%BA%E5%8F%AF%E7%AE%A1%E7%90%86%E7%9A%84%E4%BA%8B%E5%AE%9E"><span class="post-toc-text">十五、状态与编排：让“正在处理”成为可管理的事实</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E5%A4%9A%E8%BE%93%E5%87%BA%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E6%96%87%E4%BB%B6%E5%88%B0%E8%BE%BE%E5%B0%B1%E7%AE%97%E5%AE%8C%E6%88%90"><span class="post-toc-text">15.1 多输出不是一个文件到达就算完成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E4%B8%89%E7%A7%8D%E7%BC%96%E6%8E%92%E6%96%B9%E5%BC%8F%E7%9A%84%E5%8F%96%E8%88%8D"><span class="post-toc-text">15.2 三种编排方式的取舍</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-3-%E9%87%8D%E8%AF%95%E9%A2%84%E7%AE%97%E6%AF%94%E2%80%9C%E5%A4%B1%E8%B4%A5%E5%B0%B1%E9%87%8D%E8%AF%95%E2%80%9D%E9%87%8D%E8%A6%81"><span class="post-toc-text">15.3 重试预算比“失败就重试”重要</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%87%BD%E6%95%B0%E6%9C%89%E6%97%A5%E5%BF%97%E2%80%9D%E5%88%B0%E2%80%9C%E4%B8%9A%E5%8A%A1%E6%9C%89%E8%AF%81%E6%8D%AE%E2%80%9D"><span class="post-toc-text">十六、可观测性：从“函数有日志”到“业务有证据”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%AF%8F%E6%9D%A1%E7%BB%93%E6%9E%84%E5%8C%96%E4%B8%9A%E5%8A%A1%E6%97%A5%E5%BF%97%E8%87%B3%E5%B0%91%E5%BA%94%E8%83%BD%E5%85%B3%E8%81%94"><span class="post-toc-text">每条结构化业务日志至少应能关联</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E6%88%90%E6%9C%AC%EF%BC%9A%E8%AE%A1%E7%AE%97%E6%AF%8F%E4%B8%AA%E6%88%90%E5%8A%9F%E4%B8%9A%E5%8A%A1%E7%BB%93%E6%9E%9C%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%AF%8F%E6%AC%A1%E8%B0%83%E7%94%A8"><span class="post-toc-text">十七、成本：计算每个成功业务结果，而不只是每次调用</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E4%B8%80%E4%B8%AA%E4%B8%8D%E5%B8%A6%E7%8E%B0%E4%BB%B7%E7%9A%84%E6%88%90%E6%9C%AC%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">17.1 一个不带现价的成本模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E8%87%AA%E6%8B%9F%E7%AE%97%E4%BE%8B%EF%BC%9A%E4%BC%98%E5%8C%96%E5%86%85%E5%AD%98%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%8F%AA%E7%9C%8B%E6%A0%87%E4%BB%B7"><span class="post-toc-text">17.2 自拟算例：优化内存不等于只看标价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E6%88%90%E6%9C%AC%E4%B8%8E%E4%B8%9A%E5%8A%A1%E7%BB%93%E6%9E%9C%E6%8C%82%E9%92%A9"><span class="post-toc-text">17.3 成本与业务结果挂钩</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E4%BA%A4%E4%BB%98%E4%B8%8E%E5%9B%9E%E6%BB%9A%EF%BC%9A%E5%87%BD%E6%95%B0%E4%B8%8A%E7%BA%BF%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%B3%BB%E7%BB%9F%E4%B8%8A%E7%BA%BF"><span class="post-toc-text">十八、交付与回滚：函数上线，不等于系统上线</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E6%AC%A1%E5%8F%AF%E5%AE%A1%E8%AE%A1%E7%9A%84%E5%8F%98%E6%9B%B4%E9%93%BE"><span class="post-toc-text">一次可审计的变更链</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%9B%9E%E6%BB%9A%E4%B9%8B%E5%89%8D%E5%BF%85%E9%A1%BB%E5%9B%9E%E7%AD%94%E4%B8%89%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">回滚之前必须回答三个问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%85%B3%E4%BA%8E%E6%A1%86%E6%9E%B6%EF%BC%8C%E5%80%BC%E5%BE%97%E4%BF%9D%E7%95%99%E7%9A%84%E4%B8%8D%E6%98%AF%E6%97%A9%E6%9C%9F%E6%8E%92%E5%90%8D"><span class="post-toc-text">关于框架，值得保留的不是早期排名</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E5%BE%AE%E6%9C%8D%E5%8A%A1%E3%80%81%E9%94%81%E5%AE%9A%E4%B8%8E%E8%BF%81%E7%A7%BB%EF%BC%9A%E4%B8%8D%E8%A6%81%E8%A2%AB%E5%91%BD%E5%90%8D%E7%89%B5%E7%9D%80%E8%B5%B0"><span class="post-toc-text">十九、微服务、锁定与迁移：不要被命名牵着走</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E5%87%BD%E6%95%B0%E8%BE%B9%E7%95%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E4%B8%9A%E5%8A%A1%E8%BE%B9%E7%95%8C"><span class="post-toc-text">19.1 函数边界不等于业务边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E4%BE%9B%E5%BA%94%E5%95%86%E9%94%81%E5%AE%9A%E6%98%AF%E5%88%86%E5%B1%82%E7%9A%84"><span class="post-toc-text">19.2 供应商锁定是分层的</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E9%80%82%E9%85%8D%E6%80%A7%E5%86%B3%E7%AD%96%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E8%A1%8C%E4%B8%9A%E4%B8%80%E5%88%80%E5%88%87"><span class="post-toc-text">19.3 适配性决策，而不是行业一刀切</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E6%97%A7%E4%B9%A6%E9%81%BF%E5%9D%91%E8%A1%A8%EF%BC%9A%E5%AD%A6%E5%8E%9F%E7%90%86%EF%BC%8C%E4%B8%8D%E5%A4%8D%E5%88%BB%E5%8E%86%E5%8F%B2%E5%BF%AB%E7%85%A7"><span class="post-toc-text">二十、旧书避坑表：学原理，不复刻历史快照</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E8%83%BD%E7%9B%B4%E6%8E%A5%E6%8B%BF%E5%8E%BB%E7%94%A8%E7%9A%84%E4%BA%94%E4%BB%BD%E6%A3%80%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">二十一、能直接拿去用的五份检查表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-1-%E4%B8%80%E9%A1%B5%E5%87%BD%E6%95%B0%E8%AE%BE%E8%AE%A1%E5%8D%A1"><span class="post-toc-text">21.1 一页函数设计卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-2-%E4%B8%80%E6%9D%A1%E4%BA%8B%E4%BB%B6%E9%93%BE%E8%AF%84%E5%AE%A1%E5%8D%A1"><span class="post-toc-text">21.2 一条事件链评审卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-3-%E6%96%87%E4%BB%B6%E8%AE%BF%E9%97%AE%E5%AE%89%E5%85%A8%E5%8D%A1"><span class="post-toc-text">21.3 文件访问安全卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-4-%E7%94%9F%E4%BA%A7%E5%B0%B1%E7%BB%AA%E5%8D%A1"><span class="post-toc-text">21.4 生产就绪卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#21-5-%E4%B8%80%E4%B8%AA%E6%9E%B6%E6%9E%84%E5%86%B3%E7%AD%96%E8%AE%B0%E5%BD%95%E6%A8%A1%E6%9D%BF"><span class="post-toc-text">21.5 一个架构决策记录模板</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E6%80%8E%E6%A0%B7%E7%94%A8%E8%BF%99%E6%9C%AC%E4%B9%A6%E7%BB%83%E5%87%BA%E8%83%BD%E5%8A%9B%EF%BC%8C%E8%80%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%90%AD%E5%87%BA%E6%BC%94%E7%A4%BA"><span class="post-toc-text">二十二、怎样用这本书练出能力，而不只是搭出演示</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%89%E3%80%81%E5%8E%9F%E4%B9%A6%E7%B4%A2%E5%BC%95%EF%BC%9A%E5%9B%9E%E6%9F%A5%E6%97%B6%E8%AF%A5%E7%BF%BB%E5%93%AA%E9%87%8C"><span class="post-toc-text">二十三、原书索引：回查时该翻哪里</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%AD%A3%E6%96%87%E5%8D%81%E7%AB%A0"><span class="post-toc-text">正文十章</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E9%99%84%E5%BD%95-A%E2%80%94G"><span class="post-toc-text">附录 A—G</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%9B%9B%E3%80%81%E6%9C%80%E5%90%8E%E7%9A%84%E6%8F%90%E7%82%BC%EF%BC%9A%E5%B0%91%E7%AE%A1%E7%90%86%E6%9C%8D%E5%8A%A1%E5%99%A8%EF%BC%8C%E5%A4%9A%E8%AE%BE%E8%AE%A1%E8%BE%B9%E7%95%8C"><span class="post-toc-text">二十四、最后的提炼：少管理服务器，多设计边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E8%A1%A5%E5%85%85%E6%A0%B8%E5%AF%B9%E8%B5%84%E6%96%99%E4%B8%8E%E6%9D%A5%E6%BA%90%E8%BE%B9%E7%95%8C"><span class="post-toc-text">补充核对资料与来源边界</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Serverless架构：无服务器应用与AWS-Lambda》读书笔记"><a href="#《Serverless架构：无服务器应用与AWS-Lambda》读书笔记" class="headerlink" title="《Serverless架构：无服务器应用与AWS Lambda》读书笔记"></a>《Serverless架构：无服务器应用与AWS Lambda》读书笔记</h1><blockquote>
+<p><strong>一句话主线：不要把 Serverless 理解成“把服务器里的代码搬进函数”，而要理解成“把通用能力交给托管服务，用少量业务代码连接事件、权限、数据和用户体验”。服务器管理可以被委托，系统责任不能。</strong></p>
+</blockquote>
+<h2 id="阅读说明：这本旧书，哪些值得保留，哪些不能照抄"><a href="#阅读说明：这本旧书，哪些值得保留，哪些不能照抄" class="headerlink" title="阅读说明：这本旧书，哪些值得保留，哪些不能照抄"></a>阅读说明：这本旧书，哪些值得保留，哪些不能照抄</h2><ul>
+<li><strong>书籍版本</strong>：Peter Sbarski、Sam Kroonenburg 著，覃宇、李源、罗丽译，电子工业出版社，2018 年 8 月第 1 版，ISBN 978-7-121-34268-4。版权页所列英文书名为 <em>Serverless Architectures on AWS: With examples using AWS Lambda</em>，英文版版权年份为 2017。</li>
+<li><strong>阅读依据</strong>：用户提供的本地 EPUB。提取了全部 29 个阅读顺序文档的可提取文字，核对正文 10 章、附录 A—G，重点核读架构与模式、视频案例、权限、Lambda 执行模型、存储、数据库及部署部分。部分代码清单、表格与截图以图片承载，<strong>没有逐张 OCR，也没有复现全书代码</strong>，不把“提取全部文字”冒充“逐字逐图精读”。</li>
+<li><strong>表达约定</strong>：“原书要点”是转述；“工程推演”“自拟示例”“检查表”是本笔记的归纳与延伸。下文图表均为重组绘制，不是原书图表的复制。</li>
+<li><strong>时间边界</strong>：这是早期 Serverless 实践书，不是 2026 年 AWS 操作手册。历史价格、免费额度、运行时、账号配额、控制台路径、Auth0 委托接口及框架命令不作为当前事实。少量与误用风险直接相关的官方资料单列于末尾。</li>
+<li><strong>定位方式</strong>：用原书章、节号定位。EPUB 内部 <code>chapter9.xhtml</code> 对应正文第 1 章，不应把电子文件序号当成书中章号。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>你的目的</th>
+<th>建议优先阅读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建立正确的架构认识</td>
+<td>一至四、十九</td>
+</tr>
+<tr>
+<td>设计事件处理链</td>
+<td>五至八、十五</td>
+</tr>
+<tr>
+<td>设计安全的数据访问</td>
+<td>九至十四</td>
+</tr>
+<tr>
+<td>准备交付与上线</td>
+<td>十六至十八、二十一</td>
+</tr>
+<tr>
+<td>复习原书或定位原文</td>
+<td>二十二、二十三</td>
+</tr>
+</tbody></table>
+<h2 id="一、先拿走最有价值的-12-个判断"><a href="#一、先拿走最有价值的-12-个判断" class="headerlink" title="一、先拿走最有价值的 12 个判断"></a>一、先拿走最有价值的 12 个判断</h2><ol>
+<li>**Serverless 优化的是责任边界，而不只是机器数量。**把操作系统、调度、用户系统等通用能力交给服务提供方，自己更集中地承担业务规则与系统集成。（第 1 章）</li>
+<li>**FaaS 只是其中一块。**只有函数、没有身份、存储、数据、事件与交付设计，不是完整架构。（第 1—2 章）</li>
+<li>**最值得删除的代码，往往是自己不必再写的通用能力。**身份系统、转码、消息、实时同步都可先问“是否有合适的服务”，再问“如何实现”。（第 1、3、5、9 章）</li>
+<li>**函数的优秀用途之一是胶水，而不是包办重计算。**提交转码作业、转换输入、写入元数据，与亲自完成整个转码不同。（第 2—3 章）</li>
+<li>**把前端变厚，不等于把信任交给前端。**浏览器可以直接上传对象、订阅数据；但访问范围必须由服务端或服务规则裁定。（第 5、8—9 章）</li>
+<li>**事件驱动把复杂性从调用栈搬到了消息、状态与时间里。**原书展示了管道与编排；重复、乱序、补偿和回放是进一步落地时必须补齐的问题。（第 2、6、10 章；后半为工程推演）</li>
+<li>**无状态是不能依赖本地状态保证正确，不是运行环境绝无残留。**执行环境可能复用，也可能重新创建。（§6.1.4）</li>
+<li>**自动扩缩不等于整条链路都能无限扩展。**函数扩得越快，数据库、外部 API、费用和客户端请求放大越可能成为瓶颈。（§6.1.3、§9.3.4；跨层归纳）</li>
+<li>**认证成功，不等于有权读取任意对象。**身份验证、API 授权、数据规则和文件访问需要共同成立。（第 5、8—9 章；对象级检查为工程延伸）</li>
+<li>**无服务器不等于没有运维。**日志、报警、审计、成本和自动化，在书中分别占据明确篇幅。（第 4、10 章、附录 G）</li>
+<li>**一个函数不自动成为一个微服务。**独立部署、业务边界、数据所有权与变更耦合，比函数个数重要。（§10.2；后半为归纳）</li>
+<li>**要优化总成本，而不是只盯 Lambda 账单。**对象存储、视频处理、出网、网关、日志和研发维护都要计算。（§4.3；成本项扩展为工程推演）</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    A[业务目标与约束] --&gt; B[选择可委托的通用能力]
+    B --&gt; C[定义数据与权限边界]
+    C --&gt; D[用函数连接事件与服务]
+    D --&gt; E[明确失败与恢复语义]
+    E --&gt; F[自动化部署与测试]
+    F --&gt; G[观察体验 成本与故障]
+    G --&gt; A</pre>
+
+<span id="more"></span>
+
+<h2 id="二、五项原则：真正改变的是应用怎样被拆分"><a href="#二、五项原则：真正改变的是应用怎样被拆分" class="headerlink" title="二、五项原则：真正改变的是应用怎样被拆分"></a>二、五项原则：真正改变的是应用怎样被拆分</h2><p>**原书依据：§1.2。**原书给出五项原则。它们是作者组织设计的方式，不是所有 Serverless 产品必须满足的统一认证标准。</p>
+<table>
+<thead>
+<tr>
+<th>原书原则</th>
+<th>真正值得理解的含义</th>
+<th>常见误读</th>
+<th>本笔记的落地检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按需使用计算服务执行代码</td>
+<td>不为每项业务能力维持一套常驻服务器</td>
+<td>所有负载都必须改成函数</td>
+<td>这个任务的时长、延迟、资源及协议适合函数吗？</td>
+</tr>
+<tr>
+<td>编写单一用途、无状态函数</td>
+<td>单次职责清晰，正确性不依赖特定实例</td>
+<td>每个内部方法都拆成远程函数</td>
+<td>是否能说清输入、输出、副作用和失败方式？</td>
+</tr>
+<tr>
+<td>设计基于推送的事件管道</td>
+<td>在变化发生时启动处理，组合多个独立步骤</td>
+<td>永远禁止轮询</td>
+<td>事件源是否真的支持推送？轮询是否更简单？</td>
+</tr>
+<tr>
+<td>创建更厚、更强大的前端</td>
+<td>将展示、交互和部分数据访问放到客户端</td>
+<td>前端可以保存服务端密钥并自行决定权限</td>
+<td>改写前端请求后，服务端是否仍能阻止越权？</td>
+</tr>
+<tr>
+<td>拥抱第三方服务</td>
+<td>不重复建设成熟的非差异化能力</td>
+<td>接入越多服务越先进</td>
+<td>节省的工作是否超过集成、成本与依赖风险？</td>
+</tr>
+</tbody></table>
+<p>原书讨论的大型房源 XML 处理案例特别有启发：用轮询发现新文件，用容器处理长任务，再用事件触发函数并行处理小单元，末端用队列避免压垮数据存储。（§2.2.5）</p>
+<p>**这恰恰说明，原则不是宗教：合适的系统可以同时使用轮询、容器、函数、对象存储和队列。**不应因为某个长任务无法塞进函数，就否定整个事件架构；也不应为了“纯 Serverless”勉强改造不合适的计算。</p>
+<h3 id="责任减少与责任保留"><a href="#责任减少与责任保留" class="headerlink" title="责任减少与责任保留"></a>责任减少与责任保留</h3><table>
+<thead>
+<tr>
+<th>可以主要委托给平台的部分</th>
+<th>应用团队仍必须负责的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行基础设施的供应与维护</td>
+<td>业务正确性、数据模型及输入验证</td>
+</tr>
+<tr>
+<td>托管产品自身的运行机制</td>
+<td>服务之间的调用契约和失败恢复</td>
+</tr>
+<tr>
+<td>平台提供的资源隔离与身份能力</td>
+<td>配置最小权限、验证用户的资源访问范围</td>
+</tr>
+<tr>
+<td>平台提供的日志和度量入口</td>
+<td>选择指标、建立报警、排查端到端故障</td>
+</tr>
+<tr>
+<td>平台计量与账单生成</td>
+<td>判断成本是否合理、防止异常调用和资源遗留</td>
+</tr>
+</tbody></table>
+<p>这里是责任划分的思维模型，不是任何具体云服务的法律责任承诺。</p>
+<h2 id="三、六类架构：先决定函数扮演什么角色"><a href="#三、六类架构：先决定函数扮演什么角色" class="headerlink" title="三、六类架构：先决定函数扮演什么角色"></a>三、六类架构：先决定函数扮演什么角色</h2><p>**原书依据：§2.2。**以下将原书的架构案例重新组织成决策表。</p>
+<table>
+<thead>
+<tr>
+<th>架构</th>
+<th>函数的核心角色</th>
+<th>适用问题</th>
+<th>主要代价或风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>计算即后端</td>
+<td>承接 API 后的业务处理</td>
+<td>Web、移动端的后端能力</td>
+<td>冷启动、接口契约、数据访问和权限</td>
+</tr>
+<tr>
+<td>遗留 API 包装器</td>
+<td>翻译协议、整形输出、隐藏旧接口</td>
+<td>为旧系统提供更易用或更安全的入口</td>
+<td>旧系统瓶颈依旧存在，可能增加一次网络跳转</td>
+</tr>
+<tr>
+<td>混合架构</td>
+<td>对既有系统做局部替换或扩展</td>
+<td>渐进迁移、接入新事件与后台任务</td>
+<td>两套运行模型并存，边界需要清楚</td>
+</tr>
+<tr>
+<td>GraphQL</td>
+<td>聚合数据，按客户端声明返回结构</td>
+<td>多端页面需要组合多个数据源</td>
+<td>单入口不自动消除后端放大与字段级授权问题</td>
+</tr>
+<tr>
+<td>计算即胶水</td>
+<td>协调专门服务，连接工作流</td>
+<td>上传、转码、索引、通知等链路</td>
+<td>事件关联、跨步骤状态与恢复复杂</td>
+</tr>
+<tr>
+<td>实时处理</td>
+<td>响应数据流或事件并执行小粒度处理</td>
+<td>流式变换、实时状态更新</td>
+<td>吞吐、分区、失败记录和顺序语义</td>
+</tr>
+</tbody></table>
+<p>表中前两列来自原书案例的归纳；风险列是对其边界的工程分析，不是产品能力清单。</p>
+<h3 id="“后端”与“胶水”的区别"><a href="#“后端”与“胶水”的区别" class="headerlink" title="“后端”与“胶水”的区别"></a>“后端”与“胶水”的区别</h3><pre class="mermaid">flowchart LR
+    subgraph A[计算即后端]
+        A1[浏览器] --&gt; A2[API 入口]
+        A2 --&gt; A3[业务函数]
+        A3 --&gt; A4[数据服务]
+    end
+    subgraph B[计算即胶水]
+        B1[对象上传事件] --&gt; B2[提交任务函数]
+        B2 --&gt; B3[专用处理服务]
+        B3 --&gt; B4[完成事件]
+        B4 --&gt; B5[更新数据与通知]
+    end</pre>
+
+<p>**架构决策先问四个问题：**谁发起工作，谁拥有状态，谁真正完成计算，失败后谁知道下一步？这四个问题，比“这里要不要再加一个 Lambda”更有价值。</p>
+<h2 id="四、贯穿全书的案例：24-小时视频网站如何长出来"><a href="#四、贯穿全书的案例：24-小时视频网站如何长出来" class="headerlink" title="四、贯穿全书的案例：24 小时视频网站如何长出来"></a>四、贯穿全书的案例：24 小时视频网站如何长出来</h2><p>**原书依据：第 3—9 章。**书中的案例不是七个孤立教程，而是逐步完成一个系统。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>增加的能力</th>
+<th>对架构的教育意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 3 章</td>
+<td>上传事件、视频转码、通知、元数据</td>
+<td>先做通一条事件管道，体会“计算即胶水”</td>
+</tr>
+<tr>
+<td>第 4 章</td>
+<td>IAM、日志、报警、审计、账单</td>
+<td>能运行只是起点，云资源还需治理</td>
+</tr>
+<tr>
+<td>第 5 章</td>
+<td>Auth0、JWT、授权方、用户资料 API</td>
+<td>用户身份与执行角色是不同的问题</td>
+</tr>
+<tr>
+<td>第 6 章</td>
+<td>调用模型、环境复用、版本、别名、测试</td>
+<td>理解函数在平台上的真实运行方式</td>
+</tr>
+<tr>
+<td>第 7 章</td>
+<td>视频 API、缓存、限流、阶段</td>
+<td>为外部调用建立稳定入口及管理边界</td>
+</tr>
+<tr>
+<td>第 8 章</td>
+<td>浏览器直传、上传策略、私有文件与签名 URL</td>
+<td>数据传输不必都经过业务函数</td>
+</tr>
+<tr>
+<td>第 9 章</td>
+<td>Firebase 元数据、实时界面、安全规则</td>
+<td>连接异步后台与用户可见状态</td>
+</tr>
+</tbody></table>
+<p>下面是<strong>按原书组件重组的概念图</strong>。省略了不同章节中的临时实现细节；“完成通知”代表转码输出相关的事件链，不是声称全部阶段由同一条通知发出。</p>
+<pre class="mermaid">flowchart TD
+    U[用户浏览器] --&gt; ID[Auth0 身份服务]
+    U --&gt; API[API Gateway]
+    API --&gt; AUTH[授权方]
+    API --&gt; FN[资料 上传授权 播放签名函数]
+    FN --&gt; S3A[源视频 S3]
+    U --&gt;|带受限上传授权| S3A
+    S3A --&gt; START[提交转码函数]
+    START --&gt; TR[Elastic Transcoder 历史案例组件]
+    TR --&gt; S3B[转码输出 S3]
+    S3B --&gt; SNS[输出事件与 SNS 扇出]
+    SNS --&gt; META[元数据与状态更新函数]
+    SNS --&gt; NOTICE[通知订阅者]
+    START --&gt; DB[Firebase 元数据]
+    META --&gt; DB
+    DB --&gt;|实时更新| U
+    FN --&gt;|短时访问授权| U
+    U --&gt;|授权后读取视频| S3B</pre>
+
+<p>原书的教学路线先把部分文件开放，再逐步改成私有访问；数据库也先接通再收紧规则。**这是一种教学分步，不应照搬为生产上线顺序。**生产环境应在初始资源配置时就建立默认拒绝和最小权限。</p>
+<h2 id="五、五种模式：图画得出来，还要说得清失败"><a href="#五、五种模式：图画得出来，还要说得清失败" class="headerlink" title="五、五种模式：图画得出来，还要说得清失败"></a>五、五种模式：图画得出来，还要说得清失败</h2><p><strong>原书依据：§2.3。</strong>“序列”“并行”“扇出”“队列”解决的不是同一类问题。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>解决的问题</th>
+<th>关键取舍</th>
+<th>必须补问的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>命令模式</td>
+<td>由一个入口或协调者决定执行什么</td>
+<td>调用关系清楚，但易形成集中协调与耦合</td>
+<td>协调者失败时，已经执行的步骤怎么办？</td>
+</tr>
+<tr>
+<td>消息传输模式</td>
+<td>将生产者与消费者解耦</td>
+<td>时间解耦，换来可见性与交付语义问题</td>
+<td>重复、积压和消费失败由谁管理？</td>
+</tr>
+<tr>
+<td>优先级队列</td>
+<td>不同类别的任务采用不同处理优先级</td>
+<td>高优任务更快，低优任务可能饥饿</td>
+<td>是否需要保底资源或等待时间上限？</td>
+</tr>
+<tr>
+<td>扇出</td>
+<td>一项事件触发多个订阅处理</td>
+<td>易扩展订阅者，但各分支独立失败</td>
+<td>需要“全部成功”吗？谁汇总？</td>
+</tr>
+<tr>
+<td>管道与过滤器</td>
+<td>将复杂处理拆成小步骤</td>
+<td>职责清晰，换来多次传递与跨步状态</td>
+<td>每一步输入、输出、副作用能否重试？</td>
+</tr>
+</tbody></table>
+<p>右两列是本笔记补上的设计问题。原书给出的是模式起点，不是完整的可靠性规格。</p>
+<pre class="mermaid">flowchart LR
+    E[视频生成事件] --&gt; T[主题]
+    T --&gt; Q1[元数据处理队列]
+    T --&gt; Q2[通知处理队列]
+    T --&gt; Q3[索引处理队列]
+    Q1 --&gt; W1[元数据工作者]
+    Q2 --&gt; W2[通知工作者]
+    Q3 --&gt; W3[索引工作者]
+    W1 --&gt; D1[失败留存与修复]
+    W2 --&gt; D2[失败留存与修复]
+    W3 --&gt; D3[失败留存与修复]</pre>
+
+<p>上图是<strong>在原书扇出模式上增加队列隔离的工程推演</strong>，不是原书第 3 章的逐组件还原。它强调：发布订阅负责分发，队列负责缓冲与消费节奏，工作者负责业务处理，失败留存负责后续修复。</p>
+<h3 id="三条值得牢记的边界"><a href="#三条值得牢记的边界" class="headerlink" title="三条值得牢记的边界"></a>三条值得牢记的边界</h3><ul>
+<li>**扇出不是分布式事务。**通知成功、索引失败、元数据成功，是完全需要考虑的结果组合。</li>
+<li>**并行不是免费加速。**如果所有分支争用同一个数据库，增加并行只会更快到达下游极限。</li>
+<li>**单一职责不是极限碎片化。**如果几个步骤必须一起变更、共享相同故障处理、没有独立伸缩需求，保留在一个模块或函数里可能更好。</li>
+</ul>
+<h2 id="六、事件契约：把隐含假设写出来"><a href="#六、事件契约：把隐含假设写出来" class="headerlink" title="六、事件契约：把隐含假设写出来"></a>六、事件契约：把隐含假设写出来</h2><p><strong>原书依据：§2.3.5 要求明确函数接口；§6.2.2 介绍事件对象；附录 F 给出 S3 事件结构。以下契约模板为自拟。</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+<th>自拟视频场景示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>eventId</code></td>
+<td>标识这一次业务事件</td>
+<td>某对象版本上传完成的事件 ID</td>
+</tr>
+<tr>
+<td><code>eventType</code>、<code>schemaVersion</code></td>
+<td>区分消息类型和兼容规则</td>
+<td><code>VideoUploaded</code>、<code>1</code></td>
+</tr>
+<tr>
+<td><code>videoId</code>、<code>tenantId</code></td>
+<td>定位业务对象和隔离范围</td>
+<td>视频 123、租户 A</td>
+</tr>
+<tr>
+<td><code>objectKey</code>、<code>objectVersion</code></td>
+<td>指向输入，而不是携带整个视频</td>
+<td><code>tenant-a/video-123/source</code> 及版本标识</td>
+</tr>
+<tr>
+<td><code>occurredAt</code></td>
+<td>辅助排查事件产生时间</td>
+<td>上传完成的时间；不能单凭它推断严格顺序</td>
+</tr>
+<tr>
+<td><code>correlationId</code>、<code>causationId</code></td>
+<td>关联同一业务流程及上一事件</td>
+<td>一次上传及其触发的转码完成事件</td>
+</tr>
+<tr>
+<td><code>processingVersion</code></td>
+<td>区分处理算法或目标规格</td>
+<td>编码配置 v2，避免与旧处理结果混淆</td>
+</tr>
+</tbody></table>
+<p>就书中的 S3 路径而言，官方资料明确：事件通知按至少一次交付设计，不保证按事件发生顺序到达，也可能重复。若处理函数向触发它的同一存储位置写入对象，还要防止自触发循环；可通过输入输出分离或合适的前缀过滤控制触发范围。[外部 2]</p>
+<h3 id="不要把三种性质混为一谈"><a href="#不要把三种性质混为一谈" class="headerlink" title="不要把三种性质混为一谈"></a>不要把三种性质混为一谈</h3><p>原书在管道建议中用“相同输入产生相同输出”解释幂等性（§2.3.5）。这个表述容易混淆，实践中应拆开理解：</p>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>准确关注点</th>
+<th>反例或说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>确定性</td>
+<td>相同输入是否产生相同输出</td>
+<td>每次返回同一文本，但每次都扣一次款：确定，却不幂等</td>
+</tr>
+<tr>
+<td>幂等性</td>
+<td>重复执行是否不再增加额外的业务效果</td>
+<td>对同一订单的重复确认只使其保持已确认</td>
+</tr>
+<tr>
+<td>无副作用／纯计算</td>
+<td>是否改变外部状态</td>
+<td>设置某记录的固定状态有副作用，却仍可能是幂等的</td>
+</tr>
+</tbody></table>
+<p><strong>纯函数能帮助测试，但事件处理常常必须写库、发通知或提交作业，因此不能只靠“输出一致”证明安全。</strong></p>
+<h3 id="幂等处理的难点在副作用边界"><a href="#幂等处理的难点在副作用边界" class="headerlink" title="幂等处理的难点在副作用边界"></a>幂等处理的难点在副作用边界</h3><p>**工程推演：**可以用“租户＋视频标识＋输入版本＋处理版本”构造业务幂等键；再用支持原子条件操作的持久存储争抢处理权。但一条“已经处理过”的标记，并不能自动解决全部问题。</p>
+<pre class="mermaid">sequenceDiagram
+    participant E as 事件源
+    participant F as 处理函数
+    participant D as 幂等记录存储
+    participant X as 外部服务
+    E-&gt;&gt;F: 同一业务事件可能多次到达
+    F-&gt;&gt;D: 原子尝试取得处理权
+    alt 已经完成
+        D--&gt;&gt;F: 返回已完成状态
+        F--&gt;&gt;E: 安全结束
+    else 获得处理权
+        D--&gt;&gt;F: 处理中及租约
+        F-&gt;&gt;X: 带业务幂等键提交副作用
+        X--&gt;&gt;F: 结果或不确定的超时
+        F-&gt;&gt;D: 保存结果或保留待核对状态
+    end</pre>
+
+<table>
+<thead>
+<tr>
+<th>故障发生点</th>
+<th>不能轻率采取的做法</th>
+<th>更可靠的设计方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>取得处理权之前失败</td>
+<td>无条件写“已处理”</td>
+<td>原子条件写入，失败可重试</td>
+</tr>
+<tr>
+<td>标记处理中后崩溃</td>
+<td>永远跳过该事件</td>
+<td>处理中租约、超时接管与可追踪状态</td>
+</tr>
+<tr>
+<td>外部服务已经成功，但调用方超时</td>
+<td>认为失败并立刻重复扣费或提交</td>
+<td>下游幂等键、结果查询与对账</td>
+</tr>
+<tr>
+<td>写库成功，但完成事件未发出</td>
+<td>认为单次函数返回成功就够了</td>
+<td>评估事务性发件箱或持久状态驱动的重发机制</td>
+</tr>
+<tr>
+<td>同一视频旧事件晚到</td>
+<td>直接覆盖新状态</td>
+<td>输入版本、状态转换约束或原子版本检查</td>
+</tr>
+</tbody></table>
+<p>这里的事务性发件箱、租约与对账是<strong>分布式系统工程延伸</strong>，不是声称原书已经实现。是否需要它们，要由副作用价值、失败概率与修复成本决定。</p>
+<h2 id="七、Lambda-执行模型：理解它，才不会误用它"><a href="#七、Lambda-执行模型：理解它，才不会误用它" class="headerlink" title="七、Lambda 执行模型：理解它，才不会误用它"></a>七、Lambda 执行模型：理解它，才不会误用它</h2><p><strong>原书依据：§6.1—6.2、附录 D。</strong></p>
+<h3 id="7-1-把“是否复用”视为性能变量，而不是正确性前提"><a href="#7-1-把“是否复用”视为性能变量，而不是正确性前提" class="headerlink" title="7.1 把“是否复用”视为性能变量，而不是正确性前提"></a>7.1 把“是否复用”视为性能变量，而不是正确性前提</h3><table>
+<thead>
+<tr>
+<th>执行环境现象</th>
+<th>可以利用什么</th>
+<th>不能依赖什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>新执行环境需要初始化</td>
+<td>简化依赖、减少启动工作</td>
+<td>第一次调用总能满足暖调用时延</td>
+</tr>
+<tr>
+<td>执行环境可能复用</td>
+<td>缓存可重建配置、复用客户端连接</td>
+<td>下一次请求一定到同一环境</td>
+</tr>
+<tr>
+<td>本地临时文件可能残留</td>
+<td>有边界的中间文件缓存</td>
+<td>把本地磁盘当作唯一持久状态</td>
+</tr>
+<tr>
+<td>多个执行环境可以并行</td>
+<td>处理彼此独立的任务</td>
+<td>全局变量能协调多个实例</td>
+</tr>
+</tbody></table>
+<p>**原书提醒：**代码结束后，后台线程或进程的行为还受执行环境冻结、恢复等机制影响。不能用“在处理程序结束前启动了一个后台任务”来证明它最终会可靠完成。必须完成的工作，应由可追踪的持久任务机制承接。</p>
+<p>官方最佳实践也支持复用初始化结果，同时要求不要把用户敏感数据或安全相关状态保存在可复用执行环境中。[外部 1]</p>
+<h3 id="7-2-冷启动优化应回到用户体验"><a href="#7-2-冷启动优化应回到用户体验" class="headerlink" title="7.2 冷启动优化应回到用户体验"></a>7.2 冷启动优化应回到用户体验</h3><p>原书列出减少依赖、将可复用初始化移出处理函数、调节内存、定时调用等思路（§6.1.5）。其中最应该保留的是<strong>测量与减少不必要初始化</strong>；不要把“定期调用过一次”当作对全部并发请求的暖环境保证。</p>
+<table>
+<thead>
+<tr>
+<th>要测量的问题</th>
+<th>比“单次函数耗时”更有用的观测</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户是否感觉慢</td>
+<td>整个请求路径的分位时延，以及冷／暖场景的分布</td>
+</tr>
+<tr>
+<td>时间花在哪里</td>
+<td>初始化、业务计算、排队、外部调用、网关和传输</td>
+</tr>
+<tr>
+<td>加内存是否划算</td>
+<td>完成相同任务的总耗时、失败率与计算资源用量</td>
+</tr>
+<tr>
+<td>扩容时是否退化</td>
+<td>突发流量下的时延、限流与下游错误</td>
+</tr>
+</tbody></table>
+<p>**工程推演：**不要为了减少冷启动而把本来独立的业务全部塞进一个大函数；也不要为了“函数小”而引入大量远程调用。两者都需要用真实负载下的端到端数据判断。</p>
+<h3 id="7-3-并发不是吞吐的同义词"><a href="#7-3-并发不是吞吐的同义词" class="headerlink" title="7.3 并发不是吞吐的同义词"></a>7.3 并发不是吞吐的同义词</h3><p>原书给出稳态估算（§6.1.3）：</p>
+<p><code>平均在途并发 ≈ 每秒进入的任务数 × 平均占用时长（秒）</code></p>
+<p>**自拟算例：**80 次／秒，每次占用 0.25 秒，平均在途量约为 20；如果外部依赖变慢到 2 秒，相同到达率下平均在途量变成 160。</p>
+<p>这个关系帮助识别依赖延迟的放大效应，<strong>不是按平均值配置容量就一定够用</strong>。突发、长尾、重试、批量处理、排队以及配额都会改变实际需求。</p>
+<pre class="mermaid">flowchart LR
+    A[下游变慢] --&gt; B[函数占用时间增长]
+    B --&gt; C[在途请求增加]
+    C --&gt; D[并发与连接压力上升]
+    D --&gt; E[超时或限流]
+    E --&gt; F[无节制重试]
+    F --&gt; D
+    G[限制并发 队列缓冲 有界重试] -.-&gt; F
+    G -.-&gt; C</pre>
+
+<h2 id="八、代码组织与测试：把业务从平台胶水里分离"><a href="#八、代码组织与测试：把业务从平台胶水里分离" class="headerlink" title="八、代码组织与测试：把业务从平台胶水里分离"></a>八、代码组织与测试：把业务从平台胶水里分离</h2><p>**原书依据：§6.5.3—6.6。**这是书中最容易长期保值的建议之一：Lambda 处理程序应是薄包装，领域逻辑放到独立文件或库中。</p>
+<pre class="mermaid">flowchart TD
+    E[平台事件] --&gt; H[薄处理程序]
+    H --&gt; V[解析 校验 身份上下文]
+    V --&gt; B[业务用例]
+    B --&gt; P[抽象的数据与服务端口]
+    P --&gt; A[AWS 或第三方适配器]
+    B --&gt; R[业务结果]
+    R --&gt; M[HTTP 或事件响应映射]</pre>
+
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>应当包含</th>
+<th>不宜包含</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>处理程序</td>
+<td>输入解析、依赖装配、响应映射</td>
+<td>大段业务规则和任意网络调用的混合</td>
+</tr>
+<tr>
+<td>业务用例</td>
+<td>业务约束、状态转换、结果判断</td>
+<td>对网关事件格式的到处引用</td>
+</tr>
+<tr>
+<td>服务适配器</td>
+<td>SDK 调用、超时、错误归类</td>
+<td>偷偷更改业务权限规则</td>
+</tr>
+<tr>
+<td>测试替身</td>
+<td>可控地模拟边界与故障</td>
+<td>用“永远成功”的假接口替代所有现实</td>
+</tr>
+</tbody></table>
+<p>上图和分层表是对原书“薄包装”建议的工程展开，不要求每个小函数都建立复杂框架。<strong>分离的目标是让重要规则能独立理解和测试，不是增加目录数。</strong></p>
+<h3 id="本地测试不能替代云端集成测试"><a href="#本地测试不能替代云端集成测试" class="headerlink" title="本地测试不能替代云端集成测试"></a>本地测试不能替代云端集成测试</h3><table>
+<thead>
+<tr>
+<th>测试层</th>
+<th>主要证明什么</th>
+<th>不能独自证明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务单元测试</td>
+<td>校验、权限判断、状态转换、幂等规则</td>
+<td>云资源配置正确</td>
+</tr>
+<tr>
+<td>事件契约测试</td>
+<td>输入与输出格式兼容</td>
+<td>真正的服务能送达事件</td>
+</tr>
+<tr>
+<td>适配器集成测试</td>
+<td>SDK 交互、异常映射符合预期</td>
+<td>整条上传转码链正确</td>
+</tr>
+<tr>
+<td>云端集成测试</td>
+<td>IAM、触发器、网关、存储等组合正确</td>
+<td>所有业务边界都被覆盖</td>
+</tr>
+<tr>
+<td>端到端及故障演练</td>
+<td>用户最终看到正确结果，失败可诊断恢复</td>
+<td>用一次成功演示替代持续验证</td>
+</tr>
+</tbody></table>
+<p>原书使用的具体测试库与蓝图属于当时工具链；应保留的是<strong>本地快速测试＋真实云端验证</strong>的组合，而不是照搬版本号。</p>
+<h2 id="九、IAM：至少分清三种“身份”"><a href="#九、IAM：至少分清三种“身份”" class="headerlink" title="九、IAM：至少分清三种“身份”"></a>九、IAM：至少分清三种“身份”</h2><p>**原书依据：第 4—5 章、附录 B。**很多权限混乱来自把部署人、执行角色和终端用户混为一谈。</p>
+<table>
+<thead>
+<tr>
+<th>身份</th>
+<th>典型问题</th>
+<th>不该拥有的默认能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>部署身份</td>
+<td>谁能创建资源、更新代码和分配角色？</td>
+<td>日常流水线无条件拥有整个账号管理员权限</td>
+</tr>
+<tr>
+<td>函数执行角色</td>
+<td>这段代码运行时能访问哪些服务和资源？</td>
+<td>因为属于同一个应用，就能读写全部存储桶</td>
+</tr>
+<tr>
+<td>终端用户身份</td>
+<td>谁在操作？属于哪个租户？拥有什么业务权利？</td>
+<td>只要登录成功，就能指定任意对象键来下载</td>
+</tr>
+</tbody></table>
+<h3 id="一次成功访问，需要多道门同时放行"><a href="#一次成功访问，需要多道门同时放行" class="headerlink" title="一次成功访问，需要多道门同时放行"></a>一次成功访问，需要多道门同时放行</h3><pre class="mermaid">flowchart LR
+    U[终端用户] --&gt; A[身份认证]
+    A --&gt; B[API 级授权]
+    B --&gt; C[业务对象级授权]
+    C --&gt; D[执行角色允许访问目标资源]
+    D --&gt; E[存储或数据库规则允许访问]
+    E --&gt; F[获得受限结果]</pre>
+
+<p>这是逻辑上的检查链，并非要求每次调用都由五个独立服务执行。</p>
+<p><strong>工程推演的最小权限方法：</strong></p>
+<ol>
+<li>为每个函数列出需要执行的操作，而不是先选择一个宽泛托管策略。</li>
+<li>将操作限制到具体资源和必要的路径范围。</li>
+<li>将部署权限与运行权限分开。</li>
+<li>验证正常请求，也验证“换一个租户／对象键／环境”的拒绝案例。</li>
+<li>记录权限为何存在，让后续删除与审计有依据。</li>
+</ol>
+<p>原书某些安装练习为了快速试验建议临时宽权限；<strong>不要把教学便利当成生产配置。</strong>“功能能用”与“权限适当”是两项验收。</p>
+<h2 id="十、认证与授权：JWT-是一种载体，不是最终权限结论"><a href="#十、认证与授权：JWT-是一种载体，不是最终权限结论" class="headerlink" title="十、认证与授权：JWT 是一种载体，不是最终权限结论"></a>十、认证与授权：JWT 是一种载体，不是最终权限结论</h2><p>**原书依据：第 5 章、附录 C。**书中用 Auth0 管理登录，用 JWT 将身份信息带到 API，再通过授权方控制访问。</p>
+<pre class="mermaid">sequenceDiagram
+    participant U as 浏览器
+    participant I as 身份服务
+    participant G as API 入口
+    participant A as 令牌验证与授权
+    participant B as 业务处理
+    U-&gt;&gt;I: 登录与获取适用令牌
+    I--&gt;&gt;U: 返回令牌
+    U-&gt;&gt;G: 向指定 API 发送令牌
+    G-&gt;&gt;A: 验证并建立调用上下文
+    A--&gt;&gt;G: 允许或拒绝该 API 访问
+    G-&gt;&gt;B: 携带可信身份上下文
+    B-&gt;&gt;B: 检查资源归属与业务权利
+    B--&gt;&gt;U: 返回允许的结果</pre>
+
+<p>这张图是对原书链路的安全化归纳，<strong>不复刻其旧版 Auth0 登录或委托接口</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>应该回答的问题</th>
+<th>不要混淆</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>认证</td>
+<td>这个调用者是谁？</td>
+<td>不等于可以访问所有资源</td>
+</tr>
+<tr>
+<td>授权</td>
+<td>这个身份能否对这个资源执行这项操作？</td>
+<td>不只发生在网关，也可能在业务与数据层</td>
+</tr>
+<tr>
+<td>OAuth 2.0</td>
+<td>如何委托某种访问能力？</td>
+<td>不应把协议名字直接当成登录身份的全部证明</td>
+</tr>
+<tr>
+<td>OpenID Connect</td>
+<td>在 OAuth 2.0 之上表达认证身份</td>
+<td>身份令牌不应被不加区分地当成任意 API 凭证</td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>如何承载并验证一组声明？</td>
+<td>解码看到内容不等于验签成功，也不等于内容加密</td>
+</tr>
+</tbody></table>
+<p>表格后两列属于概念澄清与工程归纳。具体接入应按所用身份平台的现行协议文档实施。</p>
+<h3 id="从案例走到实际系统，应补齐什么"><a href="#从案例走到实际系统，应补齐什么" class="headerlink" title="从案例走到实际系统，应补齐什么"></a>从案例走到实际系统，应补齐什么</h3><ul>
+<li>只向目标 API 发送适用令牌，不把令牌附带到所有第三方请求。原书 §5.2.5 已明确提醒这个问题。</li>
+<li>令牌验证需要约束签名、可信签发方、用途与有效期；不能只做 Base64 解码。</li>
+<li>API 级放行之后，仍检查租户、资源归属、付费状态等业务条件。</li>
+<li>为过期、撤权、权限变化和密钥轮换设计失败路径，而不是只验证首次登录成功。</li>
+<li>原书把令牌保存在浏览器本地存储的实现是案例选择；<strong>不能由此推导它适合所有威胁模型</strong>。存储方式、XSS 防护与会话设计应一起评估。</li>
+</ul>
+<p>这里列的是检查方向，不是一份可替代身份服务官方文档的完整认证实现。</p>
+<h2 id="十一、API-Gateway：管理边界，而不是“又一层转发”"><a href="#十一、API-Gateway：管理边界，而不是“又一层转发”" class="headerlink" title="十一、API Gateway：管理边界，而不是“又一层转发”"></a>十一、API Gateway：管理边界，而不是“又一层转发”</h2><p>**原书依据：第 7 章、附录 E。**书中讨论的不只有 Lambda 集成，还包括 HTTP 代理、AWS 服务代理与模拟集成。</p>
+<table>
+<thead>
+<tr>
+<th>网关能力</th>
+<th>价值</th>
+<th>容易遗漏的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接口契约与映射</td>
+<td>对外提供稳定输入输出</td>
+<td>字段映射变化导致调用者与函数契约不一致</td>
+</tr>
+<tr>
+<td>身份与授权接入</td>
+<td>集中处理入口检查</td>
+<td>入口校验不能替代对象级权限</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>降低重复计算与后端访问</td>
+<td>缓存键不含必要身份维度会串数据</td>
+</tr>
+<tr>
+<td>限流</td>
+<td>限制入口压力</td>
+<td>全局限流不一定能实现租户公平</td>
+</tr>
+<tr>
+<td>日志和指标</td>
+<td>定位入口、集成及响应问题</td>
+<td>完整记录请求可能泄漏令牌与敏感字段</td>
+</tr>
+<tr>
+<td>阶段与部署管理</td>
+<td>区分环境、发布不同版本</td>
+<td>网关阶段、函数别名、环境资源指错位置</td>
+</tr>
+</tbody></table>
+<h3 id="11-1-三个特别值得留下的判断"><a href="#11-1-三个特别值得留下的判断" class="headerlink" title="11.1 三个特别值得留下的判断"></a>11.1 三个特别值得留下的判断</h3><p>**第一，不要为“没有业务逻辑的转发”机械增加函数。**如果网关与目标服务的直接集成已经能满足校验、权限和转换需求，额外函数可能只是新增维护点；如果需要复杂业务规则，则薄业务函数有其价值。（由 §7.1.1 推演）</p>
+<p>**第二，缓存是正确性设计。**公开视频列表与个人付费视频列表不能随意共用缓存；预签名 URL 的有效期也会限制缓存可用时间。先确定数据与身份维度，再讨论命中率。</p>
+<p>**第三，不要把网关响应码与业务成功混淆。**原书指出，代理集成响应格式错误会产生网关错误（§7.2.4）；另一方面，即使入口成功接收了异步任务，也不能承诺后台已经完成。</p>
+<h3 id="11-2-限流应沿整条链路预算"><a href="#11-2-限流应沿整条链路预算" class="headerlink" title="11.2 限流应沿整条链路预算"></a>11.2 限流应沿整条链路预算</h3><p><code>入口允许速率 ≤ 链路中可持续处理能力的约束</code></p>
+<p>这是一条设计原则，不是固定产品公式。若一个请求触发多个下游操作，要把放大倍数算进去。<strong>入口每秒 100 次并不意味着数据库也只接收每秒 100 次操作。</strong></p>
+<h2 id="十二、文件传输：让函数管理授权，让存储承接数据"><a href="#十二、文件传输：让函数管理授权，让存储承接数据" class="headerlink" title="十二、文件传输：让函数管理授权，让存储承接数据"></a>十二、文件传输：让函数管理授权，让存储承接数据</h2><p>**原书依据：§8.2—8.3、§9.3。**这是本书非常有价值的架构拆分。</p>
+<h3 id="12-1-控制面与数据面分离"><a href="#12-1-控制面与数据面分离" class="headerlink" title="12.1 控制面与数据面分离"></a>12.1 控制面与数据面分离</h3><pre class="mermaid">sequenceDiagram
+    participant U as 浏览器
+    participant A as 上传授权 API
+    participant B as 权限与业务校验
+    participant S as 对象存储
+    participant P as 后台处理链
+    U-&gt;&gt;A: 申请上传某个视频
+    A-&gt;&gt;B: 验证用户 租户 配额与目标
+    B--&gt;&gt;A: 生成受限对象键与上传约束
+    A--&gt;&gt;U: 短期有效的上传授权
+    U-&gt;&gt;S: 文件直接上传
+    S--&gt;&gt;U: 上传结果
+    S-&gt;&gt;P: 上传完成相关事件</pre>
+
+<p><strong>控制面</strong>负责“你能上传什么、传到哪里、有效多久”；<strong>数据面</strong>负责“视频字节怎样到达存储”。这样不用让业务函数充当大文件中转站。</p>
+<h3 id="12-2-上传授权需要约束，而不只是签一个名"><a href="#12-2-上传授权需要约束，而不只是签一个名" class="headerlink" title="12.2 上传授权需要约束，而不只是签一个名"></a>12.2 上传授权需要约束，而不只是签一个名</h3><table>
+<thead>
+<tr>
+<th>约束项</th>
+<th>防止的问题</th>
+<th>工程注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对象键与租户前缀</td>
+<td>覆盖他人的文件、跨租户写入</td>
+<td>由服务端生成或校验，不盲信客户端路径</td>
+</tr>
+<tr>
+<td>大小范围与上传配额</td>
+<td>超大文件、存储滥用</td>
+<td>选择能表达所需约束的签名方式，并校验实际对象</td>
+</tr>
+<tr>
+<td>允许的内容与处理类型</td>
+<td>不适合处理的文件进入昂贵流程</td>
+<td>声明的 MIME 类型不能替代实际内容校验</td>
+</tr>
+<tr>
+<td>有效期</td>
+<td>凭据被长期重用</td>
+<td>上传体验与暴露窗口需要平衡</td>
+</tr>
+<tr>
+<td>上传后的校验状态</td>
+<td>一上传完就被公开传播</td>
+<td>校验通过前保持不可发布状态</td>
+</tr>
+</tbody></table>
+<p>约束表是工程推演，不保证所有签名上传形式都能直接表达全部条件。原书主要演示基于策略的浏览器上传，应区分策略上传与其他预签名方式。</p>
+<h3 id="12-3-预签名-URL-是受限能力，不是再次认证"><a href="#12-3-预签名-URL-是受限能力，不是再次认证" class="headerlink" title="12.3 预签名 URL 是受限能力，不是再次认证"></a>12.3 预签名 URL 是受限能力，不是再次认证</h3><p>工程上应把它视为：**得到链接的人，在链接有效且相关权限仍成立的条件下，可能使用链接访问指定对象。**因此要先做业务授权，再生成链接，并避免在日志或长期公开页面中泄漏。</p>
+<p>特别要防止一个常见设计错误：API 校验用户已登录，却直接为客户端提交的任意 <code>objectKey</code> 签名。这样只是把存储私有化了，业务越权仍然存在。</p>
+<table>
+<thead>
+<tr>
+<th>容易误判的做法</th>
+<th>为什么不足</th>
+<th>应补的检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配置 CORS 后就安全</td>
+<td>跨域访问规则不是完整身份授权</td>
+<td>对象、API、签名策略各自的授权</td>
+</tr>
+<tr>
+<td>S3 私有，所以任意签名都安全</td>
+<td>签名接口可能替用户越权</td>
+<td>当前身份是否拥有该对象的访问权</td>
+</tr>
+<tr>
+<td>链接短，所以可以随意记日志</td>
+<td>短期内仍可能被复用</td>
+<td>日志脱敏、最小有效期、限制传播</td>
+</tr>
+<tr>
+<td>用户注销，链接就当然无效</td>
+<td>业务会话与已发出的链接不是同一机制</td>
+<td>按实际撤权需求设计授权与缓存机制</td>
+</tr>
+</tbody></table>
+<h2 id="十三、存储设计：对象不仅要能保存，还要能被治理"><a href="#十三、存储设计：对象不仅要能保存，还要能被治理" class="headerlink" title="十三、存储设计：对象不仅要能保存，还要能被治理"></a>十三、存储设计：对象不仅要能保存，还要能被治理</h2><p>**原书依据：§8.1。**版本、生命周期、访问路径与清理策略应一起考虑。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>原书带来的启发</th>
+<th>工程推演的追问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>源视频与处理输出分离</td>
+<td>用不同存储桶组织源文件与转码文件</td>
+<td>能否避免输出再次触发输入处理链？</td>
+</tr>
+<tr>
+<td>版本控制</td>
+<td>误覆盖、删除后有机会找回版本</td>
+<td>历史版本如何保留、清理与授权？</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>自动迁移和过期清理，减少手工维护</td>
+<td>存储省下的钱是否抵得过恢复等待及访问费用？</td>
+</tr>
+<tr>
+<td>静态托管</td>
+<td>很多前端不需要常驻应用服务器</td>
+<td>HTTPS、缓存、路由、SEO 与预渲染如何实现？</td>
+</tr>
+<tr>
+<td>加速传输</td>
+<td>全球用户上传时可评估不同路径</td>
+<td>实测改善是否值得额外成本？</td>
+</tr>
+<tr>
+<td>事件通知</td>
+<td>将存储变化连接到处理链</td>
+<td>重复、乱序及过滤条件怎么处理？</td>
+</tr>
+</tbody></table>
+<p>原书讲解的存储类别、价格和访问设置是当时快照，不在这里重新背诵。对新建 S3 存储桶，当前官方文档说明默认采用 Bucket owner enforced、禁用 ACL，访问管理应以策略为主；不能照搬早期逐对象设置公开 ACL 的教程。[外部 3]</p>
+<h3 id="数据删除应当是一条业务流程"><a href="#数据删除应当是一条业务流程" class="headerlink" title="数据删除应当是一条业务流程"></a>数据删除应当是一条业务流程</h3><p>**工程推演：**当用户要求删除视频时，源文件、多个输出规格、缩略图、数据库记录、搜索索引、历史版本与分发缓存可能分属不同生命周期。只删除前端列表项，不代表数据已经全部删除。</p>
+<p>因此应该先定义“删除”的业务语义，再决定同步删除哪些对象、异步清理哪些派生物、保留哪些审计记录，以及如何验证最终结果。</p>
+<h2 id="十四、Firebase：实时数据库解决体验，也改变数据建模"><a href="#十四、Firebase：实时数据库解决体验，也改变数据建模" class="headerlink" title="十四、Firebase：实时数据库解决体验，也改变数据建模"></a>十四、Firebase：实时数据库解决体验，也改变数据建模</h2><p>**原书依据：第 9 章。**本章的 Firebase 指书中使用的实时 JSON 数据库语境，不应与后来其他数据库产品和查询模型混写。</p>
+<h3 id="14-1-为什么引入它"><a href="#14-1-为什么引入它" class="headerlink" title="14.1 为什么引入它"></a>14.1 为什么引入它</h3><p>视频网站最初可以从存储桶列举文件；但当需要表达“已上传、正在转码、可播放”，仅靠对象列表就很别扭。原书引入元数据库，并把变更推送到界面。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>用户获得什么</th>
+<th>工程上新增什么责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>视频元数据记录</td>
+<td>标题、标识与处理状态</td>
+<td>保持元数据和对象的一致关系</td>
+</tr>
+<tr>
+<td>实时订阅</td>
+<td>不必持续刷新页面等待完成</td>
+<td>正确处理断线、重连、删除与权限变化</td>
+</tr>
+<tr>
+<td>JSON 数据与去规范化</td>
+<td>按页面需要快速取数</td>
+<td>多处冗余更新与查询约束</td>
+</tr>
+<tr>
+<td>客户端直接访问</td>
+<td>减少纯中转 API</td>
+<td>数据库规则成为重要安全边界</td>
+</tr>
+</tbody></table>
+<p>**原书的具体提醒：**数据尽量扁平化；规则不仅管理读写，也涉及验证与索引；示例还需要补充删除事件处理与连接状态体验。（§9.1、§9.2.6）</p>
+<h3 id="14-2-不要把对象键、业务标识和授权链接混成一个东西"><a href="#14-2-不要把对象键、业务标识和授权链接混成一个东西" class="headerlink" title="14.2 不要把对象键、业务标识和授权链接混成一个东西"></a>14.2 不要把对象键、业务标识和授权链接混成一个东西</h3><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>合适的角色</th>
+<th>不合适的角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>videoId</code></td>
+<td>稳定的业务身份</td>
+<td>用文件名是否相同判断是否同一视频</td>
+</tr>
+<tr>
+<td><code>objectKey</code>、版本</td>
+<td>定位具体输入或输出</td>
+<td>单凭知道键就视为有权访问</td>
+</tr>
+<tr>
+<td>处理状态与规格</td>
+<td>驱动 UI 和后台核对</td>
+<td>用“有一条记录”替代“全部处理完成”</td>
+</tr>
+<tr>
+<td>预签名 URL</td>
+<td>临时传输授权</td>
+<td>长期保存为永久播放地址</td>
+</tr>
+</tbody></table>
+<h3 id="14-3-一页视频能把系统放大多少倍"><a href="#14-3-一页视频能把系统放大多少倍" class="headerlink" title="14.3 一页视频能把系统放大多少倍"></a>14.3 一页视频能把系统放大多少倍</h3><p>原书 §9.3.4 指出：若每个视频都单独请求一个签名 URL，大量视频和客户端会放大网关压力。它给出按点击获取与批量获取两种改进方向。</p>
+<p>**自拟算例：**页面一次显示 60 个视频，500 位用户同时进入。如果每个视频都单独申请签名，就会产生 30,000 次签名请求，尚未计算重试、视频下载及数据库同步。</p>
+<table>
+<thead>
+<tr>
+<th>改进方式</th>
+<th>收益</th>
+<th>仍需限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仅在点击时取签名</td>
+<td>不为未播放内容付出签名请求</td>
+<td>首次播放多一次延迟</td>
+</tr>
+<tr>
+<td>批量获取</td>
+<td>减少网络往返与入口调用</td>
+<td>批次大小、逐对象授权、响应大小</td>
+</tr>
+<tr>
+<td>列表分页与按需加载</td>
+<td>限制数据和 DOM 规模</td>
+<td>排序与翻页一致性</td>
+</tr>
+<tr>
+<td>区分元数据列表与播放授权</td>
+<td>列表展示不必发放全部文件能力</td>
+<td>权限变化与缓存更新</td>
+</tr>
+</tbody></table>
+<p>**重要延伸：批量不能批掉授权。**一个批次里有 50 个对象，就仍然需要验证这 50 个对象各自的访问权。</p>
+<h2 id="十五、状态与编排：让“正在处理”成为可管理的事实"><a href="#十五、状态与编排：让“正在处理”成为可管理的事实" class="headerlink" title="十五、状态与编排：让“正在处理”成为可管理的事实"></a>十五、状态与编排：让“正在处理”成为可管理的事实</h2><p><strong>原书依据：§9.2 用元数据驱动处理提示；§10.3 介绍 Step Functions。下图是对视频流程的扩展状态模型，并非原书原有完整状态机。</strong></p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; AwaitingUpload
+    AwaitingUpload --&gt; Uploaded: 对象确认完成
+    AwaitingUpload --&gt; Expired: 上传未完成且超时
+    Uploaded --&gt; Processing: 成功提交处理任务
+    Processing --&gt; Ready: 目标输出全部验证通过
+    Uploaded --&gt; Failed: 校验或提交失败
+    Processing --&gt; Failed: 处理失败或超过期限
+    Failed --&gt; Processing: 授权后的修复与重试
+    Ready --&gt; Deleting: 用户发起删除
+    Deleting --&gt; Deleted: 必要清理完成
+    Deleted --&gt; [*]
+    Expired --&gt; [*]</pre>
+
+<p>为什么不直接使用一个 <code>isReady</code> 布尔值？因为它不能区分“尚未上传、正在处理、失败、需要修复、已删除”。系统不知道区别，用户就只会一直看到旋转动画。</p>
+<h3 id="15-1-多输出不是一个文件到达就算完成"><a href="#15-1-多输出不是一个文件到达就算完成" class="headerlink" title="15.1 多输出不是一个文件到达就算完成"></a>15.1 多输出不是一个文件到达就算完成</h3><p>原书要求生成三种转码规格（§3.1.1）。因此在生产推演中，需要先定义 <code>Ready</code> 的条件：</p>
+<ul>
+<li>只要求一个可播放规格完成，还是要求所有承诺规格完成？</li>
+<li>是否要区分部分可用与完全可用？</li>
+<li>输出存在但元数据未更新时，谁能发现并补齐？</li>
+<li>旧输入版本的输出晚到，是否允许覆盖新版本状态？</li>
+</ul>
+<h3 id="15-2-三种编排方式的取舍"><a href="#15-2-三种编排方式的取舍" class="headerlink" title="15.2 三种编排方式的取舍"></a>15.2 三种编排方式的取舍</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>优势</th>
+<th>风险与适用边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>函数内顺序执行</td>
+<td>小型流程直观，便于本地推理</td>
+<td>长等待、跨重试状态、复杂补偿会令代码膨胀</td>
+</tr>
+<tr>
+<td>事件协作</td>
+<td>各处理者独立，可增减订阅者</td>
+<td>流程状态分散，需要关联与全局观察</td>
+</tr>
+<tr>
+<td>显式状态机</td>
+<td>步骤、分支、等待和失败路径更可见</td>
+<td>增加平台依赖、状态模型与运维成本</td>
+</tr>
+</tbody></table>
+<p>原书介绍 Step Functions 的价值，是让状态和错误处理从手写协调逻辑中显式化。<strong>不是所有小流程都应上状态机；当等待、分支、重试和人工恢复难以从调用链推断时，它才格外值得评估。</strong></p>
+<h3 id="15-3-重试预算比“失败就重试”重要"><a href="#15-3-重试预算比“失败就重试”重要" class="headerlink" title="15.3 重试预算比“失败就重试”重要"></a>15.3 重试预算比“失败就重试”重要</h3><p>以下是工程推演的错误分类：</p>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>处理方向</th>
+<th>需要避免</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>短暂网络故障或限流</td>
+<td>有次数和总时长上限的退避重试</td>
+<td>多层同时立即重试，放大流量</td>
+</tr>
+<tr>
+<td>输入格式不支持</td>
+<td>记录明确失败，通知用户修正</td>
+<td>同一坏输入无限重跑</td>
+</tr>
+<tr>
+<td>权限或配置错误</td>
+<td>报警、修正配置后再处理</td>
+<td>假装是偶发错误，静默重试数小时</td>
+</tr>
+<tr>
+<td>外部操作结果不确定</td>
+<td>查询结果、对账或人工核查</td>
+<td>直接重复不可逆副作用</td>
+</tr>
+<tr>
+<td>部分输出完成</td>
+<td>保存进度，按业务规则补齐</td>
+<td>丢弃已完成结果，从头重复昂贵处理</td>
+</tr>
+</tbody></table>
+<p>官方文档明确建议函数按可能多次接收同一事件来设计幂等逻辑；具体交付、重试与批处理语义必须按事件源确认，不能给所有触发器套同一规则。[外部 1、外部 2]</p>
+<h2 id="十六、可观测性：从“函数有日志”到“业务有证据”"><a href="#十六、可观测性：从“函数有日志”到“业务有证据”" class="headerlink" title="十六、可观测性：从“函数有日志”到“业务有证据”"></a>十六、可观测性：从“函数有日志”到“业务有证据”</h2><p>**原书依据：§4.2。**日志保留期、指标过滤、报警、S3 访问记录与 CloudTrail 审计分别服务于不同问题。</p>
+<table>
+<thead>
+<tr>
+<th>观测层</th>
+<th>核心问题</th>
+<th>自拟视频网站指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户结果</td>
+<td>用户任务是否完成？</td>
+<td>上传成功率、可播放率、上传到可播放的时长</td>
+</tr>
+<tr>
+<td>工作流状态</td>
+<td>工作卡在哪一步？</td>
+<td>各状态数量、超时未完成量、失败待处理量</td>
+</tr>
+<tr>
+<td>函数运行</td>
+<td>哪个处理环节异常？</td>
+<td>错误、耗时、限流、并发和重试</td>
+</tr>
+<tr>
+<td>依赖服务</td>
+<td>为什么函数失败或变慢？</td>
+<td>转码失败、数据库拒绝、外部 API 时延</td>
+</tr>
+<tr>
+<td>安全与审计</td>
+<td>谁改动或访问了什么？</td>
+<td>部署、策略变更、异常签名与跨租户拒绝</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>哪条业务路径异常昂贵？</td>
+<td>每个成功视频的成本、出网量、日志量</td>
+</tr>
+</tbody></table>
+<p>表中的业务度量是工程延伸；原书提供的是日志、度量和报警的基础机制。</p>
+<h3 id="每条结构化业务日志至少应能关联"><a href="#每条结构化业务日志至少应能关联" class="headerlink" title="每条结构化业务日志至少应能关联"></a>每条结构化业务日志至少应能关联</h3><p><code>correlationId → videoId → 输入版本 → 处理步骤 → 结果 → 错误类别</code></p>
+<p>可以同时记录平台请求 ID，但平台请求 ID 往往只覆盖一次函数执行。它不一定能独自串起一次上传、数个输出和多个重试。</p>
+<pre class="mermaid">flowchart LR
+    A[用户报告一直在处理] --&gt; B[按视频标识查业务状态]
+    B --&gt; C[找到关联事件与输入版本]
+    C --&gt; D[定位失败或缺失步骤]
+    D --&gt; E[核对资源 权限与外部作业]
+    E --&gt; F[恢复处理并验证可播放]
+    F --&gt; G[补报警与预防措施]</pre>
+
+<p><strong>四个实用边界：</strong></p>
+<ol>
+<li>日志保留应有成本与审计依据，不默认永久保存所有内容。</li>
+<li>不记录完整令牌、签名 URL、服务端密钥或不必要的用户敏感数据。</li>
+<li>审计事件不等于业务链路日志，两者互补。</li>
+<li>报警要指向可行动的问题；“任务超过期限仍未完成”有时比单次函数报错更贴近用户损失。</li>
+</ol>
+<h2 id="十七、成本：计算每个成功业务结果，而不只是每次调用"><a href="#十七、成本：计算每个成功业务结果，而不只是每次调用" class="headerlink" title="十七、成本：计算每个成功业务结果，而不只是每次调用"></a>十七、成本：计算每个成功业务结果，而不只是每次调用</h2><p>**原书依据：§4.3。**原书帮助读者理解使用量计费；应沿用计算方法，不沿用其中报价。</p>
+<h3 id="17-1-一个不带现价的成本模型"><a href="#17-1-一个不带现价的成本模型" class="headerlink" title="17.1 一个不带现价的成本模型"></a>17.1 一个不带现价的成本模型</h3><p><strong>工程推演：</strong></p>
+<p><code>总成本 = 计算 + API 与消息 + 存储 + 数据库 + 专业处理 + 传输分发 + 日志审计 + 第三方服务 + 人力</code></p>
+<p>其中：</p>
+<ul>
+<li>函数计算资源用量可先估为 <code>调用数 × 平均执行秒数 × 分配内存 GB</code>，再按实际计费维度和区域核算。</li>
+<li>转码应考虑源视频时长、输出规格数量和目标质量，而不是仅计算提交任务的函数耗时。</li>
+<li>播放成本应考虑真正传给用户的数据量、缓存及分发路径。</li>
+<li>异常重试、长期保留、未清理测试环境，都可能让低流量应用也持续产生费用。</li>
+</ul>
+<h3 id="17-2-自拟算例：优化内存不等于只看标价"><a href="#17-2-自拟算例：优化内存不等于只看标价" class="headerlink" title="17.2 自拟算例：优化内存不等于只看标价"></a>17.2 自拟算例：优化内存不等于只看标价</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>每次分配</th>
+<th>每次时长</th>
+<th>每月 200 万次的计算量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>0.5 GB</td>
+<td>0.4 秒</td>
+<td>400,000 GB·秒</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1 GB</td>
+<td>0.16 秒</td>
+<td>320,000 GB·秒</td>
+</tr>
+</tbody></table>
+<p>这里 B 的资源规格更大，但计算量更少；实际账单是否更低，还取决于计费粒度、架构、折扣及其他维度。<strong>这只是算术示例，不是 AWS 报价，也不是所有任务的性能结论。</strong></p>
+<h3 id="17-3-成本与业务结果挂钩"><a href="#17-3-成本与业务结果挂钩" class="headerlink" title="17.3 成本与业务结果挂钩"></a>17.3 成本与业务结果挂钩</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>为什么比总账单更有解释力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每个成功处理视频的成本</td>
+<td>能发现失败重跑与低效处理</td>
+</tr>
+<tr>
+<td>每分钟可播放内容的成本</td>
+<td>能对比不同内容长度与处理规格</td>
+</tr>
+<tr>
+<td>每千次实际播放的分发成本</td>
+<td>能识别传输、质量和缓存策略的影响</td>
+</tr>
+<tr>
+<td>每个租户的资源使用</td>
+<td>能发现滥用与不公平占用</td>
+</tr>
+<tr>
+<td>实验或测试环境的闲置成本</td>
+<td>能发现遗留资源而不是误怪生产增长</td>
+</tr>
+</tbody></table>
+<p>不要把账单报警当成自动关停的硬预算。报警只是信号；是否需要限额、暂停昂贵任务、拒绝异常流量和人工审批，要另行设计。</p>
+<h2 id="十八、交付与回滚：函数上线，不等于系统上线"><a href="#十八、交付与回滚：函数上线，不等于系统上线" class="headerlink" title="十八、交付与回滚：函数上线，不等于系统上线"></a>十八、交付与回滚：函数上线，不等于系统上线</h2><p>**原书依据：§6.3、§7.4、第 10 章、附录 G。**函数版本与别名、API 阶段、基础设施模板各自解决不同问题。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>管理对象</th>
+<th>不自动解决什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>函数版本</td>
+<td>可标识的代码与相关配置快照</td>
+<td>数据回滚、外部副作用撤销</td>
+</tr>
+<tr>
+<td>函数别名</td>
+<td>调用入口指向哪个版本</td>
+<td>其他服务是否仍与旧契约兼容</td>
+</tr>
+<tr>
+<td>API 阶段</td>
+<td>网关的环境与部署入口</td>
+<td>不同阶段的数据和权限是否真正隔离</td>
+</tr>
+<tr>
+<td>环境配置</td>
+<td>区域、存储位置、依赖地址等</td>
+<td>秘密的安全生命周期</td>
+</tr>
+<tr>
+<td>基础设施即代码</td>
+<td>资源、触发器、权限与依赖的可重复定义</td>
+<td>变更本身必然安全</td>
+</tr>
+</tbody></table>
+<h3 id="一次可审计的变更链"><a href="#一次可审计的变更链" class="headerlink" title="一次可审计的变更链"></a>一次可审计的变更链</h3><pre class="mermaid">flowchart LR
+    S[源码与资源定义] --&gt; T[单元与契约测试]
+    T --&gt; B[生成可追踪产物]
+    B --&gt; D[部署隔离环境]
+    D --&gt; I[云端集成与权限验证]
+    I --&gt; P[受控发布]
+    P --&gt; O[观察业务与技术指标]
+    O --&gt; R{达到验收目标}
+    R --&gt;|是| K[保留发布记录]
+    R --&gt;|否| X[回切兼容版本或修复]</pre>
+
+<p>这是一条工程化流程示意，并非原书指定的 CI 产品配置。</p>
+<h3 id="回滚之前必须回答三个问题"><a href="#回滚之前必须回答三个问题" class="headerlink" title="回滚之前必须回答三个问题"></a>回滚之前必须回答三个问题</h3><ol>
+<li>**旧函数能否读新数据？**如果新版本改变了事件或持久化结构，只切别名可能仍然失败。</li>
+<li>**新版本已经触发了什么？**已经发送的通知、已经提交的转码、已经扣除的费用，不能靠代码回退自动撤销。</li>
+<li>**队列或事件积压里是什么版本？**回退后，新格式事件仍可能继续到达。</li>
+</ol>
+<p>因此，工程上应优先采用兼容变更、可识别事件版本和明确的迁移步骤。对不可逆操作，需要单独设计补偿或对账。</p>
+<h3 id="关于框架，值得保留的不是早期排名"><a href="#关于框架，值得保留的不是早期排名" class="headerlink" title="关于框架，值得保留的不是早期排名"></a>关于框架，值得保留的不是早期排名</h3><p>附录 G 通过 Serverless Framework 与 SAM 说明：**把函数、事件、API、权限和资源放进可重复部署的定义中。**其中有关许可证、功能成熟度、插件生态和命令行参数的评价都是当时语境；不把“书里更推荐某框架”当成今天的选型结论。</p>
+<h2 id="十九、微服务、锁定与迁移：不要被命名牵着走"><a href="#十九、微服务、锁定与迁移：不要被命名牵着走" class="headerlink" title="十九、微服务、锁定与迁移：不要被命名牵着走"></a>十九、微服务、锁定与迁移：不要被命名牵着走</h2><p><strong>原书依据：§1.3—1.4、§10.2。</strong></p>
+<h3 id="19-1-函数边界不等于业务边界"><a href="#19-1-函数边界不等于业务边界" class="headerlink" title="19.1 函数边界不等于业务边界"></a>19.1 函数边界不等于业务边界</h3><p>原书明确指出：案例虽有多个函数，却因为共享数据库等因素，不能直接称为完全解耦的微服务架构。这条自我纠偏很重要。</p>
+<p><strong>工程归纳：</strong></p>
+<ul>
+<li>判断服务独立性，应看业务职责、数据所有权、部署与变更耦合，而不是数量。</li>
+<li>一个业务能力可以包含多个函数；一个小系统也可以共享数据库，但必须承认由此产生的耦合。</li>
+<li>“每服务独立数据”不宜机械理解成“每个函数都新建一台数据库”。先定义边界，再决定物理部署。</li>
+<li>把本来需要一起完成的事务拆成多个远程服务，会增加恢复与一致性负担，不能只宣传部署独立。</li>
+</ul>
+<h3 id="19-2-供应商锁定是分层的"><a href="#19-2-供应商锁定是分层的" class="headerlink" title="19.2 供应商锁定是分层的"></a>19.2 供应商锁定是分层的</h3><table>
+<thead>
+<tr>
+<th>锁定层</th>
+<th>例子</th>
+<th>缓解思路与代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务代码</td>
+<td>业务规则直接使用特定事件结构</td>
+<td>薄处理程序和服务适配器，增加适量抽象</td>
+</tr>
+<tr>
+<td>工作流</td>
+<td>特定状态机、事件路由与重试机制</td>
+<td>明确契约和状态语义，迁移时仍需重新实现运行机制</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>规则、索引、非规范化结构与导出格式</td>
+<td>定期验证导出恢复，减少无法解释的数据副本</td>
+</tr>
+<tr>
+<td>身份</td>
+<td>用户目录、联合身份与权限模型</td>
+<td>设计身份映射和迁移路径；不能假设用户凭据可随意搬迁</td>
+</tr>
+<tr>
+<td>交付与运维</td>
+<td>基础设施模板、告警、审计与密钥配置</td>
+<td>版本管理与文档化；跨云工具不自动消除产品语义差异</td>
+</tr>
+</tbody></table>
+<p>表格是工程推演。**避免锁定不是把所有差异都包成同一个最低公分母接口。**合理做法是知道自己依赖什么、为什么值得，以及退出成本是否可接受。</p>
+<h3 id="19-3-适配性决策，而不是行业一刀切"><a href="#19-3-适配性决策，而不是行业一刀切" class="headerlink" title="19.3 适配性决策，而不是行业一刀切"></a>19.3 适配性决策，而不是行业一刀切</h3><table>
+<thead>
+<tr>
+<th>业务特征</th>
+<th>倾向</th>
+<th>必须验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>间歇触发、规模波动明显</td>
+<td>函数与托管服务值得考虑</td>
+<td>突发、冷启动、配额及下游容量</td>
+</tr>
+<tr>
+<td>大文件上传、媒体处理、事件流水线</td>
+<td>控制面与数据面分离很有价值</td>
+<td>处理服务能力、费用与失败恢复</td>
+</tr>
+<tr>
+<td>已有稳定系统，需要增加外围能力</td>
+<td>混合架构、局部迁移</td>
+<td>双系统边界与可观测性</td>
+</tr>
+<tr>
+<td>特殊硬件、常驻连接、超长计算或强底层控制</td>
+<td>不宜先假设函数最合适</td>
+<td>合适的容器、计算或专用服务方案</td>
+</tr>
+<tr>
+<td>严格时延、审计与合规要求</td>
+<td>先从需求反推方案</td>
+<td>实测指标、合同承诺、数据边界与恢复能力</td>
+</tr>
+</tbody></table>
+<p>原书对部分行业、公有云性能与 SLA 的判断具有明显年代背景。应保留“先确认业务约束”的方法，<strong>不要沿用“某行业必然不能用公有云／无服务器”的绝对结论</strong>。</p>
+<h2 id="二十、旧书避坑表：学原理，不复刻历史快照"><a href="#二十、旧书避坑表：学原理，不复刻历史快照" class="headerlink" title="二十、旧书避坑表：学原理，不复刻历史快照"></a>二十、旧书避坑表：学原理，不复刻历史快照</h2><table>
+<thead>
+<tr>
+<th>原书内容</th>
+<th>应如何阅读</th>
+<th>本笔记采用的处理方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>旧 Node.js 运行时、回调接口与环境内核信息</td>
+<td>认识历史执行模型</td>
+<td>不提供可直接上线的旧代码或运行时建议</td>
+</tr>
+<tr>
+<td>Lambda 时长、内存、并发、包大小等上限</td>
+<td>理解“平台有约束”</td>
+<td>不沿用书中数值，实施前查账号及区域的现行限制</td>
+</tr>
+<tr>
+<td>API Gateway 阶段数、API 数、限流数值</td>
+<td>理解配额与流控维度</td>
+<td>不当成全地区、全 API 类型的现行统一上限</td>
+</tr>
+<tr>
+<td>免费额度、S3 类别及各类报价</td>
+<td>学会按使用量建模</td>
+<td>只提供无现价公式与明确标注的自拟算例</td>
+</tr>
+<tr>
+<td>Elastic Transcoder 视频案例</td>
+<td>学习把计算委托给专业服务</td>
+<td>作为历史案例组件，不承诺可按书中流程继续开通或使用</td>
+</tr>
+<tr>
+<td>设置对象公开 ACL 的早期步骤</td>
+<td>看懂教学如何逐步收紧权限</td>
+<td>不作为新系统默认配置；新桶默认行为见外部 3</td>
+</tr>
+<tr>
+<td>Auth0 委托令牌、Lock 与 Firebase 旧版接入</td>
+<td>学习联合身份与服务授权的意图</td>
+<td>不复刻旧端点和 SDK 操作路径</td>
+</tr>
+<tr>
+<td>浏览器本地存储令牌、全局请求附带令牌</td>
+<td>理解案例写法及其风险</td>
+<td>单列发送范围、存储与威胁模型问题</td>
+</tr>
+<tr>
+<td>定时调用保持暖环境</td>
+<td>理解早期冷启动应对思路</td>
+<td>不将其描述为可靠的冷启动消除保证</td>
+</tr>
+<tr>
+<td>“相同输入相同输出”解释幂等</td>
+<td>把握作者希望管道可重复处理的意图</td>
+<td>在第六节严格区分确定性、幂等和副作用</td>
+</tr>
+<tr>
+<td>临时宽权限、开放数据再收紧</td>
+<td>理解教程分步搭建</td>
+<td>生产默认拒绝，拒绝把中间状态直接上线</td>
+</tr>
+<tr>
+<td>框架成熟度、许可与社区评价</td>
+<td>当作当年技术生态记录</td>
+<td>只保留可重复部署原则，不沿用早期排名</td>
+</tr>
+</tbody></table>
+<p>本表不是对所有产品做过最新可用性审计。没有另行核验的项目，只指出<strong>不能照抄</strong>，不宣称已经给出当前替代方案。</p>
+<h2 id="二十一、能直接拿去用的五份检查表"><a href="#二十一、能直接拿去用的五份检查表" class="headerlink" title="二十一、能直接拿去用的五份检查表"></a>二十一、能直接拿去用的五份检查表</h2><p>以下都是<strong>本笔记自拟模板</strong>，适合设计评审、任务拆解或上线前自查。</p>
+<h3 id="21-1-一页函数设计卡"><a href="#21-1-一页函数设计卡" class="headerlink" title="21.1 一页函数设计卡"></a>21.1 一页函数设计卡</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>必须填写的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务职责</td>
+<td>用一句话说明它负责完成什么，而不是列 SDK 名称</td>
+</tr>
+<tr>
+<td>触发方式</td>
+<td>同步 API、异步事件、定时、流或队列</td>
+</tr>
+<tr>
+<td>输入契约</td>
+<td>类型、版本、校验、身份、租户及对象定位</td>
+</tr>
+<tr>
+<td>输出与副作用</td>
+<td>返回值、写库、提交作业、事件或通知</td>
+</tr>
+<tr>
+<td>幂等策略</td>
+<td>业务键、原子性、处理中状态、结果不确定时的核对</td>
+</tr>
+<tr>
+<td>资源与依赖</td>
+<td>内存／时长估算、下游容量、网络和连接约束</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>执行角色只需哪些操作、哪些资源范围</td>
+</tr>
+<tr>
+<td>失败恢复</td>
+<td>错误分类、重试预算、失败留存与人工入口</td>
+</tr>
+<tr>
+<td>可观测性</td>
+<td>业务标识、关联字段、成功判据、报警</td>
+</tr>
+<tr>
+<td>交付</td>
+<td>版本、资源定义、测试、回滚及数据兼容</td>
+</tr>
+</tbody></table>
+<h3 id="21-2-一条事件链评审卡"><a href="#21-2-一条事件链评审卡" class="headerlink" title="21.2 一条事件链评审卡"></a>21.2 一条事件链评审卡</h3><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>通过标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>交付语义</td>
+<td>已按每个事件源确认交付、顺序与重试边界</td>
+</tr>
+<tr>
+<td>重复事件</td>
+<td>同一事件重放不会增加不可接受的业务副作用</td>
+</tr>
+<tr>
+<td>乱序事件</td>
+<td>旧事件不能破坏已确认的新状态</td>
+</tr>
+<tr>
+<td>链路关联</td>
+<td>能从用户操作追到每个关键处理步骤</td>
+</tr>
+<tr>
+<td>状态卡死</td>
+<td>有期限、扫描核对或其他发现机制</td>
+</tr>
+<tr>
+<td>下游保护</td>
+<td>吞吐、并发、队列及退避策略相互匹配</td>
+</tr>
+<tr>
+<td>回放</td>
+<td>有隔离范围、授权、速率控制和验证结果的方法</td>
+</tr>
+</tbody></table>
+<h3 id="21-3-文件访问安全卡"><a href="#21-3-文件访问安全卡" class="headerlink" title="21.3 文件访问安全卡"></a>21.3 文件访问安全卡</h3><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>应得到的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>未登录直接读取私有对象</td>
+<td>被拒绝</td>
+</tr>
+<tr>
+<td>用户 A 为用户 B 的对象申请签名</td>
+<td>被拒绝</td>
+</tr>
+<tr>
+<td>修改租户前缀或目标对象版本</td>
+<td>不突破访问范围</td>
+</tr>
+<tr>
+<td>过期链接、撤权与注销场景</td>
+<td>行为符合已声明的业务规则</td>
+</tr>
+<tr>
+<td>上传异常大或不支持文件</td>
+<td>被限制或隔离，不直接进入公开流程</td>
+</tr>
+<tr>
+<td>日志与错误响应</td>
+<td>不暴露令牌、签名链接及服务端凭据</td>
+</tr>
+<tr>
+<td>数据库规则</td>
+<td>列表、单条、订阅和写入均有对应拒绝测试</td>
+</tr>
+</tbody></table>
+<h3 id="21-4-生产就绪卡"><a href="#21-4-生产就绪卡" class="headerlink" title="21.4 生产就绪卡"></a>21.4 生产就绪卡</h3><table>
+<thead>
+<tr>
+<th>领域</th>
+<th>最低验收问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础设施</td>
+<td>能否在隔离环境重建，而不靠记忆点控制台？</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>部署身份、执行角色和用户权限是否分离？</td>
+</tr>
+<tr>
+<td>正确性</td>
+<td>重复、乱序、部分成功、超时结果不确定是否有策略？</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>是否实际演练过失败留存、修复与回放？</td>
+</tr>
+<tr>
+<td>体验</td>
+<td>用户能否区分等待、处理中、失败、可用和断线？</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>是否有成本模型、异常信号和测试资源清理？</td>
+</tr>
+<tr>
+<td>观测</td>
+<td>是否能发现“函数未报错，但业务没有完成”？</td>
+</tr>
+<tr>
+<td>发布</td>
+<td>代码、事件和数据结构能否兼容地前进与回退？</td>
+</tr>
+</tbody></table>
+<h3 id="21-5-一个架构决策记录模板"><a href="#21-5-一个架构决策记录模板" class="headerlink" title="21.5 一个架构决策记录模板"></a>21.5 一个架构决策记录模板</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">决策：为什么此业务采用函数、容器或混合方案？</span><br><span class="line">业务目标：用户价值、流量形态、时延与合规约束。</span><br><span class="line">备选方案：至少比较一个更简单的方案。</span><br><span class="line">委托能力：哪些交给托管服务，哪些自己负责。</span><br><span class="line">状态与数据：谁拥有，如何保持一致，如何恢复。</span><br><span class="line">失败模型：重复、乱序、下游失败及结果不确定。</span><br><span class="line">安全边界：终端身份、执行权限、对象归属与凭据。</span><br><span class="line">成本模型：单位成功结果成本及主要敏感变量。</span><br><span class="line">交付方式：资源定义、测试、观察与回滚。</span><br><span class="line">退出条件：什么指标或变化会使我们重新评估此方案。</span><br></pre></td></tr></table></figure>
+
+<h2 id="二十二、怎样用这本书练出能力，而不只是搭出演示"><a href="#二十二、怎样用这本书练出能力，而不只是搭出演示" class="headerlink" title="二十二、怎样用这本书练出能力，而不只是搭出演示"></a>二十二、怎样用这本书练出能力，而不只是搭出演示</h2><p><strong>以下为自拟练习，不是声称已经执行。</strong></p>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>练习</th>
+<th>要证明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>先实现“上传一个小文件→更新状态”，不做完整视频网站</td>
+<td>能看清最小事件闭环</td>
+</tr>
+<tr>
+<td>2</td>
+<td>为输入事件建立契约，并让业务逻辑脱离平台事件格式</td>
+<td>能独立测试规则</td>
+</tr>
+<tr>
+<td>3</td>
+<td>给同一事件连续投递多次</td>
+<td>能解释副作用是否幂等</td>
+</tr>
+<tr>
+<td>4</td>
+<td>模拟写库成功、通知失败或外部服务结果不确定</td>
+<td>能处理部分成功，不靠盲目重试</td>
+</tr>
+<tr>
+<td>5</td>
+<td>用两个用户、两个租户测试文件签名与数据规则</td>
+<td>不把登录成功误当对象权限</td>
+</tr>
+<tr>
+<td>6</td>
+<td>让下游变慢，测量并发、超时和积压</td>
+<td>认识自动扩缩的下游约束</td>
+</tr>
+<tr>
+<td>7</td>
+<td>自动重建隔离环境并发布一个兼容变更</td>
+<td>证明交付不依赖手工配置</td>
+</tr>
+<tr>
+<td>8</td>
+<td>删除测试视频与整套实验资源，核对残留</td>
+<td>把数据治理和成本清理纳入完成标准</td>
+</tr>
+</tbody></table>
+<p><strong>真正的完成标准不是“页面播出了一个视频”，而是“能解释为何成功、如何失败、谁能访问、花费怎样增长，以及坏了如何恢复”。</strong></p>
+<h2 id="二十三、原书索引：回查时该翻哪里"><a href="#二十三、原书索引：回查时该翻哪里" class="headerlink" title="二十三、原书索引：回查时该翻哪里"></a>二十三、原书索引：回查时该翻哪里</h2><h3 id="正文十章"><a href="#正文十章" class="headerlink" title="正文十章"></a>正文十章</h3><table>
+<thead>
+<tr>
+<th>章节</th>
+<th>核心内容</th>
+<th>本笔记最值得回看的对应部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 章《无服务器初探》</td>
+<td>背景、五原则、混合系统、利弊与锁定</td>
+<td>二、十九</td>
+</tr>
+<tr>
+<td>第 2 章《架构与模式》</td>
+<td>六类架构、五种模式及案例</td>
+<td>三、五、六</td>
+</tr>
+<tr>
+<td>第 3 章《建立无服务器应用程序》</td>
+<td>视频转码、S3、SNS、元数据链</td>
+<td>四、十二、十五</td>
+</tr>
+<tr>
+<td>第 4 章《设置你的云服务》</td>
+<td>IAM、日志、报警、审计、成本</td>
+<td>九、十六、十七</td>
+</tr>
+<tr>
+<td>第 5 章《身份认证和授权》</td>
+<td>Auth0、网关、自定义授权方、委托令牌</td>
+<td>十、十二</td>
+</tr>
+<tr>
+<td>第 6 章《编排者 Lambda》</td>
+<td>事件、执行模型、版本、代码组织、测试</td>
+<td>七、八、十八</td>
+</tr>
+<tr>
+<td>第 7 章《API Gateway》</td>
+<td>API 集成、缓存、限制、日志、阶段</td>
+<td>十一、十八</td>
+</tr>
+<tr>
+<td>第 8 章《存储》</td>
+<td>版本、生命周期、上传策略、预签名 URL</td>
+<td>十二、十三</td>
+</tr>
+<tr>
+<td>第 9 章《数据库》</td>
+<td>Firebase、实时界面、元数据与安全访问</td>
+<td>十四、十五</td>
+</tr>
+<tr>
+<td>第 10 章《最后一英里》</td>
+<td>框架、微服务、Step Functions、API 商业化</td>
+<td>十五、十八、十九</td>
+</tr>
+</tbody></table>
+<h3 id="附录-A—G"><a href="#附录-A—G" class="headerlink" title="附录 A—G"></a>附录 A—G</h3><table>
+<thead>
+<tr>
+<th>附录</th>
+<th>原书用途</th>
+<th>阅读边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A 为无服务器架构而生的服务</td>
+<td>看各类通用能力如何服务化</td>
+<td>产品名单和评价不作为当前选型推荐</td>
+</tr>
+<tr>
+<td>B 安装和设置</td>
+<td>本地工具、账号、IAM 与环境准备</td>
+<td>安装命令、界面与临时权限不可直接照抄</td>
+</tr>
+<tr>
+<td>C 身份认证和授权的更多信息</td>
+<td>复习认证、授权、OAuth、OpenID 与 JWT</td>
+<td>协议概念需准确区分；令牌不是万能权限证明</td>
+</tr>
+<tr>
+<td>D 再探 Lambda 内幕</td>
+<td>执行环境、配额、旧运行时</td>
+<td>环境与数值属于历史快照</td>
+</tr>
+<tr>
+<td>E 模型和映射</td>
+<td>API Gateway 模型、请求响应转换</td>
+<td>保留契约思想，按实际 API 类型确认能力</td>
+</tr>
+<tr>
+<td>F S3 事件消息结构</td>
+<td>理解存储事件的输入结构</td>
+<td>不把传入消息中的所有字段都当可信业务授权</td>
+</tr>
+<tr>
+<td>G Serverless Framework 和 SAM</td>
+<td>组织、打包、测试与基础设施部署</td>
+<td>关注自动化原则，不保留早期功能排名与许可结论</td>
+</tr>
+</tbody></table>
+<h2 id="二十四、最后的提炼：少管理服务器，多设计边界"><a href="#二十四、最后的提炼：少管理服务器，多设计边界" class="headerlink" title="二十四、最后的提炼：少管理服务器，多设计边界"></a>二十四、最后的提炼：少管理服务器，多设计边界</h2><p>这本书的耐久价值，不在于教人记住多少 AWS 控制台按钮，而在于展示了一种系统构造方法：</p>
+<ol>
+<li>**把业务差异与通用能力分开。**先判断什么值得自己写，什么值得委托。</li>
+<li>**用事件与小职责连接能力。**函数应该让流程更清楚，而不是让远程调用更多。</li>
+<li>**把权限当成架构的一部分。**客户端直连服务越多，越要明确谁能看见和修改什么。</li>
+<li>**把状态、失败与恢复显式化。**异步系统的“最终结果”不能靠函数各自没有报错来推断。</li>
+<li>**把交付、观察和成本放回系统设计。**能重建、能定位、能恢复、能解释成本，才是完整能力。</li>
+</ol>
+<blockquote>
+<p><strong>我的归纳：Serverless 的价值是减少非差异化的工作；Serverless 的考验，是让服务之间的关系足够明确，以至于团队可以放心地把工作交出去。</strong></p>
+</blockquote>
+<h2 id="补充核对资料与来源边界"><a href="#补充核对资料与来源边界" class="headerlink" title="补充核对资料与来源边界"></a>补充核对资料与来源边界</h2><p>原书是本文主体来源；所有章、节号均指用户提供的 2018 年中文版 EPUB。未大段转载原文，也未复制电子书中的截图或代码图片。</p>
+<p>以下官方页面于 <strong>2026 年 12 月 3 日</strong>查阅，仅用于修正直接影响理解的执行与安全边界，不代表对全书服务进行全面的最新资料核验：</p>
+<ul>
+<li>**外部 1：AWS Lambda Developer Guide — Best practices for working with AWS Lambda Event Functions。**用于核对执行环境复用、敏感状态、幂等及依赖吞吐边界。地址：<code>https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html</code></li>
+<li>**外部 2：Amazon S3 User Guide — Event notification types and destinations。**用于核对 S3 通知至少一次交付、不保证事件发生顺序及同桶写回导致循环触发的风险。地址：<code>https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html</code></li>
+<li>**外部 3：Amazon S3 User Guide — Controlling ownership of objects and disabling ACLs for your bucket。**用于核对新桶默认 Bucket owner enforced、ACL 默认禁用与策略授权。地址：<code>https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html</code></li>
+</ul>
+<p><strong>未执行事项</strong>：没有创建 AWS、Auth0 或 Firebase 资源，没有验证旧版示例的当前可运行性，没有实际运行本文的故障练习，也没有部署博客。本文是有来源边界的阅读笔记与工程推演，不是上线认证报告。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-03</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
+                            分布式系统
+                        </a>
+                    
+                        <a href='/tags/Serverless/'>
+                            Serverless
+                        </a>
+                    
+                        <a href='/tags/AWS-Lambda/'>
+                            AWS Lambda
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%8B%E4%BB%B6%E9%A9%B1%E5%8A%A8/'>
+                            事件驱动
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%91%E6%9E%B6%E6%9E%84/'>
+                            云架构
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/ai-agents-and-applications/'>《AI Agents and Applications》读书笔记：从提示词、RAG到可控Agent系统</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/learning-ray/">《Learning Ray》读书笔记：从分布式 Python 到机器学习计算闭环</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

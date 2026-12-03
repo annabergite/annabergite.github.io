@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：19.5k</span>
+                     <span>字数总计：21.4k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：67分钟</span>
+                    <span>阅读估时：74分钟</span>
                 
                 
                     
@@ -557,7 +557,17 @@
 <p>因此，原书的动态跳转、撤回、加减签都围绕自定义Command实现，再交给<code>ManagementService.executeCommand()</code>执行，而不是绕过引擎直接更新表。</p>
 <p><strong>重要边界</strong>：进入命令链只能获得统一执行环境，不会自动证明自定义算法正确。删除了错误的执行分支，仍会在一个正常提交的事务里制造错误状态。</p>
 <h3 id="4-3-Agenda：模型通过“小步操作队列”被推进"><a href="#4-3-Agenda：模型通过“小步操作队列”被推进" class="headerlink" title="4.3 Agenda：模型通过“小步操作队列”被推进"></a>4.3 Agenda：模型通过“小步操作队列”被推进</h3><p>原书走读了<code>CommandInvoker</code>、<code>DefaultActivitiEngineAgenda</code>及多种Operation。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">启动/完成任务命令</span><br><span class="line">    → 创建或触发Execution</span><br><span class="line">    → 将继续运行操作放入Agenda</span><br><span class="line">    → 执行ContinueProcessOperation</span><br><span class="line">    → 调用当前节点ActivityBehavior</span><br><span class="line">    → 将离开节点/继续流转等操作加入Agenda</span><br><span class="line">    → 按需继续，直到等待、结束或异常</span><br></pre></td></tr></table></figure>
+<p><strong>机制归纳图</strong>：依据原书第6.4.3—6.4.5节（PDF第112—120页）重组，不是原书类图。为突出循环，合并了经过顺序流等中间操作；图中的等待或结束仍属于本次命令的处理结果，不代表外层事务已经提交。</p>
+<pre class="mermaid">flowchart TD
+    CMD["启动或完成任务的Command"] --&gt; EXE["创建或触发Execution"]
+    EXE --&gt; PUT["把继续运行操作加入Agenda"]
+    PUT --&gt; NEXT["CommandInvoker取出下一项Operation"]
+    NEXT --&gt; RUN["推进位置并调用节点ActivityBehavior"]
+    RUN --&gt; MORE{"是否需要继续推进？"}
+    MORE --&gt;|是| ENQUEUE["加入离开节点或继续流转操作"]
+    ENQUEUE --&gt; NEXT
+    MORE --&gt;|进入等待或结束| RETURN["无后续待执行操作时返回命令结果"]
+    RUN --&gt;|抛出异常| ERROR["交由命令链及事务机制处理失败"]</pre>
 
 <p>关键不是记住每个类名，而是理解：<strong>一次API调用可以驱动多个节点，不一定只走一条箭头</strong>。</p>
 <p>例如：完成审批任务后，可能继续经过排他网关、服务任务和结束事件，直到下一个等待点才把控制权交回调用方。</p>
@@ -740,6 +750,15 @@
 <li>非中断型：产生提醒或其他分支，原审批仍可继续。</li>
 </ul>
 <p>提醒不等于升级，升级也不一定意味着原任务必须失效。需求中必须说清楚“超时后原审批人还能不能点同意”。</p>
+<p><strong>机制归纳图</strong>：依据第12.1.1节（PDF第234—236页）的定时器边界事件。两条分支表示两种可选模型配置，而不是同一实例同时选择两种配置；“审批／提醒／升级”是本笔记对用途的命名。</p>
+<pre class="mermaid">flowchart TD
+    ACTIVE["审批活动正在执行，边界定时器等待"] --&gt; FIRE["在活动仍有效时定时器触发"]
+    FIRE --&gt; MODE{"模型的cancelActivity配置"}
+    MODE --&gt;|true：中断型| CANCEL["终止原审批活动实例"]
+    CANCEL --&gt; ESCALATE["沿边界事件出口继续：例如升级处理"]
+    MODE --&gt;|false：非中断型| KEEP["原审批活动继续存在"]
+    MODE --&gt;|false：非中断型| REMIND["同时沿边界事件出口继续：例如提醒"]</pre>
+
 <p><strong>并发验收点</strong>：超时触发与人工完成同时发生，最终只允许符合业务规则的结果成立；通知可以重复处理，资金或审批决策不能被重复确认。</p>
 <h3 id="8-4-定时器不是精密时钟"><a href="#8-4-定时器不是精密时钟" class="headerlink" title="8.4 定时器不是精密时钟"></a>8.4 定时器不是精密时钟</h3><p>时间定义、到期扫描、作业认领、线程池排队和业务执行是不同阶段。到期时间不等于真实开始执行时间。</p>
 <p>因此应关注：任务积压、调度延迟、失败重试、时区、节点重启和下游限流。对“到期后30秒内触发升级”的承诺，需要测端到端延迟，而非只确认XML里的时间配置正确。</p>
@@ -826,6 +845,18 @@
 </ul>
 <p><strong>完成条件决定何时结束多实例活动；业务结果决定是通过还是拒绝。两者不能混写。</strong></p>
 <p>比如一票否决：一人拒绝后应尽快结束其余等待，同时持久化“拒绝”的业务结果，而不是把“多实例结束”直接当成通过。</p>
+<p><strong>机制与业务策略分层图</strong>：第20.1.2节（PDF第408—409页）说明每个实例完成时评估<code>completionCondition</code>，为真时销毁剩余实例并离开多实例活动。下图的“票决与业务结果”是笔记中的实践推演，需由应用实现，不能说成引擎自动判断同意或拒绝。</p>
+<pre class="mermaid">flowchart TD
+    DONE["一个办理实例完成"] --&gt; FACT["记录本次意见，按业务策略更新决议"]
+    FACT --&gt; CHECK{"completionCondition是否成立？"}
+    CHECK --&gt;|是：提前结束| CLEAN["销毁剩余实例，离开多实例活动"]
+    CHECK --&gt;|否| ALL{"是否所有实例均已完成？"}
+    ALL --&gt;|否| WAIT["继续等待或执行剩余实例"]
+    ALL --&gt;|是：自然结束| LEAVE["离开多实例活动"]
+    CLEAN --&gt; RESULT["依据保存的业务决议判断通过或拒绝"]
+    LEAVE --&gt; RESULT</pre>
+
+<p>图中离开活动后的业务分支是概念上的结果处理，不要求一定绘制一个额外网关；没有自定义完成条件时，也不能绕过全体完成的默认规则。</p>
 <h3 id="12-2-三个关键局部变量"><a href="#12-2-三个关键局部变量" class="headerlink" title="12.2 三个关键局部变量"></a>12.2 三个关键局部变量</h3><table>
 <thead>
 <tr>
@@ -866,12 +897,51 @@
 <h3 id="12-4-加签不是只向人员列表追加一个名字"><a href="#12-4-加签不是只向人员列表追加一个名字" class="headerlink" title="12.4 加签不是只向人员列表追加一个名字"></a>12.4 加签不是只向人员列表追加一个名字</h3><p>原书区分串行与并行处理：串行需要调整人员集合及实例计数；并行还涉及新执行分支和任务的创建。</p>
 <p>平台还需决定前加签、后加签、并加签，各自是否影响当前人的办理；新增人员是否与现有人重复；加签期间其他人完成任务怎么串行化决策。</p>
 <h3 id="12-5-减签不是只删除一条任务"><a href="#12-5-减签不是只删除一条任务" class="headerlink" title="12.5 减签不是只删除一条任务"></a>12.5 减签不是只删除一条任务</h3><p>原书串行减签主要针对尚未办理的后续人员；并行减签需要删除对应执行及相关数据，并更新人数与活动计数。</p>
+<p>依据第27.5.1节（PDF第556页）的实现说明，可把两种减签的差别整理为下表；它只概括该示例的支持范围，不扩展成任意拓扑下的通用算法。</p>
+<table>
+<thead>
+<tr>
+<th>检查或变更</th>
+<th>串行多实例减签</th>
+<th>并行多实例减签</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目标人员前提</td>
+<td>在会签集合中，且位于当前办理位置之后</td>
+<td>在会签集合中，找到对应待移除执行</td>
+</tr>
+<tr>
+<td>核心运行状态</td>
+<td>后续人员尚未全部生成当前可办任务，主要调整人员集合</td>
+<td>已存在多个执行，删除目标执行及其相关数据</td>
+</tr>
+<tr>
+<td>计数调整</td>
+<td>更新<code>nrOfInstances</code></td>
+<td>更新<code>nrOfInstances</code>和<code>nrOfActiveInstances</code></td>
+</tr>
+<tr>
+<td>示例不能替代的验证</td>
+<td>不据此允许删除已经办理的人员</td>
+<td>不据此允许忽略删除与完成并发的竞争</td>
+</tr>
+</tbody></table>
 <p>必须核验的完整集合：人员清单、子执行、任务、局部变量、身份关系、历史与事件、完成条件。</p>
 <p><strong>测试重点</strong>：在最后一人办理与减签同时发生、只剩一人时减签、删除不存在人员、重复减签、已达到完成条件后加签等情况下，执行树和业务决议仍然一致。</p>
 <h2 id="十三、Activiti扩展的关键：把一条需求打通完整链路"><a href="#十三、Activiti扩展的关键：把一条需求打通完整链路" class="headerlink" title="十三、Activiti扩展的关键：把一条需求打通完整链路"></a>十三、Activiti扩展的关键：把一条需求打通完整链路</h2><p>对应第23—25章。</p>
 <h3 id="13-1-自定义属性不是给设计器加一个输入框"><a href="#13-1-自定义属性不是给设计器加一个输入框" class="headerlink" title="13.1 自定义属性不是给设计器加一个输入框"></a>13.1 自定义属性不是给设计器加一个输入框</h3><p>原书以任务催办等属性为例，展示从界面到运行的扩展。</p>
-<p>完整链路应是：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">设计器属性面板</span><br><span class="line">    → 模型JSON</span><br><span class="line">    → BPMN扩展属性</span><br><span class="line">    → 解析器</span><br><span class="line">    → 运行时读取</span><br><span class="line">    → 业务行为</span><br><span class="line">    → 校验、权限、审计</span><br></pre></td></tr></table></figure>
+<p>完整链路应区分“保存与发布转换”和“执行时使用”。<strong>机制归纳图</strong>依据第23.2节（PDF第456、458—460页）；其中校验、权限、审计是本文的平台补充，不是排在业务行为之后的一次性收尾步骤。</p>
+<pre class="mermaid">flowchart TD
+    PANEL["设计器属性面板"] --&gt; JSON["模型JSON保留自定义字段"]
+    JSON --&gt; CONVERT["注册自定义JsonConverter"]
+    CONVERT --&gt; MODEL["BpmnModel中的扩展属性"]
+    MODEL --&gt; XML["转换并部署BPMN XML"]
+    XML --&gt; READ["执行时解析模型并读取属性"]
+    READ --&gt; BEHAVIOR["执行对应业务行为"]
+    RULE["平台补充：发布校验"] -.-&gt; XML
+    GUARD["平台补充：权限与审计"] -.-&gt; PANEL
+    GUARD -.-&gt; BEHAVIOR</pre>
 
 <p>遗漏其中一层，会出现“界面保存成功但发布丢失”“XML有属性但引擎没读取”“运行生效但导出再导入失效”等故障。</p>
 <p><strong>高价值练习</strong>：为“允许撤回”属性做一次完整往返：保存、导出、导入、部署、执行、回查历史，确认六处看到的是同一个语义。</p>
@@ -948,6 +1018,15 @@
 <h3 id="14-3-撤回必须检查后续是否发生不可逆进展"><a href="#14-3-撤回必须检查后续是否发生不可逆进展" class="headerlink" title="14.3 撤回必须检查后续是否发生不可逆进展"></a>14.3 撤回必须检查后续是否发生不可逆进展</h3><p>原书通过历史与当前执行关系判断可撤回性。工程上还要确认，后续“未完成”是否等于“没产生业务影响”。</p>
 <p>例如，下游服务已经预占资源但人工确认还没结束，不能因为后续没有已完成任务就判断可无条件撤回。</p>
 <p>建议使用：<strong>允许撤回窗口 + 当前实例版本检查 + 下游影响检查 + 同事务变更 + 完整审计</strong>。如果与下游办理并发竞争，应只允许一个合法结果提交。</p>
+<p><strong>撤回状态迁移归纳图</strong>：第26.2.1节（PDF第530—532页）先检查历史任务与后续办理状态，再通过<code>DynamicStateManager</code>迁移执行。下图不等于“清历史、同ID重建”的流程撤销方案，也不声称这些静态校验本身解决了并发竞争。</p>
+<pre class="mermaid">flowchart TD
+    REQUEST["按已完成任务ID请求撤回"] --&gt; VALID{"任务存在且完成、流程未结束，后续符合撤回条件？"}
+    VALID --&gt;|否| REJECT["拒绝本次撤回，不迁移执行"]
+    VALID --&gt;|是| RESOLVE["定位待撤回的活跃执行及其父执行"]
+    RESOLVE --&gt; REMOVE["删除这些执行及相关运行数据"]
+    REMOVE --&gt; RECREATE["在父执行下创建子执行，位置设为原任务节点"]
+    RECREATE --&gt; AGENDA["加入Agenda继续执行，重新生成目标节点工作"]</pre>
+
 <h3 id="14-4-原书的“流程撤销”是清历史并恢复初始状态，不能直接等同于终止"><a href="#14-4-原书的“流程撤销”是清历史并恢复初始状态，不能直接等同于终止" class="headerlink" title="14.4 原书的“流程撤销”是清历史并恢复初始状态，不能直接等同于终止"></a>14.4 原书的“流程撤销”是清历史并恢复初始状态，不能直接等同于终止</h3><p>第26.3节采用一个很具体的定义：删除原有运行实例及历史，按相同实例ID重建，使流程回到发起时状态，申请人可以重新办理第一个任务。为此，书中扩展了启动命令、实例创建辅助类和实体管理器，使创建时能传入指定实例ID。</p>
 <p>这是应当记住的原书方案，也是必须单独评估的高风险点：<strong>清空引擎历史，不等于业务上那些审批、消息和外部操作从未发生；复用实例ID，还可能使事件去重、查询索引、外部关联把重建前后误认为同一段连续运行。</strong></p>
 <p><strong>工程补充</strong>：有审计要求的业务应保留旧运行的事实和撤销证据。若允许重提，可考虑新实例与旧实例建立关联，或显式记录运行轮次；若业务定义是终止本次申请，则应进入独立撤销终态，而不是暗中重建回起点。</p>
@@ -1071,7 +1150,25 @@
 </tr>
 </tbody></table>
 <p><strong>把异常捕获后写MQ，只覆盖了已经执行到异常处理分支的失败；覆盖不了提交后进程直接崩溃、线程池拒绝或任务尚未开始的全部窗口。</strong></p>
-<h3 id="18-3-更完整的工程补充：事务发件箱与读模型"><a href="#18-3-更完整的工程补充：事务发件箱与读模型" class="headerlink" title="18.3 更完整的工程补充：事务发件箱与读模型"></a>18.3 更完整的工程补充：事务发件箱与读模型</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">同一本地事务：推进流程 + 写入待投递事件</span><br><span class="line">    → 独立投递器读取未投递事件</span><br><span class="line">    → 消息系统或历史消费者</span><br><span class="line">    → 幂等写入历史/搜索投影</span><br><span class="line">    → 确认、重试、死信、对账</span><br></pre></td></tr></table></figure>
+<h3 id="18-3-更完整的工程补充：事务发件箱与读模型"><a href="#18-3-更完整的工程补充：事务发件箱与读模型" class="headerlink" title="18.3 更完整的工程补充：事务发件箱与读模型"></a>18.3 更完整的工程补充：事务发件箱与读模型</h3><p><strong>实践推演时序图</strong>：依托第28.1节的历史异步与第30.3.2节的提交后投影问题（PDF第560—563、568—569、606—607页），把上节讨论的崩溃窗口显式画出。发件箱及以下交互是本文补充，不是原书原图或配套代码。</p>
+<pre class="mermaid">sequenceDiagram
+    participant APP as 流程办理服务
+    participant DB as 同一本地事务数据库
+    participant RELAY as 独立投递器
+    participant VIEW as 历史或搜索消费者
+    APP-&gt;&gt;DB: 事务内推进流程并保存待投递事件
+    alt 事务回滚
+        DB--&gt;&gt;APP: 两类写入均不生效，不传播成功事实
+    else 事务提交成功
+        DB--&gt;&gt;APP: 返回提交结果
+        Note over DB,RELAY: 此后办理进程退出，事件仍可被投递器读取
+        RELAY-&gt;&gt;DB: 读取已提交的待投递事件
+        RELAY-&gt;&gt;VIEW: 投递稳定事件ID及实体版本
+        VIEW-&gt;&gt;VIEW: 去重、检查顺序并更新投影
+        VIEW--&gt;&gt;RELAY: 确认处理结果
+        RELAY-&gt;&gt;DB: 记录投递进度
+        Note over RELAY,VIEW: 确认丢失可导致重投；失败需重试、死信与对账
+    end</pre>
 
 <p>这是整理者补充，不是声称原书已给出完整实现。它解决的是让“需要传播的事实”先成为可恢复的持久记录，而不是仅停留在线程池中。</p>
 <p>仍需处理投递重复、同一实体事件顺序、事件Schema演进、积压监控与保留周期。</p>
@@ -1110,7 +1207,18 @@
 <h3 id="19-3-4096个ID每毫秒不是端到端吞吐承诺"><a href="#19-3-4096个ID每毫秒不是端到端吞吐承诺" class="headerlink" title="19.3 4096个ID每毫秒不是端到端吞吐承诺"></a>19.3 4096个ID每毫秒不是端到端吞吐承诺</h3><p>12位序列意味着每个worker每毫秒有4096个序列取值，这是位宽推导的理论容量，不是系统每秒必能处理四百万次业务请求。</p>
 <p>JavaScript等环境还存在大整数精度边界，跨端传输长整型ID时可采用字符串形式，避免任务ID在前端被悄悄改变。</p>
 <h2 id="二十、定时器扩容：把认领、投递和执行分开"><a href="#二十、定时器扩容：把认领、投递和执行分开" class="headerlink" title="二十、定时器扩容：把认领、投递和执行分开"></a>二十、定时器扩容：把认领、投递和执行分开</h2><p>对应第28.3节。</p>
-<h3 id="20-1-书中Activiti-6定时任务的主要路径"><a href="#20-1-书中Activiti-6定时任务的主要路径" class="headerlink" title="20.1 书中Activiti 6定时任务的主要路径"></a>20.1 书中Activiti 6定时任务的主要路径</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">ACT_RU_TIMER_JOB保存定时等待</span><br><span class="line">    → 扫描到期定时作业</span><br><span class="line">    → 转为可执行Job</span><br><span class="line">    → 获取/认领可执行作业</span><br><span class="line">    → 异步执行</span><br><span class="line">    → 失败重试</span><br><span class="line">    → 超出策略后进入死信</span><br></pre></td></tr></table></figure>
+<h3 id="20-1-书中Activiti-6定时任务的主要路径"><a href="#20-1-书中Activiti-6定时任务的主要路径" class="headerlink" title="20.1 书中Activiti 6定时任务的主要路径"></a>20.1 书中Activiti 6定时任务的主要路径</h3><p><strong>机制归纳图</strong>：依据第28.3.1节（PDF第574—575页）概括原生数据库扫描路径，不把后文MQ改造混入其中；重试次数按具体配置理解，不把示例数值当成通用约束。</p>
+<pre class="mermaid">flowchart TD
+    TIMER["ACT_RU_TIMER_JOB：定时等待"] --&gt; SCAN["扫描到期TimerJobEntity"]
+    SCAN --&gt; MOVE["创建JobEntity，并删除原TimerJobEntity"]
+    MOVE --&gt; JOB["ACT_RU_JOB：可执行作业"]
+    JOB --&gt; CLAIM["获取或认领，交给AsyncExecutor"]
+    CLAIM --&gt; EXEC["异步执行业务"]
+    EXEC --&gt;|成功| COMPLETE["完成作业及对应流程推进"]
+    EXEC --&gt;|失败| RETRY{"是否仍可按策略重试？"}
+    RETRY --&gt;|是| AGAIN["进入重试调度，后续重新执行"]
+    AGAIN --&gt; EXEC
+    RETRY --&gt;|否| DEAD["ACT_RU_DEADLETTER_JOB：死信待处理"]</pre>
 
 <p>理解瓶颈时，应分别测到期扫描速度、获取批量、执行线程占用、失败重试与数据库压力。</p>
 <h3 id="20-2-原书优化方案"><a href="#20-2-原书优化方案" class="headerlink" title="20.2 原书优化方案"></a>20.2 原书优化方案</h3><ul>
@@ -1141,7 +1249,22 @@
 <p>按实例分片有利于把一次运行的数据放在一起，却让“某人的全部待办”跨片；按人员分片又会让一个涉及多人的流程跨片。</p>
 <p>原书据此选择多引擎单元：每个单元拥有相对完整的运行数据与数据库，统一入口负责新实例分配及存量实例路由；建模与查询则另行组织。</p>
 <p><strong>边界</strong>：这是针对书中约束的方案，不是证明所有数据库分片方案都不适用。是否值得采用，要比较业务查询、数据规模、运维能力与改造成本。</p>
-<h3 id="21-2-一个更清晰的架构阅读图"><a href="#21-2-一个更清晰的架构阅读图" class="headerlink" title="21.2 一个更清晰的架构阅读图"></a>21.2 一个更清晰的架构阅读图</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">                         建模与发布服务</span><br><span class="line">                      定义版本 / 模型分发</span><br><span class="line">                              │</span><br><span class="line">客户端 → 统一网关 → 实例/任务归属定位</span><br><span class="line">                       │              │</span><br><span class="line">                 引擎单元A        引擎单元B</span><br><span class="line">                 多个服务节点     多个服务节点</span><br><span class="line">                 运行数据库A      运行数据库B</span><br><span class="line">                       │              │</span><br><span class="line">                       └── 变更传播 ──┘</span><br><span class="line">                              │</span><br><span class="line">                      统一待办/搜索读模型</span><br></pre></td></tr></table></figure>
+<h3 id="21-2-一个更清晰的架构阅读图"><a href="#21-2-一个更清晰的架构阅读图" class="headerlink" title="21.2 一个更清晰的架构阅读图"></a>21.2 一个更清晰的架构阅读图</h3><p><strong>跨章架构归纳图</strong>：综合第29.1—29.3节与第30.3节（PDF第581—586、606—608页），将模型分发、运行归属、查询投影画成三类关系。不是原书单幅架构图的复制；虚线只表达投影传播，不承诺已实现可靠投递。</p>
+<pre class="mermaid">flowchart TD
+    MODEL["建模与发布服务"] --&gt; CACHE["定义缓存：保留精确版本"]
+    CLIENT["客户端"] --&gt; REQUEST{"统一网关：请求类型？"}
+    REQUEST --&gt;|新实例| SELECT["按分配策略选择引擎单元"]
+    REQUEST --&gt;|已有实例或任务| LOCATE["按路由表查所属单元"]
+    SELECT --&gt; A["单元A：多个引擎节点"]
+    SELECT --&gt; B["单元B：多个引擎节点"]
+    LOCATE --&gt;|归属A| A
+    LOCATE --&gt;|归属B| B
+    CACHE --&gt;|按需获取定义| A
+    CACHE --&gt;|按需获取定义| B
+    A --&gt; DBA["运行数据库A"]
+    B --&gt; DBB["运行数据库B"]
+    A -.-&gt;|任务变更投影| VIEW["统一待办与搜索读模型"]
+    B -.-&gt;|任务变更投影| VIEW</pre>
 
 <p>这里有两种不同的扩容：同一个单元增加应用节点，提升高可用或部分处理能力；增加新的单元及数据库，分担新实例和数据增长。前者不自动解除单库瓶颈。</p>
 <h3 id="21-3-新实例分配与已有实例路由是两种算法"><a href="#21-3-新实例分配与已有实例路由是两种算法" class="headerlink" title="21.3 新实例分配与已有实例路由是两种算法"></a>21.3 新实例分配与已有实例路由是两种算法</h3><ul>
@@ -1168,6 +1291,41 @@
 <li>ES显示“待办”但运行库已完成，应返回已处理并修正投影，而不是再完成一次。</li>
 </ul>
 <p>这样才能容忍“索引暂时滞后”，又不牺牲业务正确性。</p>
+<p><strong>实践比较表</strong>：依托第30.3节的跨引擎任务索引与第29.3节的归属路由，归纳本文的“查询发现、回源办理”原则。权限重验和滞后处置是工程补充，不是原书ES示例已经实现的能力。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>统一待办／搜索投影</th>
+<th>归属引擎的办理接口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>回答的问题</td>
+<td>有哪些可能需要处理的任务</td>
+<td>当前身份现在能否处理这个任务</td>
+</tr>
+<tr>
+<td>定位方式</td>
+<td>按人员、候选、时间等条件检索</td>
+<td>根据任务／实例标识定位所属单元</td>
+</tr>
+<tr>
+<td>对短暂滞后的容忍</td>
+<td>可按约定延迟展示，需监控与修复</td>
+<td>不能把过期索引状态当成办理依据</td>
+</tr>
+<tr>
+<td>任务已经完成时</td>
+<td>更正或关闭投影记录</td>
+<td>回源确认已处理，不能重复推进</td>
+</tr>
+<tr>
+<td>权限边界</td>
+<td>查询过滤，防止摘要泄露</td>
+<td>可信身份、当前任务状态与办理资格重验</td>
+</tr>
+</tbody></table>
 <h3 id="22-3-原书演示还应补齐的事件范围"><a href="#22-3-原书演示还应补齐的事件范围" class="headerlink" title="22.3 原书演示还应补齐的事件范围"></a>22.3 原书演示还应补齐的事件范围</h3><p>除创建、分配和完成外，还要考虑：领取、转办、候选变化、删除、撤销、跳转、加减签、租户或可见权限变化。</p>
 <p>只监听完成事件，可能留下撤销后仍显示的幽灵待办；只更新办理人，可能保留已失效候选关系。</p>
 <p>每个事件都需明确新增、更新、删除或逻辑关闭的投影语义。</p>
