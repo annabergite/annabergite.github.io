@@ -4,7 +4,7 @@
     <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
-    <meta name="description" content="《Redis开发与运维》读书笔记：数据结构、持久化、复制与缓存设计" />
+    <meta name="description" content="《Redis开发与运维》读书笔记：从命令使用到故障窗口、容量预算与缓存治理" />
     <meta name="hexo-theme-A4" content="v2.0.1" />
     <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
     <title>艾迪的技术之路 | 记录博客与成长</title>
@@ -248,7 +248,7 @@
         
             
                 <div class="post-main-title" style="text-align: center;">
-                    《Redis开发与运维》读书笔记：数据结构、持久化、复制与缓存设计
+                    《Redis开发与运维》读书笔记：从命令使用到故障窗口、容量预算与缓存治理
                 </div>
             
         
@@ -267,13 +267,13 @@
                     
                         &nbsp; | &nbsp;
                     
-                     <span>字数总计：13.6k</span>
+                     <span>字数总计：20.7k</span>
                 
                 
                     
                         &nbsp; | &nbsp;
                     
-                    <span>阅读估时：49分钟</span>
+                    <span>阅读估时：72分钟</span>
                 
                 
                     
@@ -289,10 +289,14 @@
     <div class="post-md">
         
             
-                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8ARedis%E5%BC%80%E5%8F%91%E4%B8%8E%E8%BF%90%E7%BB%B4%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Redis开发与运维》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据与版本边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%88%9D%E8%AF%86Redis%EF%BC%9A%E5%8A%9F%E8%83%BD%E3%80%81%E5%9C%BA%E6%99%AF%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%8C%83%E5%9B%B4"><span class="post-toc-text">一、初识Redis：功能、场景与使用范围</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81API%EF%BC%9A%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E3%80%81%E7%BC%96%E7%A0%81%E3%80%81%E5%91%BD%E4%BB%A4%E5%A4%8D%E6%9D%82%E5%BA%A6%E4%B8%8E%E9%94%AE%E7%AE%A1%E7%90%86"><span class="post-toc-text">二、API：数据类型、编码、命令复杂度与键管理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E5%AF%B9%E5%A4%96%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%86%85%E9%83%A8%E7%BC%96%E7%A0%81"><span class="post-toc-text">2.1 对外类型与内部编码</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E5%8D%95%E7%BA%BF%E7%A8%8B%E5%91%BD%E4%BB%A4%E5%A4%84%E7%90%86%E4%B8%8EI-O%E5%A4%9A%E8%B7%AF%E5%A4%8D%E7%94%A8"><span class="post-toc-text">2.2 单线程命令处理与I&#x2F;O多路复用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E9%94%AE%E7%9A%84%E7%8A%B6%E6%80%81%E3%80%81%E8%BF%87%E6%9C%9F%E4%B8%8E%E9%81%8D%E5%8E%86"><span class="post-toc-text">2.3 键的状态、过期与遍历</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%B0%8F%E5%8A%9F%E8%83%BD%EF%BC%9A%E6%85%A2%E6%9F%A5%E8%AF%A2%E3%80%81Pipeline%E3%80%81%E4%BA%8B%E5%8A%A1%E3%80%81Lua%E5%8F%8A%E7%BB%9F%E8%AE%A1%E5%8A%9F%E8%83%BD"><span class="post-toc-text">三、小功能：慢查询、Pipeline、事务、Lua及统计功能</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E6%85%A2%E6%9F%A5%E8%AF%A2%E8%AE%B0%E5%BD%95%E5%93%AA%E4%B8%80%E6%AE%B5%E6%97%B6%E9%97%B4"><span class="post-toc-text">3.1 慢查询记录哪一段时间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-Pipeline%E5%87%8F%E5%B0%91%E7%BD%91%E7%BB%9C%E5%BE%80%E8%BF%94"><span class="post-toc-text">3.2 Pipeline减少网络往返</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-MULTI%E3%80%81EXEC%E3%80%81DISCARD%E4%B8%8EWATCH"><span class="post-toc-text">3.3 MULTI、EXEC、DISCARD与WATCH</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-Lua%EF%BC%9A%E5%9C%A8%E6%9C%8D%E5%8A%A1%E7%AB%AF%E7%BB%84%E5%90%88%E5%91%BD%E4%BB%A4"><span class="post-toc-text">3.4 Lua：在服务端组合命令</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-5-Bitmap%E3%80%81HyperLogLog%E3%80%81%E5%8F%91%E5%B8%83%E8%AE%A2%E9%98%85%E4%B8%8EGEO"><span class="post-toc-text">3.5 Bitmap、HyperLogLog、发布订阅与GEO</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%9AJedis%E8%BF%9E%E6%8E%A5%E6%B1%A0%E3%80%81%E7%BC%93%E5%86%B2%E5%8C%BA%E4%B8%8E%E5%BC%82%E5%B8%B8%E5%AE%9A%E4%BD%8D"><span class="post-toc-text">四、客户端：Jedis连接池、缓冲区与异常定位</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%93%8D%E4%BD%9C"><span class="post-toc-text">4.1 通信协议与客户端操作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E5%BC%82%E5%B8%B8%E9%9C%80%E8%A6%81%E5%AF%B9%E5%BA%94%E4%B8%8D%E5%90%8C%E5%8E%9F%E5%9B%A0"><span class="post-toc-text">4.2 异常需要对应不同原因</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BC%93%E5%86%B2%E5%8C%BA%E4%B8%8E%E7%AE%A1%E7%90%86%E5%91%BD%E4%BB%A4"><span class="post-toc-text">4.3 客户端缓冲区与管理命令</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E4%B8%A4%E4%B8%AA%E7%BA%BF%E4%B8%8A%E6%A1%88%E4%BE%8B"><span class="post-toc-text">4.4 两个线上案例</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%9ARDB%E3%80%81AOF%E3%80%81%E9%87%8D%E5%86%99%E4%B8%8E%E5%90%8E%E5%8F%B0%E5%BC%80%E9%94%80"><span class="post-toc-text">五、持久化：RDB、AOF、重写与后台开销</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-RDB%E7%9A%84%E7%94%9F%E6%88%90%E8%BF%87%E7%A8%8B"><span class="post-toc-text">5.1 RDB的生成过程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-AOF%E5%86%99%E5%85%A5%E4%B8%8E%E6%96%87%E4%BB%B6%E5%90%8C%E6%AD%A5"><span class="post-toc-text">5.2 AOF写入与文件同步</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-AOF%E9%87%8D%E5%86%99%E5%A6%82%E4%BD%95%E7%BC%A9%E5%B0%8F%E6%96%87%E4%BB%B6"><span class="post-toc-text">5.3 AOF重写如何缩小文件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-fork%E3%80%81%E5%86%99%E6%97%B6%E5%A4%8D%E5%88%B6%E4%B8%8E%E5%A4%9A%E5%AE%9E%E4%BE%8B%E8%B5%84%E6%BA%90%E7%AB%9E%E4%BA%89"><span class="post-toc-text">5.4 fork、写时复制与多实例资源竞争</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%A4%8D%E5%88%B6%EF%BC%9A%E5%85%A8%E9%87%8F%E5%90%8C%E6%AD%A5%E3%80%81%E9%83%A8%E5%88%86%E5%90%8C%E6%AD%A5%E4%B8%8E%E5%BC%82%E6%AD%A5%E5%BB%B6%E8%BF%9F"><span class="post-toc-text">六、复制：全量同步、部分同步与异步延迟</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%A4%8D%E5%88%B6%E5%85%B3%E7%B3%BB%E4%B8%8E%E6%8B%93%E6%89%91"><span class="post-toc-text">6.1 复制关系与拓扑</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%85%A8%E9%87%8F%E5%A4%8D%E5%88%B6%E5%88%86%E5%87%A0%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">6.2 全量复制分几个阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E9%83%A8%E5%88%86%E5%A4%8D%E5%88%B6%E4%BE%9D%E8%B5%96%E8%BA%AB%E4%BB%BD%E3%80%81%E5%81%8F%E7%A7%BB%E4%B8%8E%E7%A7%AF%E5%8E%8B%E7%BC%93%E5%86%B2%E5%8C%BA"><span class="post-toc-text">6.3 部分复制依赖身份、偏移与积压缓冲区</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E5%BC%82%E6%AD%A5%E5%A4%8D%E5%88%B6%E4%B8%8E%E8%AF%BB%E5%86%99%E5%88%86%E7%A6%BB"><span class="post-toc-text">6.4 异步复制与读写分离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-5-%E5%85%A8%E9%87%8F%E5%A4%8D%E5%88%B6%E4%B8%8E%E5%A4%8D%E5%88%B6%E9%A3%8E%E6%9A%B4"><span class="post-toc-text">6.5 全量复制与复制风暴</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E9%98%BB%E5%A1%9E%EF%BC%9A%E5%AE%A2%E6%88%B7%E7%AB%AF%E3%80%81Redis%E4%B8%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%AE%9A%E4%BD%8D%E7%BA%BF%E7%B4%A2"><span class="post-toc-text">七、阻塞：客户端、Redis与操作系统的定位线索</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%86%85%E5%AD%98%EF%BC%9A%E6%B6%88%E8%80%97%E7%BB%84%E6%88%90%E3%80%81%E5%9B%9E%E6%94%B6%E6%9C%BA%E5%88%B6%E4%B8%8E%E7%BC%96%E7%A0%81%E4%BC%98%E5%8C%96"><span class="post-toc-text">八、内存：消耗组成、回收机制与编码优化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%86%85%E5%AD%98%E7%BB%9F%E8%AE%A1%E5%92%8C%E6%B6%88%E8%80%97%E7%BB%84%E6%88%90"><span class="post-toc-text">8.1 内存统计和消耗组成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E8%BF%87%E6%9C%9F%E5%9B%9E%E6%94%B6%E4%B8%8E%E5%86%85%E5%AD%98%E6%B7%98%E6%B1%B0"><span class="post-toc-text">8.2 过期回收与内存淘汰</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E4%BD%9C%E8%80%85%E4%BB%8B%E7%BB%8D%E7%9A%84%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96%E6%96%B9%E6%B3%95"><span class="post-toc-text">8.3 作者介绍的内存优化方法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E5%88%86%E6%A1%B6hash%E7%9A%84%E6%93%8D%E4%BD%9C%E5%92%8C%E9%99%90%E5%88%B6"><span class="post-toc-text">8.4 分桶hash的操作和限制</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81Sentinel%EF%BC%9A%E7%9B%91%E6%8E%A7%E3%80%81%E4%B8%8B%E7%BA%BF%E5%88%A4%E6%96%AD%E3%80%81%E9%80%89%E4%B8%BE%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%8F%91%E7%8E%B0"><span class="post-toc-text">九、Sentinel：监控、下线判断、选举与客户端发现</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E6%95%B0%E6%8D%AE%E8%8A%82%E7%82%B9%E3%80%81Sentinel%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%90%84%E8%87%AA%E5%A4%84%E7%90%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">9.1 数据节点、Sentinel与客户端各自处理什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E4%BB%8E%E4%B8%BB%E8%A7%82%E4%B8%8B%E7%BA%BF%E5%88%B0%E9%A2%86%E5%AF%BC%E8%80%85%E9%80%89%E4%B8%BE"><span class="post-toc-text">9.2 从主观下线到领导者选举</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E4%BB%8E%E8%8A%82%E7%82%B9%E9%80%89%E6%8B%A9%E4%B8%8E%E6%95%85%E9%9A%9C%E8%BD%AC%E7%A7%BB"><span class="post-toc-text">9.3 从节点选择与故障转移</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81Cluster%EF%BC%9A%E6%A7%BD%E3%80%81%E9%80%9A%E4%BF%A1%E3%80%81%E8%BF%81%E7%A7%BB%E3%80%81%E8%B7%AF%E7%94%B1%E5%92%8C%E6%95%85%E9%9A%9C%E8%BD%AC%E7%A7%BB"><span class="post-toc-text">十、Cluster：槽、通信、迁移、路由和故障转移</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E6%A7%BD%E5%88%86%E9%85%8D%E4%B8%8E%E5%8A%9F%E8%83%BD%E9%99%90%E5%88%B6"><span class="post-toc-text">10.1 槽分配与功能限制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E6%89%A9%E7%BC%A9%E5%AE%B9%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%80%BE%E6%96%9C"><span class="post-toc-text">10.2 扩缩容与数据倾斜</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-MOVED%E4%B8%8EASK%E7%9A%84%E5%A4%84%E7%90%86"><span class="post-toc-text">10.3 MOVED与ASK的处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E6%95%85%E9%9A%9C%E5%8F%91%E7%8E%B0%E3%80%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E5%AE%8C%E6%95%B4%E6%80%A7"><span class="post-toc-text">10.4 故障发现、恢复与完整性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%BC%93%E5%AD%98%E8%AE%BE%E8%AE%A1%EF%BC%9A%E6%9B%B4%E6%96%B0%E3%80%81%E7%B2%92%E5%BA%A6%E3%80%81%E7%A9%BF%E9%80%8F%E3%80%81%E6%89%B9%E9%87%8F%E8%AE%BF%E9%97%AE%E4%B8%8E%E9%87%8D%E5%BB%BA"><span class="post-toc-text">十一、缓存设计：更新、粒度、穿透、批量访问与重建</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E6%94%B6%E7%9B%8A%E3%80%81%E6%88%90%E6%9C%AC%E4%B8%8E%E6%9B%B4%E6%96%B0%E6%96%B9%E5%BC%8F"><span class="post-toc-text">11.1 收益、成本与更新方式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E7%BC%93%E5%AD%98%E5%85%A8%E9%83%A8%E5%B1%9E%E6%80%A7%E8%BF%98%E6%98%AF%E9%83%A8%E5%88%86%E5%B1%9E%E6%80%A7"><span class="post-toc-text">11.2 缓存全部属性还是部分属性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E7%BC%93%E5%AD%98%E7%A9%BF%E9%80%8F%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%A4%84%E7%90%86"><span class="post-toc-text">11.3 缓存穿透的两种处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E6%97%A0%E5%BA%95%E6%B4%9E%E4%B8%8E%E5%9B%9B%E7%A7%8D%E6%89%B9%E9%87%8F%E6%93%8D%E4%BD%9C"><span class="post-toc-text">11.4 无底洞与四种批量操作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-5-%E9%9B%AA%E5%B4%A9%E7%9A%84%E4%B8%89%E4%B8%AA%E5%A4%84%E7%90%86%E6%96%B9%E5%90%91"><span class="post-toc-text">11.5 雪崩的三个处理方向</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-6-%E7%83%AD%E7%82%B9%E9%94%AE%E9%87%8D%E5%BB%BA%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E6%A1%88"><span class="post-toc-text">11.6 热点键重建的两种方案</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%BC%80%E5%8F%91%E8%BF%90%E7%BB%B4%E9%99%B7%E9%98%B1%EF%BC%9A%E7%B3%BB%E7%BB%9F%E9%85%8D%E7%BD%AE%E3%80%81%E8%AF%AF%E6%B8%85%E7%A9%BA%E3%80%81%E5%A4%A7%E9%94%AE%E4%B8%8E%E7%83%AD%E7%82%B9"><span class="post-toc-text">十二、开发运维陷阱：系统配置、误清空、大键与热点</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-Linux%E7%9B%B8%E5%85%B3%E9%85%8D%E7%BD%AE"><span class="post-toc-text">12.1 Linux相关配置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-FLUSH%E8%AF%AF%E6%93%8D%E4%BD%9C%E5%90%8E%E5%90%84%E7%B1%BB%E6%95%B0%E6%8D%AE%E7%9A%84%E7%8A%B6%E6%80%81"><span class="post-toc-text">12.2 FLUSH误操作后各类数据的状态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E8%AE%BF%E9%97%AE%E5%AE%89%E5%85%A8%E4%B8%8E%E5%8D%B1%E9%99%A9%E6%93%8D%E4%BD%9C"><span class="post-toc-text">12.3 访问安全与危险操作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-bigkey%E7%9A%84%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%A0%E9%99%A4"><span class="post-toc-text">12.4 bigkey的发现与删除</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-5-hotkey%E7%9A%84%E7%BB%9F%E8%AE%A1%E4%B8%8E%E5%A4%84%E7%90%86"><span class="post-toc-text">12.5 hotkey的统计与处理</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81CacheCloud%EF%BC%9A%E9%83%A8%E7%BD%B2%E3%80%81%E7%AE%A1%E7%90%86%E3%80%81%E7%9B%91%E6%8E%A7%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E4%B8%8A%E6%8A%A5"><span class="post-toc-text">十三、CacheCloud：部署、管理、监控与客户端上报</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E9%85%8D%E7%BD%AE%E7%BB%9F%E8%AE%A1%E5%AD%97%E5%85%B8%EF%BC%9A%E6%80%8E%E6%A0%B7%E5%9B%9E%E6%9F%A5INFO%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="post-toc-text">十四、配置统计字典：怎样回查INFO与配置</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%AB%A0%E8%8A%82%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">十五、章节回查索引</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%A1%88%E4%BE%8B%E5%AE%9A%E4%BD%8D"><span class="post-toc-text">机制与案例定位</span></a></li></ol></li></ol></li></ol>
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8ARedis%E5%BC%80%E5%8F%91%E4%B8%8E%E8%BF%90%E7%BB%B4%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Redis开发与运维》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E7%89%88%E6%9C%AC%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据与版本边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E8%AE%B0%E4%BD%8F%E5%8D%81%E4%B8%AA%E4%BC%9A%E6%94%B9%E5%8F%98%E5%88%A4%E6%96%AD%E7%9A%84%E5%91%BD%E9%A2%98"><span class="post-toc-text">一、先记住十个会改变判断的命题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E9%80%89%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E9%80%89%E5%87%A0%E4%B8%AAAPI"><span class="post-toc-text">二、选数据结构，不只是选几个API</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E7%B1%BB%E5%9E%8B%E3%80%81%E7%BC%96%E7%A0%81%E3%80%81%E8%AE%BF%E9%97%AE%E6%96%B9%E5%BC%8F%EF%BC%8C%E6%98%AF%E4%B8%89%E4%B8%AA%E4%B8%8D%E5%90%8C%E5%B1%82%E6%AC%A1"><span class="post-toc-text">2.1 类型、编码、访问方式，是三个不同层次</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E8%87%AA%E6%8B%9F%E6%A1%88%E4%BE%8B%EF%BC%9A%E5%95%86%E5%93%81%E8%AF%A6%E6%83%85%E7%9A%84%E4%B8%89%E7%A7%8D%E8%A1%A8%E7%A4%BA"><span class="post-toc-text">2.2 自拟案例：商品详情的三种表示</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E9%94%AE%E5%91%BD%E5%90%8D%E6%98%AF%E4%B8%80%E4%BB%BD%E5%8F%AF%E8%BF%90%E7%BB%B4%E7%9A%84%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">2.3 键命名是一份可运维的协议</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%80%A7%E8%83%BD%E8%A6%81%E6%8B%86%E6%88%90%E6%89%A7%E8%A1%8C%E3%80%81%E9%80%9A%E4%BF%A1%E5%92%8C%E6%8E%92%E9%98%9F%E4%B8%89%E6%9C%AC%E8%B4%A6"><span class="post-toc-text">三、性能要拆成执行、通信和排队三本账</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E5%8D%95%E7%BA%BF%E7%A8%8B%E7%9A%84%E4%BB%B7%E5%80%BC%E4%B8%8E%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">3.1 单线程的价值与代价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E6%85%A2%E6%9F%A5%E8%AF%A2%E6%97%A5%E5%BF%97%E7%9A%84%E6%AD%A3%E7%A1%AE%E7%94%A8%E6%B3%95"><span class="post-toc-text">3.2 慢查询日志的正确用法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-Pipeline%E4%BC%98%E5%8C%96%E7%9A%84%E6%98%AF%E5%BE%80%E8%BF%94%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%8E%9F%E5%AD%90%E6%80%A7"><span class="post-toc-text">3.3 Pipeline优化的是往返，不是原子性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BA%8B%E5%8A%A1%E4%B8%8ELua%EF%BC%9A%E5%85%88%E5%AE%9A%E4%B9%89%E2%80%9C%E4%B8%8D%E8%A2%AB%E6%89%93%E6%96%AD%E2%80%9D%EF%BC%8C%E5%86%8D%E8%AE%A8%E8%AE%BA%E4%B8%9A%E5%8A%A1%E6%AD%A3%E7%A1%AE"><span class="post-toc-text">四、事务与Lua：先定义“不被打断”，再讨论业务正确</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-Redis%E4%BA%8B%E5%8A%A1%E4%B8%8D%E6%98%AF%E5%85%B3%E7%B3%BB%E5%9E%8B%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BA%8B%E5%8A%A1%E7%9A%84%E7%BC%A9%E5%B0%8F%E7%89%88"><span class="post-toc-text">4.1 Redis事务不是关系型数据库事务的缩小版</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-Lua%E5%BA%94%E5%BD%93%E5%8E%8B%E7%BC%A9%E7%AB%9E%E4%BA%89%E7%AA%97%E5%8F%A3%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%8A%8A%E4%B8%9A%E5%8A%A1%E5%A1%9E%E8%BF%9B%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="post-toc-text">4.2 Lua应当压缩竞争窗口，而不是把业务塞进服务器</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E9%87%8D%E8%AF%95%E6%98%AF%E8%AF%AD%E4%B9%89%E9%97%AE%E9%A2%98%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%8F%82%E6%95%B0"><span class="post-toc-text">4.3 重试是语义问题，不只是客户端参数</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E9%82%A3%E4%BA%9B%E2%80%9C%E5%B0%8F%E5%8A%9F%E8%83%BD%E2%80%9D%EF%BC%8C%E4%BB%B7%E5%80%BC%E6%9D%A5%E8%87%AA%E6%95%B0%E6%8D%AE%E8%AF%AD%E4%B9%89"><span class="post-toc-text">五、那些“小功能”，价值来自数据语义</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-Bitmap%E6%98%AF%E5%90%A6%E7%9C%81%E5%86%85%E5%AD%98%EF%BC%8C%E8%A6%81%E7%9C%8B%E2%80%9C%E6%9C%80%E5%A4%A7%E5%81%8F%E7%A7%BB%E2%80%9D%EF%BC%8C%E4%B8%8D%E5%8F%AA%E7%9C%8B%E4%BA%BA%E6%95%B0"><span class="post-toc-text">5.1 Bitmap是否省内存，要看“最大偏移”，不只看人数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-HyperLogLog%E9%80%82%E5%90%88%E8%B6%8B%E5%8A%BF%EF%BC%8C%E4%B8%8D%E9%80%82%E5%90%88%E6%8A%8A%E9%92%B1%E7%AE%97%E6%B8%85%E6%A5%9A"><span class="post-toc-text">5.2 HyperLogLog适合趋势，不适合把钱算清楚</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E9%80%9A%E7%9F%A5%E4%B8%8D%E6%98%AF%E4%BA%8B%E5%AE%9E%E6%BA%90"><span class="post-toc-text">5.3 通知不是事实源</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81Java%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%9A%E8%BF%9E%E6%8E%A5%E6%B1%A0%E4%BC%9A%E6%8A%8A%E5%B1%80%E9%83%A8%E9%97%AE%E9%A2%98%E5%8F%98%E6%88%90%E7%B3%BB%E7%BB%9F%E9%97%AE%E9%A2%98"><span class="post-toc-text">六、Java客户端：连接池会把局部问题变成系统问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-close%E7%9A%84%E8%AF%AD%E4%B9%89%E5%8F%96%E5%86%B3%E4%BA%8E%E8%BF%9E%E6%8E%A5%E4%BB%8E%E5%93%AA%E9%87%8C%E6%9D%A5"><span class="post-toc-text">6.1 close的语义取决于连接从哪里来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E8%BF%9E%E6%8E%A5%E6%B1%A0%E5%AE%B9%E9%87%8F%E4%B8%8D%E6%98%AF%E8%B6%8A%E5%A4%A7%E8%B6%8A%E5%A5%BD"><span class="post-toc-text">6.2 连接池容量不是越大越好</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E5%9B%9B%E7%B1%BB%E8%B6%85%E6%97%B6%E4%B8%8D%E8%A6%81%E6%B7%B7%E4%B8%BA%E4%B8%80%E8%B0%88"><span class="post-toc-text">6.3 四类超时不要混为一谈</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E7%BC%93%E5%86%B2%E5%8C%BA%E6%98%AF%E5%AE%A2%E6%88%B7%E7%AB%AF%E4%B8%8E%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%85%B1%E4%BA%AB%E7%9A%84%E5%80%BA%E5%8A%A1"><span class="post-toc-text">6.4 缓冲区是客户端与服务端共享的债务</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%9A%E5%85%88%E8%AE%A8%E8%AE%BA%E8%A6%81%E4%BF%9D%E4%BD%8F%E5%93%AA%E4%B8%80%E6%AE%B5%E5%8E%86%E5%8F%B2"><span class="post-toc-text">七、持久化：先讨论要保住哪一段历史</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-RDB%E4%B8%8EAOF%E4%BF%9D%E6%8A%A4%E7%9A%84%E6%98%AF%E4%B8%8D%E5%90%8C%E6%97%B6%E9%97%B4%E5%BD%A2%E6%80%81"><span class="post-toc-text">7.1 RDB与AOF保护的是不同时间形态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-AOF%E7%9A%84write%E4%B8%8Efsync%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">7.2 AOF的write与fsync不是一回事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%90%8E%E5%8F%B0%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%8D%E7%84%B6%E4%BC%9A%E8%AE%A9%E5%89%8D%E5%8F%B0%E6%8A%96%E5%8A%A8"><span class="post-toc-text">7.3 后台持久化为什么仍然会让前台抖动</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-AOF%E9%87%8D%E5%86%99%E4%B8%8D%E6%98%AF%E7%AE%80%E5%8D%95%E5%8E%8B%E7%BC%A9%E6%97%A7%E6%96%87%E4%BB%B6"><span class="post-toc-text">7.4 AOF重写不是简单压缩旧文件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-%E6%8C%81%E4%B9%85%E5%8C%96%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">7.5 持久化工作卡</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%A4%8D%E5%88%B6%EF%BC%9A%E6%8A%8A%E2%80%9C%E6%9C%89%E5%89%AF%E6%9C%AC%E2%80%9D%E6%8B%86%E6%88%90%E4%B8%89%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="post-toc-text">八、复制：把“有副本”拆成三个问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%85%A8%E9%87%8F%E5%A4%8D%E5%88%B6%E4%B8%8E%E9%83%A8%E5%88%86%E5%A4%8D%E5%88%B6%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80%E7%9C%8B"><span class="post-toc-text">8.1 全量复制与部分复制为什么必须分开看</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E7%BC%93%E5%86%B2%E5%8C%BA%E8%A6%81%E6%8C%89%E2%80%9C%E5%86%99%E5%85%A5%E5%AD%97%E8%8A%82%E7%8E%87%C3%97%E4%B8%AD%E6%96%AD%E6%97%B6%E9%97%B4%E2%80%9D%E4%BC%B0%E7%AE%97"><span class="post-toc-text">8.2 缓冲区要按“写入字节率×中断时间”估算</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E5%BC%82%E6%AD%A5%E5%A4%8D%E5%88%B6%E7%95%99%E4%B8%8B%E4%B8%A4%E4%B8%AA%E4%B8%8D%E5%8F%AF%E5%BF%BD%E7%95%A5%E7%9A%84%E7%AA%97%E5%8F%A3"><span class="post-toc-text">8.3 异步复制留下两个不可忽略的窗口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E5%A4%8D%E5%88%B6%E9%A3%8E%E6%9A%B4%E6%98%AF%E5%85%B1%E4%BA%AB%E6%95%85%E9%9A%9C%E5%9F%9F%E9%97%AE%E9%A2%98"><span class="post-toc-text">8.4 复制风暴是共享故障域问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81Sentinel%EF%BC%9A%E9%80%89%E5%87%BA%E6%96%B0%E4%B8%BB%E5%8F%AA%E6%98%AF%E6%81%A2%E5%A4%8D%E9%93%BE%E8%B7%AF%E7%9A%84%E4%B8%80%E5%8D%8A"><span class="post-toc-text">九、Sentinel：选出新主只是恢复链路的一半</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E4%B8%89%E4%B8%AA%E8%A7%92%E8%89%B2%E4%B8%8D%E8%A6%81%E6%B7%B7%E6%B7%86"><span class="post-toc-text">9.1 三个角色不要混淆</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-quorum%E4%B8%8E%E9%A2%86%E5%AF%BC%E8%80%85%E9%80%89%E4%B8%BE%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E9%97%A8%E6%A7%9B"><span class="post-toc-text">9.2 quorum与领导者选举不是同一个门槛</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E6%96%B0%E4%B8%BB%E4%B8%8D%E6%98%AF%E5%8D%95%E5%87%AD%E2%80%9C%E6%95%B0%E6%8D%AE%E6%9C%80%E6%96%B0%E2%80%9D%E9%80%89%E5%87%BA%E6%9D%A5"><span class="post-toc-text">9.3 新主不是单凭“数据最新”选出来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E7%9C%9F%E6%AD%A3%E7%9A%84%E5%88%87%E6%8D%A2%E9%AA%8C%E6%94%B6%E5%8C%85%E5%90%AB%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="post-toc-text">9.4 真正的切换验收包含客户端</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81Cluster%EF%BC%9A%E6%89%A9%E7%9A%84%E6%98%AF%E6%80%BB%E9%87%8F%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%AF%8F%E4%B8%AA%E5%B1%80%E9%83%A8%E7%93%B6%E9%A2%88"><span class="post-toc-text">十、Cluster：扩的是总量，不是每个局部瓶颈</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E6%A7%BD%E6%98%AF%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%8A%82%E7%82%B9%E4%B9%8B%E9%97%B4%E7%9A%84%E9%97%B4%E6%8E%A5%E5%B1%82"><span class="post-toc-text">10.1 槽是数据与节点之间的间接层</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-MOVED%E4%B8%8EASK%E5%BF%85%E9%A1%BB%E6%9C%89%E4%B8%8D%E5%90%8C%E7%9A%84%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%8A%A8%E4%BD%9C"><span class="post-toc-text">10.2 MOVED与ASK必须有不同的客户端动作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E5%90%8C%E8%8A%82%E7%82%B9%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%90%8C%E6%A7%BD"><span class="post-toc-text">10.3 同节点不等于同槽</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-hash-tag%E6%98%AF%E4%B8%80%E7%A7%8D%E5%B1%80%E9%83%A8%E6%80%A7%E4%BA%A4%E6%98%93"><span class="post-toc-text">10.4 hash tag是一种局部性交易</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-5-%E9%9B%86%E7%BE%A4%E5%AE%8C%E6%95%B4%E6%80%A7%E6%98%AF%E4%B8%9A%E5%8A%A1%E6%94%BF%E7%AD%96%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E5%BC%80%E5%85%B3"><span class="post-toc-text">10.5 集群完整性是业务政策，不只是开关</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%BC%93%E5%AD%98%E8%AE%BE%E8%AE%A1%EF%BC%9A%E4%BF%9D%E6%8A%A4%E5%90%8E%E7%AB%AF%EF%BC%8C%E5%85%88%E4%BA%8E%E8%BF%BD%E6%B1%82%E5%91%BD%E4%B8%AD%E7%8E%87"><span class="post-toc-text">十一、缓存设计：保护后端，先于追求命中率</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E4%B8%89%E7%A7%8D%E6%9B%B4%E6%96%B0%E6%9C%BA%E5%88%B6%E8%A7%A3%E5%86%B3%E4%B8%89%E4%B8%AA%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">11.1 三种更新机制解决三个不同问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E8%87%AA%E6%8B%9F%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%97%A7%E5%80%BC%E5%9B%9E%E5%A1%AB%E7%9A%84%E6%97%B6%E9%97%B4%E7%AA%97%E5%8F%A3"><span class="post-toc-text">11.2 自拟案例：旧值回填的时间窗口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E7%BC%93%E5%AD%98%E7%B2%92%E5%BA%A6%EF%BC%9A%E6%8C%89%E9%9C%80%E5%8F%96%E6%95%B0%E4%B8%8E%E8%B0%83%E7%94%A8%E6%AC%A1%E6%95%B0%E4%B9%8B%E9%97%B4%E6%89%BE%E5%B9%B3%E8%A1%A1"><span class="post-toc-text">11.3 缓存粒度：按需取数与调用次数之间找平衡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E4%B8%80%E4%B8%AA%E6%AF%94%E5%91%BD%E4%B8%AD%E7%8E%87%E6%9B%B4%E6%8E%A5%E8%BF%91%E5%AE%B9%E9%87%8F%E7%9A%84%E7%AE%97%E5%BC%8F"><span class="post-toc-text">11.4 一个比命中率更接近容量的算式</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%A9%BF%E9%80%8F%E3%80%81%E9%9B%AA%E5%B4%A9%E3%80%81%E7%83%AD%E7%82%B9%EF%BC%9A%E5%85%88%E5%88%86%E6%B8%85%E7%97%87%E7%8A%B6%E5%86%8D%E9%80%89%E8%8D%AF"><span class="post-toc-text">十二、穿透、雪崩、热点：先分清症状再选药</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E4%B8%89%E7%B1%BB%E9%97%AE%E9%A2%98%E7%9A%84%E5%9B%A0%E6%9E%9C%E9%93%BE%E4%B8%8D%E5%90%8C"><span class="post-toc-text">12.1 三类问题的因果链不同</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E8%B4%9F%E7%BC%93%E5%AD%98%E4%B8%8D%E6%98%AF%E6%8A%8Anull%E9%9A%8F%E4%BE%BF%E5%A1%9E%E8%BF%9B%E5%8E%BB"><span class="post-toc-text">12.2 负缓存不是把null随便塞进去</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E5%B8%83%E9%9A%86%E8%BF%87%E6%BB%A4%E5%99%A8%E7%9A%84%E8%BE%B9%E7%95%8C%E6%98%AF%E5%AD%98%E5%9C%A8%E6%80%A7%E9%9B%86%E5%90%88%E7%9A%84%E7%BB%B4%E6%8A%A4"><span class="post-toc-text">12.3 布隆过滤器的边界是存在性集合的维护</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E7%83%AD%E7%82%B9%E9%87%8D%E5%BB%BA%EF%BC%9A%E7%AD%89%E5%BE%85%E6%96%B0%E5%80%BC%EF%BC%8C%E8%BF%98%E6%98%AF%E5%85%88%E8%BF%94%E5%9B%9E%E6%97%A7%E5%80%BC"><span class="post-toc-text">12.4 热点重建：等待新值，还是先返回旧值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-5-%E4%B8%8D%E8%A6%81%E7%85%A7%E6%8A%84%E7%83%AD%E7%82%B9%E9%94%81%E7%9A%84%E7%A4%BA%E6%84%8F%E4%BB%A3%E7%A0%81"><span class="post-toc-text">12.5 不要照抄热点锁的示意代码</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-6-%E9%9B%AA%E5%B4%A9%E4%BF%9D%E6%8A%A4%E4%B8%8D%E5%BA%94%E5%8F%AA%E5%86%99%E2%80%9C%E5%8A%A0%E9%9A%8F%E6%9C%BATTL%E2%80%9D"><span class="post-toc-text">12.6 雪崩保护不应只写“加随机TTL”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%97%A0%E5%BA%95%E6%B4%9E%EF%BC%9A%E5%A4%9A%E6%9C%BA%E5%99%A8%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AE%A9%E4%B8%80%E6%AC%A1%E8%AF%B7%E6%B1%82%E6%9B%B4%E6%85%A2"><span class="post-toc-text">十三、无底洞：多机器为什么让一次请求更慢</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E5%86%85%E5%AD%98%EF%BC%9A%E7%9C%81%E4%B8%8B%E6%95%B0%E6%8D%AE%E5%AD%97%E8%8A%82%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E7%9C%81%E4%B8%8B%E7%B3%BB%E7%BB%9F%E6%88%90%E6%9C%AC"><span class="post-toc-text">十四、内存：省下数据字节，不代表省下系统成本</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-%E5%9B%9B%E4%B8%AA%E6%95%B0%E5%AD%97%E4%B8%8D%E8%A6%81%E6%B7%B7%E7%94%A8"><span class="post-toc-text">14.1 四个数字不要混用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E8%87%AA%E6%8B%9F%E9%A2%84%E7%AE%97%EF%BC%9A%E6%95%B4%E6%9C%BA48GB%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%AE%9E%E4%BE%8B%E6%80%BB%E5%92%8C%E8%83%BD%E9%85%8D48GB"><span class="post-toc-text">14.2 自拟预算：整机48GB，不等于实例总和能配48GB</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E5%8E%8B%E7%BC%A9%E7%BC%96%E7%A0%81%E4%BC%98%E5%8C%96%EF%BC%8C%E6%9C%AC%E8%B4%A8%E6%98%AF%E7%94%A8CPU%E6%8D%A2%E5%85%83%E6%95%B0%E6%8D%AE%E5%BC%80%E9%94%80"><span class="post-toc-text">14.3 压缩编码优化，本质是用CPU换元数据开销</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-4-%E5%88%86%E6%A1%B6hash%E7%9A%84%E6%94%B6%E7%9B%8A%E4%B8%8E%E5%A4%B1%E5%8E%BB%E7%9A%84%E8%83%BD%E5%8A%9B%E8%A6%81%E4%B8%80%E8%B5%B7%E7%AE%97"><span class="post-toc-text">14.4 分桶hash的收益与失去的能力要一起算</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E9%98%BB%E5%A1%9E%E6%8E%92%E9%9A%9C%EF%BC%9A%E7%94%A8%E8%AF%81%E6%8D%AE%E6%A0%91%EF%BC%8C%E4%B8%8D%E7%94%A8%E5%8F%A3%E8%AF%80"><span class="post-toc-text">十五、阻塞排障：用证据树，不用口诀</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E4%B8%80%E5%BC%A0%E5%85%B3%E8%81%94%E6%97%B6%E9%97%B4%E7%BA%BF%EF%BC%8C%E6%AF%94%E5%8D%81%E4%B8%AA%E5%AD%A4%E7%AB%8B%E6%88%AA%E5%9B%BE%E6%9C%89%E7%94%A8"><span class="post-toc-text">15.1 一张关联时间线，比十个孤立截图有用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E5%87%A0%E4%B8%AA%E9%9C%80%E8%A6%81%E4%BF%9D%E7%95%99%E8%BE%B9%E7%95%8C%E7%9A%84%E6%97%A7%E7%89%88%E7%B3%BB%E7%BB%9F%E5%BB%BA%E8%AE%AE"><span class="post-toc-text">15.2 几个需要保留边界的旧版系统建议</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81bigkey%E3%80%81hotkey%E4%B8%8E%E8%AF%AF%E6%93%8D%E4%BD%9C%EF%BC%9A%E6%B2%BB%E7%90%86%E8%A6%81%E6%97%A9%E4%BA%8E%E6%8A%A2%E6%95%91"><span class="post-toc-text">十六、bigkey、hotkey与误操作：治理要早于抢救</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-bigkey%E4%B8%8Ehotkey%E6%98%AF%E4%B8%A4%E6%9D%A1%E5%9D%90%E6%A0%87%E8%BD%B4"><span class="post-toc-text">16.1 bigkey与hotkey是两条坐标轴</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-%E6%89%AB%E6%8F%8F%E4%B8%8D%E6%98%AF%E5%85%8D%E8%B4%B9%E6%93%8D%E4%BD%9C%EF%BC%8C%E4%B9%9F%E4%B8%8D%E6%98%AF%E5%BF%AB%E7%85%A7"><span class="post-toc-text">16.2 扫描不是免费操作，也不是快照</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E5%A4%A7%E9%94%AE%E5%88%A0%E9%99%A4%E8%A6%81%E7%9C%8B%E2%80%9C%E9%87%8A%E6%94%BE%E5%B7%A5%E4%BD%9C%E2%80%9D%E5%9C%A8%E5%93%AA%E9%87%8C%E5%AE%8C%E6%88%90"><span class="post-toc-text">16.3 大键删除要看“释放工作”在哪里完成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-4-%E8%AF%AF%E6%89%A7%E8%A1%8CFLUSH%E5%90%8E%EF%BC%8C%E5%85%88%E4%BF%9D%E6%8A%A4%E8%AF%81%E6%8D%AE"><span class="post-toc-text">16.4 误执行FLUSH后，先保护证据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-5-%E5%AE%89%E5%85%A8%E4%B8%8D%E6%98%AF%E6%8D%A2%E7%AB%AF%E5%8F%A3"><span class="post-toc-text">16.5 安全不是换端口</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81CacheCloud%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%AE%9E%E4%BE%8B%E5%8F%AF%E7%94%A8%E2%80%9D%E8%B5%B0%E5%90%91%E2%80%9C%E6%9C%8D%E5%8A%A1%E5%8F%AF%E6%B2%BB%E7%90%86%E2%80%9D"><span class="post-toc-text">十七、CacheCloud：从“实例可用”走向“服务可治理”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E6%8E%A7%E5%88%B6%E9%9D%A2%E4%B8%8E%E6%95%B0%E6%8D%AE%E9%9D%A2%E5%88%86%E5%BC%80%E7%90%86%E8%A7%A3"><span class="post-toc-text">17.1 控制面与数据面分开理解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E4%B8%A4%E7%AB%AF%E8%A7%82%E6%B5%8B%E4%B8%8D%E6%98%AF%E9%87%8D%E5%A4%8D%E5%8A%B3%E5%8A%A8"><span class="post-toc-text">17.2 两端观测不是重复劳动</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E9%85%8D%E7%BD%AE%E5%AD%97%E5%85%B8%E5%BA%94%E5%BD%93%E5%8F%98%E6%88%90%E2%80%9C%E9%85%8D%E7%BD%AE%E2%80%94%E9%A3%8E%E9%99%A9%E2%80%94%E6%8C%87%E6%A0%87%E2%80%9D%E5%AD%97%E5%85%B8"><span class="post-toc-text">17.3 配置字典应当变成“配置—风险—指标”字典</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E5%8F%98%E6%88%90%E6%A8%A1%E5%9D%97owner%E7%9A%84%E4%BA%A4%E4%BB%98%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">十八、把全书变成模块owner的交付工作卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%B8%80%EF%BC%9A%E4%B8%80%E4%B8%AA%E7%BC%93%E5%AD%98%E9%9C%80%E6%B1%82%E6%98%AF%E5%90%A6%E5%80%BC%E5%BE%97%E5%81%9A"><span class="post-toc-text">工作卡一：一个缓存需求是否值得做</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%BA%8C%EF%BC%9A%E4%B8%80%E6%AC%A1Redis%E4%B8%8A%E7%BA%BF%E8%AF%84%E5%AE%A1"><span class="post-toc-text">工作卡二：一次Redis上线评审</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%B8%89%EF%BC%9A%E6%95%85%E9%9A%9C%E5%89%8D%E5%8D%81%E4%BA%94%E5%88%86%E9%92%9F%E7%9A%84%E8%AF%81%E6%8D%AE%E5%8C%85"><span class="post-toc-text">工作卡三：故障前十五分钟的证据包</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E5%9B%9B%EF%BC%9A%E5%9B%9B%E6%AC%A1%E6%95%85%E9%9A%9C%E6%BC%94%E7%BB%83"><span class="post-toc-text">工作卡四：四次故障演练</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%B7%A5%E4%BD%9C%E5%8D%A1%E4%BA%94%EF%BC%9A%E5%9B%9B%E5%91%A8%E5%AD%A6%E4%B9%A0%E4%B8%8E%E8%90%BD%E5%9C%B0%E7%BB%83%E4%B9%A0"><span class="post-toc-text">工作卡五：四周学习与落地练习</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E5%93%AA%E4%BA%9B%E7%BB%93%E8%AE%BA%E5%80%BC%E5%BE%97%E7%95%99%E4%B8%8B%EF%BC%8C%E5%93%AA%E4%BA%9B%E5%86%85%E5%AE%B9%E4%B8%8D%E8%83%BD%E7%85%A7%E6%90%AC"><span class="post-toc-text">十九、哪些结论值得留下，哪些内容不能照搬</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E8%B7%A8%E7%89%88%E6%9C%AC%E4%BB%8D%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E5%88%A4%E6%96%AD%E6%A1%86%E6%9E%B6"><span class="post-toc-text">19.1 跨版本仍有价值的判断框架</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E9%9C%80%E8%A6%81%E5%B8%A6%E7%9D%80%E5%8E%86%E5%8F%B2%E6%A0%87%E7%AD%BE%E9%98%85%E8%AF%BB%E7%9A%84%E5%86%85%E5%AE%B9"><span class="post-toc-text">19.2 需要带着历史标签阅读的内容</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E6%9C%AC%E4%B9%A6%E7%9A%84%E4%BB%B7%E5%80%BC%E5%92%8C%E5%B1%80%E9%99%90"><span class="post-toc-text">19.3 本书的价值和局限</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E7%AB%A0%E8%8A%82%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">二十、章节回查索引</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A0%B8%E5%BF%83%E4%B8%BB%E5%BC%A0%E5%BF%AB%E9%80%9F%E5%AE%9A%E4%BD%8D"><span class="post-toc-text">核心主张快速定位</span></a></li></ol></li></ol></li></ol>
             
         
-        <div class=".article-gallery"><h1 id="《Redis开发与运维》读书笔记"><a href="#《Redis开发与运维》读书笔记" class="headerlink" title="《Redis开发与运维》读书笔记"></a>《Redis开发与运维》读书笔记</h1><p>本书围绕Redis 3.x的开发与运维展开，共十四章。前四章介绍数据结构、命令、附加功能与客户端；第五至十章解释持久化、复制、阻塞、内存、Sentinel和Cluster；第十一、十二章讨论缓存设计与线上问题；最后两章介绍CacheCloud平台及配置统计。作者通过命令示例、实现流程和实际故障案例，说明如何使用Redis、观察运行状态并定位问题。</p>
+        <div class=".article-gallery"><h1 id="《Redis开发与运维》读书笔记"><a href="#《Redis开发与运维》读书笔记" class="headerlink" title="《Redis开发与运维》读书笔记"></a>《Redis开发与运维》读书笔记</h1><blockquote>
+<p><strong>Redis的快，是一组成立条件共同维持的结果；Redis的可靠，则是对失败窗口、恢复路径和业务代价作出的明确选择。</strong></p>
+</blockquote>
+<p>学Redis最容易走偏的地方，是把它学成一张命令表：知道字符串、哈希、列表、集合、有序集合，知道主从、哨兵、集群，然后以为“高并发缓存”已经有了答案。这本书真正有价值的部分，恰恰是命令之间、组件之间、开发和运维之间的接缝：一次大查询为什么拖慢别人，异步复制留下什么缺口，连接池为什么会放大阻塞，增加节点为什么可能让批量访问更慢，缓存失效后到底由谁承受代价。</p>
+<p>本文不按十四章顺序复述，而是把全书重组为一条工程主线：<strong>数据访问模型 → 执行与通信成本 → 持久化和复制 → 高可用与扩容 → 缓存保护 → 平台治理</strong>。</p>
 <h2 id="阅读依据与版本边界"><a href="#阅读依据与版本边界" class="headerlink" title="阅读依据与版本边界"></a>阅读依据与版本边界</h2><table>
 <thead>
 <tr>
@@ -318,1296 +322,1760 @@
 </tr>
 <tr>
 <td>本地材料</td>
-<td>用户提供的PDF，共890个文件页面，含版权页、目录及十四章正文</td>
+<td>用户提供的PDF，共890个文件页面；包含版本页、前言、完整的14章目录与正文末章</td>
 </tr>
 <tr>
-<td>技术范围</td>
-<td>主要为Redis 3.x，涉及Redis 3.2的GEO、quicklist；部分编码说明使用较早实现</td>
+<td>材料性质</td>
+<td>由电子书重排得到的PDF，元数据含calibre；不是纸书扫描页码的可靠复刻</td>
 </tr>
 <tr>
-<td>整理方式</td>
-<td>依据本地原书按章归纳机制、命令、案例和作者建议；图表按相应章节重新组织</td>
+<td>阅读覆盖</td>
+<td>提取全部页面文本，按目录建立章节与小节索引；重点阅读命令边界、客户端案例、持久化、复制、阻塞、内存、哨兵、集群、缓存、陷阱及平台设计；安装步骤和API示例不逐行复现</td>
 </tr>
 <tr>
-<td>页码</td>
-<td>文末页码均为本地重排PDF文件页序；章节、小节用于主要回查</td>
+<td>历史语境</td>
+<td>主要是Redis 3.x，包含3.2的GEO、quicklist等讨论；部分章节仍使用较早编码和命令名称</td>
+</tr>
+<tr>
+<td>图表处理</td>
+<td>部分原书表格是图片，文本提取不能覆盖表内内容；对配置表作了抽样视觉核对，不声称逐格转录全部原表</td>
+</tr>
+<tr>
+<td>本文性质</td>
+<td>原书机制归纳，加上明确标出的工程延伸、自拟案例和工作卡；不提供未经验证的“最新版本”部署教程</td>
 </tr>
 </tbody></table>
-<p>本文保留书中版本的命令、客户端和参数名称。ziplist、linkedlist、旧版PSYNC运行ID、Jedis接口、<code>redis-trib.rb</code>、<code>slave-*</code>配置及默认值，都限定在原书语境。配置表有图片形式，本次以正文为主要依据，未逐格转录全部图片表。本文未执行Redis压测、切换或恢复实验。</p>
+<p><strong>定位约定</strong>：以“第几章、第几节”为主要回查依据。末尾提供的是本地PDF的<strong>文件页序</strong>，不是纸书印刷页码。本文不把重排PDF页码冒充原版页码。</p>
+<p><strong>历史实现与今天的部署必须分开。</strong> 文中谈ziplist、linkedlist、对象共享池、旧版PSYNC运行ID、旧Jedis接口、<code>redis-trib.rb</code>和<code>slave-*</code>参数，均指书中版本。不能由此推断任意较新部署仍使用同一内部表示、恢复规则或默认值。本文没有引入外网材料，也没有把新版本的某项功能补写成原书知识；落地时应针对实际服务器、客户端、操作系统版本重新核对。</p>
 <span id="more"></span>
 
-<h2 id="一、初识Redis：功能、场景与使用范围"><a href="#一、初识Redis：功能、场景与使用范围" class="headerlink" title="一、初识Redis：功能、场景与使用范围"></a>一、初识Redis：功能、场景与使用范围</h2><p><strong>依据：第1章，重点1.2—1.4。</strong></p>
-<p>Redis按键值对组织数据，值支持多种数据结构。书中将其特性归纳为快速访问、丰富的数据结构和附加功能、客户端语言支持、持久化、主从复制、高可用与分布式能力。作者把内存访问、C语言实现、单线程架构及实现优化列为性能来源，并在第二章继续解释命令处理与I&#x2F;O多路复用。</p>
+<h2 id="一、先记住十个会改变判断的命题"><a href="#一、先记住十个会改变判断的命题" class="headerlink" title="一、先记住十个会改变判断的命题"></a>一、先记住十个会改变判断的命题</h2><p><strong>原书综合：第1—14章。</strong></p>
 <table>
 <thead>
 <tr>
-<th>书中场景</th>
-<th>使用的能力</th>
-<th>第1章的说明</th>
+<th>命题</th>
+<th>它纠正的直觉</th>
+<th>实际要问的问题</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>缓存</td>
-<td>键过期、内存上限与淘汰策略</td>
-<td>加快访问，降低后端数据源负载</td>
+<td>低延迟不是Redis的无条件属性</td>
+<td>“内存数据库总会很快”</td>
+<td>单条命令、返回字节、排队和系统停顿各占多少？</td>
 </tr>
 <tr>
-<td>排行榜</td>
-<td>列表、有序集合</td>
-<td>按热度、发布时间或其他分数排序</td>
+<td>数据结构选择也是运维选择</td>
+<td>“能表示业务就够了”</td>
+<td>基数增长、全量读取、删除、迁移会怎样？</td>
 </tr>
 <tr>
-<td>计数器</td>
-<td>数值增减</td>
-<td>记录播放数、浏览数等频繁变化的计数</td>
+<td>超时不等于失败</td>
+<td>“客户端没收到成功就重试”</td>
+<td>命令是否已经执行？重复执行是否安全？</td>
 </tr>
 <tr>
-<td>社交关系</td>
-<td>集合、列表等结构</td>
-<td>表达关注、粉丝、共同好友等关系</td>
+<td>主从复制不等于备份</td>
+<td>“有副本就不怕误删”</td>
+<td>错误命令是否同样传播到了副本？</td>
+</tr>
+<tr>
+<td>自动切换不等于零丢失</td>
+<td>“哨兵保证数据不丢”</td>
+<td>被确认的写是否到达未来的新主？</td>
+</tr>
+<tr>
+<td><code>maxmemory</code>不是机器内存天花板</td>
+<td>“配到物理内存的九成没问题”</td>
+<td>RSS、缓冲区、写时复制、其他实例如何预算？</td>
+</tr>
+<tr>
+<td>慢查询日志不代表完整耗时</td>
+<td>“没有慢查询就是网络问题”</td>
+<td>连接获取、排队、传输、解析和fork是否被遗漏？</td>
+</tr>
+<tr>
+<td>分片不会自动拆开一个键</td>
+<td>“集群扩容能解决所有热点”</td>
+<td>瓶颈是总容量、单键、单槽还是单机网卡？</td>
+</tr>
+<tr>
+<td>缓存高命中率不保证后端安全</td>
+<td>“99%命中已经很好”</td>
+<td>剩余1%的绝对QPS、重建成本和突发相关性多大？</td>
+</tr>
+<tr>
+<td>平台化不是多做一个控制台</td>
+<td>“能部署、能画曲线就算治理”</td>
+<td>申请、归属、变更、观测、回滚和退出能否闭环？</td>
 </tr>
 </tbody></table>
-<p>作者从数据规模和访问冷热说明适用范围：大量数据全部放进内存会提高成本；频繁访问的数据可以借助Redis加速。书中以视频基本信息和用户观看记录作对照，前者在多条业务线频繁使用，后者的访问频率可能较低。</p>
-<p>1.4节将开发与运维联系起来。作者举出的风险包括：在大量键的实例上执行<code>KEYS *</code>，以及在高写入负载下不加分析地配置自动RDB。后续章节围绕这类问题解释命令工作量、持久化开销和资源消耗。</p>
-<h2 id="二、API：数据类型、编码、命令复杂度与键管理"><a href="#二、API：数据类型、编码、命令复杂度与键管理" class="headerlink" title="二、API：数据类型、编码、命令复杂度与键管理"></a>二、API：数据类型、编码、命令复杂度与键管理</h2><p><strong>依据：第2章，重点2.1—2.7。</strong></p>
-<h3 id="2-1-对外类型与内部编码"><a href="#2-1-对外类型与内部编码" class="headerlink" title="2.1 对外类型与内部编码"></a>2.1 对外类型与内部编码</h3><p><code>TYPE key</code>用于查看对外类型，<code>OBJECT ENCODING key</code>用于查看内部编码。同一类型可以采用不同编码，Redis按值的内容和规模选择表示方式。第8章再从内存占用和访问成本解释这些选择。</p>
+<pre class="mermaid">flowchart TD
+    A["业务契约：可丢失性、陈旧度、延迟预算"] --&gt; B["数据模型：类型、粒度、键分布"]
+    B --&gt; C["访问路径：命令、批量、连接池"]
+    C --&gt; D["资源预算：CPU、内存、磁盘、网络"]
+    D --&gt; E["恢复机制：持久化、复制、故障转移"]
+    E --&gt; F["业务保护：限流、降级、重建"]
+    F --&gt; G["平台治理：归属、监控、演练、变更"]
+    G --&gt; A</pre>
+
+<p>这张图应当正着做设计、反着做复盘。设计从业务容忍度开始；复盘从实际症状和观测数据反推是哪层契约没有兑现，而不是看到Redis异常就直接“扩容”。</p>
+<h2 id="二、选数据结构，不只是选几个API"><a href="#二、选数据结构，不只是选几个API" class="headerlink" title="二、选数据结构，不只是选几个API"></a>二、选数据结构，不只是选几个API</h2><h3 id="2-1-类型、编码、访问方式，是三个不同层次"><a href="#2-1-类型、编码、访问方式，是三个不同层次" class="headerlink" title="2.1 类型、编码、访问方式，是三个不同层次"></a>2.1 类型、编码、访问方式，是三个不同层次</h3><p><strong>原书：2.1.2、2.2—2.6、8.3。</strong></p>
+<p>类型是对外语义，编码是内部表示，访问方式决定实际工作量。知道一个键是hash，只能说明它提供字段到值的映射，不能推出它占多少内存，更不能推出<code>HGETALL</code>在任意规模都便宜。</p>
 <table>
 <thead>
 <tr>
 <th>类型</th>
-<th>数据模型</th>
-<th>书中命令示例</th>
-<th>书中应用</th>
+<th>适合表达什么</th>
+<th>容易低估的成本</th>
+<th>设计时要定的上限</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>String</td>
-<td>字节序列，支持数值操作</td>
-<td><code>GET</code>、<code>SET</code>、<code>MGET</code>、<code>MSET</code>、<code>INCR</code></td>
-<td>用户信息缓存、计数等</td>
+<td>独立对象、计数、序列化结果</td>
+<td>大JSON反序列化、整体回传、整体覆盖</td>
+<td>单值字节数、读写频率、序列化版本</td>
 </tr>
 <tr>
 <td>Hash</td>
-<td>field到value的映射</td>
-<td><code>HGET</code>、<code>HSET</code>、<code>HMGET</code>、<code>HGETALL</code></td>
-<td>用户信息、文章属性</td>
+<td>一个对象的多个字段、局部更新</td>
+<td>字段爆炸、全量读取、紧凑编码转换</td>
+<td>字段数、单字段大小、全量接口准入</td>
 </tr>
 <tr>
 <td>List</td>
-<td>有序、可重复的元素序列</td>
-<td><code>LPUSH</code>、<code>RPUSH</code>、<code>LPOP</code>、<code>LRANGE</code></td>
-<td>阻塞队列、文章列表</td>
+<td>有顺序的元素、两端访问</td>
+<td>深分页、范围读取过大、消费后恢复问题</td>
+<td>长度、单次读取条数、积压时长</td>
 </tr>
 <tr>
 <td>Set</td>
-<td>无序、不重复的元素</td>
-<td><code>SADD</code>、<code>SISMEMBER</code>、<code>SINTER</code>、<code>SUNION</code></td>
-<td>标签、共同关系等</td>
+<td>去重、成员判断、集合关系</td>
+<td>大集合交并差、全量成员传输</td>
+<td>集合基数、运算输入规模、结果规模</td>
 </tr>
 <tr>
 <td>Zset</td>
-<td>成员及其分数，按分数排序</td>
-<td><code>ZADD</code>、<code>ZSCORE</code>、<code>ZRANK</code>、<code>ZRANGE</code></td>
-<td>排行榜等</td>
+<td>分数排序、排名、区间查询</td>
+<td>大范围查询、成员与分数维护成本</td>
+<td>基数、范围窗口、排序更新频率</td>
 </tr>
 </tbody></table>
-<p>书中字符串编码包括<code>int</code>、<code>embstr</code>、<code>raw</code>；hash等结构在小规模时可使用紧凑编码。书中早期列表说明出现ziplist和linkedlist，并涉及Redis 3.2的quicklist变化。这些内容说明了同一API背后可以存在不同表示，具体阈值按原书版本理解。</p>
-<h3 id="2-2-单线程命令处理与I-O多路复用"><a href="#2-2-单线程命令处理与I-O多路复用" class="headerlink" title="2.2 单线程命令处理与I&#x2F;O多路复用"></a>2.2 单线程命令处理与I&#x2F;O多路复用</h3><p>2.1.3节把客户端调用分为发送命令、执行命令、返回结果，并解释多个客户端到达后依次执行的过程。Redis使用I&#x2F;O多路复用处理连接事件，内存访问和顺序命令执行降低了部分调度与竞争开销。</p>
+<p>一个常见误用是“既然hash节省键的数量，就把所有用户放进一个hash”。这样可能省了外层元数据，却同时制造一个不能被Cluster继续拆分的大对象、一个集中热点和一个昂贵的删除单元。</p>
+<p>更好的决策单位不是“哪个类型最省内存”，而是：<strong>哪一组数据拥有相同的访问、更新、失效和迁移边界？</strong></p>
+<h3 id="2-2-自拟案例：商品详情的三种表示"><a href="#2-2-自拟案例：商品详情的三种表示" class="headerlink" title="2.2 自拟案例：商品详情的三种表示"></a>2.2 自拟案例：商品详情的三种表示</h3><p>假设Java商品服务每次展示商品时读取基本资料、库存提示和营销文案。这不是原书案例。</p>
+<table>
+<thead>
+<tr>
+<th>表示方式</th>
+<th>优点</th>
+<th>隐含代价</th>
+<th>更适用的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个大JSON</td>
+<td>一次读取、整体版本清晰</td>
+<td>修改一个字段也要重写；冷字段跟着传输</td>
+<td>字段总是一起读、体积可控、更新频率近似</td>
+</tr>
+<tr>
+<td>一个商品hash</td>
+<td>按字段读取和更新</td>
+<td>全量接口容易失控；字段生命周期耦合</td>
+<td>字段读写有明显局部性</td>
+</tr>
+<tr>
+<td>按领域拆成几个键</td>
+<td>独立TTL、独立更新、独立容量限制</td>
+<td>多键读取与一致性管理复杂</td>
+<td>库存提示与文案的新鲜度要求显著不同</td>
+</tr>
+</tbody></table>
+<p>决策不必一开始就追求最少命令。如果库存信息要求很新，而长文案允许陈旧数分钟，把它们捆成一个TTL，后续往往只能在“过度重建”和“重要字段过旧”之间反复摇摆。</p>
+<h3 id="2-3-键命名是一份可运维的协议"><a href="#2-3-键命名是一份可运维的协议" class="headerlink" title="2.3 键命名是一份可运维的协议"></a>2.3 键命名是一份可运维的协议</h3><p><strong>原书：2.7、8.3.2；以下约束为工程延伸。</strong></p>
+<p>键名应表达业务归属和粒度，但不是越长越好。大量小对象中，键本身、对象头和字典结构都可能占据明显比例。另一方面，把键压缩成无人理解的短码，会提高排障、误删防范和数据迁移成本。</p>
+<p>建议把键协议写成一页说明：业务前缀、对象ID含义、编码版本、TTL策略、最大尺寸、owner、批量访问方式、失效触发点。Cluster场景还要写清hash tag是否存在、为什么需要共槽、会不会让某个租户垄断单槽。</p>
+<p><code>TYPE</code>、元素计数和TTL检查是认识数据的工具，不是模型设计的替代品。上线后才发现某个“粉丝列表”会增长到数百万成员，问题往往已经不是换一个命令，而是重新划定数据边界。</p>
+<h2 id="三、性能要拆成执行、通信和排队三本账"><a href="#三、性能要拆成执行、通信和排队三本账" class="headerlink" title="三、性能要拆成执行、通信和排队三本账"></a>三、性能要拆成执行、通信和排队三本账</h2><h3 id="3-1-单线程的价值与代价"><a href="#3-1-单线程的价值与代价" class="headerlink" title="3.1 单线程的价值与代价"></a>3.1 单线程的价值与代价</h3><p><strong>原书：2.1.3、3.1、7.2。</strong></p>
+<p>书中以单线程命令处理解释Redis的简洁与高效：避免命令执行之间复杂的锁竞争。但不能把这句话扩张为“整个进程永远只有一条线程”，书中也讨论AOF同步线程和后台子进程。这里真正影响建模的是：<strong>一条长时间占用命令执行路径的操作，会让其他请求一起等待。</strong></p>
+<p>由此可以理解，<code>HGETALL</code>、大范围读取、集合运算、大对象删除、长Lua脚本，即使完全在内存中进行，也可能破坏整个实例的尾延迟。</p>
+<p><strong>工程延伸：一个用于分解问题的时间模型。</strong></p>
+<p><code>端到端耗时 ≈ 等连接 + 建连/校验 + 网络往返 + 服务端排队 + 命令执行 + 返回传输 + 客户端解析</code></p>
+<p>这是分析模型，不是要求把各项测到微秒级后才能行动。它的用处是阻止“只看服务端执行时间”的单视角判断。</p>
 <pre class="mermaid">sequenceDiagram
-    participant C as "客户端"
-    participant R as "Redis"
-    C-&gt;&gt;R: "发送命令"
-    Note over R: "命令排队，依次执行"
-    R-&gt;&gt;R: "执行当前命令"
-    R--&gt;&gt;C: "返回结果"</pre>
+    participant C as "Java请求"
+    participant P as "连接池"
+    participant R as "Redis执行路径"
+    participant N as "返回与解析"
+    C-&gt;&gt;P: "借连接"
+    Note over C,P: "可能先等待，不进入慢查询日志"
+    P-&gt;&gt;R: "发送命令"
+    Note over R: "排队不等于当前命令自身执行时间"
+    R-&gt;&gt;R: "执行命令"
+    R-&gt;&gt;N: "返回结果"
+    Note over R,N: "大结果消耗网络与缓冲区"
+    N--&gt;&gt;C: "解析完成"
+    C-&gt;&gt;P: "归还连接"</pre>
 
-<p>一条命令执行时间过长，会延迟其他命令。作者因此要求结合命令复杂度与数据规模使用<code>KEYS</code>、<code>HGETALL</code>、<code>SMEMBERS</code>、<code>ZRANGE</code>等命令。批量命令能减少交互次数，书中同时要求控制批量的元素数与字节数。</p>
-<h3 id="2-3-键的状态、过期与遍历"><a href="#2-3-键的状态、过期与遍历" class="headerlink" title="2.3 键的状态、过期与遍历"></a>2.3 键的状态、过期与遍历</h3><table>
-<thead>
-<tr>
-<th>命令</th>
-<th>作用</th>
-<th>书中强调的行为</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>DBSIZE</code></td>
-<td>返回当前数据库键数</td>
-<td>使用内部计数，时间复杂度为O(1)</td>
-</tr>
-<tr>
-<td><code>EXISTS</code></td>
-<td>检查键存在性</td>
-<td>可用来确认键是否存在</td>
-</tr>
-<tr>
-<td><code>EXPIRE</code></td>
-<td>设置过期时间</td>
-<td>第2章说明命令，第8章说明回收机制</td>
-</tr>
-<tr>
-<td><code>TTL</code></td>
-<td>返回剩余生存时间</td>
-<td>非负数表示剩余秒数；-1表示未设置过期；-2表示不存在</td>
-</tr>
-<tr>
-<td><code>PERSIST</code></td>
-<td>移除过期时间</td>
-<td>使键保留；书中还提醒<code>SET</code>会清除字符串键原有过期时间</td>
-</tr>
-<tr>
-<td><code>DEL</code></td>
-<td>删除键</td>
-<td>第12章进一步分析删除大对象的耗时</td>
-</tr>
-</tbody></table>
-<p><code>KEYS pattern</code>一次遍历键空间；<code>SCAN cursor [MATCH pattern] [COUNT number]</code>采用游标分批遍历。2.7.2节给出的操作过程是：第一次传入游标0，取返回的新游标继续调用，直到返回游标0。书中还介绍hash、set、zset对应的<code>HSCAN</code>、<code>SSCAN</code>、<code>ZSCAN</code>。</p>
-<p>2.7节介绍<code>MOVE</code>、<code>DUMP + RESTORE</code>、<code>MIGRATE</code>等迁移方式，作者推荐使用<code>MIGRATE</code>完成键值迁移，并说明它也是Cluster迁移数据的工具。数据库管理部分区分<code>FLUSHDB</code>清空当前数据库与<code>FLUSHALL</code>清空全部数据库；这类操作的恢复在第12章展开。</p>
-<h2 id="三、小功能：慢查询、Pipeline、事务、Lua及统计功能"><a href="#三、小功能：慢查询、Pipeline、事务、Lua及统计功能" class="headerlink" title="三、小功能：慢查询、Pipeline、事务、Lua及统计功能"></a>三、小功能：慢查询、Pipeline、事务、Lua及统计功能</h2><p><strong>依据：第3章。</strong></p>
-<h3 id="3-1-慢查询记录哪一段时间"><a href="#3-1-慢查询记录哪一段时间" class="headerlink" title="3.1 慢查询记录哪一段时间"></a>3.1 慢查询记录哪一段时间</h3><p>3.1节将一次客户端命令的生命周期细分为发送、排队、执行、返回。慢查询日志记录执行阶段耗时，排队与网络传输需要结合其他信息观察。</p>
+<h3 id="3-2-慢查询日志的正确用法"><a href="#3-2-慢查询日志的正确用法" class="headerlink" title="3.2 慢查询日志的正确用法"></a>3.2 慢查询日志的正确用法</h3><p><strong>原书：3.1。</strong></p>
+<p>慢查询适合发现执行昂贵的命令，不适合直接回答用户请求为什么慢。它记录的是命令执行阶段，而不是完整客户端调用链。门槛设太高会漏掉频繁的小阻塞；容量太小则会在你登录机器前覆盖掉关键证据。</p>
 <table>
 <thead>
 <tr>
-<th>配置或命令</th>
-<th>作用</th>
-<th>书中说明</th>
+<th>观察结果</th>
+<th>可以推测什么</th>
+<th>还不能推测什么</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>slowlog-log-slower-than</code></td>
-<td>慢查询阈值，单位微秒</td>
-<td>书中默认10000；0记录所有命令，负值停止记录</td>
+<td>慢查询中有大范围读取</td>
+<td>某些操作本身昂贵</td>
+<td>它是否是全部超时的唯一原因</td>
 </tr>
 <tr>
-<td><code>slowlog-max-len</code></td>
-<td>内存中保留的记录数量</td>
-<td>达到容量后，较早记录被移出</td>
+<td>客户端P99升高，慢查询很少</td>
+<td>问题可能在其他耗时段</td>
+<td>“Redis肯定没问题”</td>
 </tr>
 <tr>
-<td><code>SLOWLOG GET</code></td>
-<td>获取记录</td>
-<td>可读取发生时间、耗时与命令信息</td>
+<td>多个实例同一时刻抖动</td>
+<td>可能共享机器、网络或调度问题</td>
+<td>必然是某个业务命令</td>
 </tr>
 <tr>
-<td><code>SLOWLOG LEN</code>、<code>SLOWLOG RESET</code></td>
-<td>查看数量、重置日志</td>
-<td>用于管理慢查询记录</td>
+<td>每隔固定时间抖动</td>
+<td>可疑对象是定时任务、重写、批处理</td>
+<td>必然是网络周期性故障</td>
+</tr>
+<tr>
+<td>主节点内存涨，从节点不涨</td>
+<td>值得检查客户端缓冲区</td>
+<td>必然有主从数据不一致</td>
 </tr>
 </tbody></table>
-<p>作者建议高OPS实例按负载降低阈值，并扩大记录容量。书中给出高流量场景设置1毫秒阈值、列表保留1000条以上的建议，这些数值属于作者当时的运维经验。慢命令会引起级联等待，所以排查客户端超时时，书中要求核对同一时间点的慢查询。记录较多时，作者建议定期将记录保存到其他存储，再提供查询界面。</p>
-<h3 id="3-2-Pipeline减少网络往返"><a href="#3-2-Pipeline减少网络往返" class="headerlink" title="3.2 Pipeline减少网络往返"></a>3.2 Pipeline减少网络往返</h3><p>逐条发送n个命令，需要重复等待请求和响应；Pipeline集中发送多个命令，再读取结果。3.3节的测试显示，网络延迟越大，这种方式的收益越明显。</p>
+<p>原书4.6的两个案例特别有启发：一个是<code>MONITOR</code>消费者处理不及，使主节点输出缓冲区膨胀；另一个是定时任务对数百万字段的hash执行全量读取，造成周期性超时。它们都不是靠“Redis一般很快”能排除的。</p>
+<p>注意第二个案例里，<code>HLEN</code>是用来验证字段规模，真正危险的是随后识别出的<code>HGETALL</code>。不能把“通过HLEN发现集合很大”误读成“HLEN本身遍历数百万字段”。</p>
+<h3 id="3-3-Pipeline优化的是往返，不是原子性"><a href="#3-3-Pipeline优化的是往返，不是原子性" class="headerlink" title="3.3 Pipeline优化的是往返，不是原子性"></a>3.3 Pipeline优化的是往返，不是原子性</h3><p><strong>原书：3.3、11.5。</strong></p>
+<p>连续执行n条小命令时，命令本身可能很便宜，往返却被付了n次。Pipeline把请求集中发送，摊薄网络和协议交互成本。但它不把n条命令变成一个不可分割的业务事务，也不使单条慢命令变快。</p>
 <table>
 <thead>
 <tr>
-<th>比较项</th>
-<th>原生批量命令</th>
-<th>Pipeline</th>
+<th>手段</th>
+<th>主要减少什么</th>
+<th>原子性边界</th>
+<th>主要风险</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>表达方式</td>
-<td>一个命令操作多个键或元素</td>
-<td>一批中包含多个命令</td>
+<td>原生批量命令</td>
+<td>往返和逐命令开销</td>
+<td>单条命令本身的执行边界</td>
+<td>大批量阻塞、Cluster共槽限制</td>
 </tr>
 <tr>
-<td>实现</td>
-<td>服务端提供命令语义</td>
-<td>客户端与服务端配合传输处理</td>
+<td>Pipeline</td>
+<td>多条命令的网络往返</td>
+<td>不提供整批原子性</td>
+<td>请求与响应堆积、结果映射、失败不确定性</td>
 </tr>
 <tr>
-<td>原子性</td>
-<td>单条原生批量命令具有其原子性</td>
-<td>整批命令可以被其他客户端命令穿插</td>
+<td>MULTI&#x2F;EXEC</td>
+<td>命令间被其他命令插入的窗口</td>
+<td>执行时顺序隔离，不等于回滚</td>
+<td>运行时错误可能留下部分成功</td>
 </tr>
 <tr>
-<td>批量限制</td>
-<td>需要控制参数与结果规模</td>
-<td>需要控制命令数与总数据量</td>
+<td>Lua</td>
+<td>多步数据依赖的往返和交错</td>
+<td>脚本执行不被其他普通命令穿插</td>
+<td>长脚本占用执行路径，错误不自动撤销既有写入</td>
 </tr>
 </tbody></table>
-<p>作者建议将过大的Pipeline拆成较小批次，以减少等待和网络阻塞。第4章Jedis示例通过<code>pipelined()</code>构建批次，使用<code>sync()</code>执行，或通过<code>syncAndReturnAll()</code>取得各条命令结果。相关接口属于书中客户端版本。</p>
-<h3 id="3-3-MULTI、EXEC、DISCARD与WATCH"><a href="#3-3-MULTI、EXEC、DISCARD与WATCH" class="headerlink" title="3.3 MULTI、EXEC、DISCARD与WATCH"></a>3.3 MULTI、EXEC、DISCARD与WATCH</h3><p>3.4.1节以“用户A关注用户B”为例，将A的关注集合与B的粉丝集合更新放入事务。<code>MULTI</code>后命令先进入队列并返回<code>QUEUED</code>，执行<code>EXEC</code>后再依次运行；<code>DISCARD</code>取消尚未执行的事务。</p>
+<p><strong>工程延伸</strong>：限制Pipeline不能只限制命令条数。100个小计数与100个大JSON返回的负载完全不同。至少需要同时考虑命令数、发送字节、预计返回字节、等待时间和并行批次数。</p>
+<h2 id="四、事务与Lua：先定义“不被打断”，再讨论业务正确"><a href="#四、事务与Lua：先定义“不被打断”，再讨论业务正确" class="headerlink" title="四、事务与Lua：先定义“不被打断”，再讨论业务正确"></a>四、事务与Lua：先定义“不被打断”，再讨论业务正确</h2><h3 id="4-1-Redis事务不是关系型数据库事务的缩小版"><a href="#4-1-Redis事务不是关系型数据库事务的缩小版" class="headerlink" title="4.1 Redis事务不是关系型数据库事务的缩小版"></a>4.1 Redis事务不是关系型数据库事务的缩小版</h3><p><strong>原书：3.4.1。</strong></p>
+<p>书中明确区分两类错误：入队阶段发现的命令问题可能使事务无法执行；执行阶段发生类型等运行时错误，不会把之前成功的命令回滚。</p>
+<p>因此“事务具有原子性”必须带着语义解释，不能直接翻译成“里面任意一步出错就全部撤销”。对于跨多个结构维护同一关系的代码，如果第二步错了，第一步可能已经生效。</p>
 <table>
 <thead>
 <tr>
 <th>情况</th>
-<th>原书示例</th>
-<th>结果</th>
+<th>预期行为</th>
+<th>应用责任</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>入队时的命令错误</td>
-<td>将<code>SET</code>误写为<code>SETT</code></td>
-<td><code>EXEC</code>返回中止信息，事务中的操作未执行</td>
+<td>MULTI后排队，尚未EXEC</td>
+<td>命令没有正式执行</td>
+<td>不把QUEUED当业务成功</td>
 </tr>
 <tr>
-<td>执行时的类型错误</td>
-<td>对集合键误用有序集合命令</td>
-<td>报错操作失败，已经成功的其他操作保留</td>
+<td>入队时存在明显命令错误</td>
+<td>EXEC可能拒绝整组执行</td>
+<td>检查返回结果，不只看最后一个异常</td>
 </tr>
 <tr>
-<td>WATCH后键被修改</td>
-<td>另一个客户端在EXEC前修改被监视键</td>
-<td>本次EXEC取消执行，返回空结果</td>
+<td>EXEC执行时类型不匹配</td>
+<td>某项失败，其他项可能已执行</td>
+<td>做数据约束、结果校验、补偿或修复</td>
+</tr>
+<tr>
+<td>WATCH发现键被改动</td>
+<td>条件不再成立，执行取消</td>
+<td>有界重试，避免高竞争下忙等</td>
+</tr>
+<tr>
+<td>客户端在EXEC响应前超时</td>
+<td>无法仅凭超时判断是否执行</td>
+<td>设计幂等、查询确认和业务状态机</td>
 </tr>
 </tbody></table>
-<p>Redis事务执行期间按顺序处理这些命令。原书明确说明其回滚限制：运行时错误发生后，需要开发者修复已经产生的数据变化。</p>
-<p><code>WATCH</code>用于在执行前检查被监视键是否变化。书中的双客户端示例先设置字符串并监视，另一个客户端追加内容；第一个客户端随后执行事务，<code>EXEC</code>返回空，原计划追加的内容没有写入。</p>
-<h3 id="3-4-Lua：在服务端组合命令"><a href="#3-4-Lua：在服务端组合命令" class="headerlink" title="3.4 Lua：在服务端组合命令"></a>3.4 Lua：在服务端组合命令</h3><p>3.4节介绍Lua基础及Redis中的脚本调用。<code>redis.call</code>等接口使脚本可以调用Redis命令；<code>KEYS</code>传入键，<code>ARGV</code>传入其他参数。脚本把多条有逻辑关系的操作组合到一次服务端执行中。</p>
+<h3 id="4-2-Lua应当压缩竞争窗口，而不是把业务塞进服务器"><a href="#4-2-Lua应当压缩竞争窗口，而不是把业务塞进服务器" class="headerlink" title="4.2 Lua应当压缩竞争窗口，而不是把业务塞进服务器"></a>4.2 Lua应当压缩竞争窗口，而不是把业务塞进服务器</h3><p><strong>原书：3.4.2—3.4.5；边界分析为工程延伸。</strong></p>
+<p>Lua适合把“读取少量状态—判断—修改少量状态”放进同一执行片段，例如检查再扣减、条件更新、为一组有界键维护关系。它不适合做无上限扫描、复杂报表或长时间计算。</p>
+<p>脚本的关键评审点不是“是否能写成Lua”，而是：输入规模是否有界、触及哪些键、每个分支是否受控、错误发生前是否已经写入、脚本执行期间会阻塞多少业务、Cluster是否满足同槽要求。</p>
+<p><strong>自拟案例：库存提示与真实库存。</strong> 一个脚本能让Redis里的“检查剩余提示数量并扣减”不被其他命令插入，但不能让Redis与订单数据库一起提交。若数据库写失败，Redis已经变动；若Redis成功但响应丢失，客户端重试又可能扣一次。这是两个问题：本地执行隔离与跨系统业务一致性。前者不能代替后者。</p>
+<h3 id="4-3-重试是语义问题，不只是客户端参数"><a href="#4-3-重试是语义问题，不只是客户端参数" class="headerlink" title="4.3 重试是语义问题，不只是客户端参数"></a>4.3 重试是语义问题，不只是客户端参数</h3><table>
+<thead>
+<tr>
+<th>操作语义</th>
+<th>超时后直接重试的风险</th>
+<th>较稳妥的设计方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET类读取</td>
+<td>放大故障期间流量</td>
+<td>有界重试、抖动、总超时预算</td>
+</tr>
+<tr>
+<td>固定值SET</td>
+<td>可能用旧值覆盖新值</td>
+<td>版本检查、明确更新时间与覆盖规则</td>
+</tr>
+<tr>
+<td>INCR类变更</td>
+<td>重复计数</td>
+<td>请求标识、去重状态、可核对的事件来源</td>
+</tr>
+<tr>
+<td>列表弹出</td>
+<td>已弹出但响应丢失</td>
+<td>消费确认与恢复协议，不能只补一次调用</td>
+</tr>
+<tr>
+<td>多步脚本</td>
+<td>可能已全部执行但客户端未知</td>
+<td>业务操作ID、结果留存、幂等分支</td>
+</tr>
+</tbody></table>
+<p>这张表是原书客户端异常、事务和异步复制内容的工程综合，不是书中现成的通用重试实现。</p>
+<h2 id="五、那些“小功能”，价值来自数据语义"><a href="#五、那些“小功能”，价值来自数据语义" class="headerlink" title="五、那些“小功能”，价值来自数据语义"></a>五、那些“小功能”，价值来自数据语义</h2><p><strong>原书：3.5—3.8。</strong></p>
+<p>位图、HyperLogLog、发布订阅、GEO不只是给Redis增加几个功能，而是用特定表示换取特定能力。使用前要先接受它们放弃了什么。</p>
 <table>
 <thead>
 <tr>
-<th>调用或管理方式</th>
-<th>书中操作说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>EVAL script numkeys ...</code></td>
-<td>发送脚本内容、键数量、键与其他参数并执行</td>
-</tr>
-<tr>
-<td><code>SCRIPT LOAD</code></td>
-<td>加载脚本，获得SHA1标识</td>
-</tr>
-<tr>
-<td><code>EVALSHA</code></td>
-<td>按SHA1执行已加载脚本，减少重复发送脚本内容的开销</td>
-</tr>
-<tr>
-<td><code>SCRIPT EXISTS</code></td>
-<td>检查对应脚本是否已加载</td>
-</tr>
-<tr>
-<td><code>SCRIPT FLUSH</code></td>
-<td>清除已加载的脚本</td>
-</tr>
-<tr>
-<td><code>SCRIPT KILL</code></td>
-<td>处理脚本终止；书中对已执行写入的脚本另作限制说明</td>
-</tr>
-</tbody></table>
-<p>书中说明Lua能够实现自定义原子命令组合；同时在客户端异常和阻塞章节讨论长脚本带来的影响。第4章Jedis演示<code>eval</code>、<code>evalsha</code>与<code>scriptLoad</code>的使用，调用参数与redis-cli中的键、参数划分对应。</p>
-<h3 id="3-5-Bitmap、HyperLogLog、发布订阅与GEO"><a href="#3-5-Bitmap、HyperLogLog、发布订阅与GEO" class="headerlink" title="3.5 Bitmap、HyperLogLog、发布订阅与GEO"></a>3.5 Bitmap、HyperLogLog、发布订阅与GEO</h3><table>
-<thead>
-<tr>
 <th>功能</th>
-<th>表示及主要操作</th>
-<th>原书中的用途或限制</th>
+<th>得到什么</th>
+<th>放弃或承担什么</th>
+<th>自拟适用例</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Bitmap</td>
-<td>字符串中的位；<code>SETBIT</code>、<code>GETBIT</code>、<code>BITCOUNT</code>、<code>BITOP</code></td>
-<td>统计访问用户、按日做位运算；较大的偏移量会导致内存分配</td>
+<td>用位表示布尔状态，支持位运算</td>
+<td>ID空间跨度会影响实际存储；难表达丰富属性</td>
+<td>某天用户是否签到、两天活跃用户交集</td>
 </tr>
 <tr>
 <td>HyperLogLog</td>
-<td>基数估计；<code>PFADD</code>、<code>PFCOUNT</code>、<code>PFMERGE</code></td>
-<td>统计独立用户，适用于只要总量且允许误差的场景</td>
+<td>较小空间做基数估计</td>
+<td>有误差，不能还原完整成员或做精确审计</td>
+<td>内容访问独立用户数的趋势监控</td>
 </tr>
 <tr>
-<td>发布订阅</td>
-<td>频道；<code>PUBLISH</code>、<code>SUBSCRIBE</code>及模式订阅</td>
-<td>消息实时分发，已发布消息没有持久化堆积与回溯能力</td>
+<td>Pub&#x2F;Sub</td>
+<td>轻量实时广播</td>
+<td>不是可追溯、可确认的持久消息队列</td>
+<td>本地缓存失效通知，另设校验兜底</td>
 </tr>
 <tr>
 <td>GEO</td>
-<td>经纬度与成员；<code>GEOADD</code>、<code>GEOPOS</code>、<code>GEODIST</code>、半径查询</td>
-<td>存储位置、计算距离、查找附近成员；本书说明Redis 3.2接口</td>
+<td>地理位置存储和附近查询</td>
+<td>不代替完整地理信息系统；结果规模仍需限制</td>
+<td>附近服务点的候选集筛选</td>
 </tr>
 </tbody></table>
-<p><strong>Bitmap的空间取决于偏移范围和活跃分布。</strong> 3.5.3节用一亿用户、五千万日活比较set与位图的空间；随后把日活改成十万，说明大量位为0时，位图的收益会变化。这里的数字来自原书对比场景。</p>
-<p><strong>HyperLogLog以估计误差换取空间。</strong> 3.6节引用0.81%的误差指标，并给出百万级独立用户对比。作者提出两项选型条件：只计算独立总量，无须取出单条数据；可以容忍误差。<code>PFMERGE</code>用于合并统计，书中以两天的访问用户为例。</p>
-<p><strong>发布订阅的书中案例是视频变更通知。</strong> 视频服务订阅<code>video:changes</code>频道；视频管理系统发布变化的视频ID；服务收到后更新对应信息。新开启的订阅客户端只能收到后续消息。3.7节将聊天室、公告牌和服务解耦列为适用场景，并指出这种机制功能较简单。</p>
-<p><strong>GEO提供两类半径查询入口。</strong> <code>GEORADIUS</code>直接给中心经纬度，<code>GEORADIUSBYMEMBER</code>使用已有成员作为中心；书中介绍返回坐标、距离、数量、距离排序等选项。示例使用城市位置计算距离及附近城市。</p>
-<h2 id="四、客户端：Jedis连接池、缓冲区与异常定位"><a href="#四、客户端：Jedis连接池、缓冲区与异常定位" class="headerlink" title="四、客户端：Jedis连接池、缓冲区与异常定位"></a>四、客户端：Jedis连接池、缓冲区与异常定位</h2><p><strong>依据：第4章，重点4.1、4.2、4.4—4.6。</strong></p>
-<h3 id="4-1-通信协议与客户端操作"><a href="#4-1-通信协议与客户端操作" class="headerlink" title="4.1 通信协议与客户端操作"></a>4.1 通信协议与客户端操作</h3><p>4.1节介绍RESP，通过命令和返回结果的协议形式说明客户端怎样与服务端通信。随后分别介绍Java客户端Jedis和Python客户端redis-py，包括基础命令、Pipeline及Lua。</p>
-<p>Jedis连接池示例的操作顺序是：建立<code>JedisPool</code>，从池中获取Jedis对象，执行命令，在<code>finally</code>中调用<code>close()</code>。书中展示了<code>close()</code>的分支：池化对象归还到池，损坏连接作相应回收；直连对象关闭底层连接。</p>
-<table>
+<h3 id="5-1-Bitmap是否省内存，要看“最大偏移”，不只看人数"><a href="#5-1-Bitmap是否省内存，要看“最大偏移”，不只看人数" class="headerlink" title="5.1 Bitmap是否省内存，要看“最大偏移”，不只看人数"></a>5.1 Bitmap是否省内存，要看“最大偏移”，不只看人数</h3><p>若用用户ID作为位偏移，稠密、可控的ID空间通常更容易得到空间收益。反过来，只有少量用户却使用跨度极大的ID，单看“每人只占一个bit”会得出错误预算。</p>
+<p><strong>工程延伸</strong>：为业务ID建立稠密映射也有成本，包括映射表、一致性、回收和查询链路。因此不是“位图不省就再加一层映射”这么简单，要比较整个方案的内存与维护成本。</p>
+<h3 id="5-2-HyperLogLog适合趋势，不适合把钱算清楚"><a href="#5-2-HyperLogLog适合趋势，不适合把钱算清楚" class="headerlink" title="5.2 HyperLogLog适合趋势，不适合把钱算清楚"></a>5.2 HyperLogLog适合趋势，不适合把钱算清楚</h3><p>UV趋势、活动覆盖面等可容忍估计误差的场景，可以用空间换统计便利。结算、计费、精确权益则不能因为“误差看起来很小”就使用同样方案。选型时要把“能否容忍概率或估计误差”写进业务契约，而不是只写在技术说明里。</p>
+<h3 id="5-3-通知不是事实源"><a href="#5-3-通知不是事实源" class="headerlink" title="5.3 通知不是事实源"></a>5.3 通知不是事实源</h3><p>原书介绍发布订阅，并在热点key治理中提到本地缓存加通知。工程上必须补充：消费者断开时错过通知，不能靠通知本身补齐历史。因此本地缓存还应有版本、TTL、重连后的失效策略或其他校验机制。</p>
+<p>同理，把队列简单理解为“用List放消息”，也只完成了存取动作。是否可重复消费、是否丢消息、消费者崩溃后如何恢复，是另一层协议。本文不把书中的数据结构示例提升为完整可靠消息系统。</p>
+<h2 id="六、Java客户端：连接池会把局部问题变成系统问题"><a href="#六、Java客户端：连接池会把局部问题变成系统问题" class="headerlink" title="六、Java客户端：连接池会把局部问题变成系统问题"></a>六、Java客户端：连接池会把局部问题变成系统问题</h2><h3 id="6-1-close的语义取决于连接从哪里来"><a href="#6-1-close的语义取决于连接从哪里来" class="headerlink" title="6.1 close的语义取决于连接从哪里来"></a>6.1 close的语义取决于连接从哪里来</h3><p><strong>原书：4.1、4.2、4.4—4.6。</strong></p>
+<p>原书使用Jedis介绍直连与池化：直连场景的关闭是释放连接；从池中借出的对象，其关闭通常是归还资源。调用方必须确保异常分支也归还，否则连接泄漏会逐渐演变为所有请求等待。</p>
+<p>不要直接照抄书中历史接口和参数默认值。更重要的是保留所有权规则：谁获取、谁归还；是否允许跨线程共享；事务、Pipeline或异常后连接状态能否安全复用；在途请求是否可能无限等待。</p>
+<h3 id="6-2-连接池容量不是越大越好"><a href="#6-2-连接池容量不是越大越好" class="headerlink" title="6.2 连接池容量不是越大越好"></a>6.2 连接池容量不是越大越好</h3><p><strong>工程延伸，依据4.2.3、4.5。</strong></p>
+<p>可用一个近似模型理解连接需求：<code>平均在途连接数 ≈ 到达速率 × 单次持有连接时间</code>。这是稳态估计，不是把平均值代入后就能得到生产配置。</p>
+<p>例如单实例每秒5000次调用、平均持有2毫秒，对应约10个平均在途连接。但如果持有时间在阻塞期变成100毫秒，需求会瞬间放大到约500。直接把池扩到500，可能只是把应用等待队列搬到了Redis或网络上。</p>
+<pre class="mermaid">flowchart TD
+    A["慢命令或系统停顿"] --&gt; B["连接持有时间变长"]
+    B --&gt; C["池内空闲连接耗尽"]
+    C --&gt; D["业务线程等待或超时"]
+    D --&gt; E["调用方立即重试"]
+    E --&gt; F["新请求与旧请求叠加"]
+    F --&gt; B
+    D --&gt; G["有界等待、限流、降级"]
+    G --&gt; H["切断放大回路"]</pre>
+
+<p>连接池本身也是背压装置。目标不是让任何请求都拿到连接，而是在实例承受能力与业务延迟预算内，限制并发、及时拒绝、保护关键路径。</p>
+<h3 id="6-3-四类超时不要混为一谈"><a href="#6-3-四类超时不要混为一谈" class="headerlink" title="6.3 四类超时不要混为一谈"></a>6.3 四类超时不要混为一谈</h3><table>
 <thead>
 <tr>
-<th>书中连接池配置</th>
-<th>含义</th>
+<th>现象</th>
+<th>优先怀疑</th>
+<th>首先补齐的证据</th>
+<th>不宜立即做什么</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>最大连接数</td>
-<td>限制池中可管理的连接数量</td>
-</tr>
-<tr>
-<td>最大、最小空闲连接数</td>
-<td>控制空闲连接保留规模</td>
-</tr>
-<tr>
-<td>最大等待时间</td>
-<td>无可用连接时，调用者最多等待多久</td>
-</tr>
-<tr>
-<td>连接活性检测</td>
-<td>检查连接是否可用</td>
-</tr>
-<tr>
-<td>池耗尽时是否阻塞</td>
-<td>决定等待资源或立即抛出异常</td>
-</tr>
-</tbody></table>
-<h3 id="4-2-异常需要对应不同原因"><a href="#4-2-异常需要对应不同原因" class="headerlink" title="4.2 异常需要对应不同原因"></a>4.2 异常需要对应不同原因</h3><table>
-<thead>
-<tr>
-<th>异常表现</th>
-<th>4.5节列出的原因</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>无法从池中获取连接</td>
-<td>池设置较小、未归还连接、慢查询持有连接较久、服务端阻塞</td>
-</tr>
-<tr>
-<td>读写超时</td>
-<td>超时设置过短、命令较慢、网络异常、Redis自身阻塞</td>
+<td>借连接等待超时</td>
+<td>泄漏、持有过久、池容量与流量不匹配</td>
+<td>借出&#x2F;归还、活跃数、等待队列、持有时间</td>
+<td>只把maxTotal翻倍</td>
 </tr>
 <tr>
 <td>建连超时</td>
-<td>建连超时过短、阻塞导致backlog满、网络异常</td>
+<td>连接风暴、连接限制、backlog、网络</td>
+<td>新建连接速率、拒绝计数、服务端连接数</td>
+<td>每次请求新建连接</td>
 </tr>
 <tr>
-<td>数据流意外结束</td>
-<td>输出缓冲区限制、闲置连接被断开、多个线程并发使用同一Jedis对象</td>
+<td>读取响应超时</td>
+<td>命令阻塞、排队、网络、大响应</td>
+<td>命令类型、目标节点、返回大小、慢查询、系统指标</td>
+<td>断言命令没有执行</td>
+</tr>
+<tr>
+<td>主切换后持续连接旧节点</td>
+<td>拓扑发现或连接池切换问题</td>
+<td>新旧主地址、客户端缓存、连接重建日志</td>
+<td>只看Sentinel是否已选出新主</td>
 </tr>
 </tbody></table>
-<p>这几类异常在调用方都可能表现为请求失败，书中通过异常栈和资源状态逐项分析原因。第7章进一步说明CPU、磁盘、网络和内存交换怎样导致服务端阻塞。</p>
-<h3 id="4-3-客户端缓冲区与管理命令"><a href="#4-3-客户端缓冲区与管理命令" class="headerlink" title="4.3 客户端缓冲区与管理命令"></a>4.3 客户端缓冲区与管理命令</h3><p>Redis为连接维护输入与输出缓冲区。输出积压与响应规模、消费者读取速度有关。4.4节分别介绍普通客户端、复制客户端和订阅客户端的输出缓冲区配置，并通过<code>CLIENT LIST</code>、<code>INFO clients</code>等观察连接数及缓冲区状态。</p>
-<p>书中还说明<code>timeout</code>用于闲置连接处理，<code>tcp-keepalive</code>用于检查失效连接。连接数同时受到Redis和操作系统资源限制，第7、12章继续讨论文件句柄与backlog。</p>
-<h3 id="4-4-两个线上案例"><a href="#4-4-两个线上案例" class="headerlink" title="4.4 两个线上案例"></a>4.4 两个线上案例</h3><p><strong>案例一：主节点内存陡增，副本内存没有同步增长。</strong> 作者先检查复制与键数量，发现主从键数相同，复制正常；再查看客户端指标，输出队列超过二十万个对象。通过<code>CLIENT LIST</code>定位<code>omem</code>异常的连接，发现其正在执行<code>MONITOR</code>。处理该连接后，其他客户端恢复写入。后续措施包括限制输出缓冲区、约束MONITOR使用及增加相应监控。（4.6.1，PDF页序310—312。）</p>
-<p><strong>案例二：客户端周期性超时。</strong> 作者把客户端超时与慢查询时间对齐，随后用<code>HLEN</code>确认hash约有288万个字段。应用存在每五分钟执行一次<code>HGETALL</code>的定时任务，导致周期性阻塞。案例中的<code>HLEN</code>用于确认规模，定时全量读取是被定位的操作。（4.6.2，PDF页序313—315。）</p>
-<h2 id="五、持久化：RDB、AOF、重写与后台开销"><a href="#五、持久化：RDB、AOF、重写与后台开销" class="headerlink" title="五、持久化：RDB、AOF、重写与后台开销"></a>五、持久化：RDB、AOF、重写与后台开销</h2><p><strong>依据：第5章。</strong></p>
-<h3 id="5-1-RDB的生成过程"><a href="#5-1-RDB的生成过程" class="headerlink" title="5.1 RDB的生成过程"></a>5.1 RDB的生成过程</h3><p>RDB保存某个时间点的数据快照。<code>SAVE</code>在保存期间阻塞服务；<code>BGSAVE</code>通过fork创建子进程写快照，父进程在fork阶段存在停顿，之后继续处理请求。5.1节还列出自动保存条件、全量复制等触发场景。</p>
-<pre class="mermaid">flowchart TD
-    A["收到BGSAVE请求"] --&gt; B{"已有后台子进程？"}
-    B --&gt;|"有"| X["本次请求返回"]
-    B --&gt;|"无"| C["fork创建子进程"]
-    C --&gt; D["父进程继续响应命令"]
-    C --&gt; E["子进程写临时RDB文件"]
-    E --&gt; F["完成后原子替换原文件"]
-    F --&gt; G["通知父进程并更新状态"]</pre>
-
-<p>书中用<code>latest_fork_usec</code>观察最近一次fork耗时，用<code>LASTSAVE</code>和<code>rdb_last_save_time</code>观察最近保存时间。RDB文件紧凑，适合备份和全量复制；其恢复速度较快。生成快照的开销限制了保存频率，数据恢复点由最近可用快照决定。（5.1.2—5.1.4。）</p>
-<h3 id="5-2-AOF写入与文件同步"><a href="#5-2-AOF写入与文件同步" class="headerlink" title="5.2 AOF写入与文件同步"></a>5.2 AOF写入与文件同步</h3><p>AOF将写命令追加到缓冲区，再按同步策略写入文件。书中把工作过程分为命令追加、文件同步、文件重写和重启加载。（5.2。）</p>
-<p><code>write</code>把数据交给操作系统缓冲区，后续刷盘受系统调度影响；<code>fsync</code>要求对指定文件进行同步。5.2.3节按<code>appendfsync</code>说明三种策略：</p>
-<table>
-<thead>
-<tr>
-<th>策略</th>
-<th>书中行为</th>
-<th>作者说明的取舍</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>always</td>
-<td>每次写入同步AOF</td>
-<td>同步开销较高，影响写入吞吐</td>
-</tr>
-<tr>
-<td>everysec</td>
-<td>通常每秒同步</td>
-<td>作者推荐的性能与数据安全折中</td>
-</tr>
-<tr>
-<td>no</td>
-<td>由操作系统安排同步</td>
-<td>同步周期不可控，数据安全性较弱</td>
-</tr>
-</tbody></table>
-<p>5.2.3先用一秒解释everysec的理想情况，5.3.3随后按追加阻塞流程讨论两秒延迟，并记录异步fsync过慢的日志。书中用<code>aof_delayed_fsync</code>的累计变化定位此类问题，建议结合磁盘负载查找原因。本文按这两个小节分别记录其描述，时长限定于书中流程与环境。</p>
-<h3 id="5-3-AOF重写如何缩小文件"><a href="#5-3-AOF重写如何缩小文件" class="headerlink" title="5.3 AOF重写如何缩小文件"></a>5.3 AOF重写如何缩小文件</h3><p>5.2.4节说明，重写从当前内存状态生成恢复数据所需的命令。已经过期的数据、中间覆盖产生的旧值、删除后失效的历史操作可以省去，多条写入也可以合并。因此，新文件通常更小，恢复时要处理的数据也减少。</p>
-<pre class="mermaid">flowchart TD
-    A["触发AOF重写"] --&gt; B["fork创建子进程"]
-    B --&gt; C["子进程按快照生成新AOF"]
-    B --&gt; D["父进程继续处理写命令"]
-    D --&gt; E["写原AOF，并记录重写期间增量"]
-    C --&gt; F["子进程通知生成完成"]
-    F --&gt; G["父进程向新文件追加增量"]
-    E --&gt; G
-    G --&gt; H["新AOF替换原AOF"]</pre>
-
-<p>手动重写使用<code>BGREWRITEAOF</code>；自动重写受最小文件大小与相对增长比例控制。5.2.6说明损坏文件的校验：先备份，再使用书中对应工具检查与修复；尾部写入不完整时，书中还介绍<code>aof-load-truncated</code>的处理方式。</p>
-<h3 id="5-4-fork、写时复制与多实例资源竞争"><a href="#5-4-fork、写时复制与多实例资源竞争" class="headerlink" title="5.4 fork、写时复制与多实例资源竞争"></a>5.4 fork、写时复制与多实例资源竞争</h3><p>fork需要复制页表，耗时与进程内存规模和系统有关。父子进程随后共享已有物理页，父进程写入时对需要修改的页进行复制，形成copy-on-write开销。子进程还会消耗CPU和磁盘IO。（5.3.1—5.3.2。）</p>
-<table>
-<thead>
-<tr>
-<th>资源</th>
-<th>第5章描述的开销</th>
-<th>作者提出的处理方向</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>CPU</td>
-<td>子进程生成文件，与父进程竞争</td>
-<td>避免与高CPU服务混布；控制同机后台任务并发</td>
-</tr>
-<tr>
-<td>内存</td>
-<td>写时复制与重写缓冲区</td>
-<td>避开大量写入时重写，预留后台任务空间</td>
-</tr>
-<tr>
-<td>磁盘</td>
-<td>AOF追加与后台文件写入</td>
-<td>分散磁盘压力，检查共享IO负载</td>
-</tr>
-<tr>
-<td>fork停顿</td>
-<td>创建子进程时父进程暂停</td>
-<td>控制实例规模、减少不必要的后台任务</td>
-</tr>
-</tbody></table>
-<p>作者还讨论<code>no-appendfsync-on-rewrite</code>：重写期间减少同步可以缓解IO竞争，同时扩大数据风险，书中明确要求按数据安全需要选择。单机多实例部分建议协调重写，避免多个子进程同时争用CPU、内存和磁盘。（5.3.2、5.4。）</p>
-<h2 id="六、复制：全量同步、部分同步与异步延迟"><a href="#六、复制：全量同步、部分同步与异步延迟" class="headerlink" title="六、复制：全量同步、部分同步与异步延迟"></a>六、复制：全量同步、部分同步与异步延迟</h2><p><strong>依据：第6章。</strong></p>
-<h3 id="6-1-复制关系与拓扑"><a href="#6-1-复制关系与拓扑" class="headerlink" title="6.1 复制关系与拓扑"></a>6.1 复制关系与拓扑</h3><p>书中通过<code>SLAVEOF</code>建立或断开复制关系，介绍一主一从、一主多从、树状复制。复制可用于数据副本、故障恢复和读负载分担。后续Sentinel与Cluster的高可用建立在复制之上。（6.1—6.2。）</p>
-<h3 id="6-2-全量复制分几个阶段"><a href="#6-2-全量复制分几个阶段" class="headerlink" title="6.2 全量复制分几个阶段"></a>6.2 全量复制分几个阶段</h3><p>6.3.3节的全量流程包括请求同步、主节点生成RDB、传输快照、从节点清理旧数据并加载、补发同步期间的写命令。首次建立关系时，从节点没有可沿用的数据，需要接收全量数据。</p>
-<pre class="mermaid">sequenceDiagram
-    participant S as "从节点"
-    participant M as "主节点"
-    S-&gt;&gt;M: "请求全量同步"
-    M--&gt;&gt;S: "返回运行ID和复制偏移量"
-    M-&gt;&gt;M: "BGSAVE生成RDB，保存期间新增写入"
-    M--&gt;&gt;S: "传输RDB"
-    S-&gt;&gt;S: "清理旧数据并加载RDB"
-    M--&gt;&gt;S: "补发期间写命令"
-    S-&gt;&gt;S: "执行增量，继续复制"</pre>
-
-<p>大数据量会放大快照生成、传输和加载时间。书中通过日志时间差计算创建到传输完成的耗时，并检查<code>repl-timeout</code>。快照传输期间仍有写入，复制客户端缓冲区可能积压；若超过输出缓冲限制，连接会被关闭，导致本轮全量同步失败。作者因此要求结合数据规模和写入量调整相关配置。</p>
-<h3 id="6-3-部分复制依赖身份、偏移与积压缓冲区"><a href="#6-3-部分复制依赖身份、偏移与积压缓冲区" class="headerlink" title="6.3 部分复制依赖身份、偏移与积压缓冲区"></a>6.3 部分复制依赖身份、偏移与积压缓冲区</h3><p>书中PSYNC使用主节点运行ID和从节点已有偏移量判断同步方式。短暂中断后，若身份与历史条件匹配，且遗漏数据仍在主节点积压缓冲区内，就补发这部分数据；条件不满足时转为全量复制。（6.3.2、6.3.4。）</p>
-<table>
-<thead>
-<tr>
-<th>概念</th>
-<th>书中用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>运行ID</td>
-<td>标识当时复制对应的主进程</td>
-</tr>
-<tr>
-<td>复制偏移量</td>
-<td>表示复制流的字节进度，比较主从差距</td>
-</tr>
-<tr>
-<td>复制积压缓冲区</td>
-<td>主节点保留近期复制流，供断连后补发</td>
-</tr>
-<tr>
-<td>复制客户端缓冲区</td>
-<td>为具体复制连接保存尚待传输的数据</td>
-</tr>
-</tbody></table>
-<p>6.4.3给出容量关系：</p>
-<p><code>repl_backlog_size &gt; 网络中断时长 × 单位时间写命令数据量</code></p>
-<p>原书按分钟计算中断时长，再与每分钟写命令数据量相乘；写命令数据量通过高峰期<code>master_repl_offset</code>的变化估计。该公式与运行ID流程均来自原书的复制实现说明。</p>
-<h3 id="6-4-异步复制与读写分离"><a href="#6-4-异步复制与读写分离" class="headerlink" title="6.4 异步复制与读写分离"></a>6.4 异步复制与读写分离</h3><p>6.3.6说明，主节点处理写命令后向客户端返回，复制异步进行，因此从节点可能落后。<code>INFO replication</code>中主节点偏移量与从节点偏移量的差值用于观察复制进度差，<code>lag</code>反映与从节点最近通信的时间。</p>
-<p>6.4.1列出读写分离的三个问题：复制延迟、过期数据和从节点故障。书中要求根据业务可接受的一致性选择读取位置；从节点的故障与可用列表需要客户端处理。第9章继续介绍结合Sentinel事件维护从节点资源池。</p>
-<h3 id="6-5-全量复制与复制风暴"><a href="#6-5-全量复制与复制风暴" class="headerlink" title="6.5 全量复制与复制风暴"></a>6.5 全量复制与复制风暴</h3><p>6.4.3逐项说明首次复制、运行ID不匹配、积压缓冲区不足怎样触发全量复制。6.4.4讨论两类风暴：一个主节点挂多个从节点；一台机器部署多个主节点，机器恢复后多个从节点集中请求全量同步。</p>
-<p>书中提出减少单主直接挂载的副本、使用树状复制、分散主节点与提供故障转移等办法，同时指出树状拓扑会增加运维与切换复杂度。多个从节点共享快照生成，仍会消耗向它们发送快照的带宽。</p>
-<h2 id="七、阻塞：客户端、Redis与操作系统的定位线索"><a href="#七、阻塞：客户端、Redis与操作系统的定位线索" class="headerlink" title="七、阻塞：客户端、Redis与操作系统的定位线索"></a>七、阻塞：客户端、Redis与操作系统的定位线索</h2><p><strong>依据：第7章。</strong></p>
-<p>7.1从客户端异常开始发现阻塞，介绍通过日志系统统计异常并触发告警。集群包含多个目标节点时，作者建议在客户端异常中补充IP和端口，帮助区分单节点问题与更大范围问题。接着结合实例和机器指标分析原因。</p>
-<p>第7章把阻塞原因分为内部和外部两类，下表保留这一并列分类。</p>
-<table>
-<thead>
-<tr>
-<th>类别</th>
-<th>原因</th>
-<th>原书分析方法或线索</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>内部</td>
-<td>API或数据结构使用不合理</td>
-<td>慢查询，命令类型，键和值的规模</td>
-</tr>
-<tr>
-<td>内部</td>
-<td>CPU饱和</td>
-<td>单核使用情况，命令吞吐与工作量</td>
-</tr>
-<tr>
-<td>内部</td>
-<td>持久化阻塞</td>
-<td>fork耗时、AOF追加阻塞、磁盘IO</td>
-</tr>
-<tr>
-<td>外部</td>
-<td>CPU竞争</td>
-<td>同机其他进程、父子进程的调度竞争</td>
-</tr>
-<tr>
-<td>外部</td>
-<td>内存交换</td>
-<td>Redis内存被换出，访问时产生长延迟</td>
-</tr>
-<tr>
-<td>外部</td>
-<td>网络问题</td>
-<td>连接限制、backlog、网络延迟、带宽与软中断</td>
-</tr>
-</tbody></table>
-<p>网络问题又有不同入口。新建连接需要通过操作系统文件句柄限制和Redis连接限制；backlog溢出可能造成新连接失败。跨机房部署会增加传输时间；频繁读写大对象会占用网卡带宽；网卡软中断集中在单核也可能形成瓶颈。（7.3.3。）</p>
-<p>书中用<code>redis-cli --latency</code>、<code>--latency-history</code>、<code>--latency-dist</code>观察延迟。它们展示客户端到目标节点的测量结果；慢查询日志提供命令执行阶段的信息。第4章周期性超时案例说明了将这两端记录按时间对应的操作方式。</p>
-<h2 id="八、内存：消耗组成、回收机制与编码优化"><a href="#八、内存：消耗组成、回收机制与编码优化" class="headerlink" title="八、内存：消耗组成、回收机制与编码优化"></a>八、内存：消耗组成、回收机制与编码优化</h2><p><strong>依据：第8章。</strong></p>
-<h3 id="8-1-内存统计和消耗组成"><a href="#8-1-内存统计和消耗组成" class="headerlink" title="8.1 内存统计和消耗组成"></a>8.1 内存统计和消耗组成</h3><p>书中通过<code>INFO memory</code>解释分配内存、常驻内存、峰值与碎片率。键值对象、客户端缓冲区、复制积压缓冲区、AOF相关缓冲区以及分配器碎片，都会影响内存消耗。（8.1。）</p>
-<table>
-<thead>
-<tr>
-<th>指标或配置</th>
-<th>原书说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>used_memory</code></td>
-<td>Redis分配器统计的已使用内存</td>
-</tr>
-<tr>
-<td><code>used_memory_rss</code></td>
-<td>操作系统观察到的常驻物理内存</td>
-</tr>
-<tr>
-<td><code>mem_fragmentation_ratio</code></td>
-<td>RSS与分配内存的比值，结合两者差额分析</td>
-</tr>
-<tr>
-<td><code>maxmemory</code></td>
-<td>Redis内存管理上限；碎片及其他开销还需考虑</td>
-</tr>
-</tbody></table>
-<p>8.2.1的预算例子使用一台24GB机器：系统预留4GB，再为其他进程或fork预留4GB，剩余16GB分给四个<code>maxmemory=4GB</code>的实例。这是原书的分配示例。8.1.3进一步说明，后台子进程的额外消耗与写时复制有关；父进程修改的页越多，复制开销越大，THP也会改变复制页的成本。</p>
-<h3 id="8-2-过期回收与内存淘汰"><a href="#8-2-过期回收与内存淘汰" class="headerlink" title="8.2 过期回收与内存淘汰"></a>8.2 过期回收与内存淘汰</h3><p>过期回收使用两种互补方式：访问键时发现已经过期并删除；定时任务检查一部分过期键并回收。后者减少长期未被访问的过期数据占用。（8.2.3。）</p>
-<p>当达到内存上限时，按<code>maxmemory-policy</code>执行淘汰。下表限定为本书列举的六种策略。</p>
-<table>
-<thead>
-<tr>
-<th>策略</th>
-<th>候选范围与选择方式</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>noeviction</td>
-<td>保留已有数据，内存不足时拒绝写入并返回内存错误</td>
-</tr>
-<tr>
-<td>volatile-lru</td>
-<td>在设置过期时间的键中按LRU选择</td>
-</tr>
-<tr>
-<td>allkeys-lru</td>
-<td>在全部键中按LRU选择</td>
-</tr>
-<tr>
-<td>volatile-random</td>
-<td>在设置过期时间的键中随机选择</td>
-</tr>
-<tr>
-<td>allkeys-random</td>
-<td>在全部键中随机选择</td>
-</tr>
-<tr>
-<td>volatile-ttl</td>
-<td>从带过期时间的键中优先选择更接近到期的键</td>
-</tr>
-</tbody></table>
-<p>带<code>volatile</code>前缀的策略受候选键范围限制；没有可淘汰对象时，写入仍可能遇到内存错误。过期删除与容量淘汰的触发条件分别由过期状态和内存压力决定。</p>
-<h3 id="8-3-作者介绍的内存优化方法"><a href="#8-3-作者介绍的内存优化方法" class="headerlink" title="8.3 作者介绍的内存优化方法"></a>8.3 作者介绍的内存优化方法</h3><p>8.3从<code>redisObject</code>、键值长度、共享对象、字符串预分配、内部编码和键数量逐项分析。</p>
-<table>
-<thead>
-<tr>
-<th>方法</th>
-<th>原书机制</th>
-<th>书中条件或代价</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>缩减键和值</td>
-<td>减少字符串及对象内容占用</td>
-<td>结合业务需要保留数据</td>
-</tr>
-<tr>
-<td>整数及共享对象</td>
-<td>利用当时的整数表示和对象池</td>
-<td>受值范围、编码及相关机制影响</td>
-</tr>
-<tr>
-<td>字符串优化</td>
-<td>检查实际长度与预分配空间</td>
-<td>追加等操作会改变空间使用</td>
-</tr>
-<tr>
-<td>紧凑编码</td>
-<td>减少指针等结构开销</td>
-<td>大对象、长结构会增加访问和更新成本</td>
-</tr>
-<tr>
-<td>控制键数量</td>
-<td>把小对象分组放入hash</td>
-<td>客户端需要分组规则，字段失效需另行维护</td>
-</tr>
-</tbody></table>
-<h3 id="8-4-分桶hash的操作和限制"><a href="#8-4-分桶hash的操作和限制" class="headerlink" title="8.4 分桶hash的操作和限制"></a>8.4 分桶hash的操作和限制</h3><p>8.3.6用大量小键分组到若干hash演示节省外层键开销：field记录原键或原键的一部分，value保存原值。作者要求预估规模、控制桶内元素数与值大小，并调整书中ziplist相关参数，使hash保持相应紧凑编码。</p>
-<p>书中实验说明，小对象使用ziplist编码hash时可以显著减少内存；转为hashtable后收益会变化。作者还列出失去原键独立过期和LRU淘汰的限制，并给出保存写入时间、定期<code>HSCAN</code>查找和删除过期字段的思路。该限制与清理方式均属于本书版本的说明。</p>
-<h2 id="九、Sentinel：监控、下线判断、选举与客户端发现"><a href="#九、Sentinel：监控、下线判断、选举与客户端发现" class="headerlink" title="九、Sentinel：监控、下线判断、选举与客户端发现"></a>九、Sentinel：监控、下线判断、选举与客户端发现</h2><p><strong>依据：第9章。</strong></p>
-<h3 id="9-1-数据节点、Sentinel与客户端各自处理什么"><a href="#9-1-数据节点、Sentinel与客户端各自处理什么" class="headerlink" title="9.1 数据节点、Sentinel与客户端各自处理什么"></a>9.1 数据节点、Sentinel与客户端各自处理什么</h3><p>数据节点存储并处理业务数据；Sentinel监控节点、协调故障转移并提供主节点发现；客户端获取主节点地址后连接数据节点。9.4.2介绍的初始化流程为：遍历可用Sentinel，查询主地址，验证目标角色，再保持对拓扑变化的感知。</p>
-<table>
-<thead>
-<tr>
-<th>9.5.1的周期任务</th>
-<th>书中周期</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>向数据节点发送INFO</td>
-<td>10秒</td>
-<td>获取主从拓扑及变化</td>
-</tr>
-<tr>
-<td>向hello频道发布并订阅</td>
-<td>2秒</td>
-<td>发现其他Sentinel，交换相关状态</td>
-</tr>
-<tr>
-<td>向数据节点和Sentinel发送PING</td>
-<td>1秒</td>
-<td>检查可达性，为故障判断提供信息</td>
-</tr>
-</tbody></table>
-<h3 id="9-2-从主观下线到领导者选举"><a href="#9-2-从主观下线到领导者选举" class="headerlink" title="9.2 从主观下线到领导者选举"></a>9.2 从主观下线到领导者选举</h3><p>单个Sentinel在超过<code>down-after-milliseconds</code>仍未收到有效回复时，作主观下线判断。被判断的是主节点时，它向其他Sentinel询问；达到配置的<code>quorum</code>判断条件后，进入客观下线处理。（9.5.2。）</p>
-<p>随后Sentinel选举本次故障转移的领导者。9.5.3给出票数关系：票数需要同时满足<code>quorum</code>与Sentinel多数派条件。书中写为<code>max(quorum, num(sentinels)/2 + 1)</code>；未选出领导者时进入下一轮。</p>
-<pre class="mermaid">flowchart TD
-    A["心跳超时，作主观下线判断"] --&gt; B["向其他Sentinel询问主节点状态"]
-    B --&gt; C["满足quorum判断条件，作客观下线处理"]
-    C --&gt; D["选举故障转移领导者"]
-    D --&gt; E["筛选从节点并提升新主"]
-    E --&gt; F["其余从节点改为复制新主"]
-    F --&gt; G["旧主恢复后改为新主的从节点"]</pre>
-
-<h3 id="9-3-从节点选择与故障转移"><a href="#9-3-从节点选择与故障转移" class="headerlink" title="9.3 从节点选择与故障转移"></a>9.3 从节点选择与故障转移</h3><p>9.5.4先排除不健康、响应异常或与主节点长期失联的候选，再按配置优先级、复制偏移量、runid等规则选择新主。选中后执行书中的<code>SLAVEOF NO ONE</code>，安排其余从节点复制新主，并在旧主恢复时修正其复制关系。</p>
-<p>9.6按日志分析故障转移过程，并讨论节点维护。9.6.3还说明：用于读操作的从节点可能独立故障；可利用Sentinel事件维护从节点资源池。书中列出的事件包括主切换、转为从节点、主观下线和重启，客户端据此增减读节点。</p>
-<h2 id="十、Cluster：槽、通信、迁移、路由和故障转移"><a href="#十、Cluster：槽、通信、迁移、路由和故障转移" class="headerlink" title="十、Cluster：槽、通信、迁移、路由和故障转移"></a>十、Cluster：槽、通信、迁移、路由和故障转移</h2><p><strong>依据：第10章。</strong></p>
-<h3 id="10-1-槽分配与功能限制"><a href="#10-1-槽分配与功能限制" class="headerlink" title="10.1 槽分配与功能限制"></a>10.1 槽分配与功能限制</h3><p>Cluster采用16384个虚拟槽。普通键在书中的计算式为：</p>
-<p><code>slot = CRC16(key) &amp; 16383</code></p>
-<p>节点负责一部分槽及这些槽内的键。槽为数据和节点提供映射层，扩缩容通过移动槽及对应数据实现。（10.1.2、10.4。）</p>
-<table>
-<thead>
-<tr>
-<th>10.1.3列出的限制</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>多键批量操作受限</td>
-<td><code>MGET</code>、<code>MSET</code>等要求相关键处于同一槽</td>
-</tr>
-<tr>
-<td>事务操作受限</td>
-<td>多键操作受集群分布范围限制</td>
-</tr>
-<tr>
-<td>键是最小分区粒度</td>
-<td>一个大hash或list内部不能直接分散到多个节点</td>
-</tr>
-<tr>
-<td>数据库空间受限</td>
-<td>集群使用db0</td>
-</tr>
-<tr>
-<td>复制拓扑受限</td>
-<td>从节点复制主节点，书中集群模式为单层复制</td>
-</tr>
-</tbody></table>
-<p>10.2的搭建顺序是准备节点、握手、分配槽，并演示当时的<code>redis-trib.rb</code>。10.3介绍Gossip及ping、pong、meet、fail等消息。节点交换状态会消耗带宽和计算，作者讨论了消息及时性与通信节点数量的取舍。</p>
-<h3 id="10-2-扩缩容与数据倾斜"><a href="#10-2-扩缩容与数据倾斜" class="headerlink" title="10.2 扩缩容与数据倾斜"></a>10.2 扩缩容与数据倾斜</h3><p>扩容过程为准备新节点、加入集群、迁移槽和数据。缩容时，先将待下线主节点负责的槽迁移走，再让其他节点忘记该节点。（10.4。）</p>
-<p>10.7.4分别讨论数据倾斜和请求倾斜：</p>
-<table>
-<thead>
-<tr>
-<th>类型</th>
-<th>书中原因</th>
-<th>定位或处理方式</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>槽分配不均</td>
-<td>节点负责的槽数差异大</td>
-<td>查看节点槽数，按计划平衡</td>
-</tr>
-<tr>
-<td>槽内键数差异</td>
-<td>大量键因hash tag集中</td>
-<td>查看槽内键数，检查hash tag使用</td>
-</tr>
-<tr>
-<td>大集合倾斜</td>
-<td>单键包含大量元素</td>
-<td>识别大集合，按业务拆分；迁移可能因大键超时</td>
-</tr>
-<tr>
-<td>内存差异</td>
-<td>紧凑编码相关配置不一致</td>
-<td>检查节点配置</td>
-</tr>
-<tr>
-<td>请求倾斜</td>
-<td>热点键、高复杂度命令、大对象</td>
-<td>结合请求量与操作成本检查热点</td>
-</tr>
-</tbody></table>
-<h3 id="10-3-MOVED与ASK的处理"><a href="#10-3-MOVED与ASK的处理" class="headerlink" title="10.3 MOVED与ASK的处理"></a>10.3 MOVED与ASK的处理</h3><p>客户端可以缓存“键—槽—节点”映射，按映射直接访问目标节点。节点发现槽归属不同会返回<code>MOVED</code>，客户端更新路由知识。槽迁移期间可能出现<code>ASK</code>，目标连接需要先发送<code>ASKING</code>，完成本次临时访问。（10.5。）</p>
-<pre class="mermaid">flowchart TD
-    A["迁移期间，客户端请求源节点"] --&gt; B{"源节点有该键？"}
-    B --&gt;|"有"| C["源节点执行并返回"]
-    B --&gt;|"没有"| D["源节点返回ASK及目标地址"]
-    D --&gt; E["客户端到目标连接发送ASKING"]
-    E --&gt; F["执行本次键命令"]
-    F --&gt; G["目标节点返回值或不存在"]</pre>
-
-<p>10.8回顾明确区分两者：<code>ASK</code>用于本次临时重定向，客户端保持既有槽缓存；<code>MOVED</code>表示槽已明确分配到另一节点，需要更新缓存。</p>
-<h3 id="10-4-故障发现、恢复与完整性"><a href="#10-4-故障发现、恢复与完整性" class="headerlink" title="10.4 故障发现、恢复与完整性"></a>10.4 故障发现、恢复与完整性</h3><p>10.6将故障转移分为发现与恢复：节点先作本地故障判断，交换失败信息后形成客观下线；具备资格的从节点进入选举并接管槽。书中利用复制偏移量确定从节点排名，使复制较完整的候选更早触发选举。</p>
-<p>10.7.1讨论<code>cluster-require-full-coverage</code>。按书中默认行为，槽覆盖不完整时整个集群拒绝相关服务；作者建议配置为<code>no</code>，使故障仅影响相应槽的命令，其他主节点继续提供服务。这是书中的配置建议，连同其服务范围一并记录。</p>
-<p>10.7还讨论带宽消耗、Pub&#x2F;Sub广播、集群读写分离、手动切换和数据迁移。读副本会引入复制延迟、过期数据及副本故障问题，作者在集群场景下通常倾向于扩主节点数量，并列出读写分离的特定用途。</p>
-<h2 id="十一、缓存设计：更新、粒度、穿透、批量访问与重建"><a href="#十一、缓存设计：更新、粒度、穿透、批量访问与重建" class="headerlink" title="十一、缓存设计：更新、粒度、穿透、批量访问与重建"></a>十一、缓存设计：更新、粒度、穿透、批量访问与重建</h2><p><strong>依据：第11章。</strong></p>
-<h3 id="11-1-收益、成本与更新方式"><a href="#11-1-收益、成本与更新方式" class="headerlink" title="11.1 收益、成本与更新方式"></a>11.1 收益、成本与更新方式</h3><p>11.1把缓存收益归纳为加速访问、降低后端负载；成本包括缓存与存储的数据差异、代码维护和运维复杂度。11.2比较三类更新方式。</p>
-<table>
-<thead>
-<tr>
-<th>更新方式</th>
-<th>触发条件与机制</th>
-<th>作者说明的适用性和代价</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>算法剔除</td>
-<td>容量达到预设值，按算法淘汰</td>
-<td>维护成本较低，一致性由淘汰过程间接影响</td>
-</tr>
-<tr>
-<td>超时剔除</td>
-<td>为数据设置TTL，到期后重建</td>
-<td>允许TTL窗口内的数据差异，维护较简单</td>
-</tr>
-<tr>
-<td>主动更新</td>
-<td>数据源变动后，应用或消息通知更新缓存</td>
-<td>一致性较好，维护成本较高，更新失败可能留下旧数据</td>
-</tr>
-</tbody></table>
-<p>作者建议一致性要求较低的业务结合容量和淘汰策略使用；要求较高时采用主动更新并结合超时，以便更新失败后仍有到期清理。（11.2。）</p>
-<h3 id="11-2-缓存全部属性还是部分属性"><a href="#11-2-缓存全部属性还是部分属性" class="headerlink" title="11.2 缓存全部属性还是部分属性"></a>11.2 缓存全部属性还是部分属性</h3><p>11.3以MySQL用户表有一百列为例，比较缓存全部列与只缓存重要列。</p>
+<p>异常日志至少应能关联目标节点、命令类别、耗时阶段和请求标识。但不要为了排障记录完整敏感键值或大对象正文。对键可采用脱敏前缀、受控采样、哈希标识；否则监控系统会变成数据泄露与高基数成本源。</p>
+<h3 id="6-4-缓冲区是客户端与服务端共享的债务"><a href="#6-4-缓冲区是客户端与服务端共享的债务" class="headerlink" title="6.4 缓冲区是客户端与服务端共享的债务"></a>6.4 缓冲区是客户端与服务端共享的债务</h3><p>客户端消费响应的速度落后于服务器生产响应的速度时，输出缓冲区持续增长。大Pipeline、慢订阅者、<code>MONITOR</code>都可能导致这种情况。原书4.6.1通过主从内存差异找到<code>MONITOR</code>连接，是“根据不对称性缩小排查范围”的好案例。</p>
+<p><strong>不要只统计业务数据大小。</strong> 同样的键数量、同样的复制偏移，并不能证明进程内存没有问题。缓冲区、碎片和后台任务也在占内存。</p>
+<h2 id="七、持久化：先讨论要保住哪一段历史"><a href="#七、持久化：先讨论要保住哪一段历史" class="headerlink" title="七、持久化：先讨论要保住哪一段历史"></a>七、持久化：先讨论要保住哪一段历史</h2><h3 id="7-1-RDB与AOF保护的是不同时间形态"><a href="#7-1-RDB与AOF保护的是不同时间形态" class="headerlink" title="7.1 RDB与AOF保护的是不同时间形态"></a>7.1 RDB与AOF保护的是不同时间形态</h3><p><strong>原书：5.1、5.2。</strong></p>
+<p>RDB保存某个时点的数据快照；书中AOF通过追加写命令，并在一定策略下同步文件。两者不只是“一个快一个安全”的二选一：文件体积、生成开销、恢复速度、丢失窗口、磁盘压力、可检查性均不相同。</p>
 <table>
 <thead>
 <tr>
 <th>维度</th>
-<th>缓存全部属性</th>
-<th>缓存部分属性</th>
+<th>RDB，书中机制</th>
+<th>AOF，书中机制</th>
+<th>决策含义</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>通用性</td>
-<td>能覆盖较多读取需要</td>
-<td>按已有业务需要选择字段</td>
+<td>表达</td>
+<td>某时点的数据状态</td>
+<td>可重放的写入序列，重写后压缩为重建状态所需命令</td>
+<td>一个更像快照，一个更像恢复日志</td>
 </tr>
 <tr>
-<td>空间与网络</td>
-<td>存储和传输量更大</td>
-<td>可减少无关属性</td>
+<td>生成</td>
+<td>保存快照，常用后台子进程</td>
+<td>持续追加，周期重写</td>
+<td>负载形态不同</td>
 </tr>
 <tr>
-<td>序列化</td>
-<td>处理的数据更多，CPU成本增加</td>
-<td>处理量随属性减少</td>
+<td>主要损失窗口</td>
+<td>最近可用快照之后的数据</td>
+<td>尚未持久到安全介质的数据</td>
+<td>必须结合故障类型评估</td>
 </tr>
 <tr>
-<td>维护</td>
-<td>新需求较容易使用现有内容</td>
-<td>增加字段时需要调整缓存逻辑</td>
+<td>恢复</td>
+<td>适合快速加载状态</td>
+<td>需要处理日志恢复工作</td>
+<td>恢复时长应实测</td>
+</tr>
+<tr>
+<td>资源风险</td>
+<td>fork、写时复制、磁盘写入</td>
+<td>追加刷盘、重写、fork、写时复制</td>
+<td>两者都有后台工作，不是零成本</td>
+</tr>
+<tr>
+<td>灾备条件</td>
+<td>复制出实例和故障域</td>
+<td>同样需要独立保存与校验</td>
+<td>留在本机不等于灾备</td>
 </tr>
 </tbody></table>
-<p>这些维度在原书中并列比较，用于说明缓存粒度的选择条件。</p>
-<h3 id="11-3-缓存穿透的两种处理"><a href="#11-3-缓存穿透的两种处理" class="headerlink" title="11.3 缓存穿透的两种处理"></a>11.3 缓存穿透的两种处理</h3><p>11.4描述的穿透路径是：缓存未命中，存储也不存在，空结果未进入缓存，下一次请求继续查询存储。业务数据问题或恶意请求都可能增加这类访问。</p>
-<p><strong>缓存空对象。</strong> 查询存储为空时仍写缓存，让之后的相同请求命中。作者说明两个问题：键数量增加、占用更多内存；存储后来新增数据时，空缓存会造成一段不一致。书中用较短TTL控制空间，并提到通过消息等方式清除空对象。（11.4，PDF页序704—707。）</p>
-<p><strong>布隆过滤器。</strong> 将存在的键预先放入过滤器，在访问缓存和存储前拦截。原书案例是推荐系统：历史用户已有推荐数据，新用户尚无记录，过滤器保存已有推荐数据的用户ID。作者将适用条件限定为数据命中较低、相对固定、实时性较低且通常规模较大的场景；其缓存空间占用较小，维护较复杂。（11.4，PDF页序707—709。）</p>
-<h3 id="11-4-无底洞与四种批量操作"><a href="#11-4-无底洞与四种批量操作" class="headerlink" title="11.4 无底洞与四种批量操作"></a>11.4 无底洞与四种批量操作</h3><p>11.5用分布式缓存的规模增长说明无底洞：键分散到更多节点后，一次业务批量读取需要更多网络操作，新增机器的收益受客户端访问方式影响。</p>
+<p>书中将<code>SAVE</code>与<code>BGSAVE</code>对比，核心建议是避免在生产在线路径进行阻塞式保存。不要把书中个别“已废弃”的措辞解释成命令不存在，也不要据此操作未知版本服务器。</p>
+<h3 id="7-2-AOF的write与fsync不是一回事"><a href="#7-2-AOF的write与fsync不是一回事" class="headerlink" title="7.2 AOF的write与fsync不是一回事"></a>7.2 AOF的write与fsync不是一回事</h3><p><strong>原书：5.2.3、5.3.3。</strong></p>
+<p>应用把数据交给操作系统页缓存，与文件同步到持久介质之间，还存在窗口。把“写过文件”当作“断电也不会丢”，会误判安全等级。</p>
 <table>
 <thead>
 <tr>
-<th>方案</th>
-<th>原书的组织方式</th>
-<th>网络操作与取舍</th>
+<th>书中同步策略</th>
+<th>性能与安全倾向</th>
+<th>最需要避免的误解</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>串行命令</td>
-<td>对每个键逐次读取</td>
-<td>n次网络操作，实现简单，往返较多</td>
+<td>always</td>
+<td>更频繁地要求同步，写入成本高</td>
+<td>不是脱离磁盘、系统和故障模型的绝对保险</td>
 </tr>
 <tr>
-<td>串行IO</td>
-<td>把键按节点归组，再逐节点处理</td>
-<td>网络次数减少为涉及节点数</td>
+<td>everysec</td>
+<td>在性能和持久性之间折中</td>
+<td>“每秒同步”不是任何异常下最多只丢一秒的硬上界</td>
 </tr>
 <tr>
-<td>并行IO</td>
-<td>各节点分组并行处理，再汇总</td>
-<td>缩短串行等待，使用多线程协调</td>
-</tr>
-<tr>
-<td>hash_tag</td>
-<td>让相关键集中到同槽</td>
-<td>可集中批量读取，需要考虑键分布</td>
+<td>no</td>
+<td>更依赖系统刷盘</td>
+<td>内核已经接收写入，不代表故障后必然保留</td>
 </tr>
 </tbody></table>
-<p>书中估算：逐键串行时间为“n次网络时间+n次命令时间”；串行节点IO为“节点数次网络时间+n次命令时间”；hash tag方式为“一次网络时间+n次命令时间”。这些表达用于解释示例中的网络往返开销。</p>
-<p><strong>两处原文的范围说明。</strong> 10.1.3对<code>MGET</code>等要求同槽；11.5的节点分组示例写到按节点使用<code>MGET</code>或Pipeline，代码按节点归组。这两处在笔记中分别保留：节点分组是11.5的访问组织思路，多键命令的同槽条件见10.1.3。本文没有运行该历史客户端示例。（PDF页序570、715—716。）</p>
-<h3 id="11-5-雪崩的三个处理方向"><a href="#11-5-雪崩的三个处理方向" class="headerlink" title="11.5 雪崩的三个处理方向"></a>11.5 雪崩的三个处理方向</h3><p>11.6描述缓存层无法提供服务后，请求集中到存储，存储负载暴增并可能级联故障。作者提出：</p>
-<ol>
-<li><strong>保证缓存层高可用。</strong> 使用前文的Sentinel、Cluster等减少单节点故障影响。</li>
-<li><strong>依赖隔离、限流与降级。</strong> 让不同资源有独立线程池，避免单个资源不可用时阻塞全部线程。书中用推荐服务故障后返回热点数据说明降级，并介绍当时Java工具Hystrix。</li>
-<li><strong>提前演练。</strong> 上线前观察缓存层故障后的应用与后端负载，预先准备处理方案。</li>
-</ol>
-<p>Hystrix及线程池做法为原书历史技术说明，本文未补写其他框架替代教程。</p>
-<h3 id="11-6-热点键重建的两种方案"><a href="#11-6-热点键重建的两种方案" class="headerlink" title="11.6 热点键重建的两种方案"></a>11.6 热点键重建的两种方案</h3><p>11.7讨论两个条件共同出现的场景：键访问频繁；重建依赖复杂SQL、多次IO等，耗时较长。键失效时多个线程同时重建，会放大后端负载。</p>
-<p><strong>互斥重建的书中步骤</strong>：先读缓存；未命中时尝试通过NX和过期设置获取互斥键；成功的线程从存储构建并回填，再删除互斥键；其他线程等待后重新读取。示例等待50毫秒，作者说明实际值取决于构建速度。该节是方案示意，没有提供完整的通用锁实现。</p>
-<p><strong>“永远不过期”的书中步骤</strong>：缓存键保留；value携带逻辑过期时间；读取时若逻辑已过期，使用独立线程重建；当前请求返回已有值。后台刷新期间存在数据不一致。</p>
+<p>原书专门纠正了everysec的一秒口号：当磁盘同步延迟时，会影响主线程后续追加，实际数据风险和停顿不能用一个理想周期概括。<code>aof_delayed_fsync</code>等指标有助于识别磁盘问题，但字段存在性和具体语义仍需核对实际版本。</p>
+<h3 id="7-3-后台持久化为什么仍然会让前台抖动"><a href="#7-3-后台持久化为什么仍然会让前台抖动" class="headerlink" title="7.3 后台持久化为什么仍然会让前台抖动"></a>7.3 后台持久化为什么仍然会让前台抖动</h3><p>后台不等于隔离。fork需要处理页表等内核工作，父进程会暂停；子进程消耗CPU、磁盘和内存带宽；主进程写入触发写时复制，又会增加内存压力。多实例共享机器时，这些负担叠加。</p>
 <pre class="mermaid">flowchart TD
-    A["读取包含逻辑过期时间的缓存值"] --&gt; B{"逻辑时间已过期？"}
-    B --&gt;|"否"| C["返回已有值"]
-    B --&gt;|"是"| D["尝试取得重建互斥键"]
-    D --&gt;|"成功"| E["提交后台重建任务"]
-    D --&gt;|"未取得"| C
-    E --&gt; C
-    E --&gt; F["后台线程读取存储、回填、释放互斥键"]</pre>
+    A["触发快照或AOF重写"] --&gt; B["fork：父进程短暂停顿"]
+    B --&gt; C["子进程读取既有快照并写文件"]
+    B --&gt; D["父进程继续响应写入"]
+    D --&gt; E["修改共享页，触发写时复制"]
+    E --&gt; F["物理内存需求上升"]
+    C --&gt; G["CPU、内存带宽、磁盘竞争"]
+    F --&gt; H["换页或内存不足风险"]
+    G --&gt; I["请求延迟与恢复任务耗时上升"]
+    H --&gt; I
+    I --&gt; E</pre>
 
-<p>图按11.7的逻辑过期示例表示：提交后台工作后，当前请求使用已有值；后台线程执行数据库读取和缓存更新。</p>
-<table>
+<p>这个反馈环解释了为什么一台机器平时内存看似够用，后台任务期间却突然不稳定。容量规划必须覆盖<strong>峰值写入与后台任务同时发生</strong>，不能只覆盖空闲时启动。</p>
+<h3 id="7-4-AOF重写不是简单压缩旧文件"><a href="#7-4-AOF重写不是简单压缩旧文件" class="headerlink" title="7.4 AOF重写不是简单压缩旧文件"></a>7.4 AOF重写不是简单压缩旧文件</h3><p><strong>原书：5.2.4。</strong></p>
+<p>书中重写根据内存中的当前状态生成新的恢复表示，因此可以去掉过期数据、中间覆盖和无效操作。主进程继续处理写入，必须确保重写期间新增的数据也进入最终文件；这解释了书中重写缓冲区存在的必要性。</p>
+<p>理解这个机制还有一个重要用途：误删后，旧日志可能仍保留误删前的历史；一旦重写根据“已被清空的当前状态”生成新文件，恢复机会就可能消失。<strong>重写对日常性能是优化，对误操作取证却可能是证据覆盖。</strong></p>
+<p>这段流程限定于书中AOF实现，不应拿来描述所有后续版本的文件组织方式。</p>
+<h3 id="7-5-持久化工作卡"><a href="#7-5-持久化工作卡" class="headerlink" title="7.5 持久化工作卡"></a>7.5 持久化工作卡</h3><table>
 <thead>
 <tr>
-<th>方案</th>
-<th>对后端负载的作用</th>
-<th>作者列出的代价</th>
+<th>决策项</th>
+<th>必须写下来的答案</th>
+<th>验收证据</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>互斥重建</td>
-<td>减少同时构建</td>
-<td>构建出错或过长可能引起死锁与线程池阻塞</td>
+<td>数据角色</td>
+<td>纯可重建缓存，还是业务事实的一部分？</td>
+<td>数据分类与责任人</td>
 </tr>
 <tr>
-<td>逻辑过期、异步重建</td>
-<td>减少热点键物理过期引发的集中回源</td>
-<td>返回旧值，存在不一致，代码复杂度提高</td>
+<td>可接受丢失</td>
+<td>哪些故障下允许丢多少，而非笼统“不能丢”？</td>
+<td>按故障模型列出的恢复点目标</td>
+</tr>
+<tr>
+<td>恢复时间</td>
+<td>文件校验、加载、复制、预热共需多久？</td>
+<td>用代表性数据实测的时间线</td>
+</tr>
+<tr>
+<td>峰值资源</td>
+<td>写峰值叠加重写需要多少额外内存和IO？</td>
+<td>压测曲线、fork与COW记录</td>
+</tr>
+<tr>
+<td>备份</td>
+<td>是否离开同机、同盘、同一权限故障域？</td>
+<td>备份清单、校验值和恢复演练</td>
+</tr>
+<tr>
+<td>降级</td>
+<td>恢复期间哪些功能可用？</td>
+<td>演练中的用户可见结果</td>
 </tr>
 </tbody></table>
-<p>作者按访问速度、后端负载和更新及时性比较二者，并要求应用方考虑能否接受重建期间的数据差异。</p>
-<h2 id="十二、开发运维陷阱：系统配置、误清空、大键与热点"><a href="#十二、开发运维陷阱：系统配置、误清空、大键与热点" class="headerlink" title="十二、开发运维陷阱：系统配置、误清空、大键与热点"></a>十二、开发运维陷阱：系统配置、误清空、大键与热点</h2><p><strong>依据：第12章。</strong></p>
-<h3 id="12-1-Linux相关配置"><a href="#12-1-Linux相关配置" class="headerlink" title="12.1 Linux相关配置"></a>12.1 Linux相关配置</h3><table>
-<thead>
-<tr>
-<th>原书项目</th>
-<th>12.1讨论的问题</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>内存分配控制</td>
-<td>fork时的内存分配判断与失败</td>
-</tr>
-<tr>
-<td>swappiness</td>
-<td>内存交换对Redis延迟的影响</td>
-</tr>
-<tr>
-<td>THP</td>
-<td>大页对写时复制内存消耗的影响</td>
-</tr>
-<tr>
-<td>OOM killer</td>
-<td>内存压力下进程被终止</td>
-</tr>
-<tr>
-<td>NTP</td>
-<td>时间同步与过期等行为</td>
-</tr>
-<tr>
-<td>ulimit</td>
-<td>进程文件句柄与连接规模</td>
-</tr>
-<tr>
-<td>TCP backlog</td>
-<td>建连排队与系统上限</td>
-</tr>
-</tbody></table>
-<p>这些项目与第5章后台任务、第7章阻塞、第8章内存相互对应。书中给出的Linux路径、命令和参数取值对应当时运行环境。</p>
-<h3 id="12-2-FLUSH误操作后各类数据的状态"><a href="#12-2-FLUSH误操作后各类数据的状态" class="headerlink" title="12.2 FLUSH误操作后各类数据的状态"></a>12.2 FLUSH误操作后各类数据的状态</h3><p>12.2先区分Redis作为缓存与作为存储的影响：缓存清空后可能集中回源；存储数据被清空会直接影响业务。随后分别分析AOF、RDB和从节点。</p>
+<h2 id="八、复制：把“有副本”拆成三个问题"><a href="#八、复制：把“有副本”拆成三个问题" class="headerlink" title="八、复制：把“有副本”拆成三个问题"></a>八、复制：把“有副本”拆成三个问题</h2><h3 id="8-1-全量复制与部分复制为什么必须分开看"><a href="#8-1-全量复制与部分复制为什么必须分开看" class="headerlink" title="8.1 全量复制与部分复制为什么必须分开看"></a>8.1 全量复制与部分复制为什么必须分开看</h3><p><strong>原书：6.3、6.4。</strong></p>
+<p>全量复制需要生成、传输和加载整个数据集，成本覆盖主节点、从节点和网络；部分复制只补回断开期间遗漏的复制流，轻得多。因此“从节点断开后能重连”不是充分验收标准，还要看它是否反复退化为全量复制。</p>
+<p>书中围绕复制偏移量、主节点运行ID和复制积压缓冲区解释PSYNC。这里的运行ID条件属于历史实现，不能不加说明地拿来描述所有较新版本在主切换、重启后的行为。</p>
 <table>
 <thead>
 <tr>
 <th>对象</th>
-<th>原书分析</th>
+<th>用来回答什么</th>
+<th>容易混淆之处</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>AOF</td>
-<td>清空命令会被追加；旧历史在重写前可能仍存在</td>
+<td>复制偏移量</td>
+<td>两端复制流推进到哪里</td>
+<td>字节进度不是业务版本，也不是时间单位</td>
 </tr>
 <tr>
-<td>AOF重写</td>
-<td>根据当前状态生成新文件，会覆盖利用旧历史恢复的机会</td>
+<td>复制积压缓冲区</td>
+<td>断连后遗漏的流是否仍可补发</td>
+<td>不等于给每个从节点单独准备的一份业务备份</td>
 </tr>
 <tr>
-<td>RDB</td>
-<td>能恢复的数据取决于已有快照及后续保存是否覆盖</td>
+<td>复制客户端输出缓冲区</td>
+<td>当前连接尚未被消费的输出有多少</td>
+<td>与部分复制用的共享积压缓冲区不同</td>
 </tr>
 <tr>
-<td>从节点</td>
-<td>会复制清空命令，其数据也受到影响</td>
+<td>节点身份与复制历史</td>
+<td>能否沿用先前历史做增量追赶</td>
+<td>具体判断规则受版本影响</td>
 </tr>
 </tbody></table>
-<p>12.2.5的AOF演练顺序是：调大自动重写触发阈值，防止原有历史被重写；移除AOF中的相关清空记录；再重启恢复。12.2.2还提到校验文件格式。作者建议提前准备相应自动化，减少故障时处理时间。这里记录原书演练，本文没有实际执行文件修复或重启。（PDF页序749—754。）</p>
-<h3 id="12-3-访问安全与危险操作"><a href="#12-3-访问安全与危险操作" class="headerlink" title="12.3 访问安全与危险操作"></a>12.3 访问安全与危险操作</h3><p>12.3依次介绍密码机制、危险命令改名、防火墙、bind、定期备份、调整默认端口及非root用户运行。作者把这些措施用于限制访问、降低误操作影响与支持恢复。该节的命令与授权机制均限定在书中版本。</p>
-<h3 id="12-4-bigkey的发现与删除"><a href="#12-4-bigkey的发现与删除" class="headerlink" title="12.4 bigkey的发现与删除"></a>12.4 bigkey的发现与删除</h3><p>书中把大字符串与元素过多的集合类结构分别讨论。大键可能造成节点内存倾斜、命令超时阻塞和网络拥塞。若大键同时频繁访问，影响会进一步增加；作者也说明大小判断与OPS相关。（12.4.1。）</p>
-<p><code>redis-cli --bigkeys</code>用于查看大键分布；<code>DEBUG OBJECT</code>中的<code>serializedlength</code>反映RDB序列化后的长度。作者明确指出该长度与真实内存大小有差别。字符串还可以用<code>STRLEN</code>观察值长度。（12.4.2。）</p>
-<p>书中提出被动分析异常与主动扫描两条发现途径；主动方式使用<code>SCAN</code>逐步找键再检查大小。作者同时提醒，大结构的<code>DEBUG OBJECT</code>可能耗时，并提及使用从节点、Pipeline等组织检查的思路。</p>
-<p>12.4.3通过删除耗时实验说明复杂结构整体删除的成本，并以hash给出分批操作：<code>HSCAN</code>取得一批field，再用<code>HDEL</code>删除，持续处理后最终<code>DEL</code>键。示例中的批量值是100；相关计数与耗时来自当时测试环境。</p>
-<h3 id="12-5-hotkey的统计与处理"><a href="#12-5-hotkey的统计与处理" class="headerlink" title="12.5 hotkey的统计与处理"></a>12.5 hotkey的统计与处理</h3><table>
-<thead>
-<tr>
-<th>统计位置</th>
-<th>原书说明的方式与限制</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>客户端</td>
-<td>在调用处统计；需要汇总，存在开发与内存成本</td>
-</tr>
-<tr>
-<td>代理</td>
-<td>请求经过代理，可在集中入口统计；依赖相应架构</td>
-</tr>
-<tr>
-<td>Redis服务端</td>
-<td>使用MONITOR采样分析；会增加负载并可能放大缓冲区</td>
-</tr>
-<tr>
-<td>机器</td>
-<td>抓取并分析Redis协议流量；需要采集和跨节点汇总</td>
-</tr>
-</tbody></table>
-<p>作者总结三种处理思路：拆分包含大量元素的复杂结构；将热点键所在槽迁移到独立节点；使用本地缓存并通过通知更新。书中同时说明迁移增加运维成本，本地缓存会带来各业务端与Redis之间的数据差异。（12.5，PDF页序780—786。）</p>
-<h2 id="十三、CacheCloud：部署、管理、监控与客户端上报"><a href="#十三、CacheCloud：部署、管理、监控与客户端上报" class="headerlink" title="十三、CacheCloud：部署、管理、监控与客户端上报"></a>十三、CacheCloud：部署、管理、监控与客户端上报</h2><p><strong>依据：第13章。</strong></p>
-<p>13.1列出规模化运维的困难：手工部署成本、实例分散、监控统计不全及运维操作成本。CacheCloud管理机器、集群、节点、用户与应用，提供申请审批、部署、接入、扩容、配置修改、迁移、切换和监控功能。</p>
-<table>
-<thead>
-<tr>
-<th>章节</th>
-<th>书中展示的操作</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>13.2—13.3</td>
-<td>准备平台环境，部署并添加机器</td>
-</tr>
-<tr>
-<td>13.4</td>
-<td>账户申请与审批，应用申请与审批，客户端接入</td>
-</tr>
-<tr>
-<td>13.5</td>
-<td>查看应用统计、实例、命令曲线、慢查询和拓扑</td>
-</tr>
-<tr>
-<td>13.6</td>
-<td>应用运维、接入已有节点、模板、迁移、告警和系统配置</td>
-</tr>
-<tr>
-<td>13.7</td>
-<td>采集、上报和展示客户端统计</td>
-</tr>
-</tbody></table>
-<p>书中客户端启动时从平台取得应用节点信息，之后业务操作连接Redis。13.7又单独描述统计上报通道，在Jedis命令汇集处收集耗时、返回值大小及异常。（13.4、13.7、13.8。）</p>
-<pre class="mermaid">flowchart LR
-    A["客户端拦截命令耗时、值大小与异常"] --&gt; B["本地聚合并定期清理"]
-    B --&gt; C["通过REST接口定期上报"]
-    C --&gt; D["CacheCloud服务端接收"]
-    D --&gt; E["保存至MySQL并展示统计"]</pre>
+<h3 id="8-2-缓冲区要按“写入字节率×中断时间”估算"><a href="#8-2-缓冲区要按“写入字节率×中断时间”估算" class="headerlink" title="8.2 缓冲区要按“写入字节率×中断时间”估算"></a>8.2 缓冲区要按“写入字节率×中断时间”估算</h3><p><strong>原书：6.4.3；数值为自拟。</strong></p>
+<p>假设高峰期复制流约每秒2MB，希望覆盖30秒网络闪断，那么仅理想下界就接近60MB，还应为峰值波动、追赶时间和观测误差留余量。不要用“每秒多少个命令”直接乘时间，命令字节大小差异会很大。</p>
+<p>这个预算也不是越大越好：更大积压缓冲区占内存，不能修复持续带宽不足。若从节点长期处理不过来，任何有限缓冲区最终都会耗尽。</p>
+<h3 id="8-3-异步复制留下两个不可忽略的窗口"><a href="#8-3-异步复制留下两个不可忽略的窗口" class="headerlink" title="8.3 异步复制留下两个不可忽略的窗口"></a>8.3 异步复制留下两个不可忽略的窗口</h3><pre class="mermaid">sequenceDiagram
+    participant C as "客户端"
+    participant M as "旧主节点"
+    participant R as "从节点"
+    participant F as "故障转移"
+    C-&gt;&gt;M: "写入操作"
+    M-&gt;&gt;M: "执行成功"
+    M--&gt;&gt;C: "返回成功"
+    Note over M,R: "该次写入尚未被从节点应用"
+    M--xR: "复制未完成，旧主故障"
+    F-&gt;&gt;R: "提升为新主"
+    C-&gt;&gt;R: "读取刚写入的数据"
+    R--&gt;&gt;C: "可能没有该次写入"</pre>
 
-<p>13.7.1的实现示例保留最近三分钟本地数据，每分钟上报。13.6.5还介绍日报、异常、实例心跳、内存及连接数告警，区分监测到心跳停止与管理员执行下线。上述周期和界面属于书中CacheCloud版本。</p>
-<h2 id="十四、配置统计字典：怎样回查INFO与配置"><a href="#十四、配置统计字典：怎样回查INFO与配置" class="headerlink" title="十四、配置统计字典：怎样回查INFO与配置"></a>十四、配置统计字典：怎样回查INFO与配置</h2><p><strong>依据：第14章。</strong></p>
-<p>14.1介绍<code>INFO</code>、<code>INFO ALL</code>、<code>INFO section</code>三种查询方式，再按统计模块解释状态。14.2汇总单机配置；14.3与14.4分别汇总Sentinel和Cluster配置。各组参数在前文有对应的机制说明。</p>
-<table>
+<p><strong>窗口一：读旧。</strong> 写入成功后立刻去从节点读取，可能看不到刚才的结果。对交易确认、权限变更后的立即验证等路径，不能默认读副本即可。</p>
+<p><strong>窗口二：丢写。</strong> 已经向客户端确认，但还没有到达后续新主的写入，在切换后可能不再存在。自动切换解决服务角色恢复，不自动补上这段历史。</p>
+<p>书中涉及从节点数量与延迟约束等保护配置，它们可以缩小部分风险，但不能不经分析就宣称建立了同步复制或强一致提交协议。</p>
+<h3 id="8-4-复制风暴是共享故障域问题"><a href="#8-4-复制风暴是共享故障域问题" class="headerlink" title="8.4 复制风暴是共享故障域问题"></a>8.4 复制风暴是共享故障域问题</h3><p>原书指出，两种拓扑尤其危险：单主挂许多从节点；一台机器放许多主节点，故障恢复后同时被请求全量复制。即便多个从节点能共享某次快照生成，网络传输和加载工作仍然存在。</p>
+<p><strong>工程延伸</strong>：恢复编排应该限并发、分批启动、观察带宽与复制状态，并为业务流量留预算。机器数多不代表故障域分散；如果同一交换链路、磁盘或宿主机仍是共同瓶颈，复制风暴只是换了形式。</p>
+<h2 id="九、Sentinel：选出新主只是恢复链路的一半"><a href="#九、Sentinel：选出新主只是恢复链路的一半" class="headerlink" title="九、Sentinel：选出新主只是恢复链路的一半"></a>九、Sentinel：选出新主只是恢复链路的一半</h2><h3 id="9-1-三个角色不要混淆"><a href="#9-1-三个角色不要混淆" class="headerlink" title="9.1 三个角色不要混淆"></a>9.1 三个角色不要混淆</h3><p><strong>原书：9.1、9.4、9.5。</strong></p>
+<p>数据节点负责读写，Sentinel负责监控、协调切换与提供主地址发现，客户端负责找到并使用正确的数据节点。Sentinel不是业务请求代理，不会替所有旧连接自动改目的地址。</p>
+<p>书中用三个周期任务解释拓扑发现、Sentinel互相发现与心跳探测。具体周期是其版本的实现细节；更值得保留的是职责拆分：<strong>知道谁存在、知道谁可达、协调谁接管，是不同工作。</strong></p>
+<pre class="mermaid">flowchart TD
+    A["单个Sentinel持续收不到有效回复"] --&gt; B["主观下线：本地判断"]
+    B --&gt; C["询问其他Sentinel"]
+    C --&gt; D["满足配置的quorum条件"]
+    D --&gt; E["客观下线：对主节点的协调判断"]
+    E --&gt; F["选举本次故障转移领导者"]
+    F --&gt; G["筛选并提升合适从节点"]
+    G --&gt; H["其他副本跟随新主"]
+    H --&gt; I["发布新拓扑，客户端发现并重建连接"]
+    I --&gt; J["业务确认恢复，旧主归队"]</pre>
+
+<h3 id="9-2-quorum与领导者选举不是同一个门槛"><a href="#9-2-quorum与领导者选举不是同一个门槛" class="headerlink" title="9.2 quorum与领导者选举不是同一个门槛"></a>9.2 quorum与领导者选举不是同一个门槛</h3><p><strong>原书：9.5.2、9.5.3。</strong></p>
+<p><code>quorum</code>用于故障判断中的协同门槛；能否真正发起故障转移，还涉及领导者选举的多数派授权。把“配置quorum&#x3D;2”理解为“无论有多少Sentinel，剩两个都能完成切换”，会在网络分区时误判可用性。</p>
+<p>原书某些地方用“超过”描述投票数，阅读时应抓住达到相应门槛的算法含义，不把自然语言的松紧当成边界实现说明。实际排障要看节点视图、选举日志与配置，而不是只背一句“半数以上”。</p>
+<h3 id="9-3-新主不是单凭“数据最新”选出来"><a href="#9-3-新主不是单凭“数据最新”选出来" class="headerlink" title="9.3 新主不是单凭“数据最新”选出来"></a>9.3 新主不是单凭“数据最新”选出来</h3><p>书中候选筛选先排除明显不健康或长期失联者，再综合配置优先级、复制偏移量与身份信息。这意味着业务配置也能改变选主结果。不要只看某从节点偏移量最大，就断言它必然接任。</p>
+<p>工程上，应预先确认某些机房或规格的副本是否允许晋升，并演练这种约束。若优先级配置、网络距离、承载能力彼此矛盾，切换成功也可能使系统进入更差的性能状态。</p>
+<h3 id="9-4-真正的切换验收包含客户端"><a href="#9-4-真正的切换验收包含客户端" class="headerlink" title="9.4 真正的切换验收包含客户端"></a>9.4 真正的切换验收包含客户端</h3><table>
 <thead>
 <tr>
-<th>回查内容</th>
-<th>原书对应位置</th>
-<th>能获得的信息</th>
+<th>环节</th>
+<th>常见验收遗漏</th>
+<th>应补充的验证</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>内存状态</td>
-<td>14.1、8.1</td>
-<td>分配内存、RSS、峰值与碎片</td>
+<td>故障判定</td>
+<td>只测进程退出，不测长停顿和网络隔离</td>
+<td>是否误判、检测时间是否合理</td>
 </tr>
 <tr>
-<td>客户端状态</td>
-<td>14.1、4.4</td>
-<td>连接数、输入输出缓冲区相关统计</td>
+<td>候选晋升</td>
+<td>只看日志中出现新主</td>
+<td>新主资源、复制进度、配置是否满足要求</td>
+</tr>
+<tr>
+<td>客户端更新</td>
+<td>假设所有连接立即切换</td>
+<td>旧连接、拓扑刷新、池重建与错误率收敛</td>
+</tr>
+<tr>
+<td>写入结果</td>
+<td>把请求恢复当成数据无损</td>
+<td>比对故障前后关键业务操作</td>
+</tr>
+<tr>
+<td>读副本</td>
+<td>以为Sentinel同时维护所有读池可用性</td>
+<td>副本上线下线与晋升后的读路由</td>
+</tr>
+<tr>
+<td>旧主回归</td>
+<td>只关心新主可用</td>
+<td>旧主被纠正、错误写入处置、复制恢复</td>
+</tr>
+</tbody></table>
+<p><strong>工程延伸</strong>：业务恢复时间是检测、选举、晋升、连接切换、重试退避和可能的预热共同组成的时间线，不是某一个Sentinel配置值。缩短检测阈值有可能更快，也有可能让短暂系统停顿触发更频繁的切换。</p>
+<h2 id="十、Cluster：扩的是总量，不是每个局部瓶颈"><a href="#十、Cluster：扩的是总量，不是每个局部瓶颈" class="headerlink" title="十、Cluster：扩的是总量，不是每个局部瓶颈"></a>十、Cluster：扩的是总量，不是每个局部瓶颈</h2><h3 id="10-1-槽是数据与节点之间的间接层"><a href="#10-1-槽是数据与节点之间的间接层" class="headerlink" title="10.1 槽是数据与节点之间的间接层"></a>10.1 槽是数据与节点之间的间接层</h3><p><strong>原书：10.1、10.4。</strong></p>
+<p>书中Cluster使用16384个槽，普通键通过CRC16结果映射到槽，再由槽映射到负责节点。这个间接层让扩缩容可以围绕槽与数据迁移，而不是重新定义全部键与物理节点之间的直接关系。</p>
+<p><code>扩容 = 加入节点 + 重新分配槽 + 迁移数据 + 客户端路由收敛</code>。</p>
+<p>只做“加入节点”，并不意味着旧节点数据与流量自动均匀；只均分槽数，也不意味着字节、QPS或CPU成本均匀。</p>
+<table>
+<thead>
+<tr>
+<th>看到的不均衡</th>
+<th>可能原因</th>
+<th>优化对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>槽数不均</td>
+<td>分配方案有差异</td>
+<td>槽布局</td>
+</tr>
+<tr>
+<td>槽数相同，内存不同</td>
+<td>大键、单键大小分布、业务聚集</td>
+<td>数据粒度与迁移计划</td>
+</tr>
+<tr>
+<td>内存近似，QPS悬殊</td>
+<td>热点键、热点租户、访问集中</td>
+<td>访问分布与本地缓存</td>
+</tr>
+<tr>
+<td>QPS近似，CPU不同</td>
+<td>命令类型、元素规模、脚本复杂度不同</td>
+<td>单次工作量</td>
+</tr>
+<tr>
+<td>各实例不忙，机器网卡满</td>
+<td>大响应、复制、同机多实例叠加</td>
+<td>机器与网络故障域</td>
+</tr>
+</tbody></table>
+<h3 id="10-2-MOVED与ASK必须有不同的客户端动作"><a href="#10-2-MOVED与ASK必须有不同的客户端动作" class="headerlink" title="10.2 MOVED与ASK必须有不同的客户端动作"></a>10.2 MOVED与ASK必须有不同的客户端动作</h3><p><strong>原书：10.5。</strong></p>
+<pre class="mermaid">flowchart TD
+    A["客户端按本地槽缓存发送请求"] --&gt; B{"目标节点是否负责该槽？"}
+    B --&gt;|"是"| C["处理请求"]
+    B --&gt;|"稳定归属已变化"| D["MOVED：给出新的负责节点"]
+    D --&gt; E["客户端修正槽映射并重试"]
+    B --&gt;|"槽迁移中的临时路由"| F["ASK：本次到目标节点尝试"]
+    F --&gt; G["在目标连接发送ASKING后执行请求"]
+    G --&gt; H["不因单次ASK永久改写槽归属"]</pre>
+
+<p>MOVED告诉客户端稳定的槽归属知识需要更新；ASK处理迁移期间的临时访问。Smart客户端缓存了路由，减少不必要的跳转，但也因此必须正确处理缓存过时、重定向、并发刷新和重试上限。</p>
+<p><strong>工程延伸</strong>：上线前不能只验证“普通GET成功”。至少要覆盖迁移期间读写、重定向次数限制、目标节点不可达、连接池切换和路由更新并发。否则集群平时正常，一到扩容才暴露客户端协议不完整。</p>
+<h3 id="10-3-同节点不等于同槽"><a href="#10-3-同节点不等于同槽" class="headerlink" title="10.3 同节点不等于同槽"></a>10.3 同节点不等于同槽</h3><p>这是读本书时特别需要保留的一个校验点。</p>
+<p>第10.1.3节强调多键批量操作的同槽限制；第11.5节为了优化分布式批量读取，给出按节点归组后使用<code>MGET</code>或Pipeline的示意代码。<strong>不能把该示意直接推广成“同一节点上的任意多个键都能MGET”。</strong> 同节点可能同时负责许多槽，跨槽多键操作仍需遵守Cluster约束。</p>
+<p>更严谨的区分是：</p>
+<ul>
+<li>按节点归组后，用Pipeline发送多个独立单键命令，可以减少往返，但仍要处理迁移与重定向。</li>
+<li>使用原生多键命令，必须保证相关键满足同槽约束，而不只是同节点。</li>
+<li>使用hash tag让特定业务键共槽，是数据布局决策，会带来流量聚集与单槽容量风险。</li>
+</ul>
+<p>这不是用外部新功能纠正旧书，而是利用同一本书前后给出的约束，避免把简化例子误作可运行的普遍方案。</p>
+<h3 id="10-4-hash-tag是一种局部性交易"><a href="#10-4-hash-tag是一种局部性交易" class="headerlink" title="10.4 hash tag是一种局部性交易"></a>10.4 hash tag是一种局部性交易</h3><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>获得</th>
+<th>付出</th>
+<th>适合情形</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>键均匀散列</td>
+<td>分散容量和负载</td>
+<td>一次业务批量可能扇出多节点</td>
+<td>独立对象、访问离散</td>
+</tr>
+<tr>
+<td>小范围业务共槽</td>
+<td>减少扇出、满足同槽操作</td>
+<td>同一组的容量与吞吐被绑定</td>
+<td>有界、强关联的少量键</td>
+</tr>
+<tr>
+<td>按大租户全部共槽</td>
+<td>读取看似方便</td>
+<td>大租户可能压垮单槽所在节点</td>
+<td>只有经过规模证明才考虑</td>
+</tr>
+<tr>
+<td>一个超大聚合键</td>
+<td>简单、无需跨键访问</td>
+<td>无法靠分片拆开键内部数据</td>
+<td>规模长期可控且操作有界</td>
+</tr>
+</tbody></table>
+<p><strong>反例</strong>：把一个拥有数百万条对象的租户全部放在同一hash tag下，可能消除了客户端扇出，却把负载均衡问题变成单点热点。这个代价必须提前显式接受，不能等到扩容后才发现迁走槽也只是把热点整体搬家。</p>
+<h3 id="10-5-集群完整性是业务政策，不只是开关"><a href="#10-5-集群完整性是业务政策，不只是开关" class="headerlink" title="10.5 集群完整性是业务政策，不只是开关"></a>10.5 集群完整性是业务政策，不只是开关</h3><p><strong>原书：10.7.1。</strong></p>
+<p>当部分槽不可用时，要让整个集群停止服务还是让可用槽继续服务，涉及一致性、部分结果和业务降级语义。书中围绕完整性配置讨论这一取舍。不要把“允许部分槽继续服务”直接等同于“可用性更好”：应用若不能识别缺失数据，可能用不完整结果作出错误判断。</p>
+<p>分片还引入Gossip通信、故障探测、复制、迁移带宽等成本。<strong>扩容前先确认瓶颈是否能被分摊。</strong> 单个热点键、单机共享网卡、跨节点扇出和后端回源，都不一定随着节点数线性改善。</p>
+<h2 id="十一、缓存设计：保护后端，先于追求命中率"><a href="#十一、缓存设计：保护后端，先于追求命中率" class="headerlink" title="十一、缓存设计：保护后端，先于追求命中率"></a>十一、缓存设计：保护后端，先于追求命中率</h2><h3 id="11-1-三种更新机制解决三个不同问题"><a href="#11-1-三种更新机制解决三个不同问题" class="headerlink" title="11.1 三种更新机制解决三个不同问题"></a>11.1 三种更新机制解决三个不同问题</h3><p><strong>原书：11.1、11.2、8.2.3。</strong></p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>首要目的</th>
+<th>无法独自保证什么</th>
+<th>主要失败窗口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存淘汰</td>
+<td>容量达到上限后释放空间</td>
+<td>数据新鲜度</td>
+<td>热数据也可能在压力下被淘汰并回源</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>给数据生命周期设置上界</td>
+<td>数据变化后立即可见</td>
+<td>TTL期间仍可能读旧；大量同时失效会冲击后端</td>
+</tr>
+<tr>
+<td>主动更新或失效</td>
+<td>更快反映事实源变更</td>
+<td>跨系统原子提交</td>
+<td>通知丢失、顺序错乱、处理失败、旧值回填</td>
+</tr>
+</tbody></table>
+<p>原书建议按一致性需求组合使用，而不是单押一种。这里还要明确：TTL限制的是缓存项的生存过程，不自动建立数据库与缓存的事务。一条旧读在数据库更新后又写回缓存，仍可能重新制造陈旧项。</p>
+<h3 id="11-2-自拟案例：旧值回填的时间窗口"><a href="#11-2-自拟案例：旧值回填的时间窗口" class="headerlink" title="11.2 自拟案例：旧值回填的时间窗口"></a>11.2 自拟案例：旧值回填的时间窗口</h3><p>下面是基于原书更新策略的工程推演，不是原书给出的完整协议。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as "读请求A"
+    participant D as "数据库"
+    participant B as "更新请求B"
+    participant C as "缓存"
+    A-&gt;&gt;C: "查询未命中"
+    A-&gt;&gt;D: "读取旧版本V1"
+    D--&gt;&gt;A: "返回V1，A暂时停顿"
+    B-&gt;&gt;D: "提交新版本V2"
+    B-&gt;&gt;C: "删除旧缓存"
+    A-&gt;&gt;C: "延迟回填V1"
+    Note over A,C: "删除发生过，但缓存再次变旧"</pre>
+
+<p>这个时序不是要证明某种常见更新方式完全不能用，而是要求把一致性承诺说清楚：允许多久陈旧、如何发现陈旧、是否需要版本比较、关键读是否绕过缓存、失败后是否有补偿。</p>
+<p>对于展示型数据，可以接受有界陈旧并用TTL兜底；对于扣款、权限撤销或库存事实，不能只凭缓存值作不可逆决策。</p>
+<h3 id="11-3-缓存粒度：按需取数与调用次数之间找平衡"><a href="#11-3-缓存粒度：按需取数与调用次数之间找平衡" class="headerlink" title="11.3 缓存粒度：按需取数与调用次数之间找平衡"></a>11.3 缓存粒度：按需取数与调用次数之间找平衡</h3><p><strong>原书：11.3。</strong></p>
+<p>整体缓存减少请求数，但会夹带冷字段并放大更新；字段化减少无效传输，却增加调用与组合成本。选择要同时看访问概率、字段体积、更新频率、重建复杂度。</p>
+<p><strong>工程延伸</strong>：可把一次页面访问的“有用字节&#x2F;实际返回字节”作为观察指标。大多数请求只用几个字段，却每次传回一个巨大对象，说明命中率掩盖了带宽和解析浪费。</p>
+<h3 id="11-4-一个比命中率更接近容量的算式"><a href="#11-4-一个比命中率更接近容量的算式" class="headerlink" title="11.4 一个比命中率更接近容量的算式"></a>11.4 一个比命中率更接近容量的算式</h3><p><code>后端回源负载 ≈ 总请求量 × 未命中比例 × 单次回源成本</code>。</p>
+<p>这是工程估算，不是原书公式。若总QPS为10万，即使命中率99%，正常回源仍有1000次&#x2F;秒。如果后端安全承载只有300次&#x2F;秒，“99%很好”就没有意义；如果一次回源触发多个下游或昂贵聚合，风险还要放大。</p>
+<p>平时的平均未命中率更无法描述缓存整体不可用时的行为。因此必须单独验证热键失效、部分分片不可用、全量冷启动和后端响应变慢。</p>
+<h2 id="十二、穿透、雪崩、热点：先分清症状再选药"><a href="#十二、穿透、雪崩、热点：先分清症状再选药" class="headerlink" title="十二、穿透、雪崩、热点：先分清症状再选药"></a>十二、穿透、雪崩、热点：先分清症状再选药</h2><h3 id="12-1-三类问题的因果链不同"><a href="#12-1-三类问题的因果链不同" class="headerlink" title="12.1 三类问题的因果链不同"></a>12.1 三类问题的因果链不同</h3><p><strong>原书：11.4、11.6、11.7。</strong></p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>主要触发</th>
+<th>后端为何受压</th>
+<th>优先治理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>穿透</td>
+<td>请求的数据本来不存在，且空结果不缓存</td>
+<td>每次都查后端</td>
+<td>参数校验、负缓存、存在性过滤、限流</td>
+</tr>
+<tr>
+<td>大面积失效或缓存不可用</td>
+<td>大量键同时失效、分片或缓存层故障</td>
+<td>原本由缓存吸收的请求集中回源</td>
+<td>高可用、降级、回源限流、分批预热与演练</td>
+</tr>
+<tr>
+<td>热点重建</td>
+<td>一个高频键失效，重建慢</td>
+<td>多个请求同时重复构建</td>
+<td>单飞&#x2F;互斥、有界等待、逻辑过期与异步刷新</td>
+</tr>
+<tr>
+<td>热点访问</td>
+<td>单键高频，即使未失效也很忙</td>
+<td>不一定先压后端，可能先打满Redis</td>
+<td>本地缓存、拆分模型、读流量治理</td>
+</tr>
+<tr>
+<td>无底洞</td>
+<td>节点增加导致批量访问扇出扩大</td>
+<td>不一定表现为回源</td>
+<td>局部性、批量、受控并行、路由设计</td>
+</tr>
+</tbody></table>
+<p>最后两项尤其容易被误归入“缓存击穿”。单键访问热点与失效重建热点可以同时存在，但锁住重建不会减少命中阶段的全部读流量。</p>
+<h3 id="12-2-负缓存不是把null随便塞进去"><a href="#12-2-负缓存不是把null随便塞进去" class="headerlink" title="12.2 负缓存不是把null随便塞进去"></a>12.2 负缓存不是把null随便塞进去</h3><p><strong>原书：11.4；实现提醒为工程延伸。</strong></p>
+<p>缓存空对象可以保护后端，但要解决三件事：</p>
+<ol>
+<li><strong>区分未缓存与已确认不存在。</strong> 如果两者都用同一个<code>null</code>或空字符串判断，下一次仍会回源，负缓存名存实亡。</li>
+<li><strong>限制攻击带来的键膨胀。</strong> 对随机ID请求做无限负缓存，会用内存换攻击者的请求空间。需要短TTL、准入与限流，而不是只配置淘汰。</li>
+<li><strong>处理“刚创建的数据”。</strong> 负缓存仍在时，新对象可能被错误隐藏。创建事件需要主动失效，或接受并明确短暂不可见。</li>
+</ol>
+<p>原书示例是说明思路的简化代码，不能把其中判空与写入步骤当成已经处理所有异常和并发的生产实现。</p>
+<h3 id="12-3-布隆过滤器的边界是存在性集合的维护"><a href="#12-3-布隆过滤器的边界是存在性集合的维护" class="headerlink" title="12.3 布隆过滤器的边界是存在性集合的维护"></a>12.3 布隆过滤器的边界是存在性集合的维护</h3><p>原书用“先过滤不可能存在的ID”缓解穿透，特别适合数据集大、相对固定、实时性要求不高的场景。工程上要区分概率误判与维护错误：在过滤器正确构建和更新的前提下，假阳性会让少量不存在请求继续向后；但如果新对象根本没加入过滤器，应用仍可能误拦真正存在的数据。</p>
+<p>因此评审不仅看误判率和位空间，还要看全量构建、增量更新、切换期间双版本、失败回退和删除策略。一个没有更新协议的过滤器，可能把数据库减压问题变成业务数据不可见问题。</p>
+<h3 id="12-4-热点重建：等待新值，还是先返回旧值"><a href="#12-4-热点重建：等待新值，还是先返回旧值" class="headerlink" title="12.4 热点重建：等待新值，还是先返回旧值"></a>12.4 热点重建：等待新值，还是先返回旧值</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>主要收益</th>
+<th>主要代价</th>
+<th>必须补充的保护</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>互斥重建</td>
+<td>同一时刻减少重复回源</td>
+<td>等待者延迟上升；构建失败后仍需恢复</td>
+<td>有界等待、退避、锁所有权、异常释放、回源限流</td>
+</tr>
+<tr>
+<td>逻辑过期，物理保留</td>
+<td>过期期间仍可返回旧值</td>
+<td>数据可能陈旧；首次加载与刷新失败仍存在</td>
+<td>陈旧度上限、后台任务去重、预热、刷新失败告警</td>
+</tr>
+<tr>
+<td>直接让所有请求回源</td>
+<td>代码简单</td>
+<td>后端被并发重建击穿</td>
+<td>仅在负载已被证明很低时接受</td>
+</tr>
+</tbody></table>
+<p><strong>原书：11.7。</strong> “永远不过期”真正有价值的是区分物理TTL与业务逻辑过期时间，不是说数据永远新鲜。缓存项仍可能因淘汰、误删、实例重启或迁移而缺失，第一次加载路径不能省略。</p>
+<h3 id="12-5-不要照抄热点锁的示意代码"><a href="#12-5-不要照抄热点锁的示意代码" class="headerlink" title="12.5 不要照抄热点锁的示意代码"></a>12.5 不要照抄热点锁的示意代码</h3><p>书中使用NX加过期时间控制重建，是理解互斥的起点。<strong>下面是工程审查，不是未经验证的锁教程：</strong></p>
+<ul>
+<li>加锁与租期设置应作为一个不可分割的获取动作，避免获取后崩溃留下无期限锁。</li>
+<li>锁值需要标识持有者，释放时比较所有权，避免旧持有者误删新持有者的锁。</li>
+<li>构建超过租期时，可能有另一个构建者进入；“有锁”不意味着任意时长内严格唯一。</li>
+<li>等待者不能递归无限重试，必须受请求总预算、并发数和退避策略约束。</li>
+<li>后台任务提交失败、线程池满、数据库异常和回写失败都必须有明确处理。</li>
+<li>锁保护的是重建竞争，不自动保护跨数据库的业务事务。</li>
+</ul>
+<p>对于允许旧值的商品描述，可以选择短期返回旧数据；对于权限撤销，过旧值可能意味着安全后果，两者不能共享同一降级模板。</p>
+<pre class="mermaid">flowchart TD
+    A["缓存未命中或逻辑过期"] --&gt; B{"允许返回旧值？"}
+    B --&gt;|"允许且未超过陈旧上限"| C["先返回旧值"]
+    C --&gt; D["受控异步刷新"]
+    B --&gt;|"不允许或没有旧值"| E{"获得重建资格？"}
+    E --&gt;|"是"| F["在回源预算内构建"]
+    E --&gt;|"否"| G["有界等待、退避或降级"]
+    F --&gt; H{"构建成功？"}
+    H --&gt;|"是"| I["回填并更新版本与失效时间"]
+    H --&gt;|"否"| J["释放资源、记录失败、保护后端"]
+    D --&gt; H</pre>
+
+<h3 id="12-6-雪崩保护不应只写“加随机TTL”"><a href="#12-6-雪崩保护不应只写“加随机TTL”" class="headerlink" title="12.6 雪崩保护不应只写“加随机TTL”"></a>12.6 雪崩保护不应只写“加随机TTL”</h3><p>原书强调缓存层高可用、客户端降级和提前演练。随机化TTL能缓解某些集中失效，但对整台机器故障、整个集群不可达、客户端配置失误没有充分保护。</p>
+<p><strong>工程延伸的三道闸门</strong>：第一道在入口限制不可承受的请求；第二道在回源处限制数据库与下游并发；第三道在业务语义上提供可接受的替代结果。降级可以是旧值、简化结果、延后处理、明确失败，而不是所有业务都返回空集合。</p>
+<p>把异常吞掉并返回空，可能比报错更危险：调用方会把“查不到”当成真实事实，继续做删除、关闭权益或重新初始化等操作。</p>
+<h2 id="十三、无底洞：多机器为什么让一次请求更慢"><a href="#十三、无底洞：多机器为什么让一次请求更慢" class="headerlink" title="十三、无底洞：多机器为什么让一次请求更慢"></a>十三、无底洞：多机器为什么让一次请求更慢</h2><p><strong>原书：11.5，结合10.5。</strong></p>
+<p>一批键分散到更多节点后，一次业务操作需要建立更多通信关系。串行访问累加延迟；并行访问受最慢分支拖累，并消耗更多连接和线程。增加容量可能改善单节点负担，却恶化一次业务请求的扇出。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>主要耗时形态</th>
+<th>好处</th>
+<th>代价与约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>逐键串行</td>
+<td>多次往返累加</td>
+<td>简单、单次负载小</td>
+<td>网络成本高</td>
+</tr>
+<tr>
+<td>按节点串行批量</td>
+<td>各节点往返累加</td>
+<td>比逐键访问少往返</td>
+<td>节点多仍慢；原生多键命令另受同槽限制</td>
+</tr>
+<tr>
+<td>按节点受控并行</td>
+<td>接近最慢分支再加协调成本</td>
+<td>缩短总墙钟时间</td>
+<td>并发、连接、超时、部分结果复杂</td>
+</tr>
+<tr>
+<td>业务共槽</td>
+<td>减少跨节点访问</td>
+<td>局部批量与原子操作方便</td>
+<td>倾斜、热点、伸缩颗粒变粗</td>
+</tr>
+</tbody></table>
+<p><strong>自拟案例：推荐页一次取200个商品卡片。</strong> 早期都在一个实例，批量读取很便宜；分片后散到20个节点。若改成200次串行GET，延迟很快恶化；若无上限地并行200次，则应用和Redis连接一起承压。</p>
+<p>较合理的改造顺序是：先确认页面真正需要的字段与商品数，再做节点归组、分批、受控并行和结果合并，给每个分支设置预算，并定义部分失败是否允许返回。最后才考虑为特定有界业务调整键局部性。</p>
+<p>不要把一个跨节点批量读取包装成与单机<code>MGET</code>完全相同的语义：故障时可能得到部分结果，读取时间也不是同一时点快照。需要全有或全无的业务，必须自己定义契约。</p>
+<h2 id="十四、内存：省下数据字节，不代表省下系统成本"><a href="#十四、内存：省下数据字节，不代表省下系统成本" class="headerlink" title="十四、内存：省下数据字节，不代表省下系统成本"></a>十四、内存：省下数据字节，不代表省下系统成本</h2><h3 id="14-1-四个数字不要混用"><a href="#14-1-四个数字不要混用" class="headerlink" title="14.1 四个数字不要混用"></a>14.1 四个数字不要混用</h3><p><strong>原书：8.1、8.2。</strong></p>
+<table>
+<thead>
+<tr>
+<th>数字</th>
+<th>大致表示</th>
+<th>为什么不够</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务有效载荷大小</td>
+<td>真正想存的内容</td>
+<td>不含对象、字典、键与分配开销</td>
+</tr>
+<tr>
+<td><code>used_memory</code></td>
+<td>Redis统计的分配内存</td>
+<td>不等于整个机器物理占用；口径需核对版本</td>
+</tr>
+<tr>
+<td><code>used_memory_rss</code></td>
+<td>进程常驻物理内存视角</td>
+<td>包含分配器与释放行为影响，不能直接当数据大小</td>
+</tr>
+<tr>
+<td><code>maxmemory</code></td>
+<td>内存管理和淘汰相关限制</td>
+<td>不是RSS、子进程与整机内存的硬封顶</td>
+</tr>
+</tbody></table>
+<p>原书从键值对象、缓冲区、碎片和子进程解释内存。实际版本对某些缓冲区是否计入淘汰判断可能有细节差异，因此不要从一个旧版本统计等式推导所有版本的安全值。</p>
+<h3 id="14-2-自拟预算：整机48GB，不等于实例总和能配48GB"><a href="#14-2-自拟预算：整机48GB，不等于实例总和能配48GB" class="headerlink" title="14.2 自拟预算：整机48GB，不等于实例总和能配48GB"></a>14.2 自拟预算：整机48GB，不等于实例总和能配48GB</h3><p>一个预算框架是：</p>
+<p><code>机器需求 ≈ 各实例常驻峰值 + 后台任务额外峰值 + 缓冲区突增余量 + 操作系统及其他服务 + 安全余量</code>。</p>
+<p>这里不是给出固定百分比。实例数据形态、碎片、写入比例、复制连接、后台任务是否并行，都会改变峰值。若几组主从实例在同一宿主机上同时重写，再好的单实例<code>maxmemory</code>也不能代替整机调度。</p>
+<p>书中“每实例控制到某个GB量级”等建议有其硬件和版本背景。值得继承的是<strong>限制故障与恢复单位大小</strong>，不是机械照搬某个容量数字。</p>
+<h3 id="14-3-压缩编码优化，本质是用CPU换元数据开销"><a href="#14-3-压缩编码优化，本质是用CPU换元数据开销" class="headerlink" title="14.3 压缩编码优化，本质是用CPU换元数据开销"></a>14.3 压缩编码优化，本质是用CPU换元数据开销</h3><p><strong>原书：8.3.3—8.3.6，2.1.2。</strong></p>
+<p>紧凑编码减少指针与对象开销，对大量小对象可能非常划算；但查找、更新、搬移与编码转换可能付出额外CPU成本。数据一旦突破阈值，编码改变，内存与延迟曲线可能出现台阶，而不是平滑增长。</p>
+<table>
+<thead>
+<tr>
+<th>书中优化方向</th>
+<th>潜在收益</th>
+<th>必须同时验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缩短键值、减少冗余字段</td>
+<td>降低有效载荷与传输量</td>
+<td>可读性、兼容性、排障成本</td>
+</tr>
+<tr>
+<td>使用适合的数字表示</td>
+<td>利用书中整数相关编码优化</td>
+<td>范围、格式、编码实际是否生效</td>
+</tr>
+<tr>
+<td>小对象用紧凑表示</td>
+<td>减少对象头与指针</td>
+<td>更新耗时、长度增长、转换阈值</td>
+</tr>
+<tr>
+<td>大量小键分桶到hash</td>
+<td>减少外层键数量</td>
+<td>桶规模、独立过期与淘汰语义、热点与迁移</td>
+</tr>
+<tr>
+<td>改序列化格式</td>
+<td>减少空间和网络</td>
+<td>CPU开销、模式演进、跨语言与回滚</td>
+</tr>
+</tbody></table>
+<p><strong>历史边界</strong>：原书中的ziplist、linkedlist、embstr阈值、共享整数池及具体配置名称，是当时实现的说明。书中也提示Redis 3.2的列表实现变化。本文不把ziplist表格当成所有新版本的数据结构地图。应在目标版本用受控样本观测实际编码、内存和耗时，再制定阈值。</p>
+<h3 id="14-4-分桶hash的收益与失去的能力要一起算"><a href="#14-4-分桶hash的收益与失去的能力要一起算" class="headerlink" title="14.4 分桶hash的收益与失去的能力要一起算"></a>14.4 分桶hash的收益与失去的能力要一起算</h3><p>原书8.3.6把大量小键映射到若干hash，展示降低外层键开销的思路。但在书中语境下，字段不能照原来的独立键方式使用TTL和键级LRU。把十万个键塞进更少的hash，不只是一次无感压缩，而是改变失效单元和淘汰单元。</p>
+<p>若为了省内存又加定时扫描字段、逻辑过期标记和自定义清理器，就需要计入调度、CPU、代码与故障恢复成本。新版本是否有不同能力，应另行核对，不能用旧书的限制去断言所有后续版本。</p>
+<p><strong>工程延伸</strong>：内存优化应以“单位业务容量的总成本”评价，而非单看一张内存对比图。省了60%内存却让P99超过预算，或者失去了必要的独立失效能力，未必是优化。</p>
+<h2 id="十五、阻塞排障：用证据树，不用口诀"><a href="#十五、阻塞排障：用证据树，不用口诀" class="headerlink" title="十五、阻塞排障：用证据树，不用口诀"></a>十五、阻塞排障：用证据树，不用口诀</h2><p><strong>原书：第7章，联读3.1、4.6、5.3、8.1与12.1。</strong></p>
+<pre class="mermaid">flowchart TD
+    A["发现Redis调用超时或尾延迟上升"] --&gt; B["确认范围：应用、节点、机器、机房"]
+    B --&gt; C{"耗时主要在哪段？"}
+    C --&gt;|"借连接"| D["查泄漏、持有时长、池等待、并发"]
+    C --&gt;|"建连接"| E["查连接风暴、限制、backlog、网络"]
+    C --&gt;|"发送后等待响应"| F["对齐命令、慢查询、返回大小与系统时间线"]
+    F --&gt; G{"发现明显慢命令？"}
+    G --&gt;|"是"| H["查数据规模、全量读取、脚本与删除"]
+    G --&gt;|"否或不足解释"| I["查fork、AOF、CPU竞争、换页、网络"]
+    I --&gt; J["验证共享资源与周期任务"]
+    H --&gt; K["先控流保护，再做针对性修复"]
+    J --&gt; K</pre>
+
+<h3 id="15-1-一张关联时间线，比十个孤立截图有用"><a href="#15-1-一张关联时间线，比十个孤立截图有用" class="headerlink" title="15.1 一张关联时间线，比十个孤立截图有用"></a>15.1 一张关联时间线，比十个孤立截图有用</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>核心观察</th>
+<th>想区分的原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用</td>
+<td>目标节点、命令、异常类型、连接等待、P99</td>
+<td>是入口放大，还是单节点开始变慢</td>
+</tr>
+<tr>
+<td>Redis执行</td>
+<td>慢查询、命令统计、脚本、元素规模</td>
+<td>请求自身工作量是否失控</td>
 </tr>
 <tr>
 <td>持久化</td>
-<td>14.2.3—14.2.4、第五章</td>
-<td>AOF、RDB及其触发与同步参数</td>
+<td>fork耗时、重写起止、刷盘延迟</td>
+<td>后台工作与前台抖动是否重合</td>
 </tr>
 <tr>
-<td>内存策略与编码</td>
-<td>14.2.2、14.2.6、第八章</td>
-<td>上限、淘汰与结构编码参数</td>
+<td>内存</td>
+<td>分配、RSS、缓冲区、系统换页</td>
+<td>数据增长、消费者慢、碎片或内存压力</td>
 </tr>
 <tr>
-<td>复制</td>
-<td>14.2.7、第六章</td>
-<td>复制连接、缓冲与超时配置</td>
+<td>CPU</td>
+<td>单核占用、系统态、软中断、竞争</td>
+<td>命令饱和、宿主竞争、网络处理瓶颈</td>
 </tr>
 <tr>
-<td>高可用与集群</td>
-<td>14.3—14.4、第九至十章</td>
-<td>故障判断、切换及集群相关配置</td>
+<td>磁盘</td>
+<td>写入、延迟、队列、共享服务</td>
+<td>AOF与重写是否争用IO</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>带宽、连接拒绝、重传与拓扑</td>
+<td>大结果、复制风暴或链路异常</td>
 </tr>
 </tbody></table>
-<p>配置表包含参数含义、书中默认值、取值以及部分运行期修改信息。本文保留分类与正文机制，具体单元格应回查本书表格；后续Redis版本的参数与默认值超出本次阅读范围。</p>
-<h2 id="十五、章节回查索引"><a href="#十五、章节回查索引" class="headerlink" title="十五、章节回查索引"></a>十五、章节回查索引</h2><p>以下页数为本地PDF文件页序，方便定位本次阅读材料。</p>
+<p>原书还讨论单核CPU、网卡软中断等细节。不要因为整机平均CPU只有25%，就排除某个执行核已经耗尽；也不要因为数据库本身没有慢查询，就跳过操作系统调度与换页。</p>
+<h3 id="15-2-几个需要保留边界的旧版系统建议"><a href="#15-2-几个需要保留边界的旧版系统建议" class="headerlink" title="15.2 几个需要保留边界的旧版系统建议"></a>15.2 几个需要保留边界的旧版系统建议</h3><p>原书讨论overcommit、swappiness、THP、OOM killer、NTP、ulimit和backlog。这些建议的价值是指出<strong>数据库进程处在操作系统资源策略之内</strong>，不是提供一组跨所有环境复制粘贴的命令。</p>
+<table>
+<thead>
+<tr>
+<th>系统项</th>
+<th>原书关注的风险</th>
+<th>今天应用这条思路时应核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存分配策略</td>
+<td>fork可能因内存评估失败</td>
+<td>内核、容器限制、物理与虚拟内存口径</td>
+</tr>
+<tr>
+<td>换页</td>
+<td>冷页换入导致长延迟</td>
+<td>是否实际发生swap、压力来自哪个进程</td>
+</tr>
+<tr>
+<td>THP</td>
+<td>写时复制成本变化</td>
+<td>实际内核行为、目标版本建议、压测结果</td>
+</tr>
+<tr>
+<td>OOM killer</td>
+<td>内存压力下进程被终止</td>
+<td>整机与容器故障域、退出证据、恢复计划</td>
+</tr>
+<tr>
+<td>时钟</td>
+<td>过期、超时与日志关联受影响</td>
+<td>时间同步方式、时钟跳变处理</td>
+</tr>
+<tr>
+<td>文件句柄</td>
+<td>连接数量被OS限制</td>
+<td>进程、服务管理器与容器的实际生效限制</td>
+</tr>
+<tr>
+<td>backlog</td>
+<td>新连接排队溢出</td>
+<td>Redis参数与系统上限共同生效，不能只调一端</td>
+</tr>
+</tbody></table>
+<p>尤其不要把原书中的数值默认值当作本机现状；也不要为追求低延迟随意关闭系统安全机制。修改前先确认当前值和风险，修改后做可回滚验证。</p>
+<h2 id="十六、bigkey、hotkey与误操作：治理要早于抢救"><a href="#十六、bigkey、hotkey与误操作：治理要早于抢救" class="headerlink" title="十六、bigkey、hotkey与误操作：治理要早于抢救"></a>十六、bigkey、hotkey与误操作：治理要早于抢救</h2><h3 id="16-1-bigkey与hotkey是两条坐标轴"><a href="#16-1-bigkey与hotkey是两条坐标轴" class="headerlink" title="16.1 bigkey与hotkey是两条坐标轴"></a>16.1 bigkey与hotkey是两条坐标轴</h3><p><strong>原书：12.4、12.5。</strong></p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>首要风险</th>
+<th>处理重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大但冷</td>
+<td>内存倾斜、迁移和删除代价</td>
+<td>粒度、生命周期、维护窗口</td>
+</tr>
+<tr>
+<td>小但热</td>
+<td>单键高QPS、网络与执行热点</td>
+<td>本地缓存、读流量分散、业务限流</td>
+</tr>
+<tr>
+<td>又大又热</td>
+<td>网络、缓冲区、CPU、长尾互相放大</td>
+<td>限制结果、拆分模型、先止血再迁移</td>
+</tr>
+<tr>
+<td>小且冷但数量极多</td>
+<td>元数据、过期与维护成本</td>
+<td>键规模、编码与容量预算</td>
+</tr>
+</tbody></table>
+<p>书中用大小、成员数识别大键，但也提醒阈值取决于OPS。一个固定“超过10KB就是大键”的数字只能当历史经验，不是普适生产标准。真正的危险度取决于大小、访问频率、命令工作量、带宽与同机共享资源。</p>
+<p><strong>自拟量级估算</strong>：一个1MB值每秒完整读取1000次，仅有效载荷就约1GB&#x2F;秒，尚未计协议、复制和其他业务。命令计算即便很快，网络与客户端解析也可能先出问题。</p>
+<h3 id="16-2-扫描不是免费操作，也不是快照"><a href="#16-2-扫描不是免费操作，也不是快照" class="headerlink" title="16.2 扫描不是免费操作，也不是快照"></a>16.2 扫描不是免费操作，也不是快照</h3><p><strong>原书：2.7.2、12.4.2。</strong></p>
+<p><code>KEYS</code>全量遍历容易长时间占用执行路径；<code>SCAN</code>把扫描拆成多次渐进操作，有助于控制单次影响，但不把“全库扫描”变成零成本。并发变化下还需要考虑重复返回等语义，不应把它直接用于需要一致快照的统计。</p>
+<p>原书介绍<code>SCAN + DEBUG OBJECT</code>等定位方式，并提醒后者对大结构可能很慢。序列化长度也不是实际内存占用。本文不建议对未知生产实例无节制运行调试命令、全库Pipeline或高频扫描。</p>
+<p><strong>工程延伸的巡检约束</strong>：按节点限速、限制每批规模、在负载上升时暂停、对输出脱敏、记录扫描游标与时间范围。副本巡检能减轻主节点直接压力，但副本自身仍可能承担切换任务，不能把它当无限资源的离线机器。</p>
+<h3 id="16-3-大键删除要看“释放工作”在哪里完成"><a href="#16-3-大键删除要看“释放工作”在哪里完成" class="headerlink" title="16.3 大键删除要看“释放工作”在哪里完成"></a>16.3 大键删除要看“释放工作”在哪里完成</h3><p><strong>原书：12.4.3。</strong></p>
+<p>删除一个键的字面操作很短，但释放内部大量元素可能昂贵。书中针对复杂结构给出分批删除思路，本质是在更长的墙钟时间里摊薄单次执行成本。</p>
+<p>分批也有代价：清理期间仍占空间，可能与新写入竞争，需要处理重复执行和中断恢复。实际部署是否提供不同的异步释放能力，应核对目标版本；不能把旧书方案说成所有版本唯一方案。</p>
+<h3 id="16-4-误执行FLUSH后，先保护证据"><a href="#16-4-误执行FLUSH后，先保护证据" class="headerlink" title="16.4 误执行FLUSH后，先保护证据"></a>16.4 误执行FLUSH后，先保护证据</h3><p><strong>原书：12.2；以下流程是保守的工程整理，不是现场命令手册。</strong></p>
+<p>复制会传播错误命令，所以副本不是天然逃生舱。AOF可能仍保留清空前的命令历史，但重写会依据当前状态重建文件；RDB能否恢复取决于文件实际状态与是否被覆盖。原书对这些窗口逐项分析，最重要的结论是：<strong>恢复希望依赖还没被覆盖的历史，不依赖“我有开持久化”的心理安慰。</strong></p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>应做的判断与动作</th>
+<th>不应做的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>止损</td>
+<td>限制破坏继续扩散，保护后端，联系数据owner</td>
+<td>让全部请求无界回源</td>
+</tr>
+<tr>
+<td>保全</td>
+<td>保留日志、配置、版本、持久化文件与时间线，防止覆盖</td>
+<td>在唯一原件上直接编辑</td>
+</tr>
+<tr>
+<td>盘点</td>
+<td>检查独立备份、主从文件和重写状态</td>
+<td>假定从节点没受到影响</td>
+</tr>
+<tr>
+<td>离线验证</td>
+<td>用副本文件和隔离实例验证格式、数据与业务关系</td>
+<td>在未验证前重启所有线上实例</td>
+</tr>
+<tr>
+<td>恢复选择</td>
+<td>明确恢复点、丢失范围、误删后合法写入如何处理</td>
+<td>只删除一条FLUSH就认为语义完整</td>
+</tr>
+<tr>
+<td>复盘</td>
+<td>收紧权限、危险命令治理、演练与备份验证</td>
+<td>把抢救偶然成功当成长期方案</td>
+</tr>
+</tbody></table>
+<p>误删后的合法写入可能依赖“当时已空”的状态。简单删掉日志中的FLUSH再重放，未必还原正确业务历史。因此修复文件不仅要通过格式校验，还要通过业务核对，必要时以明确时间点恢复再处理后续差异。</p>
+<p>原书包含直接修改文件和重启的历史演练；本文不将其转换为可以不经审批直接执行的线上操作。实际过程需要隔离、备份、权限和变更负责人。</p>
+<h3 id="16-5-安全不是换端口"><a href="#16-5-安全不是换端口" class="headerlink" title="16.5 安全不是换端口"></a>16.5 安全不是换端口</h3><p><strong>原书：12.3。</strong></p>
+<p>密码、危险命令限制、网络访问控制、绑定地址、非root运行和备份，是不同保护层。隐藏端口或改名可能降低误用和探测便利，不应成为安全边界；而“有密码”也不能取代网络隔离、最小权限、凭据治理和审计。</p>
+<p>书中的密码和命令改名机制属于当时语境，不能据此断言新部署全部授权能力。此处保留安全目标，不给出现代权限配置的未经核实教程。</p>
+<h2 id="十七、CacheCloud：从“实例可用”走向“服务可治理”"><a href="#十七、CacheCloud：从“实例可用”走向“服务可治理”" class="headerlink" title="十七、CacheCloud：从“实例可用”走向“服务可治理”"></a>十七、CacheCloud：从“实例可用”走向“服务可治理”</h2><p><strong>原书：第13章，联读第14章。</strong></p>
+<p>第13章不是全书可有可无的产品介绍。它把前面分散的运维经验组织成了一个服务体系：应用申请、资源审批、部署接入、配置模板、拓扑、监控、扩容、迁移与客户端上报。其长期价值不在于旧版界面和安装脚本，而在于<strong>把一次次人工判断变成可重复、可追责的流程</strong>。</p>
+<pre class="mermaid">flowchart LR
+    A["申请：业务目的、容量、owner"] --&gt; B["审批：资源与风险"]
+    B --&gt; C["部署：模板、拓扑、接入"]
+    C --&gt; D["观测：客户端、实例、机器"]
+    D --&gt; E["运维：扩缩容、迁移、切换"]
+    E --&gt; F["复盘：阈值、模板、规程"]
+    F --&gt; A
+    D --&gt; G["归属与告警路由"]
+    G --&gt; E</pre>
+
+<h3 id="17-1-控制面与数据面分开理解"><a href="#17-1-控制面与数据面分开理解" class="headerlink" title="17.1 控制面与数据面分开理解"></a>17.1 控制面与数据面分开理解</h3><p>平台可以帮助分配、发现和管理实例，但不意味着每次业务请求都经过平台。书中接入与拓扑发现体现了这种区分；客户端统计上报又是一条独立的观测通道。</p>
+<p>这带来两个设计要求：平台短暂不可用时，既有数据访问不应无必要地一起中断；平台恢复后，应能够重建事实、发现漂移，而不是完全依赖自身数据库里“理应如此”的拓扑。</p>
+<h3 id="17-2-两端观测不是重复劳动"><a href="#17-2-两端观测不是重复劳动" class="headerlink" title="17.2 两端观测不是重复劳动"></a>17.2 两端观测不是重复劳动</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>平台应保留的事实</th>
+<th>缺失后的盲点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>应用</td>
+<td>owner、用途、数据级别、延迟与陈旧度要求</td>
+<td>无法判断谁该响应，哪些操作可降级</td>
+</tr>
+<tr>
+<td>客户端</td>
+<td>命令耗时分布、异常、结果大小、连接等待</td>
+<td>服务端健康却无法解释用户超时</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>命令、内存、复制、持久化、拓扑</td>
+<td>只能看到应用报错，难定位实例原因</td>
+</tr>
+<tr>
+<td>机器</td>
+<td>CPU、内存、磁盘、网卡、共享实例</td>
+<td>把共享资源问题误判成单实例问题</td>
+</tr>
+<tr>
+<td>变更</td>
+<td>谁、何时、改什么、为何、如何回滚</td>
+<td>曲线与故障缺少因果时间线</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>演练结果、备份验证、数据核对</td>
+<td>把“配置过”误当“能恢复”</td>
+</tr>
+</tbody></table>
+<p>原书13.7通过Jedis命令汇集点收集耗时、返回值大小与异常，并做聚合和定期上报。值得借鉴的是采集点与聚合思想，不是一定要长期维护客户端私有分支。工程上还需控制标签基数、采集开销、内存保留窗口、上报失败和敏感信息。</p>
+<h3 id="17-3-配置字典应当变成“配置—风险—指标”字典"><a href="#17-3-配置字典应当变成“配置—风险—指标”字典" class="headerlink" title="17.3 配置字典应当变成“配置—风险—指标”字典"></a>17.3 配置字典应当变成“配置—风险—指标”字典</h3><p>第14章把<code>INFO</code>与各模式配置汇总，适合作为回查入口，但不适合全表复制进生产。</p>
+<table>
+<thead>
+<tr>
+<th>配置方向</th>
+<th>要控制的风险</th>
+<th>对应观察</th>
+<th>不能只做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存上限与淘汰</td>
+<td>容量耗尽、数据被淘汰、回源激增</td>
+<td>内存、RSS、淘汰、命中、后端负载</td>
+<td>只调大上限</td>
+</tr>
+<tr>
+<td>AOF同步与重写</td>
+<td>持久性窗口、磁盘与fork停顿</td>
+<td>刷盘、重写时长、fork、恢复测试</td>
+<td>只追求写吞吐</td>
+</tr>
+<tr>
+<td>复制缓冲与超时</td>
+<td>重连退化全量复制、复制风暴</td>
+<td>字节偏移、连接状态、全量次数</td>
+<td>只看主从关系存在</td>
+</tr>
+<tr>
+<td>客户端与连接限制</td>
+<td>泄漏、风暴、缓冲区失控</td>
+<td>活跃连接、等待、拒绝、输出内存</td>
+<td>只增大maxclients</td>
+</tr>
+<tr>
+<td>Sentinel阈值</td>
+<td>误判与恢复慢的权衡</td>
+<td>探测、选举、客户端恢复时间线</td>
+<td>把单参数当RTO</td>
+</tr>
+<tr>
+<td>Cluster完整性</td>
+<td>部分数据不可用如何影响业务</td>
+<td>槽覆盖、错误率、部分结果</td>
+<td>把开关当业务策略</td>
+</tr>
+</tbody></table>
+<p>配置变更要关联一个具体假设：改后哪个指标应变好，什么副作用会变坏，多久内观察，达到什么阈值回退。否则调参只是在故障中做不可解释的随机游走。</p>
+<h2 id="十八、把全书变成模块owner的交付工作卡"><a href="#十八、把全书变成模块owner的交付工作卡" class="headerlink" title="十八、把全书变成模块owner的交付工作卡"></a>十八、把全书变成模块owner的交付工作卡</h2><p>以下均为<strong>基于原书的自拟工程工具</strong>，不是作者提供的统一流程。</p>
+<h3 id="工作卡一：一个缓存需求是否值得做"><a href="#工作卡一：一个缓存需求是否值得做" class="headerlink" title="工作卡一：一个缓存需求是否值得做"></a>工作卡一：一个缓存需求是否值得做</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>合格答案的形式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缓存保护什么瓶颈？</td>
+<td>明确后端查询、计算、吞吐或延迟，不写“提高性能”四个字</td>
+</tr>
+<tr>
+<td>数据是否能重建？</td>
+<td>事实源、重建成本、依赖清单、恢复时长</td>
+</tr>
+<tr>
+<td>可接受多旧？</td>
+<td>按业务字段与场景说明，而非全系统一个TTL</td>
+</tr>
+<tr>
+<td>错误值比缺失值更危险吗？</td>
+<td>列出权限、计费、库存等不可误判路径</td>
+</tr>
+<tr>
+<td>规模上限是什么？</td>
+<td>键数、单值字节、集合基数、读写QPS与增长假设</td>
+</tr>
+<tr>
+<td>缓存消失会怎样？</td>
+<td>有回源预算与降级，而非“数据库应该能顶住”</td>
+</tr>
+<tr>
+<td>谁维护？</td>
+<td>owner、告警、变更窗口、退出与迁移计划</td>
+</tr>
+</tbody></table>
+<p><strong>输出</strong>：一页缓存契约。如果这页写不清楚，先不要用技术方案掩盖业务语义缺失。</p>
+<h3 id="工作卡二：一次Redis上线评审"><a href="#工作卡二：一次Redis上线评审" class="headerlink" title="工作卡二：一次Redis上线评审"></a>工作卡二：一次Redis上线评审</h3><table>
+<thead>
+<tr>
+<th>检查域</th>
+<th>必查项</th>
+<th>应拒绝上线的信号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据模型</td>
+<td>类型、键粒度、TTL、规模上界、序列化兼容</td>
+<td>无上限大集合、所有数据共用一个大键</td>
+</tr>
+<tr>
+<td>命令</td>
+<td>复杂度、结果上限、Lua上界、批量预算</td>
+<td>在线全库KEYS、无界HGETALL、无界脚本</td>
+</tr>
+<tr>
+<td>客户端</td>
+<td>连接所有权、分阶段超时、重试语义</td>
+<td>非幂等写无限重试、异常分支不归还</td>
+</tr>
+<tr>
+<td>高可用</td>
+<td>主从拓扑、故障域、发现与切换</td>
+<td>主从同一故障域且无业务降级</td>
+</tr>
+<tr>
+<td>容量</td>
+<td>RSS、后台峰值、网络与IO</td>
+<td>仅按有效数据字节估内存</td>
+</tr>
+<tr>
+<td>业务保护</td>
+<td>回源并发、热点重建、穿透防御</td>
+<td>缓存一挂就所有请求直打数据库</td>
+</tr>
+<tr>
+<td>观测</td>
+<td>客户端到机器的关联、变更记录</td>
+<td>只有平均QPS和平均响应时间</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>备份、校验、演练与数据核对</td>
+<td>“已经开AOF，所以不用测恢复”</td>
+</tr>
+</tbody></table>
+<h3 id="工作卡三：故障前十五分钟的证据包"><a href="#工作卡三：故障前十五分钟的证据包" class="headerlink" title="工作卡三：故障前十五分钟的证据包"></a>工作卡三：故障前十五分钟的证据包</h3><p>先固定故障时间、影响范围、业务动作与最近变更，再收集客户端分阶段耗时、异常节点、慢查询、持久化&#x2F;复制状态、内存与缓冲区、机器资源。所有采集都要受成本与权限限制，避免监控动作扩大事故。</p>
+<p>建议在复盘中强制区分：<strong>症状、证据、假设、已验证因果、临时止血、永久修复</strong>。例如“增大连接池后错误少了”只证明一次干预改变了症状，不证明根因就是池太小。</p>
+<h3 id="工作卡四：四次故障演练"><a href="#工作卡四：四次故障演练" class="headerlink" title="工作卡四：四次故障演练"></a>工作卡四：四次故障演练</h3><table>
+<thead>
+<tr>
+<th>演练</th>
+<th>应观察的链路</th>
+<th>成功不只是</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主节点故障</td>
+<td>发现、选举、晋升、客户端切换、关键写核对</td>
+<td>新主出现</td>
+</tr>
+<tr>
+<td>网络短断并恢复</td>
+<td>部分&#x2F;全量复制选择、积压追赶、带宽</td>
+<td>连接重新建立</td>
+</tr>
+<tr>
+<td>热点键失效</td>
+<td>重建并发、等待、后端限流、陈旧值与失败策略</td>
+<td>最后缓存里有值</td>
+</tr>
+<tr>
+<td>冷启动或部分分片不可用</td>
+<td>回源峰值、降级、预热、恢复顺序</td>
+<td>Redis进程都启动了</td>
+</tr>
+</tbody></table>
+<p>只能在授权、隔离且可回退的环境中演练。误删、文件损坏与网络隔离都不应在不知数据等级的线上实例上随手模拟。</p>
+<h3 id="工作卡五：四周学习与落地练习"><a href="#工作卡五：四周学习与落地练习" class="headerlink" title="工作卡五：四周学习与落地练习"></a>工作卡五：四周学习与落地练习</h3><table>
+<thead>
+<tr>
+<th>周次</th>
+<th>练习</th>
+<th>交付物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一周</td>
+<td>选一个真实模块，盘点键、类型、TTL、命令与规模</td>
+<td>数据模型清单，识别一个潜在大键与一个失效缺口</td>
+</tr>
+<tr>
+<td>第二周</td>
+<td>对比逐键、受控Pipeline、分片批量，测返回大小与尾延迟</td>
+<td>基准条件、负载曲线、选择理由，而非单个TPS</td>
+</tr>
+<tr>
+<td>第三周</td>
+<td>在隔离环境观察重写、复制重连和主切换</td>
+<td>带时间戳的故障窗口与客户端恢复记录</td>
+</tr>
+<tr>
+<td>第四周</td>
+<td>演练热点失效与回源限流，检查告警与归属</td>
+<td>一页缓存契约、恢复卡、上线评审结果</td>
+</tr>
+</tbody></table>
+<p>如果使用AI协助生成客户端封装或Lua脚本，要求它先列出执行与失败语义，再生成实现；审查时重点看无界扫描、连接泄漏、重试、锁租期、异常与多键共槽。不应把“AI生成了代码”当成这些机制已经被验证。</p>
+<h2 id="十九、哪些结论值得留下，哪些内容不能照搬"><a href="#十九、哪些结论值得留下，哪些内容不能照搬" class="headerlink" title="十九、哪些结论值得留下，哪些内容不能照搬"></a>十九、哪些结论值得留下，哪些内容不能照搬</h2><h3 id="19-1-跨版本仍有价值的判断框架"><a href="#19-1-跨版本仍有价值的判断框架" class="headerlink" title="19.1 跨版本仍有价值的判断框架"></a>19.1 跨版本仍有价值的判断框架</h3><ul>
+<li>按数据生命周期和访问方式选结构，不只按API便利选结构。</li>
+<li>按端到端链路拆延迟，不用一个慢查询视角替代全链路。</li>
+<li>持久化、复制、自动切换、备份分别对抗不同故障，不能互相替代。</li>
+<li>容量必须包含后台工作与故障恢复期间的峰值，而不只是稳态数据。</li>
+<li>扩容前先判断瓶颈是否可分摊，尤其注意单键热点与跨节点扇出。</li>
+<li>缓存的第一安全职责是保护事实源；降级与回源预算属于正常设计。</li>
+<li>平台化应固化责任与流程，而不是只包一层可视化。</li>
+</ul>
+<h3 id="19-2-需要带着历史标签阅读的内容"><a href="#19-2-需要带着历史标签阅读的内容" class="headerlink" title="19.2 需要带着历史标签阅读的内容"></a>19.2 需要带着历史标签阅读的内容</h3><table>
+<thead>
+<tr>
+<th>原书内容</th>
+<th>不能直接推出的结论</th>
+<th>应如何使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ziplist、linkedlist与编码阈值</td>
+<td>所有版本内部结构都相同</td>
+<td>学空间与时间权衡，目标版本另核对</td>
+</tr>
+<tr>
+<td>旧版PSYNC运行ID流程</td>
+<td>主切换或重启必然按同样方式全量同步</td>
+<td>学复制历史与积压窗口，按版本演练</td>
+</tr>
+<tr>
+<td>Jedis、redis-py历史示例</td>
+<td>当前依赖接口可以原样编译运行</td>
+<td>学资源所有权与异常边界</td>
+</tr>
+<tr>
+<td>单实例容量、fork耗时经验值</td>
+<td>任意机器都应使用同一阈值</td>
+<td>用代表性数据测量自己的预算</td>
+</tr>
+<tr>
+<td>rename-command、密码与端口建议</td>
+<td>这些构成完整的现代授权体系</td>
+<td>保留纵深防御目标，另做版本匹配</td>
+</tr>
+<tr>
+<td>CacheCloud部署脚本与监控周期</td>
+<td>原书环境就是当前可用环境</td>
+<td>学服务治理结构，不照搬环境与周期</td>
+</tr>
+<tr>
+<td>误删后AOF文件修复</td>
+<td>删除一条命令即可无损恢复所有业务</td>
+<td>先保全、离线验证、核对后续合法写入</td>
+</tr>
+</tbody></table>
+<h3 id="19-3-本书的价值和局限"><a href="#19-3-本书的价值和局限" class="headerlink" title="19.3 本书的价值和局限"></a>19.3 本书的价值和局限</h3><p>这本书最强的地方，是把机制与线上现象紧密连接：缓冲区为什么长、复制为什么退化、后台任务为什么影响前台、客户端为什么需要独立观测。它能把开发者从“我只负责调用Redis”推进到“我需要理解这一调用消耗和承诺了什么”。</p>
+<p>局限也很明确：它不是后续版本的变更史，不是对所有客户端的兼容性承诺，不是跨数据库事务教材，更不是可直接投产的完整锁、队列或缓存一致性框架。若把示例当成完整工程实现，反而会漏掉书里不断提醒的资源和失败语义。</p>
+<p><strong>读完后的最好变化，不是能背出更多配置，而是能在一次设计评审中问出：这个键会长到多大？这次超时究竟意味着什么？这个副本能恢复哪段历史？缓存失效时谁来承受流量？这些问题有没有证据而不是只有信心？</strong></p>
+<h2 id="二十、章节回查索引"><a href="#二十、章节回查索引" class="headerlink" title="二十、章节回查索引"></a>二十、章节回查索引</h2><p>以下页数均为本地PDF文件页序；每章范围到下一章开始前一页。表内小节名称可用于回到原书继续阅读，本文不替代原书的命令细节与完整案例。</p>
 <table>
 <thead>
 <tr>
 <th>原书章节</th>
-<th>文件页序</th>
-<th>重点回查</th>
+<th>本地PDF页序</th>
+<th>本文主要使用内容</th>
+<th>推荐回查小节</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>第1章 初识Redis</td>
 <td>28—59</td>
-<td>1.3场景、1.4使用建议、1.6版本</td>
+<td>场景、边界、版本意识</td>
+<td>1.3使用场景、1.4用好Redis、1.6重大版本</td>
 </tr>
 <tr>
 <td>第2章 API的理解和使用</td>
 <td>60—171</td>
-<td>2.1类型编码与执行，2.2—2.6结构，2.7键管理</td>
+<td>类型&#x2F;编码&#x2F;执行机制，五类结构，键管理</td>
+<td>2.1.2、2.1.3、2.2—2.6、2.7.2</td>
 </tr>
 <tr>
 <td>第3章 小功能大用处</td>
 <td>172—246</td>
-<td>3.1慢查询、3.3 Pipeline、3.4事务&#x2F;Lua、3.5—3.8附加功能</td>
+<td>慢查询、Pipeline、事务&#x2F;Lua、Bitmap、HLL、Pub&#x2F;Sub、GEO</td>
+<td>3.1、3.3、3.4、3.5—3.8</td>
 </tr>
 <tr>
 <td>第4章 客户端</td>
 <td>247—316</td>
-<td>4.2.3连接池、4.4管理、4.5异常、4.6案例</td>
+<td>Jedis池化、异常、客户端缓冲区与两个线上案例</td>
+<td>4.2.3、4.4、4.5、4.6</td>
 </tr>
 <tr>
 <td>第5章 持久化</td>
 <td>317—350</td>
-<td>5.1 RDB、5.2 AOF、5.3开销、5.4多实例</td>
+<td>RDB&#x2F;AOF流程、刷盘、重写、fork与多实例</td>
+<td>5.1、5.2.3—5.2.6、5.3、5.4</td>
 </tr>
 <tr>
 <td>第6章 复制</td>
 <td>351—401</td>
-<td>6.3全量&#x2F;部分&#x2F;异步复制、6.4运维问题</td>
+<td>全量&#x2F;部分复制、异步窗口、读副本、复制风暴</td>
+<td>6.3.2—6.3.6、6.4</td>
 </tr>
 <tr>
 <td>第7章 Redis的噩梦：阻塞</td>
 <td>402—422</td>
-<td>7.1发现、7.2内部原因、7.3外部原因</td>
+<td>内因&#x2F;外因排查、CPU、换页、网络</td>
+<td>7.1、7.2、7.3</td>
 </tr>
 <tr>
 <td>第8章 理解内存</td>
 <td>423—473</td>
-<td>8.1统计、8.2管理、8.3编码与小键优化</td>
+<td>内存口径、回收、编码优化与分桶</td>
+<td>8.1、8.2、8.3.5、8.3.6</td>
 </tr>
 <tr>
 <td>第9章 哨兵</td>
 <td>474—561</td>
-<td>9.4客户端、9.5原理、9.6运维</td>
+<td>发现、判定、选举、晋升、客户端切换</td>
+<td>9.4.2、9.5、9.6.3</td>
 </tr>
 <tr>
 <td>第10章 集群</td>
 <td>562—694</td>
-<td>10.1分区限制、10.4伸缩、10.5路由、10.6切换、10.7运维</td>
+<td>槽、迁移、路由、故障转移、倾斜与运维</td>
+<td>10.1.3、10.4、10.5、10.6、10.7</td>
 </tr>
 <tr>
 <td>第11章 缓存设计</td>
 <td>695—729</td>
-<td>11.2更新、11.3粒度、11.4穿透、11.5批量、11.6雪崩、11.7热点</td>
+<td>更新、粒度、穿透、扇出、雪崩、热点重建</td>
+<td>11.2—11.7</td>
 </tr>
 <tr>
 <td>第12章 开发运维的“陷阱”</td>
 <td>730—788</td>
-<td>12.1 Linux、12.2误清空、12.3安全、12.4大键、12.5热点</td>
+<td>Linux约束、FLUSH恢复、安全、大键与热点</td>
+<td>12.1—12.5</td>
 </tr>
 <tr>
 <td>第13章 CacheCloud</td>
 <td>789—868</td>
-<td>13.4申请接入、13.5—13.6管理监控、13.7上报</td>
+<td>资源治理、生命周期、两端观测、客户端上报</td>
+<td>13.1、13.4—13.7</td>
 </tr>
 <tr>
 <td>第14章 配置统计字典</td>
 <td>869—890</td>
-<td>14.1 INFO、14.2单机、14.3 Sentinel、14.4 Cluster</td>
+<td>INFO与配置回查框架</td>
+<td>14.1、14.2、14.3、14.4</td>
 </tr>
 </tbody></table>
-<h3 id="机制与案例定位"><a href="#机制与案例定位" class="headerlink" title="机制与案例定位"></a>机制与案例定位</h3><table>
+<h3 id="核心主张快速定位"><a href="#核心主张快速定位" class="headerlink" title="核心主张快速定位"></a>核心主张快速定位</h3><table>
 <thead>
 <tr>
-<th>内容</th>
-<th>小节</th>
-<th>文件页序</th>
+<th>想验证的主张</th>
+<th>原书位置</th>
+<th>本地PDF起始页序</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>单线程执行与长命令阻塞</td>
-<td>2.1.3</td>
-<td>71—75</td>
+<td>慢查询不包含整个客户端调用链</td>
+<td>3.1慢查询分析</td>
+<td>173</td>
 </tr>
 <tr>
-<td>SCAN游标遍历</td>
-<td>2.7.2</td>
-<td>160—166</td>
+<td>Pipeline不等于原子批处理</td>
+<td>3.3.3原生批量命令与Pipeline对比</td>
+<td>197</td>
 </tr>
 <tr>
-<td>慢查询的统计范围</td>
-<td>3.1</td>
-<td>173—179</td>
+<td>Redis事务运行时错误不回滚</td>
+<td>3.4.1事务</td>
+<td>200，重点202—203</td>
 </tr>
 <tr>
-<td>Pipeline与原生批量命令</td>
-<td>3.3.3—3.3.4</td>
-<td>197—198</td>
+<td>主节点内存异常可能是MONITOR输出缓冲区</td>
+<td>4.6.1Redis内存陡增</td>
+<td>310</td>
 </tr>
 <tr>
-<td>事务错误及WATCH</td>
-<td>3.4.1</td>
-<td>200—203</td>
+<td>定时全量读取大hash造成周期性超时</td>
+<td>4.6.2客户端周期性的超时</td>
+<td>313</td>
 </tr>
 <tr>
-<td>发布订阅消息范围与视频通知</td>
-<td>3.7</td>
-<td>231—238</td>
+<td>everysec不能被当成任何故障下一秒损失的硬上界</td>
+<td>5.2.3文件同步、5.3.3 AOF追加阻塞</td>
+<td>330、345</td>
 </tr>
 <tr>
-<td>Jedis连接池的获取与归还</td>
-<td>4.2.3</td>
-<td>262—266</td>
+<td>AOF重写依据当前数据状态构建</td>
+<td>5.2.4重写机制</td>
+<td>332</td>
 </tr>
 <tr>
-<td>客户端异常分类</td>
-<td>4.5</td>
-<td>303—308</td>
+<td>异步复制允许主从进度差异</td>
+<td>6.3.6异步复制</td>
+<td>387</td>
 </tr>
 <tr>
-<td>MONITOR导致输出缓冲增长</td>
-<td>4.6.1</td>
-<td>310—312</td>
+<td>复制积压缓冲区不足会导致全量复制</td>
+<td>6.4.3规避全量复制</td>
+<td>396</td>
 </tr>
 <tr>
-<td>定时HGETALL导致周期超时</td>
-<td>4.6.2</td>
-<td>313—315</td>
+<td>maxmemory不能简单当整机内存限制</td>
+<td>8.1内存消耗、8.2.1设置内存上限</td>
+<td>424、433</td>
 </tr>
 <tr>
-<td>RDB后台保存</td>
-<td>5.1.2</td>
-<td>321—322</td>
+<td>分桶hash改变原有小键的TTL与淘汰方式</td>
+<td>8.3.6控制键的数量</td>
+<td>469</td>
 </tr>
 <tr>
-<td>AOF同步及追加阻塞</td>
-<td>5.2.3、5.3.3</td>
-<td>330—331、345—346</td>
+<td>Sentinel客户端发现与数据访问分离</td>
+<td>9.4.2客户端基本实现原理</td>
+<td>518</td>
 </tr>
 <tr>
-<td>AOF重写流程</td>
-<td>5.2.4</td>
-<td>332—335</td>
+<td>MOVED与ASK的客户端处理不同</td>
+<td>10.5.1、10.5.3</td>
+<td>621、640</td>
 </tr>
 <tr>
-<td>全量复制及缓冲区风险</td>
-<td>6.3.3</td>
-<td>376—381</td>
+<td>同节点不能替代多键操作的同槽条件</td>
+<td>10.1.3，联读11.5串行IO示例</td>
+<td>570、715</td>
 </tr>
 <tr>
-<td>部分复制与积压缓冲预算</td>
-<td>6.3.4、6.4.3</td>
-<td>382—384、396—397</td>
+<td>增加节点可能放大批量访问成本</td>
+<td>11.5无底洞优化</td>
+<td>710</td>
 </tr>
 <tr>
-<td>异步复制</td>
-<td>6.3.6</td>
-<td>387—388</td>
+<td>逻辑过期不等于物理过期</td>
+<td>11.7热点key重建优化</td>
+<td>723，重点726—728</td>
 </tr>
 <tr>
-<td>内存预留示例</td>
-<td>8.2.1</td>
-<td>433—434</td>
+<td>复制会传播误清空，日志重写影响恢复机会</td>
+<td>12.2.2、12.2.4</td>
+<td>749、753</td>
 </tr>
 <tr>
-<td>小键分组hash</td>
-<td>8.3.6</td>
-<td>469—472</td>
+<td>大键与热点叠加会扩大网络与延迟风险</td>
+<td>12.4.1、12.5</td>
+<td>772、780</td>
 </tr>
 <tr>
-<td>Sentinel监控、选举与晋升</td>
-<td>9.5</td>
-<td>527—541</td>
-</tr>
-<tr>
-<td>Cluster多键限制与节点批量示例</td>
-<td>10.1.3、11.5</td>
-<td>570、715—716</td>
-</tr>
-<tr>
-<td>ASK临时路由</td>
-<td>10.5.3</td>
-<td>640—647</td>
-</tr>
-<tr>
-<td>集群倾斜</td>
-<td>10.7.4</td>
-<td>679—681</td>
-</tr>
-<tr>
-<td>雪崩与提前演练</td>
-<td>11.6</td>
-<td>720—722</td>
-</tr>
-<tr>
-<td>热点互斥与逻辑过期</td>
-<td>11.7</td>
-<td>723—728</td>
-</tr>
-<tr>
-<td>FLUSH后的持久化及副本状态</td>
-<td>12.2</td>
-<td>747—754</td>
-</tr>
-<tr>
-<td>大键分批删除</td>
-<td>12.4.3</td>
-<td>776—778</td>
-</tr>
-<tr>
-<td>热点键三种处理思路</td>
-<td>12.5</td>
-<td>786</td>
-</tr>
-<tr>
-<td>客户端统计上报</td>
-<td>13.7</td>
-<td>857—867</td>
+<td>客户端耗时、大小和异常需要独立观测</td>
+<td>13.7客户端上报</td>
+<td>857</td>
 </tr>
 </tbody></table>
+<p><strong>阅读与验证限制</strong>：本文没有在真实Redis实例上执行压测、故障切换、数据恢复或版本兼容验证；图表为机制重组，不是原书插图；代码与配置示意不构成直接生产操作许可。对于PDF中以图片呈现的完整参数表，未逐格核验，遇到具体配置应回查原书并核对目标版本资料。</p>
 </div>
     </div>
 
@@ -1671,7 +2139,7 @@
     
             <div class="post-footer-pre-next">
                 
-                    <span>上一篇：<a href='/reading/transaction-management-and-concurrency-control/'>《数据库事务处理的艺术：事务管理与并发控制》读书笔记：并发异常、锁与多版本并发控制</a></span>
+                    <span>上一篇：<a href='/reading/transaction-management-and-concurrency-control/'>《数据库事务处理的艺术：事务管理与并发控制》读书笔记：从业务不变量到锁、快照与失败窗口</a></span>
                 
 
                 
