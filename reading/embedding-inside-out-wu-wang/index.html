@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《深入浅出Embedding：原理解析与应用实践》读书笔记：从查表表示到上下文建模" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《深入浅出Embedding：原理解析与应用实践》读书笔记：从查表表示到上下文建模
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：9.5k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：34分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E7%89%88%E6%9C%AC%E3%80%81%E9%98%85%E8%AF%BB%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">一、版本、阅读范围与全书地图</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81Embedding%EF%BC%9A%E5%AD%A6%E4%B9%A0%E5%AF%B9%E8%B1%A1%E4%B9%8B%E9%97%B4%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="post-toc-text">二、Embedding：学习对象之间的关系</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E4%BB%8E%E6%95%B4%E6%95%B0ID%E3%80%81%E7%8B%AC%E7%83%AD%E7%BC%96%E7%A0%81%E5%88%B0%E4%B8%8A%E4%B8%8B%E6%96%87%E8%A1%A8%E7%A4%BA"><span class="post-toc-text">2.1 从整数ID、独热编码到上下文表示</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%80%E5%BC%A0%E6%9F%A5%E6%89%BE%E8%A1%A8%EF%BC%8C%E4%BD%95%E6%97%B6%E6%89%8D%E7%AE%97%E5%AD%A6%E5%88%B0%E4%BA%86%E7%9F%A5%E8%AF%86%EF%BC%9F"><span class="post-toc-text">2.2 一张查找表，何时才算学到了知识？</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81word2vec%EF%BC%9A%E7%94%A8%E4%B8%8A%E4%B8%8B%E6%96%87%E6%9E%84%E9%80%A0%E9%A2%84%E6%B5%8B%E4%BB%BB%E5%8A%A1"><span class="post-toc-text">三、word2vec：用上下文构造预测任务</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-CBOW%E4%B8%8ESkip-Gram%E7%9A%84%E9%A2%84%E6%B5%8B%E6%96%B9%E5%90%91"><span class="post-toc-text">3.1 CBOW与Skip-Gram的预测方向</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E8%BE%93%E5%87%BA%E5%B1%82%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E6%94%B9%E9%80%A0%EF%BC%9F"><span class="post-toc-text">3.2 输出层为什么要改造？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E4%BB%8E%E8%AF%8D%E5%88%B0%E5%95%86%E5%93%81%EF%BC%8C%E5%86%8D%E5%88%B0%E5%9B%BE%EF%BC%9A%E8%BF%81%E7%A7%BB%E7%9A%84%E6%98%AF%E5%85%B3%E7%B3%BB%E5%AE%9A%E4%B9%89"><span class="post-toc-text">3.3 从词到商品，再到图：迁移的是关系定义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-%E5%8E%9F%E4%B9%A6%E7%9A%84%E2%80%9C%E4%B8%AD%E6%96%87%E8%87%AA%E5%8A%A8%E6%91%98%E8%A6%81%E2%80%9D%E5%AE%9E%E9%99%85%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="post-toc-text">3.4 原书的“中文自动摘要”实际做了什么？</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E9%A2%84%E8%AE%AD%E7%BB%83%E8%A1%A8%E7%A4%BA%EF%BC%9A%E8%8E%B7%E5%BE%97%E4%B8%80%E5%BC%A0%E8%A1%A8%EF%BC%8C%E8%BF%98%E6%98%AF%E8%8E%B7%E5%BE%97%E4%B8%80%E4%B8%AA%E8%A1%A8%E7%A4%BA%E7%94%9F%E6%88%90%E5%99%A8%EF%BC%9F"><span class="post-toc-text">四、预训练表示：获得一张表，还是获得一个表示生成器？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E8%A1%A8%E7%A4%BA%E8%8E%B7%E5%8F%96%E4%B8%8E%E8%BF%81%E7%A7%BB%E5%AD%A6%E4%B9%A0"><span class="post-toc-text">4.1 表示获取与迁移学习</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-IMDB%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8C%89%E4%BB%BB%E5%8A%A1%E8%AF%8D%E8%A1%A8%E7%BB%84%E7%BB%87GloVe%E7%9F%A9%E9%98%B5"><span class="post-toc-text">4.2 IMDB案例：按任务词表组织GloVe矩阵</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%BA%8F%E5%88%97%E5%BB%BA%E6%A8%A1%E7%9A%84%E4%B8%BB%E7%BA%BF%EF%BC%9A%E4%BB%8E%E5%9B%BA%E5%AE%9A%E7%93%B6%E9%A2%88%E5%88%B0%E6%8C%89%E9%9C%80%E8%AF%BB%E5%8F%96"><span class="post-toc-text">五、序列建模的主线：从固定瓶颈到按需读取</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-RNN%E3%80%81LSTM%E3%80%81GRU%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E7%8A%B6%E6%80%81%E4%BC%A0%E9%80%92"><span class="post-toc-text">5.1 RNN、LSTM、GRU解决的是状态传递</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%9A%E7%9B%B8%E5%85%B3%E5%BA%A6%E3%80%81%E5%BD%92%E4%B8%80%E5%8C%96%E4%B8%8E%E5%8A%A0%E6%9D%83%E6%B1%87%E6%80%BB"><span class="post-toc-text">5.2 注意力：相关度、归一化与加权汇总</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E9%95%BF%E5%BA%8F%E5%88%97%E7%9A%84%E7%93%B6%E9%A2%88%E6%9C%89%E4%B8%8D%E5%90%8C%E6%9D%A5%E6%BA%90"><span class="post-toc-text">5.3 长序列的瓶颈有不同来源</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81ELMo%E3%80%81BERT%E4%B8%8EGPT%EF%BC%9A%E7%BB%93%E6%9E%84%E3%80%81%E8%AE%AD%E7%BB%83%E7%9B%AE%E6%A0%87%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E8%8C%83%E5%9B%B4"><span class="post-toc-text">六、ELMo、BERT与GPT：结构、训练目标与上下文范围</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-ELMo%E5%A6%82%E4%BD%95%E8%AE%A9%E8%AF%8D%E4%B9%89%E9%9A%8F%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8F%98%E5%8C%96%EF%BC%9F"><span class="post-toc-text">6.1 ELMo如何让词义随上下文变化？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-BERT%E9%9D%A0%E4%BB%80%E4%B9%88%E8%8E%B7%E5%BE%97%E5%8F%8C%E5%90%91%E4%BF%A1%E6%81%AF%EF%BC%9F"><span class="post-toc-text">6.2 BERT靠什么获得双向信息？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-GPT%E7%9A%84%E5%9F%BA%E6%9C%AC%E7%BA%A6%E6%9D%9F%EF%BC%9A%E6%9C%AA%E6%9D%A5%E8%AF%8D%E4%B8%8D%E8%83%BD%E6%B3%84%E6%BC%8F"><span class="post-toc-text">6.3 GPT的基本约束：未来词不能泄漏</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81BERT%E6%94%B9%E9%80%A0%E7%9A%84%E4%B8%89%E6%9D%A1%E8%B7%AF%E7%BA%BF%EF%BC%9A%E7%9B%AE%E6%A0%87%E3%80%81%E5%8F%82%E6%95%B0%E4%B8%8E%E7%9B%91%E7%9D%A3%E5%AF%86%E5%BA%A6"><span class="post-toc-text">七、BERT改造的三条路线：目标、参数与监督密度</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-XLNet%EF%BC%9A%E5%AF%B9%E9%A2%84%E6%B5%8B%E9%A1%BA%E5%BA%8F%E9%87%87%E6%A0%B7"><span class="post-toc-text">7.1 XLNet：对预测顺序采样</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-ALBERT%EF%BC%9A%E6%8A%8A%E8%AF%8D%E8%A1%A8%E5%AE%B9%E9%87%8F%E4%B8%8E%E9%9A%90%E8%97%8F%E5%AE%BD%E5%BA%A6%E8%A7%A3%E8%80%A6"><span class="post-toc-text">7.2 ALBERT：把词表容量与隐藏宽度解耦</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-ELECTRA%EF%BC%9A%E6%8A%8A%E6%81%A2%E5%A4%8D%E8%AF%8D%E6%B1%87%E6%94%B9%E6%88%90%E9%80%90%E4%BD%8D%E7%BD%AE%E9%89%B4%E5%88%AB"><span class="post-toc-text">7.3 ELECTRA：把恢复词汇改成逐位置鉴别</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E8%A1%A8%E6%A0%BC%E6%95%B0%E6%8D%AE%E6%A1%88%E4%BE%8B%EF%BC%9A%E8%AE%A9%E7%B1%BB%E5%88%AB%E5%85%B3%E7%B3%BB%E6%9C%8D%E5%8A%A1%E4%BA%8E%E9%A2%84%E6%B5%8B"><span class="post-toc-text">八、表格数据案例：让类别关系服务于预测</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E7%AC%AC10%E7%AB%A0%EF%BC%9A%E6%8C%89%E5%AD%97%E6%AE%B5%E7%B1%BB%E5%9E%8B%E5%A4%84%E7%90%86%E7%BB%93%E6%9E%84%E5%8C%96%E6%95%B0%E6%8D%AE"><span class="post-toc-text">8.1 第10章：按字段类型处理结构化数据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E7%AC%AC11%E7%AB%A0%EF%BC%9ARossmann%E9%94%80%E5%94%AE%E9%A2%84%E6%B5%8B%E7%9A%84%E5%9B%9B%E7%BB%84%E7%BB%93%E6%9E%9C"><span class="post-toc-text">8.2 第11章：Rossmann销售预测的四组结果</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81Transformer%E7%BF%BB%E8%AF%91%E5%AE%9E%E8%B7%B5%EF%BC%9A%E8%BE%93%E5%85%A5%E3%80%81%E6%8E%A9%E7%A0%81%E3%80%81%E8%AE%AD%E7%BB%83%E4%B8%8E%E7%94%9F%E6%88%90"><span class="post-toc-text">九、Transformer翻译实践：输入、掩码、训练与生成</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E7%9B%AE%E6%A0%87%E5%BA%8F%E5%88%97%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E9%94%99%E5%BC%80%E4%B8%80%E4%BD%8D%EF%BC%9F"><span class="post-toc-text">9.1 目标序列为什么要错开一位？</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E8%AE%AD%E7%BB%83%E6%97%B6%E6%8F%90%E4%BE%9B%E5%89%8D%E7%BC%80%EF%BC%8C%E6%8E%A8%E7%90%86%E6%97%B6%E6%89%A9%E5%B1%95%E8%BE%93%E5%87%BA"><span class="post-toc-text">9.2 训练时提供前缀，推理时扩展输出</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F%EF%BC%9A%E7%BB%93%E5%90%88%E4%B8%9A%E5%8A%A1%E6%95%B0%E6%8D%AE%E8%AE%AD%E7%BB%83Embedding"><span class="post-toc-text">十、推荐系统：结合业务数据训练Embedding</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E7%AC%AC9%E7%AB%A0%E7%9A%84%E6%A8%A1%E5%9E%8B%E7%BB%84%E5%90%88%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">10.1 第9章的模型组合地图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-Airbnb%EF%BC%9A%E7%82%B9%E5%87%BB%E4%BC%9A%E8%AF%9D%E3%80%81%E9%A2%84%E8%AE%A2%E4%BC%9A%E8%AF%9D%E4%B8%8E%E7%9B%AE%E6%A0%87%E5%87%BD%E6%95%B0"><span class="post-toc-text">10.2 Airbnb：点击会话、预订会话与目标函数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E9%98%BF%E9%87%8CBST%EF%BC%9A%E7%BB%99%E7%94%A8%E6%88%B7%E8%A1%8C%E4%B8%BA%E5%8A%A0%E4%B8%8A%E6%97%B6%E9%97%B4%E5%85%B3%E7%B3%BB"><span class="post-toc-text">10.3 阿里BST：给用户行为加上时间关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E7%BE%8E%E5%9B%A2MT-BERT%EF%BC%9A%E7%94%A8%E7%9F%A5%E8%AF%86%E4%B8%8E%E5%AE%9E%E4%BD%93%E6%8E%A9%E7%A0%81%E5%8C%BA%E5%88%86%E6%90%9C%E7%B4%A2%E6%84%8F%E5%9B%BE"><span class="post-toc-text">10.4 美团MT-BERT：用知识与实体掩码区分搜索意图</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E9%A2%84%E8%AE%AD%E7%BB%83%E6%A8%A1%E5%9E%8B%E5%AE%9E%E8%B7%B5%EF%BC%9A%E4%B8%AD%E6%96%87%E5%88%86%E7%B1%BB%E4%B8%8E%E6%96%87%E6%9C%AC%E7%94%9F%E6%88%90"><span class="post-toc-text">十一、预训练模型实践：中文分类与文本生成</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E7%AC%AC14%E7%AB%A0%EF%BC%9A%E4%B8%AD%E6%96%87%E5%8F%A5%E5%AF%B9%E5%88%86%E7%B1%BB%E7%9A%84%E8%BE%93%E5%85%A5%E4%B8%8E%E8%AE%AD%E7%BB%83%E6%AD%A5%E9%AA%A4"><span class="post-toc-text">11.1 第14章：中文句对分类的输入与训练步骤</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E7%AC%AC15%E7%AB%A0%EF%BC%9A%E7%94%9F%E6%88%90%E7%AD%96%E7%95%A5%E4%B9%9F%E6%98%AF%E7%B3%BB%E7%BB%9F%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">11.2 第15章：生成策略也是系统的一部分</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81Embedding%E7%9A%84%E7%BB%84%E5%90%88%E6%96%B9%E5%BC%8F%E4%B8%8E%E5%B1%80%E9%99%90"><span class="post-toc-text">十二、Embedding的组合方式与局限</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E9%99%90%E5%88%B6%EF%BC%9A%E6%97%A7%E6%8E%A5%E5%8F%A3%E4%B8%8E%E6%AD%A3%E6%96%87%E3%80%81%E4%BB%A3%E7%A0%81%E5%B7%AE%E5%BC%82"><span class="post-toc-text">阅读限制：旧接口与正文、代码差异</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><blockquote>
+<p>本书从Word Embedding出发，介绍物品、类别特征和图节点的向量表示，继而讲解上下文表示、Transformer与预训练模型，并通过分类、销售预测、翻译和推荐案例展示Embedding的训练与使用方法。</p>
+</blockquote>
+<span id="more"></span>
+
+<h2 id="一、版本、阅读范围与全书地图"><a href="#一、版本、阅读范围与全书地图" class="headerlink" title="一、版本、阅读范围与全书地图"></a>一、版本、阅读范围与全书地图</h2><p>原书：吴茂贵、王红星《深入浅出Embedding：原理解析与应用实践》，机械工业出版社，2021年，ISBN 978-7-111-68064-2；版权页英文题名为 <em>Embedding Inside Out: Principle Analysis and Application Practice</em>。</p>
+<p>本笔记依据指定的本地EPUB，按OPF spine读取。已提取116个阅读顺序文档的文字并核对目录，重点核读第1—2章的表示与接口、第4—8章的序列模型与预训练机制、第9—15章的推荐和工程案例，以及第16章与附录B；第3章视觉迁移学习作主题核读，附录A主要核对环境年代。核读为选择性阅读，未逐行审计全部代码、逐张识读插图、运行训练或复现业务收益。部分数学公式、实验表和截图以图片保存，未作完整OCR；下文数值采用已核对的正文或代码输出。</p>
+<p>定位采用原书章、节编号。EPUB中的<code>Chapter4</code>对应正文第1章，电子文件序号与正文章号分别记录。图表依据相应章节重新整理；代码与数字冲突集中列于文末的阅读限制。</p>
+<p>这是一部2021年的技术书：PyTorch 1+、TensorFlow 2早期版本、当时的Transformers接口与GPT—GPT-3谱系构成其时代背景。书里的“目前”“最新”、平台规模、业务效果、安装命令，不作为2026年的现状；本文也不声称旧代码已适配当前依赖。</p>
+<table>
+<thead>
+<tr>
+<th>原书范围</th>
+<th>需要回答的问题</th>
+<th>本笔记的知识索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第1章</td>
+<td>词、物品、类别和图为何都能嵌入？</td>
+<td>上下文定义、CBOW&#x2F;Skip-Gram、图邻近关系、关键词案例</td>
+</tr>
+<tr>
+<td>第2章</td>
+<td>向量究竟从哪里来？</td>
+<td>查表层、任务联合训练、预训练向量对齐</td>
+</tr>
+<tr>
+<td>第3章</td>
+<td>视觉预训练能提供什么？</td>
+<td>冻结提特征与微调的区别</td>
+</tr>
+<tr>
+<td>第4—5章</td>
+<td>序列如何编码，如何避免固定向量瓶颈？</td>
+<td>RNN、注意力、Transformer、长上下文改造</td>
+</tr>
+<tr>
+<td>第6—7章</td>
+<td>同一个词为何能随语境变化？</td>
+<td>ELMo、BERT、GPT的目标与可见信息</td>
+</tr>
+<tr>
+<td>第8章</td>
+<td>怎样更有效率地预训练？</td>
+<td>XLNet、ALBERT、ELECTRA</td>
+</tr>
+<tr>
+<td>第9章</td>
+<td>向量如何进入推荐模型？</td>
+<td>矩阵分解、DeepFM、ConvMF、DMT</td>
+</tr>
+<tr>
+<td>第10—11章</td>
+<td>表格类别特征怎样用Embedding？</td>
+<td>特征列、Rossmann销售预测、向量移交给XGBoost</td>
+</tr>
+<tr>
+<td>第12章</td>
+<td>Transformer翻译系统如何接起来？</td>
+<td>分词、掩码、目标错位、训练与生成</td>
+</tr>
+<tr>
+<td>第13章</td>
+<td>工业场景怎样改变模型？</td>
+<td>Airbnb、阿里BST、美团MT-BERT</td>
+</tr>
+<tr>
+<td>第14—15章</td>
+<td>如何使用预训练模型完成任务？</td>
+<td>中文句对分类、GPT-2采样和微调</td>
+</tr>
+<tr>
+<td>第16章、附录B</td>
+<td>怎样统一理解这些方法？</td>
+<td>表示组合、局限、三类语言模型</td>
+</tr>
+</tbody></table>
+<p>第1.1节以自然语言材料为例，给出序列问题的一般处理顺序：</p>
+<pre class="mermaid">flowchart LR
+    A[文章或新闻材料] --&gt; B[清理符号 转换格式 过滤停用词]
+    B --&gt; C[分词]
+    C --&gt; D[索引化]
+    D --&gt; E[词嵌入或预训练模型生成向量]
+    E --&gt; F[下游任务]</pre>
+
+<h2 id="二、Embedding：学习对象之间的关系"><a href="#二、Embedding：学习对象之间的关系" class="headerlink" title="二、Embedding：学习对象之间的关系"></a>二、Embedding：学习对象之间的关系</h2><h3 id="2-1-从整数ID、独热编码到上下文表示"><a href="#2-1-从整数ID、独热编码到上下文表示" class="headerlink" title="2.1 从整数ID、独热编码到上下文表示"></a>2.1 从整数ID、独热编码到上下文表示</h3><p>原书第1.2、1.4节从整数编码、独热编码讲到稠密向量：整数ID用于标识对象，独热编码以独立坐标区分类别，Embedding通过训练学习类别之间的关系。第1.6节进一步引入随语境变化的表示。</p>
+<table>
+<thead>
+<tr>
+<th>表示</th>
+<th>实际含义</th>
+<th>特点</th>
+<th>相关机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整数ID</td>
+<td>给对象一个检索地址</td>
+<td>简单，适合查表</td>
+<td>ID对应词表或类别表的位置</td>
+</tr>
+<tr>
+<td>One-hot</td>
+<td>每个类别拥有独立坐标</td>
+<td>不强加类别顺序</td>
+<td>高基数时维度大；不同类别之间没有学习出的相似程度</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>对象对应一组可训练实数</td>
+<td>可压缩输入，可由任务学习共享结构</td>
+<td>相似性依赖目标；低频对象可能学不稳</td>
+</tr>
+<tr>
+<td>上下文表示</td>
+<td>对象和所在语境共同决定向量</td>
+<td>一个词可在不同句子中有不同表示</td>
+<td>输入句子后，由上下文模型生成表示</td>
+</tr>
+</tbody></table>
+<p>第1.4节区分有序类别与无序类别：衣服尺码S、M、L、XL存在自然顺序，颜色类别red、yellow、blue、black没有自然大小关系。独热编码将类别变为0、1坐标；Embedding则在训练中学习类别的内在关系。书中用德国各州的销售表示说明这一点，第11.5节还展示了州与星期的Embedding可视化。</p>
+<h3 id="2-2-一张查找表，何时才算学到了知识？"><a href="#2-2-一张查找表，何时才算学到了知识？" class="headerlink" title="2.2 一张查找表，何时才算学到了知识？"></a>2.2 一张查找表，何时才算学到了知识？</h3><p>原书第2.1—2.2节把Embedding层解释为权重矩阵。设类别数为<code>V</code>，每个向量长度为<code>d</code>，矩阵形状就是<code>V × d</code>。输入是类别索引，输出是相应矩阵行。</p>
+<p>例如第2.1.2节的<code>Embedding(10, 3)</code>，输入是形状<code>2 × 4</code>的整数张量，输出变成<code>2 × 4 × 3</code>。两处相同索引取出矩阵中的同一行。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>发生什么</th>
+<th>参数与数据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建词表</td>
+<td>让对象与ID建立稳定映射</td>
+<td>字典包括词及对应索引</td>
+</tr>
+<tr>
+<td>初始化</td>
+<td>建立可学习的权重矩阵</td>
+<td>矩阵形状为<code>V × d</code></td>
+</tr>
+<tr>
+<td>前向查表</td>
+<td>按输入ID选出若干行</td>
+<td>输出增加一个长度为<code>d</code>的维度</td>
+</tr>
+<tr>
+<td>下游计算</td>
+<td>用向量得到分类、回归等预测</td>
+<td>Embedding层与后续网络连接</td>
+</tr>
+<tr>
+<td>反向传播</td>
+<td>任务损失推动相关参数改变</td>
+<td>训练过程中更新权重矩阵</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A[对象与固定ID] --&gt; B[Embedding矩阵查表]
+    B --&gt; C[下游网络]
+    C --&gt; D[预测]
+    D --&gt; E[与标签比较得到损失]
+    E --&gt; F[反向更新参数]
+    F --&gt; B
+    F --&gt; C</pre>
+
+<p>原书第1.2.1节用“越努力就越幸运”展示分词、建立索引和调用Embedding层；第2.1节再将这些操作放入语料准备、网络构建和训练更新的流程中。</p>
+<h2 id="三、word2vec：用上下文构造预测任务"><a href="#三、word2vec：用上下文构造预测任务" class="headerlink" title="三、word2vec：用上下文构造预测任务"></a>三、word2vec：用上下文构造预测任务</h2><h3 id="3-1-CBOW与Skip-Gram的预测方向"><a href="#3-1-CBOW与Skip-Gram的预测方向" class="headerlink" title="3.1 CBOW与Skip-Gram的预测方向"></a>3.1 CBOW与Skip-Gram的预测方向</h3><p>第1.2.2—1.2.4节用句子中的“2点钟”说明两种学习方向：从周围词预测中心词，或从中心词预测周围词。两者都通过预测任务学习词向量。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>输入</th>
+<th>预测目标</th>
+<th>样本构造的关键</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CBOW</td>
+<td>中心词窗口内的上下文</td>
+<td>中心词</td>
+<td>怎样聚合上下文、窗口多大</td>
+</tr>
+<tr>
+<td>Skip-Gram</td>
+<td>中心词</td>
+<td>窗口内各上下文词</td>
+<td>将中心词与每个邻词组成训练对</td>
+</tr>
+<tr>
+<td>Item2Vec式迁移</td>
+<td>一次行为集合或会话中的物品</td>
+<td>共现物品</td>
+<td>“邻近”是时间窗口、会话还是购物集合</td>
+</tr>
+<tr>
+<td>DeepWalk式迁移</td>
+<td>游走序列中的节点</td>
+<td>游走窗口中的节点</td>
+<td>先用采样把图关系变成可学习上下文</td>
+</tr>
+</tbody></table>
+<p>第1.2.3节用大小为1的窗口构造样本：将中心词分别与左右邻词配对，形成训练数据。窗口大小决定参与配对的上下文范围。</p>
+<h3 id="3-2-输出层为什么要改造？"><a href="#3-2-输出层为什么要改造？" class="headerlink" title="3.2 输出层为什么要改造？"></a>3.2 输出层为什么要改造？</h3><p>原书第1.2.5—1.2.6节讨论的困难是大词表的计算成本。若每次预测都对整个词表计算归一化概率，词表增大时开销很快上升。</p>
+<table>
+<thead>
+<tr>
+<th>优化方式</th>
+<th>核心改造</th>
+<th>计算方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hierarchical Softmax</td>
+<td>用树上的一串二分类选择表达目标词</td>
+<td>沿根到目标叶节点的路径计算</td>
+</tr>
+<tr>
+<td>Negative Sampling</td>
+<td>将真实共现与抽取的负例区分开</td>
+<td>对正样本和抽取的负样本进行二分类训练</td>
+</tr>
+</tbody></table>
+<p>原书先以词表上的概率预测介绍模型，再讲解树形输出和负采样两种优化；它们通过调整输出层的计算方式减少大词表训练开销。</p>
+<h3 id="3-3-从词到商品，再到图：迁移的是关系定义"><a href="#3-3-从词到商品，再到图：迁移的是关系定义" class="headerlink" title="3.3 从词到商品，再到图：迁移的是关系定义"></a>3.3 从词到商品，再到图：迁移的是关系定义</h3><p>第1.3节介绍Item2Vec与Airbnb：把物品当词，把用户行为集合或会话当句子。Item2Vec借助物品共现关系，Airbnb使用一次搜索中的连续浏览与预订信息。</p>
+<p>第1.5节把这种思想推广到图，介绍随机游走生成序列、直接约束邻近关系等方法。</p>
+<table>
+<thead>
+<tr>
+<th>图方法</th>
+<th>原书强调的机制</th>
+<th>所保留关系的侧重点</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DeepWalk</td>
+<td>随机游走生成节点序列，再用Skip-Gram</td>
+<td>游走窗口定义的邻域共现</td>
+<td>1.5.1</td>
+</tr>
+<tr>
+<td>LINE</td>
+<td>将一阶、二阶邻近性引入目标</td>
+<td>直接相连，以及邻居分布相似</td>
+<td>1.5.2</td>
+</tr>
+<tr>
+<td>node2vec</td>
+<td>用有偏游走权衡不同探索方式</td>
+<td>同质性与结构性关系</td>
+<td>1.5.3</td>
+</tr>
+<tr>
+<td>知识图谱辅助推荐</td>
+<td>顺序学习、联合学习、交替学习</td>
+<td>知识关系与推荐任务怎样耦合</td>
+<td>1.5.5</td>
+</tr>
+</tbody></table>
+<p>第1.5.2节用两类关系说明邻近性：两个节点有很强的直连边，是一阶接近；两者没有直连边，却拥有很多相同邻居，也可能在二阶意义上接近。</p>
+<pre class="mermaid">flowchart TD
+    A[图中的节点与边] --&gt; B[DeepWalk随机游走]
+    A --&gt; C[node2vec有偏游走]
+    B --&gt; D[节点访问序列]
+    C --&gt; D
+    D --&gt; E[Skip-Gram训练]
+    A --&gt; F[LINE一阶与二阶邻近目标]
+    E --&gt; G[节点Embedding]
+    F --&gt; G</pre>
+
+<h3 id="3-4-原书的“中文自动摘要”实际做了什么？"><a href="#3-4-原书的“中文自动摘要”实际做了什么？" class="headerlink" title="3.4 原书的“中文自动摘要”实际做了什么？"></a>3.4 原书的“中文自动摘要”实际做了什么？</h3><p>第1.7节的流程是：中文语料分词、停用词过滤→训练word2vec→从标题与摘要获取候选词及词向量→用聚类思路选关键词。书内展示了电机坡道起步、机动车车门等专利主题的关键词结果。</p>
+<p>该节输出为各主题的关键词列表。原书展示的电机主题关键词包括力矩、开度、坡道、闭环控制等，车门肘靠主题则包括溃缩、衬板、元件、交叉、凹陷等。候选词来自标题和摘要，预处理包含分词、去重、去停用词与词性筛选。</p>
+<h2 id="四、预训练表示：获得一张表，还是获得一个表示生成器？"><a href="#四、预训练表示：获得一张表，还是获得一个表示生成器？" class="headerlink" title="四、预训练表示：获得一张表，还是获得一个表示生成器？"></a>四、预训练表示：获得一张表，还是获得一个表示生成器？</h2><h3 id="4-1-表示获取与迁移学习"><a href="#4-1-表示获取与迁移学习" class="headerlink" title="4.1 表示获取与迁移学习"></a>4.1 表示获取与迁移学习</h3><p>第2章介绍任务中学习Embedding与加载预训练表示；第3章讲解将视觉预训练模型的结构和权重应用到相关新任务的迁移学习。</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>训练起点</th>
+<th>是否更新表示</th>
+<th>对应说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>随机初始化Embedding</td>
+<td>随机权重表</td>
+<td>随任务一起更新</td>
+<td>第2.1—2.2节在下游任务中学习查找表</td>
+</tr>
+<tr>
+<td>预训练静态向量</td>
+<td>如GloVe词向量表</td>
+<td>可冻结，也可继续学习</td>
+<td>第2.3节按任务词表构造矩阵并冻结</td>
+</tr>
+<tr>
+<td>预训练上下文模型</td>
+<td>如ELMo、BERT</td>
+<td>可提特征或微调</td>
+<td>第6—7章介绍由输入语境生成表示</td>
+</tr>
+<tr>
+<td>视觉特征提取</td>
+<td>预训练CNN</td>
+<td>冻结主体，只训练新任务头</td>
+<td>第3.2节用于目标数据少、与源数据相似度高的情形</td>
+</tr>
+<tr>
+<td>视觉微调</td>
+<td>预训练CNN及新任务头</td>
+<td>更新部分或全部网络</td>
+<td>第3.2—3.4节按目标数据条件调整网络参数</td>
+</tr>
+</tbody></table>
+<p>第3.2—3.4节区分特征提取与微调：特征提取保留预训练主体，冻结相应参数，替换并训练分类器；微调则在目标数据上继续更新选定网络层。原书依据目标数据量与源、目标数据相似度，讨论不同的参数调整范围。</p>
+<h3 id="4-2-IMDB案例：按任务词表组织GloVe矩阵"><a href="#4-2-IMDB案例：按任务词表组织GloVe矩阵" class="headerlink" title="4.2 IMDB案例：按任务词表组织GloVe矩阵"></a>4.2 IMDB案例：按任务词表组织GloVe矩阵</h3><p>第2.3节使用100维GloVe表示，为IMDB情感分类构造<code>10000 × 100</code>的Embedding矩阵。代码先建立词到预训练向量的字典，再按当前任务词表的索引逐行填入对应词向量；未在预训练词典中找到的词保留零向量。</p>
+<p>书内模型为Embedding→Flatten→32单元全连接→Sigmoid。长度100的序列经过100维嵌入再展平，得到10000个输入特征；第一层全连接参数是<code>10000 × 32 + 32 = 320032</code>，与书内摘要一致。Embedding矩阵有100万个参数，载入并冻结后它们不再被任务梯度更新。</p>
+<p>原书的小样本演示中，使用预训练向量的验证准确率约60%，不使用时约50%。作者据此说明预训练词向量在该实验中的迁移效果，并指出训练准确率与验证准确率存在较大差距。结果对应本节的数据量、网络与训练设定。</p>
+<h2 id="五、序列建模的主线：从固定瓶颈到按需读取"><a href="#五、序列建模的主线：从固定瓶颈到按需读取" class="headerlink" title="五、序列建模的主线：从固定瓶颈到按需读取"></a>五、序列建模的主线：从固定瓶颈到按需读取</h2><h3 id="5-1-RNN、LSTM、GRU解决的是状态传递"><a href="#5-1-RNN、LSTM、GRU解决的是状态传递" class="headerlink" title="5.1 RNN、LSTM、GRU解决的是状态传递"></a>5.1 RNN、LSTM、GRU解决的是状态传递</h3><p>第4.1节介绍循环结构及其变体。RNN把前一步隐藏状态交给下一步；LSTM引入记忆与门控，GRU用较简化的门控结构管理信息。双向网络则分别读取两个方向，将表示结合，以便同一位置利用前后文。</p>
+<p>第4.2节将Encoder-Decoder定义为一种设计模式，编码器和解码器可选择CNN、RNN、LSTM、GRU等结构。Seq2Seq描述输入与输出均为序列的模型形态。</p>
+<p>传统固定向量方案的问题是：输入句子无论多长，所有信息都要挤进同一个中间表示，且生成不同输出词时都使用同一份表示。句子长了之后，编码容量与信息选择共同成为瓶颈。</p>
+<h3 id="5-2-注意力：相关度、归一化与加权汇总"><a href="#5-2-注意力：相关度、归一化与加权汇总" class="headerlink" title="5.2 注意力：相关度、归一化与加权汇总"></a>5.2 注意力：相关度、归一化与加权汇总</h3><p>第5.1—5.2节把注意力抽象成三个动作：查询与键计算相关度→归一化为权重→对值加权求和。解码器在生成每个输出位置时，分别计算输入各位置的权重，形成当前所需的上下文表示。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>计算关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Query</td>
+<td>当前查询位置的表示</td>
+<td>与各Key计算相关度</td>
+</tr>
+<tr>
+<td>Key</td>
+<td>每个候选位置用于匹配的表示</td>
+<td>决定如何计算相关度</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>匹配之后实际汇入的内容</td>
+<td>参与加权求和</td>
+</tr>
+<tr>
+<td>Softmax权重</td>
+<td>将相关度变为相对分配比例</td>
+<td>各候选位置的权重归一化</td>
+</tr>
+<tr>
+<td>加权和</td>
+<td>组合出当前所需的上下文</td>
+<td>将各Value按对应权重汇总</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    Q[当前Query] --&gt; S[与各Key计算相关度]
+    K[输入的Keys] --&gt; S
+    S --&gt; M[缩放与掩码]
+    M --&gt; W[Softmax权重]
+    W --&gt; C[对Values加权求和]
+    V[输入的Values] --&gt; C
+    C --&gt; O[当前上下文表示]</pre>
+
+<p>原书第5.3—5.4节的Transformer进一步使用自注意力：序列内部各位置之间直接交互，训练时不必像RNN那样逐步传递隐藏状态。多头机制让不同投影子空间分别进行匹配，再组合结果；位置编码提供顺序信息；残差连接、归一化和前馈层支撑网络的表达与训练。</p>
+<p>第5.3节介绍自注意力的并行计算；第12.6—12.7节展示相应的训练与生成过程：训练时提供目标前缀，推理时逐词扩展输出。</p>
+<h3 id="5-3-长序列的瓶颈有不同来源"><a href="#5-3-长序列的瓶颈有不同来源" class="headerlink" title="5.3 长序列的瓶颈有不同来源"></a>5.3 长序列的瓶颈有不同来源</h3><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>针对的问题</th>
+<th>原书中的办法</th>
+<th>机制细节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transformer-XL</td>
+<td>固定分段导致上下文断裂</td>
+<td>缓存前段隐藏状态，当前段复用；使用相对位置</td>
+<td>缓存参与前向计算并停止梯度</td>
+</tr>
+<tr>
+<td>Reformer</td>
+<td>注意力匹配及激活存储开销</td>
+<td>局部敏感哈希、可逆残差结构</td>
+<td>哈希组织相似项，利用可逆结构重建中间信息</td>
+</tr>
+</tbody></table>
+<p>定位：第5.5—5.7节。Transformer-XL的关键细节是，上一段缓存参与当前段前向计算，但不沿缓存向前段继续反传；查询来自当前段，键和值可来自缓存与当前段的组合。引入跨段缓存后，如果各段都从同一个绝对位置编号重新开始，就需要解决位置歧义，这正是相对位置设计与记忆机制相互配合的原因。</p>
+<h2 id="六、ELMo、BERT与GPT：结构、训练目标与上下文范围"><a href="#六、ELMo、BERT与GPT：结构、训练目标与上下文范围" class="headerlink" title="六、ELMo、BERT与GPT：结构、训练目标与上下文范围"></a>六、ELMo、BERT与GPT：结构、训练目标与上下文范围</h2><h3 id="6-1-ELMo如何让词义随上下文变化？"><a href="#6-1-ELMo如何让词义随上下文变化？" class="headerlink" title="6.1 ELMo如何让词义随上下文变化？"></a>6.1 ELMo如何让词义随上下文变化？</h3><p>第6.2节给出完整路径：字符嵌入→多尺度CNN与池化→Highway网络与线性映射→双向语言模型→各层表示的任务相关混合。</p>
+<p>字符级入口让模型利用词内部结构；书内以<code>beauty</code>与<code>beautiful</code>说明形态信息。两个方向的语言模型分别训练，之后拼接对应表示。输出既可取最高层，也可通过混合层学习各层表示的组合权重与缩放系数。</p>
+<p>ELMo提供一个根据输入句子生成词表示的预训练模型。同一词形在不同语境中可以得到不同表示。第6.2与7.2节分别说明两种双向建模方式：ELMo组合两个方向语言模型的输出，BERT在同一自注意力层内联合读取两侧上下文。</p>
+<h3 id="6-2-BERT靠什么获得双向信息？"><a href="#6-2-BERT靠什么获得双向信息？" class="headerlink" title="6.2 BERT靠什么获得双向信息？"></a>6.2 BERT靠什么获得双向信息？</h3><p>第7.2节的BERT包含输入表示、掩码语言模型与下一句预测。输入是Token、Segment、Position三类表示的相加；句对任务需要明确分隔符与句段标记。</p>
+<p>MLM在部分位置设置预测目标，让模型根据其余上下文恢复被选中的内容。书中说明约15%的词块被选为目标，其中80%换成<code>[MASK]</code>、10%换成随机词块、10%保留原内容。80&#x2F;10&#x2F;10对应选中目标集合内部的比例。</p>
+<p>NSP构造正负句对，让模型判断B是否接在A之后。第8.2.3节讨论随机负例让该任务较为简单的问题，并介绍用句子顺序预测加强连贯性学习的SOP目标。</p>
+<table>
+<thead>
+<tr>
+<th>下游任务</th>
+<th>原书给出的适配方向</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单句或句对分类</td>
+<td>取<code>[CLS]</code>最终表示，加分类层</td>
+<td>7.2.5</td>
+</tr>
+<tr>
+<td>序列标注</td>
+<td>对各Token表示进行预测</td>
+<td>7.2.5</td>
+</tr>
+<tr>
+<td>阅读理解</td>
+<td>在文本中预测答案相关位置</td>
+<td>7.2.5</td>
+</tr>
+<tr>
+<td>特征提取</td>
+<td>保留预训练模型输出，交给现有任务模型</td>
+<td>7.2.6</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-GPT的基本约束：未来词不能泄漏"><a href="#6-3-GPT的基本约束：未来词不能泄漏" class="headerlink" title="6.3 GPT的基本约束：未来词不能泄漏"></a>6.3 GPT的基本约束：未来词不能泄漏</h3><p>第7.4节讲解GPT&#x2F;GPT-2的因果自注意力：当前位置只利用已允许的前缀，输出词表上的下一词分数。它采用Decoder式结构，保留遮掩自注意力，移除翻译Decoder中读取源语言Encoder输出的交叉注意力模块。</p>
+<table>
+<thead>
+<tr>
+<th>比较项</th>
+<th>ELMo</th>
+<th>BERT</th>
+<th>GPT&#x2F;GPT-2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要结构</td>
+<td>字符编码与双向LSTM语言模型</td>
+<td>Transformer Encoder</td>
+<td>因果Transformer Decoder式结构</td>
+</tr>
+<tr>
+<td>上下文来源</td>
+<td>正反两个方向分别建模后组合</td>
+<td>同层可联合利用左右信息</td>
+<td>自然顺序下只利用已见前缀</td>
+</tr>
+<tr>
+<td>典型训练信号</td>
+<td>两个方向的语言建模</td>
+<td>MLM，加原始BERT的NSP</td>
+<td>下一词预测</td>
+</tr>
+<tr>
+<td>主要使用方式</td>
+<td>上下文特征与下游结合</td>
+<td>分类、标注、理解类微调或特征提取</td>
+<td>自回归生成及任务适配</td>
+</tr>
+<tr>
+<td>相关适配</td>
+<td>各层表示按下游任务混合</td>
+<td>预测选中目标位置的词块</td>
+<td>根据前缀分数选择下一Token</td>
+</tr>
+</tbody></table>
+<p>附录B将书内语言模型归为自回归、自编码与排列语言模型：自回归按既定顺序分解序列概率，自编码通过受扰输入恢复目标内容，排列语言模型对预测的因式分解顺序采样。第7.5节介绍了截至本书出版时的GPT-3。</p>
+<h2 id="七、BERT改造的三条路线：目标、参数与监督密度"><a href="#七、BERT改造的三条路线：目标、参数与监督密度" class="headerlink" title="七、BERT改造的三条路线：目标、参数与监督密度"></a>七、BERT改造的三条路线：目标、参数与监督密度</h2><p>第8章从训练目标、参数冗余和监督密度等方面介绍BERT相关的优化方法。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>主要问题</th>
+<th>机制</th>
+<th>机制细节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>XLNet</td>
+<td>MLM的掩码差异与目标间依赖</td>
+<td>排列语言模型、双流注意力、Transformer-XL机制</td>
+<td>保留文本位置，对预测的因式分解顺序采样</td>
+</tr>
+<tr>
+<td>ALBERT</td>
+<td>参数规模与冗余</td>
+<td>嵌入矩阵分解、跨层共享、SOP</td>
+<td>在多层计算中复用同一组参数</td>
+</tr>
+<tr>
+<td>ELECTRA</td>
+<td>只在少量目标位置学习的效率</td>
+<td>小生成器替换词，大判别器判断各位置是否原词</td>
+<td>生成器用MLM训练，判别器用替换识别训练</td>
+</tr>
+</tbody></table>
+<h3 id="7-1-XLNet：对预测顺序采样"><a href="#7-1-XLNet：对预测顺序采样" class="headerlink" title="7.1 XLNet：对预测顺序采样"></a>7.1 XLNet：对预测顺序采样</h3><p>第8.1节用四个位置的序列展示多种预测顺序。如果分解顺序允许先见到原位置右侧的某词，那么预测当前目标时也能使用它。原文本的位置保持不变，只改变哪些位置先作为已知条件。</p>
+<p>双流注意力解决另一个问题：目标预测需要知道“我要预测哪个位置”，但不能把这个位置的内容提前泄露给自己。因此查询流保留目标位置信息、不读目标内容；内容流提供已知位置的内容表示。实际使用采样排列，不穷举所有排列；原书以10个元素有<code>10! = 3628800</code>种排列解释穷举开销。</p>
+<h3 id="7-2-ALBERT：把词表容量与隐藏宽度解耦"><a href="#7-2-ALBERT：把词表容量与隐藏宽度解耦" class="headerlink" title="7.2 ALBERT：把词表容量与隐藏宽度解耦"></a>7.2 ALBERT：把词表容量与隐藏宽度解耦</h3><p>第8.2节将原来的<code>V × H</code>词表矩阵改为<code>V × E</code>与<code>E × H</code>两步，参数量由<code>VH</code>变成<code>VE + EH</code>。它将词汇嵌入维度<code>E</code>与隐藏层宽度<code>H</code>解耦，通过较小的<code>E</code>减少词表嵌入部分的参数。</p>
+<p>跨层共享让同一组参数重复用于多层计算，减少参数冗余。SOP用同一文档中相邻片段的顺序颠倒构造负例，让模型学习片段顺序与连贯性。</p>
+<p>第8.2.4节还介绍了n-gram掩码与删除Dropout等实验选择。其中，作者将删除Dropout与所述预训练实验未出现明显过拟合联系起来。</p>
+<h3 id="7-3-ELECTRA：把恢复词汇改成逐位置鉴别"><a href="#7-3-ELECTRA：把恢复词汇改成逐位置鉴别" class="headerlink" title="7.3 ELECTRA：把恢复词汇改成逐位置鉴别"></a>7.3 ELECTRA：把恢复词汇改成逐位置鉴别</h3><pre class="mermaid">flowchart LR
+    A[原始序列] --&gt; B[选择部分位置遮掩]
+    B --&gt; C[小型生成器预测替换词]
+    C --&gt; D[组成被改写序列]
+    D --&gt; E[判别器检查每个位置]
+    A --&gt; F[与原词比较生成标签]
+    F --&gt; E
+    E --&gt; G[微调时保留判别器]</pre>
+
+<p>第8.3节规定：生成结果与原词相同时，判别标签仍为“原来的词”；生成结果与原词不同时，标签为“被替换”。判别器在所有位置获得二分类监督，训练信号比仅恢复少量掩码词更密集。书中列出的算力优势对应所引用实验的预算与模型条件。</p>
+<h2 id="八、表格数据案例：让类别关系服务于预测"><a href="#八、表格数据案例：让类别关系服务于预测" class="headerlink" title="八、表格数据案例：让类别关系服务于预测"></a>八、表格数据案例：让类别关系服务于预测</h2><h3 id="8-1-第10章：按字段类型处理结构化数据"><a href="#8-1-第10章：按字段类型处理结构化数据" class="headerlink" title="8.1 第10章：按字段类型处理结构化数据"></a>8.1 第10章：按字段类型处理结构化数据</h3><p>原书用克利夫兰心脏病数据演示混合字段处理与机器学习输入流水线。第10.2.10节明确说明，这个小数据集示例用于展示结构化数据处理机制。</p>
+<table>
+<thead>
+<tr>
+<th>字段形态</th>
+<th>原书处理思路</th>
+<th>示例中的处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连续数值</td>
+<td>数值列</td>
+<td>直接接收列中的实数值</td>
+</tr>
+<tr>
+<td>年龄等数值</td>
+<td>按区间分桶，转离散特征</td>
+<td>依据预设年龄边界生成分桶编码</td>
+</tr>
+<tr>
+<td>少数类别字符串</td>
+<td>词表映射与指示编码</td>
+<td>对thal中的字符串类别建立词汇表</td>
+</tr>
+<tr>
+<td>高基数类别</td>
+<td>学习低维Embedding</td>
+<td>用稠密向量替代高维类别表示</td>
+</tr>
+<tr>
+<td>特征组合</td>
+<td>交叉列等组合方法</td>
+<td>将分桶列与分类列组合为交叉特征</td>
+</tr>
+</tbody></table>
+<p>第10.2节的数据链是Pandas导入→拆分训练&#x2F;验证&#x2F;测试→转换为<code>tf.data</code>→按列变换→合并为网络输入→训练评估。示例使用当时的<code>feature_column</code>、<code>DenseFeatures</code>接口，网络输出一个Sigmoid节点完成二分类；正文最后建议在这种小数据上以决策树或随机森林作为基准。</p>
+<h3 id="8-2-第11章：Rossmann销售预测的四组结果"><a href="#8-2-第11章：Rossmann销售预测的四组结果" class="headerlink" title="8.2 第11章：Rossmann销售预测的四组结果"></a>8.2 第11章：Rossmann销售预测的四组结果</h3><p>第11章比较独热编码与Entity Embedding，并展示从神经网络导出Embedding、再交给XGBoost使用的过程。</p>
+<p>任务是预测1115家德国Rossmann商店的销售额。日期被拆成星期、年、月、日；商店、州等类别分别拥有向量；促销等少值字段走单独分支。第11.2.2节为不同字段设置了不同维度：商店向量为10维、星期为6维、年份为2维、月份为6维、日为10维、州为6维。</p>
+<p>网络先处理各字段，拼接后送入预测层。训练后保存各Embedding矩阵；第11.4节再按类别ID查表，拼成稠密输入，交给XGBoost。</p>
+<pre class="mermaid">flowchart TD
+    A[商店与日期等字段] --&gt; B[字段各自编码]
+    B --&gt; C[联合训练销售预测网络]
+    C --&gt; D[保存各字段Embedding矩阵]
+    D --&gt; E[同一ID映射查表]
+    E --&gt; F[拼接向量和保留的数值]
+    F --&gt; G[XGBoost预测销售额]
+    C --&gt; H[原神经网络直接预测]</pre>
+
+<p>第11.1.4节的<code>evaluate_models</code>先把多模型预测取均值，再计算每条记录的绝对相对误差，最后平均。该指标为销售额正值样本上的平均绝对百分比误差；函数要求真实值大于0。</p>
+<table>
+<thead>
+<tr>
+<th>输入与模型</th>
+<th>训练误差</th>
+<th>验证误差</th>
+<th>原书可回查位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>独热编码神经网络</td>
+<td>0.027937</td>
+<td>0.101697</td>
+<td>11.2.1末尾输出</td>
+</tr>
+<tr>
+<td>Entity Embedding神经网络</td>
+<td>0.062487</td>
+<td>0.095755</td>
+<td>11.2.2末尾输出</td>
+</tr>
+<tr>
+<td>数值化类别的XGBoost</td>
+<td>0.112628</td>
+<td>0.176331</td>
+<td>11.3末尾输出</td>
+</tr>
+<tr>
+<td>Embedding输入的XGBoost</td>
+<td>0.063117</td>
+<td>0.098521</td>
+<td>11.4末尾输出</td>
+</tr>
+</tbody></table>
+<p>书内输出中，使用Embedding的两组模型分别获得较低的验证误差。第11.2节两组神经网络结果均来自5个模型预测的平均；导出Embedding时，代码取其中一个模型的矩阵。表中数据保留书内实验条件。</p>
+<h2 id="九、Transformer翻译实践：输入、掩码、训练与生成"><a href="#九、Transformer翻译实践：输入、掩码、训练与生成" class="headerlink" title="九、Transformer翻译实践：输入、掩码、训练与生成"></a>九、Transformer翻译实践：输入、掩码、训练与生成</h2><p>第12章用新闻评论中英平行语料搭建翻译系统。原书为减少训练成本，使用选定数据源的部分划分，并过滤过长样本。</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>原书实际做法</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>源、目标词表</td>
+<td>分别建立英文子词和中文编码</td>
+<td>分别把两侧文本映射为索引</td>
+</tr>
+<tr>
+<td>特殊标记</td>
+<td>增加BOS与EOS</td>
+<td>让解码器知道开始和停止条件</td>
+</tr>
+<tr>
+<td>长度限制</td>
+<td>代码过滤两侧长度不超过40的样本</td>
+<td>缩小计算量，也改变训练分布</td>
+</tr>
+<tr>
+<td>批处理</td>
+<td>动态补零、缓存、打乱、预取</td>
+<td>平衡不同长度与计算吞吐</td>
+</tr>
+<tr>
+<td>编码器掩码</td>
+<td>屏蔽输入补齐位置</td>
+<td>控制注意力的有效输入范围</td>
+</tr>
+<tr>
+<td>解码器掩码</td>
+<td>同时屏蔽补齐和未来位置</td>
+<td>避免目标泄漏</td>
+</tr>
+<tr>
+<td>交叉注意力</td>
+<td>目标位置读取源序列表示</td>
+<td>区别于只生成前缀的语言模型</td>
+</tr>
+<tr>
+<td>损失</td>
+<td>对目标词预测计算交叉熵并处理补齐</td>
+<td>将补齐位置损失置零</td>
+</tr>
+</tbody></table>
+<h3 id="9-1-目标序列为什么要错开一位？"><a href="#9-1-目标序列为什么要错开一位？" class="headerlink" title="9.1 目标序列为什么要错开一位？"></a>9.1 目标序列为什么要错开一位？</h3><p>第12.6.4节代码将目标拆成<code>tar[:, :-1]</code>和<code>tar[:, 1:]</code>。前者去掉末尾项，作为解码器输入；后者去掉开头项，作为监督标签。两者相差一个位置，训练目标为“给定前缀预测下一项”。</p>
+<h3 id="9-2-训练时提供前缀，推理时扩展输出"><a href="#9-2-训练时提供前缀，推理时扩展输出" class="headerlink" title="9.2 训练时提供前缀，推理时扩展输出"></a>9.2 训练时提供前缀，推理时扩展输出</h3><p>训练时有完整目标，可以把正确前缀输入模型，同时通过因果掩码控制信息可见性。推理时从BOS开始，把已生成的词接回输入，直到EOS或长度上限。</p>
+<p>第12.5节引入动态学习率与Adam；第12.8节可视化不同层、不同头的注意力权重，展示翻译过程中目标位置与输入位置的关联。</p>
+<h2 id="十、推荐系统：结合业务数据训练Embedding"><a href="#十、推荐系统：结合业务数据训练Embedding" class="headerlink" title="十、推荐系统：结合业务数据训练Embedding"></a>十、推荐系统：结合业务数据训练Embedding</h2><h3 id="10-1-第9章的模型组合地图"><a href="#10-1-第9章的模型组合地图" class="headerlink" title="10.1 第9章的模型组合地图"></a>10.1 第9章的模型组合地图</h3><table>
+<thead>
+<tr>
+<th>路线</th>
+<th>机制</th>
+<th>为什么需要Embedding</th>
+<th>原书定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>矩阵分解</td>
+<td>用用户、物品潜在向量重建评分</td>
+<td>表达稀疏交互背后的潜在关系</td>
+<td>9.2、9.3.1</td>
+</tr>
+<tr>
+<td>DeepFM</td>
+<td>FM学习低阶关系，MLP学习高阶关系</td>
+<td>两支共享底层特征表示</td>
+<td>9.3.2</td>
+</tr>
+<tr>
+<td>ConvMF</td>
+<td>用CNN编码物品描述，再与概率矩阵分解结合</td>
+<td>从文本补充稀疏交互信息</td>
+<td>9.3.3</td>
+</tr>
+<tr>
+<td>DMT</td>
+<td>不同行为Transformer、多任务专家、偏置网络</td>
+<td>区分点击、加购、下单等行为信号</td>
+<td>9.3.4</td>
+</tr>
+</tbody></table>
+<p>第9.3.2节的DeepFM共享底层嵌入，由FM与MLP分别学习低阶和高阶组合特征；作者据此将减少人工特征工程列为它的特点。第9.3.4节的DMT分别建模点击、加购、下单序列，并结合多任务专家网络预测点击率、转化率等目标；偏置网络单独处理位置偏置、近邻偏置等因素。</p>
+<h3 id="10-2-Airbnb：点击会话、预订会话与目标函数"><a href="#10-2-Airbnb：点击会话、预订会话与目标函数" class="headerlink" title="10.2 Airbnb：点击会话、预订会话与目标函数"></a>10.2 Airbnb：点击会话、预订会话与目标函数</h3><p>第13.1节区分点击会话与预订会话。连续两次点击间隔不超过30分钟时，书中将其归入同一点击会话，用Skip-Gram学习房源表示，捕捉短期偏好。预订会话用于捕捉长期兴趣，但预订次数少、间隔长，一些用户只预订过一次，直接依靠原ID构造上下文会很稀疏。</p>
+<table>
+<thead>
+<tr>
+<th>业务问题</th>
+<th>书内改造</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>短期兴趣</td>
+<td>使用点击会话训练房源表示</td>
+<td>一次搜索中的邻近房源携带当前需求</td>
+</tr>
+<tr>
+<td>长期预订稀疏</td>
+<td>用户和房源属性分桶，将ID映射为type_id</td>
+<td>用类型层面共享统计信号</td>
+</tr>
+<tr>
+<td>最终预订不在局部窗口</td>
+<td>把预订成功房源加入目标</td>
+<td>让“成功结果”不受滑动窗口遗漏</td>
+</tr>
+<tr>
+<td>房主拒绝用户</td>
+<td>把拒绝作为显式负反馈</td>
+<td>在目标中加入房主一侧的反馈，提升预订成功率</td>
+</tr>
+</tbody></table>
+<p>原书将成功预订房源加入目标函数，使其在滑动窗口以外仍参与学习；拒绝预订则作为显式负反馈。用户与房源属性分桶后生成的类型表示，用于缓解原始预订序列的稀疏性。</p>
+<h3 id="10-3-阿里BST：给用户行为加上时间关系"><a href="#10-3-阿里BST：给用户行为加上时间关系" class="headerlink" title="10.3 阿里BST：给用户行为加上时间关系"></a>10.3 阿里BST：给用户行为加上时间关系</h3><p>第13.2节的BST把用户历史物品序列和目标商品关系交给Transformer编码，再与用户画像、上下文等其他向量拼接，经MLP和Sigmoid预测点击。</p>
+<p>它的位置特征使用推荐时刻与历史点击时刻之差：<code>推荐时间 − 历史点击时间</code>。这一时间差与历史商品属性共同进入行为序列表示。</p>
+<pre class="mermaid">flowchart LR
+    A[历史商品与时间差] --&gt; B[行为序列Embedding]
+    T[目标商品] --&gt; C[Transformer关系建模]
+    B --&gt; C
+    C --&gt; D[用户行为兴趣表示]
+    U[用户画像与上下文] --&gt; E[拼接]
+    D --&gt; E
+    E --&gt; F[MLP与Sigmoid]
+    F --&gt; G[点击概率]</pre>
+
+<h3 id="10-4-美团MT-BERT：用知识与实体掩码区分搜索意图"><a href="#10-4-美团MT-BERT：用知识与实体掩码区分搜索意图" class="headerlink" title="10.4 美团MT-BERT：用知识与实体掩码区分搜索意图"></a>10.4 美团MT-BERT：用知识与实体掩码区分搜索意图</h3><p>第13.3节举“宫保鸡丁”与“宫保鸡丁酱料”的例子：前者表达菜品意图，用户想去饭店消费；后者表达商品意图，用户想购买酱料。书中以此说明搜索意图识别对语义表示的要求。</p>
+<p>书内方案有三层：BERT抽取名称等文本特征；Transformer抽取行为序列；共享底层与各场景分支共同训练，排序损失关注结果头部质量。预训练侧还融入知识图谱、使用实体掩码。</p>
+<p>实体掩码遮住“全聚德”这个完整实体，使模型依靠“烤鸭”“久负盛名”等上下文恢复目标。原书将其与随机单字掩码比较：单字掩码可能通过实体内部的字共现完成预测，完整实体掩码增加了对实体整体语义及其上下文关系的学习。</p>
+<p>上述案例均为原书对出版前工业实践的介绍，保留其当时的业务场景与模型设计。</p>
+<h2 id="十一、预训练模型实践：中文分类与文本生成"><a href="#十一、预训练模型实践：中文分类与文本生成" class="headerlink" title="十一、预训练模型实践：中文分类与文本生成"></a>十一、预训练模型实践：中文分类与文本生成</h2><h3 id="11-1-第14章：中文句对分类的输入与训练步骤"><a href="#11-1-第14章：中文句对分类的输入与训练步骤" class="headerlink" title="11.1 第14章：中文句对分类的输入与训练步骤"></a>11.1 第14章：中文句对分类的输入与训练步骤</h3><p>书中的假新闻分类示例输入两句文本，输出它们之间的<code>agreed</code>、<code>disagreed</code>、<code>unrelated</code>三类关系，分别表示同意、不同意、无关。</p>
+<p>第14.3节构造<code>[CLS] A [SEP] B [SEP]</code>，并同时提供Token ID、Segment ID、Padding Mask。三个输入各自承担不同职责。</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>说明</th>
+<th>书内编码</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Token ID</td>
+<td>词块及特殊标记在模型词表中的位置</td>
+<td>由所用BERT的Tokenizer转换</td>
+</tr>
+<tr>
+<td>Segment ID</td>
+<td>标明A、B所属句段</td>
+<td>第一句为0，第二句为1</td>
+</tr>
+<tr>
+<td>Attention Mask</td>
+<td>控制自注意力的有效范围</td>
+<td>有效位置为1，Padding位置为0</td>
+</tr>
+<tr>
+<td>标签ID</td>
+<td>固定映射三个类别</td>
+<td>同意为0，不同意为1，无关为2</td>
+</tr>
+</tbody></table>
+<p>原书抽样与去长文本后剩2657条训练样本，“无关”类占约68%。作者以此说明，分类器的准确率至少需要超过68%的多数类基线。</p>
+<p>第14.2节使用BertViz展示指定层和指定头的注意力权重。第14.3节给出微调的五个步骤：准备原始文本、转换为BERT输入、加入下游任务层、训练模型、对新样本推断。批次处理中将不同长度的句对补齐，并同时生成相应掩码。</p>
+<h3 id="11-2-第15章：生成策略也是系统的一部分"><a href="#11-2-第15章：生成策略也是系统的一部分" class="headerlink" title="11.2 第15章：生成策略也是系统的一部分"></a>11.2 第15章：生成策略也是系统的一部分</h3><p>第15.2节先加载GPT-2，给出开头文本，再反复预测并扩展序列。只取最高分词容易重复；书内<code>select_top_k</code>函数从得分前10个Token中随机挑选下一项。</p>
+<p>第15.3节以《罗密欧与朱丽叶》文本继续训练GPT-2。原文先经Tokenizer编码，再按512个Token分块，转换为批次可迭代的数据；训练使用Adam，学习率为<code>1e-5</code>，循环30轮。训练后以给定开头为条件，逐步生成戏剧文本。</p>
+<table>
+<thead>
+<tr>
+<th>过程</th>
+<th>原书操作</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>加载模型</td>
+<td>使用GPT-2对应的Tokenizer与语言模型</td>
+<td>15.2</td>
+</tr>
+<tr>
+<td>输入开头</td>
+<td>将提示文本编码为Token索引</td>
+<td>15.2</td>
+</tr>
+<tr>
+<td>扩展文本</td>
+<td>从候选Token中选择下一项，接回序列</td>
+<td>15.2、15.3.5</td>
+</tr>
+<tr>
+<td>准备领域语料</td>
+<td>读取戏剧文本、编码并按512个Token切块</td>
+<td>15.3.1—15.3.3</td>
+</tr>
+<tr>
+<td>微调参数</td>
+<td>用领域文本继续训练预训练模型</td>
+<td>15.3.4</td>
+</tr>
+</tbody></table>
+<h2 id="十二、Embedding的组合方式与局限"><a href="#十二、Embedding的组合方式与局限" class="headerlink" title="十二、Embedding的组合方式与局限"></a>十二、Embedding的组合方式与局限</h2><p>第16.1.3节将Embedding衍生方法归为拼接、线性组合与交叉组合，并介绍元素级、向量级的交叉。该节用xDeepFM说明不同分支如何学习不同类型的特征关系：</p>
+<pre class="mermaid">flowchart LR
+    A[xDeepFM的组成] --&gt; B[Linear]
+    A --&gt; C[CIN压缩交互网络]
+    A --&gt; D[DNN]
+    B --&gt; E[捕捉线性特征]
+    C --&gt; F[显式学习向量级高阶交叉]
+    D --&gt; G[隐式学习元素级高阶交叉]</pre>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>第16.1.3节中的说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>拼接</td>
+<td>将多个已有表示连接为新表示</td>
+</tr>
+<tr>
+<td>线性组合</td>
+<td>对已有表示进行线性运算</td>
+</tr>
+<tr>
+<td>元素级交叉</td>
+<td>在Embedding的元素层面构造交叉特征</td>
+</tr>
+<tr>
+<td>向量级交叉</td>
+<td>在特征向量层面组织交叉关系</td>
+</tr>
+<tr>
+<td>AutoInt</td>
+<td>引入多头自注意力，显式学习高阶特征交叉</td>
+</tr>
+</tbody></table>
+<p>第16.1.4节列出Embedding的局限：维度通常作为超参数设定；多字段常用相同维度，难以充分体现字段差异；长尾稀疏特征的表示学习受到样本量影响；向量含义的可解释性仍有限。第11章的销售案例则采用字段各自的维度设置，展示了具体模型中的一种实现。</p>
+<h2 id="阅读限制：旧接口与正文、代码差异"><a href="#阅读限制：旧接口与正文、代码差异" class="headerlink" title="阅读限制：旧接口与正文、代码差异"></a>阅读限制：旧接口与正文、代码差异</h2><p>以下差异来自本次已核读的正文与代码，集中保留供回查：</p>
+<ul>
+<li>**因果注意力方向：**第7.4.2节称GPT依赖上文，7.4.4节出现“关注词的右边”的相反表述。本文按上文依赖解释；第7.4.6节的矩阵相乘描述较简略，第12.3节代码以大负值屏蔽禁止位置。</li>
+<li>**销售实验：**第11.2节的<code>max_log_y</code>同时使用训练与验证目标；第11.3节采用有放回采样，11.4节未展示相同采样。四组误差保留原输出与条件。第11.1节的<code>Open</code>文字说明还存在“0&#x3D;营业、1&#x3D;营业”的重复。</li>
+<li>**补齐损失：**第12.4节将Padding损失置零后对整个张量取均值，分母仍含补齐位置；所列准确率定义也未同步排除Padding。</li>
+<li>**生成示例：**第15.2节函数声明<code>k</code>参数，候选切片固定为10，随后均匀抽取候选索引。第15.3节将字符串长度138150称为单词数，此时尚未完成分词。</li>
+<li>**版本与验证范围：**代码按原书年代记录，未验证当前依赖兼容性；图像承载的公式与实验表未作完整OCR；本次未重跑训练与生成。</li>
+</ul>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/Transformer/'>
+                            Transformer
+                        </a>
+                    
+                        <a href='/tags/%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%A4%84%E7%90%86/'>
+                            自然语言处理
+                        </a>
+                    
+                        <a href='/tags/Embedding/'>
+                            Embedding
+                        </a>
+                    
+                        <a href='/tags/%E6%8E%A8%E8%8D%90%E7%B3%BB%E7%BB%9F/'>
+                            推荐系统
+                        </a>
+                    
+                        <a href='/tags/%E8%A1%A8%E7%A4%BA%E5%AD%A6%E4%B9%A0/'>
+                            表示学习
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading-notes/workplace-politics-yi-jinsheng/'>《职场政治》读书笔记：能力、规则与利益如何共同决定职业结果</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/gentry-purses-qing-household-assets/">《官绅的荷包》读书笔记：从抄家清单看财富载体、政治风险与资产配置</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

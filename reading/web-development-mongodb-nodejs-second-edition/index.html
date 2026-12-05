@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Web Development with MongoDB and NodeJS》读书笔记：从请求流水线到持久化、测试与部署" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Web Development with MongoDB and NodeJS》读书笔记：从请求流水线到持久化、测试与部署
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：26分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%89%88%E6%9C%AC%E3%80%81%E9%98%85%E8%AF%BB%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%AE%9A%E4%BD%8D%E6%96%B9%E5%BC%8F"><span class="post-toc-text">版本、阅读范围与定位方式</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E7%9A%84%E7%9F%A5%E8%AF%86%E5%9C%B0%E5%9B%BE%EF%BC%9A%E6%AF%8F%E7%AB%A0%E8%A7%A3%E5%86%B3%E5%93%AA%E4%B8%80%E7%A7%8D%E4%BE%9D%E8%B5%96"><span class="post-toc-text">一、全书的知识地图：每章解决哪一种依赖</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81Node-%E7%9A%84%E5%BC%82%E6%AD%A5%E6%A8%A1%E5%9E%8B%EF%BC%9A%E9%87%8D%E7%82%B9%E6%98%AF%E7%AD%89%E5%BE%85%E6%9C%9F%E9%97%B4%E8%B0%81%E8%BF%98%E8%83%BD%E5%89%8D%E8%BF%9B"><span class="post-toc-text">二、Node 的异步模型：重点是等待期间谁还能前进</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81Express%EF%BC%9A%E6%A8%A1%E5%9D%97%E8%81%8C%E8%B4%A3%E4%B8%8E%E4%B8%AD%E9%97%B4%E4%BB%B6%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">三、Express：模块职责与中间件顺序</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%A8%A1%E6%9D%BF%E4%B8%8E%E8%A7%86%E5%9B%BE%E6%A8%A1%E5%9E%8B%EF%BC%9A%E9%A1%B5%E9%9D%A2%E6%95%B0%E6%8D%AE%E7%9A%84%E7%BB%84%E7%BB%87%E4%B8%8E%E5%A4%8D%E7%94%A8"><span class="post-toc-text">四、模板与视图模型：页面数据的组织与复用</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81Mongoose%EF%BC%9A%E5%9C%A8%E7%81%B5%E6%B4%BB%E6%96%87%E6%A1%A3%E4%B9%8B%E4%B8%8A%E6%98%8E%E7%A1%AE%E5%BA%94%E7%94%A8%E7%9A%84%E7%BB%93%E6%9E%84"><span class="post-toc-text">五、Mongoose：在灵活文档之上明确应用的结构</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%9B%BE%E7%89%87%E4%B8%8A%E4%BC%A0%EF%BC%9A%E4%B8%80%E6%AC%A1%E6%88%90%E5%8A%9F%E8%B7%A8%E8%B6%8A%E4%BA%86%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="post-toc-text">六、图片上传：一次成功跨越了文件系统与数据库</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%9F%A5%E8%AF%A2%E4%B8%8E%E6%9B%B4%E6%96%B0%EF%BC%9A%E5%9B%BE%E7%89%87%E3%80%81%E7%82%B9%E8%B5%9E%E4%B8%8E%E8%AF%84%E8%AE%BA"><span class="post-toc-text">七、查询与更新：图片、点赞与评论</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%BC%82%E6%AD%A5-helper%EF%BC%9A%E4%BE%9D%E8%B5%96%E4%BC%9A%E6%B2%BF%E8%B0%83%E7%94%A8%E9%93%BE%E5%90%91%E4%B8%8A%E4%BC%A0%E6%92%AD"><span class="post-toc-text">八、异步 helper：依赖会沿调用链向上传播</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%88%A0%E9%99%A4%E5%8A%9F%E8%83%BD%EF%BC%9A%E8%B7%AF%E7%94%B1%E3%80%81%E6%8E%A7%E5%88%B6%E5%99%A8%E4%B8%8E%E9%A1%B5%E9%9D%A2%E4%BA%A4%E4%BA%92%E7%9A%84%E8%81%94%E5%8A%A8"><span class="post-toc-text">九、删除功能：路由、控制器与页面交互的联动</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81REST-API%EF%BC%9A%E6%8A%8A%E9%A1%B5%E9%9D%A2%E9%9C%80%E6%B1%82%E6%94%B9%E5%86%99%E6%88%90%E8%B5%84%E6%BA%90%E4%B8%8E%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">十、REST API：把页面需求改写成资源与协议</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%B5%8B%E8%AF%95%EF%BC%9A%E6%96%AD%E8%A8%80%E3%80%81%E8%B0%83%E7%94%A8%E8%A7%82%E5%AF%9F%E4%B8%8E%E4%BE%9D%E8%B5%96%E6%9B%BF%E6%8D%A2"><span class="post-toc-text">十一、测试：断言、调用观察与依赖替换</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E9%83%A8%E7%BD%B2%EF%BC%9A%E5%90%AF%E5%8A%A8%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%B9%B3%E5%8F%B0%E6%9C%8D%E5%8A%A1"><span class="post-toc-text">十二、部署：启动、数据库连接与平台服务</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81SPA%E3%80%81%E5%89%8D%E7%AB%AF%E5%B7%A5%E5%85%B7%E4%B8%8E%E5%85%B6%E4%BB%96%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%A1%86%E6%9E%B6"><span class="post-toc-text">十三、SPA、前端工具与其他服务器框架</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E9%98%85%E8%AF%BB%E9%99%90%E5%88%B6%E4%B8%8E%E6%97%A7%E4%BB%A3%E7%A0%81%E5%B7%AE%E5%BC%82"><span class="post-toc-text">十四、阅读限制与旧代码差异</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>本书用图片分享应用 <strong>imgPloadr</strong> 讲解 Web 开发的主要链路：请求如何到达控制器，数据库文档如何变成页面需要的数据，多次异步查询如何汇合，文件与数据库记录如何共同支撑一次上传，以及怎样通过替身隔离外部依赖来测试这些行为。</p>
+<p>书中代码、框架介绍与云平台界面属于2015年的 Node.js 生态。本篇按该版正文整理概念、方法和案例，保留相应章节页码；示例未作当前版本适配。</p>
+<span id="more"></span>
+
+<h2 id="版本、阅读范围与定位方式"><a href="#版本、阅读范围与定位方式" class="headerlink" title="版本、阅读范围与定位方式"></a>版本、阅读范围与定位方式</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本次核对结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书</td>
+<td><em>Web Development with MongoDB and NodeJS, Second Edition</em></td>
+</tr>
+<tr>
+<td>副标题</td>
+<td><em>Build an interactive and full-featured web application from scratch using Node.js and MongoDB</em></td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Mithun Satheesh、Bruno Joseph D’mello、Jason Krol；下载文件名未完整列出三位作者</td>
+</tr>
+<tr>
+<td>出版信息</td>
+<td>Packt Publishing，2015年10月，ISBN 978-1-78528-752-7</td>
+</tr>
+<tr>
+<td>材料</td>
+<td>用户指定的本地 PDF，共301个 PDF 页面，可直接提取文字，无需 OCR</td>
+</tr>
+<tr>
+<td>实际阅读</td>
+<td>核对版权、完整目录；选择性核读第1—12章正文，重点是第4—9章的应用设计、模板、控制器、MongoDB 持久化、API 和测试；部署与框架章节按核心机制核读</td>
+</tr>
+<tr>
+<td>未覆盖的工作</td>
+<td>未逐页精读全部安装截图、索引与代码排版；未下载配套代码，未运行书中应用、测试或部署命令</td>
+</tr>
+<tr>
+<td>页码约定</td>
+<td>下文“p.”均指书内印刷页码；正文 p.1 对应 PDF 第24页，换算为“PDF页 &#x3D; 正文页 + 23”</td>
+</tr>
+</tbody></table>
+<p>本文依据本地原书整理。旧代码的表述与跨章接口差异集中列在末尾“阅读限制”，本次没有联网补充当代版本资料。</p>
+<h2 id="一、全书的知识地图：每章解决哪一种依赖"><a href="#一、全书的知识地图：每章解决哪一种依赖" class="headerlink" title="一、全书的知识地图：每章解决哪一种依赖"></a>一、全书的知识地图：每章解决哪一种依赖</h2><table>
+<thead>
+<tr>
+<th>章与页码</th>
+<th>原书工作</th>
+<th>知识索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1，p.1—12</td>
+<td>介绍全栈 JavaScript、Node 与 NoSQL</td>
+<td>异步执行模型、适用负载与全栈语言</td>
+</tr>
+<tr>
+<td>2，p.13—28</td>
+<td>安装 Node、MongoDB，写第一个连接示例</td>
+<td>先验证环境和数据链路，再搭应用骨架</td>
+</tr>
+<tr>
+<td>3，p.29—49</td>
+<td>JavaScript、模块、npm、Mongo shell CRUD</td>
+<td>对象、函数、回调和文档操作构成后续章节共同语言</td>
+</tr>
+<tr>
+<td>4，p.51—69</td>
+<td>建立 Express 项目、配置、路由和控制器</td>
+<td>请求处理是有顺序的中间件流水线</td>
+</tr>
+<tr>
+<td>5，p.71—90</td>
+<td>Handlebars 页面、布局、局部模板、helper</td>
+<td>页面复用与数据装配是两个不同问题</td>
+</tr>
+<tr>
+<td>6，p.91—112</td>
+<td>视图模型、上传、侧栏 helper、页面交互</td>
+<td>用稳定的页面数据接口先打通 UI，再替换数据来源</td>
+</tr>
+<tr>
+<td>7，p.113—161</td>
+<td>MongoDB 驱动、Mongoose、CRUD、异步聚合、删除</td>
+<td>持久化会把同步占位函数变成异步依赖链</td>
+</tr>
+<tr>
+<td>8，p.163—185</td>
+<td>独立的电影数据 API、HTTP 客户端</td>
+<td>提供接口与消费接口是同一协议的两端</td>
+</tr>
+<tr>
+<td>9，p.187—213</td>
+<td>Mocha、Chai、Sinon、Proxyquire</td>
+<td>测试需要控制依赖的返回值与完成时机</td>
+</tr>
+<tr>
+<td>10，p.215—242</td>
+<td>多种云平台部署</td>
+<td>代码之外还有启动契约、网络入口和数据库配置</td>
+</tr>
+<tr>
+<td>11，p.243—257</td>
+<td>SPA、前端框架和构建工具</td>
+<td>页面复杂度增加后，状态与模块组织成为主要问题</td>
+</tr>
+<tr>
+<td>12，p.259—265</td>
+<td>Koa、Meteor、Sails、Hapi、Flatiron</td>
+<td>各框架的组件、约定和组织方式</td>
+</tr>
+</tbody></table>
+<p>全书采用逐步替换的教学路径：先让路由响应，再让模板显示固定数据，再接上数据库，随后隔离依赖写测试。下图对应第4—10章的实现顺序。</p>
+<pre class="mermaid">flowchart LR
+    A[路由返回文本] --&gt; B[模板与固定数据]
+    B --&gt; C[控制器组装视图模型]
+    C --&gt; D[MongoDB替换固定数据]
+    D --&gt; E[异步侧栏与交互]
+    E --&gt; F[依赖隔离测试]
+    F --&gt; G[部署配置]</pre>
+
+<h2 id="二、Node-的异步模型：重点是等待期间谁还能前进"><a href="#二、Node-的异步模型：重点是等待期间谁还能前进" class="headerlink" title="二、Node 的异步模型：重点是等待期间谁还能前进"></a>二、Node 的异步模型：重点是等待期间谁还能前进</h2><p>来源：第1章 p.3—8；第3章 p.38—42。</p>
+<p>原书用一个很具体的拆分解释非阻塞：遇到耗时操作后，把后面的代码分成两类——依赖这个操作结果的部分，和不依赖结果的部分。前者放入回调，后者继续执行。完成事件到来时，再执行依赖结果的工作。</p>
+<p>回调负责承接依赖完成结果的工作。例如第6章 p.101 用 <code>fs.rename</code> 移动上传文件，并在移动完成后的回调中继续操作目标文件。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>原书说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JavaScript 执行上下文</td>
+<td>p.3 以单线程说明开发者接触到的执行模型，并明确指出 Node 内部仍使用线程</td>
+</tr>
+<tr>
+<td>非阻塞执行</td>
+<td>与耗时操作结果无关的代码继续执行，相关代码在完成回调中执行</td>
+</tr>
+<tr>
+<td>并发场景</td>
+<td>p.8 强调高连接数、每个请求消耗较少 CPU 周期的负载</td>
+</tr>
+<tr>
+<td>多核利用</td>
+<td>p.3 指出默认模型的多核利用限制，并提到借助额外模块安排多个执行进程</td>
+</tr>
+</tbody></table>
+<p>书中给出的适用案例包括聊天室、协作工具和在线游戏，同时警告计算密集请求会占住事件循环，影响其他请求（p.8）。作者据此将应用负载作为 Node 选型的条件。</p>
+<p>第3章还建立了后续应用使用的模块与查询基础（p.41、p.46—48）：</p>
+<table>
+<thead>
+<tr>
+<th>基础操作</th>
+<th>书中机制与例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>导出和引用模块</td>
+<td>用 <code>module.exports</code> 暴露单一职责的功能，其他文件通过 <code>require</code> 使用；模块内变量具有各自作用域</td>
+</tr>
+<tr>
+<td>筛选文档</td>
+<td><code>find</code> 的第一个对象给出匹配条件，<code>findOne</code> 返回一个匹配文档</td>
+</tr>
+<tr>
+<td>选择返回字段</td>
+<td><code>find</code> 的第二个对象指定字段；示例默认包含 <code>_id</code>，也展示显式排除它</td>
+</tr>
+<tr>
+<td>范围查询</td>
+<td>成绩查询使用 <code>$gte:80</code>、<code>$lt:90</code> 表示包含80、排除90的区间</td>
+</tr>
+<tr>
+<td>更新字段</td>
+<td>书中先演示普通对象替换文档的效果，再用 <code>$set</code> 修改指定字段</td>
+</tr>
+</tbody></table>
+<p>这些操作以书中当时的 Mongo shell 与驱动接口为准。</p>
+<h2 id="三、Express：模块职责与中间件顺序"><a href="#三、Express：模块职责与中间件顺序" class="headerlink" title="三、Express：模块职责与中间件顺序"></a>三、Express：模块职责与中间件顺序</h2><p>来源：第4章 p.55—68。</p>
+<p>原书保持 <code>server.js</code> 简短，把配置与路由移到外部模块。启动、请求分派、页面逻辑和展示分别由相应模块负责。</p>
+<table>
+<thead>
+<tr>
+<th>部位</th>
+<th>原书中的职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>server.js</code></td>
+<td>创建应用、设置端口、配置应用、建立数据库连接、启动监听</td>
+</tr>
+<tr>
+<td><code>server/configure.js</code></td>
+<td>组织中间件、模板引擎与静态资源处理</td>
+</tr>
+<tr>
+<td><code>server/routes.js</code></td>
+<td>将 HTTP 方法及 URL 映射到控制器函数</td>
+</tr>
+<tr>
+<td><code>controllers</code></td>
+<td>接收请求、调用模型和 helper、形成响应</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>文档结构与持久化操作</td>
+</tr>
+<tr>
+<td><code>helpers</code></td>
+<td>复用侧栏、统计、热门图片等装配逻辑</td>
+</tr>
+<tr>
+<td><code>views</code></td>
+<td>页面、布局与局部模板</td>
+</tr>
+</tbody></table>
+<p>Express 4 的一项书中背景是中间件拆分：按应用需要安装日志、请求体解析、cookie 等模块（p.56）。这些模块加入流水线后，会影响后面的处理器能在请求对象上看到什么。</p>
+<pre class="mermaid">flowchart TD
+    A[浏览器请求] --&gt; B[日志及请求解析]
+    B --&gt; C[路由匹配]
+    C --&gt; D[控制器]
+    D --&gt; E[模型与业务helper]
+    E --&gt; F[组装视图模型或JSON]
+    F --&gt; G[模板渲染或直接响应]
+    G --&gt; H[浏览器]
+    B -.发生错误并传播.-&gt; X[错误处理中间件]
+    D -.发生错误并传播.-&gt; X</pre>
+
+<p>上图概括第4章的请求处理关系。请求解析先于使用解析结果的处理器；错误处理中间件接收前面传播的错误（p.58—60）。</p>
+<p>图片应用的路由包含 HTML 渲染、重定向和 JSON 三种响应方式：</p>
+<table>
+<thead>
+<tr>
+<th>请求</th>
+<th>控制器用途</th>
+<th>响应意图</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /</code></td>
+<td>首页图片列表</td>
+<td>渲染 HTML</td>
+</tr>
+<tr>
+<td><code>GET /images/:image_id</code></td>
+<td>图片详情及评论</td>
+<td>渲染 HTML</td>
+</tr>
+<tr>
+<td><code>POST /images</code></td>
+<td>接收上传</td>
+<td>保存后重定向</td>
+</tr>
+<tr>
+<td><code>POST /images/:image_id/like</code></td>
+<td>点赞</td>
+<td>返回 JSON，供 AJAX 更新局部 UI</td>
+</tr>
+<tr>
+<td><code>POST /images/:image_id/comment</code></td>
+<td>新增评论</td>
+<td>保存后重定向到评论位置</td>
+</tr>
+<tr>
+<td><code>DELETE /images/:image_id</code></td>
+<td>后续新增的删除功能</td>
+<td>返回删除结果 JSON</td>
+</tr>
+</tbody></table>
+<h2 id="四、模板与视图模型：页面数据的组织与复用"><a href="#四、模板与视图模型：页面数据的组织与复用" class="headerlink" title="四、模板与视图模型：页面数据的组织与复用"></a>四、模板与视图模型：页面数据的组织与复用</h2><p>来源：第5章 p.71—87；第6章 p.91—97、p.103—108。</p>
+<p>原书的视图模型是一个普通 JavaScript 对象，用于收齐一次页面渲染需要的信息。例如首页需要 <code>images</code>，图片页需要 <code>image</code> 与 <code>comments</code>，公共侧栏还需要统计、热门图片和最新评论。</p>
+<p>这使得第6章可以先使用固定对象实现页面，第7章再改为查询 MongoDB。只要传给模板的数据形状保持一致，模板不必知道数据来自内存还是数据库。</p>
+<table>
+<thead>
+<tr>
+<th>模板构件</th>
+<th>书中例子</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>View</td>
+<td>首页、图片详情页</td>
+<td>每个页面独有的内容</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td><code>main.handlebars</code></td>
+<td>导航、页头、页脚和侧栏的共同外壳</td>
+</tr>
+<tr>
+<td>Partial</td>
+<td>统计、热门图片、最新评论</td>
+<td>可在不同页面重复引用的 HTML 片段</td>
+</tr>
+<tr>
+<td>模板 helper</td>
+<td><code>timeago</code></td>
+<td>把时间戳转成相对时间等展示逻辑</td>
+</tr>
+<tr>
+<td>View model</td>
+<td>图片数组、详情与侧栏对象</td>
+<td>一次渲染所需的数据集合</td>
+</tr>
+</tbody></table>
+<p>侧栏的复用涉及两类代码：partial 提供统计、热门图片、最新评论的 HTML 结构，<code>helpers</code> 目录中的模块提供对应数据。每个页面的视图模型都带有 <code>sidebar</code> 对象，供布局中的局部模板使用（p.81、p.103—108）。</p>
+<p>书中说明 Handlebars 默认转义普通双花括号插值；布局中的三花括号 <code>body</code> 保留 HTML，用于插入已经渲染的页面内容（p.81）。</p>
+<p><code>if</code>、<code>unless</code>、<code>each</code> 处理条件与集合；<code>timeago</code> 把时间格式化集中到 helper（p.83—85）。作者通过这个例子说明：公共展示逻辑可以注册为全局 helper，也可以作为特定视图需要的 helper 传入。书中的全局 <code>timeago</code> 用 Moment 生成相对时间表达，供图片和评论时间使用。</p>
+<h2 id="五、Mongoose：在灵活文档之上明确应用的结构"><a href="#五、Mongoose：在灵活文档之上明确应用的结构" class="headerlink" title="五、Mongoose：在灵活文档之上明确应用的结构"></a>五、Mongoose：在灵活文档之上明确应用的结构</h2><p>来源：第7章 p.113—128。</p>
+<p>本书先介绍原生驱动，再引入 Mongoose。Mongoose 在文档操作之外提供字段类型、默认值、验证、静态方法和虚拟属性。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>书中的含义</th>
+<th>书内用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Schema</td>
+<td>字段及其类型、默认值、验证、方法与虚拟属性的定义</td>
+<td>定义 Account、Image、Comment 的结构</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>从 Schema 建立、可以查询和创建实例的类</td>
+<td><code>mongoose.model</code> 建立类，模型提供查询等操作</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>一个模型实例，持有具体字段，可保存</td>
+<td>构造账号或图片实例，再调用 <code>save</code></td>
+</tr>
+<tr>
+<td>Static method</td>
+<td>模型级复用操作</td>
+<td><code>findByAgeRange</code> 封装年龄范围查询</td>
+</tr>
+<tr>
+<td>Virtual property</td>
+<td>由已有数据计算或在内存中附加的属性，不作为独立字段持久化</td>
+<td><code>fullname</code> 组合名字，<code>uniqueId</code> 从文件名生成</td>
+</tr>
+</tbody></table>
+<p>静态查询示例通过 <code>$gt:min</code> 与 <code>$lte:max</code> 表达年龄范围（p.124）。内置验证的账号示例则把 <code>username</code> 设为必填，把 <code>age</code> 限定在13至120之间；作者创建年龄为11的账号并调用 <code>validate</code>，展示带有字段名、限制类型和实际值的验证错误。<code>save</code> 会自动触发验证，也可以单独调用 <code>validate</code> 并在回调中处理结果（p.122—123）。</p>
+<p>图片应用只有两类持久化实体：</p>
+<table>
+<thead>
+<tr>
+<th>实体</th>
+<th>核心字段</th>
+<th>与页面的连接</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Image</td>
+<td>标题、描述、文件名、浏览数、点赞数、时间戳</td>
+<td><code>uniqueId</code> 是从文件名去掉扩展名得到的虚拟属性</td>
+</tr>
+<tr>
+<td>Comment</td>
+<td>所属图片的 <code>image_id</code>、评论及作者信息、时间戳等</td>
+<td><code>image_id</code> 保存对应 Image 的 <code>_id</code>；<code>image</code> 虚拟属性可附加查得的图片对象</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">erDiagram
+    IMAGE ||--o{ COMMENT : has
+    IMAGE {
+        ObjectId _id
+        String filename
+        String title
+        Number views
+        Number likes
+        Date timestamp
+    }
+    COMMENT {
+        ObjectId _id
+        ObjectId image_id
+        String comment
+        Date timestamp
+    }</pre>
+
+<p>图中列出模型的主要字段。评论用 <code>image_id</code> 保存图片的 <code>_id</code>；后面的最新评论 helper 按这个值查询图片，删除控制器也按这个值查找相关评论（p.128、p.148、p.159）。</p>
+<p>连接管理有生命周期区别：早期实验程序查询完就关闭连接；图片应用在启动时连接，并在进程生命周期内保持连接（p.122、p.125—126）。</p>
+<h2 id="六、图片上传：一次成功跨越了文件系统与数据库"><a href="#六、图片上传：一次成功跨越了文件系统与数据库" class="headerlink" title="六、图片上传：一次成功跨越了文件系统与数据库"></a>六、图片上传：一次成功跨越了文件系统与数据库</h2><p>来源：第6章 p.98—102；第7章 p.136—139。</p>
+<p>原书先实现文件上传，再在文件移动完成后创建 Image 文档。短标识符由六个小写字母或数字字符组成；目标文件名由标识符加原扩展名构成；扩展名被转换为小写，只允许 png、jpg、jpeg、gif。</p>
+<pre class="mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant C as 上传控制器
+    participant F as 文件系统
+    participant M as MongoDB
+    B-&gt;&gt;C: 表单与临时上传文件
+    C-&gt;&gt;C: 生成短标识并检查候选
+    C-&gt;&gt;C: 检查扩展名
+    C-&gt;&gt;F: 移动到public/upload
+    F--&gt;&gt;C: 移动完成回调
+    C-&gt;&gt;M: 保存Image元数据
+    M--&gt;&gt;C: 保存回调
+    C--&gt;&gt;B: 重定向图片详情页</pre>
+
+<p>第6章在文件移动完成后重定向到详情页；第7章在这个位置插入数据库保存逻辑：用表单中的标题、描述和生成的文件名建立 Image 实例，等待 <code>save</code> 完成，再按图片的 <code>uniqueId</code> 重定向。保存回调返回的文档包含数据库生成的 <code>_id</code>（p.137—139）。</p>
+<p>上传分支还包含拒绝文件的处理：扩展名未通过白名单检查时，调用 <code>fs.unlink</code> 删除临时文件，并返回错误 JSON（p.101—102）。书中用 <code>saveImage</code> 包装生成标识符和保存逻辑，设计意图是在发现已有候选名称时重新生成（p.136—138）；该段代码的比较值差异见末尾阅读限制。</p>
+<h2 id="七、查询与更新：图片、点赞与评论"><a href="#七、查询与更新：图片、点赞与评论" class="headerlink" title="七、查询与更新：图片、点赞与评论"></a>七、查询与更新：图片、点赞与评论</h2><p>来源：第7章 p.129—145。</p>
+<p>首页把固定数组替换成查询到的图片，并按时间排列；图片详情则先根据 URL 参数查图片，再处理浏览数和评论。点赞沿用相同思路：取到图片，增加 <code>likes</code>，保存，然后把新的数字作为 JSON 发回。浏览器据此替换页面中的点赞数，无需整页刷新（p.142—143）。</p>
+<p>首页与详情页返回渲染后的 HTML，点赞操作返回 JSON。点赞按钮的 jQuery AJAX 处理器接收新数字后更新页面中的计数，保留当前页面与滚动位置（p.142—143）。</p>
+<table>
+<thead>
+<tr>
+<th>原书操作</th>
+<th>数据依赖</th>
+<th>书中处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查图片</td>
+<td>URL 的 <code>image_id</code></td>
+<td>对文件名作 <code>$regex</code> 查询；详情页未找到图片时重定向首页（p.133）</td>
+</tr>
+<tr>
+<td>增加浏览数或点赞数</td>
+<td>已取回的 Image 对象</td>
+<td>修改对象中的计数并保存；点赞保存后返回新计数（p.134、p.143）</td>
+</tr>
+<tr>
+<td>创建评论</td>
+<td>先找到父图片</td>
+<td>用表单数据构造 Comment，再把父图片 <code>_id</code> 赋给 <code>image_id</code>（p.144）</td>
+</tr>
+<tr>
+<td>显示评论头像</td>
+<td>邮件摘要与 Gravatar 地址</td>
+<td>对评论中的邮件地址计算 MD5，用于 Gravatar（p.144—145）</td>
+</tr>
+<tr>
+<td>评论后定位</td>
+<td>保存后的评论 <code>_id</code></td>
+<td>重定向加片段标识，减少用户重新寻找刚提交内容的成本</td>
+</tr>
+</tbody></table>
+<p>创建评论的例子直接把 <code>req.body</code> 传给 Comment 构造器。作者解释，这依赖于表单字段名称与模型字段保持对应：表单提交 <code>name</code>、<code>email</code>、<code>comment</code>，控制器再补上头像摘要与图片引用。保存完成后的重定向附加评论 <code>_id</code>，使浏览器定位到新评论（p.144—145）。</p>
+<h2 id="八、异步-helper：依赖会沿调用链向上传播"><a href="#八、异步-helper：依赖会沿调用链向上传播" class="headerlink" title="八、异步 helper：依赖会沿调用链向上传播"></a>八、异步 helper：依赖会沿调用链向上传播</h2><p>来源：第7章 p.147—157。</p>
+<p>原先 <code>Comments.newest()</code> 直接返回固定数组，侧栏能立刻拿到它。改成数据库查询后，函数通过回调交付结果，侧栏也随之改为异步调用。p.151 解释了沿用旧调用方式会出现侧栏为空的原因：页面渲染先于数据库查询完成。</p>
+<p>作者引入 <code>async</code> 模块来表达任务关系：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>依赖含义</th>
+<th>原书用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>series</code></td>
+<td>前一任务完成后再做下一任务</td>
+<td>需要顺序的异步工作组织；删除段也提及可以用它减少嵌套</td>
+</tr>
+<tr>
+<td><code>parallel</code></td>
+<td>独立任务都启动，收齐结果后再继续</td>
+<td>统计、热门图片、最新评论的侧栏装配</td>
+</tr>
+<tr>
+<td><code>each</code></td>
+<td>对集合逐项执行异步工作，并在所有项完成后汇合</td>
+<td>给每条最新评论补充所属图片</td>
+</tr>
+</tbody></table>
+<p>原书最新评论的处理链路是：按时间倒序取最多五条评论；为每条评论按 <code>image_id</code> 查询图片；附到评论的虚拟 <code>image</code> 属性；等所有关联查询完成后，调用最外层回调，把完整数组交给侧栏。</p>
+<pre class="mermaid">flowchart TD
+    A[控制器请求侧栏] --&gt; B[统计]
+    A --&gt; C[热门图片]
+    A --&gt; D[查询最新五条评论]
+    D --&gt; E[每条评论查询所属图片]
+    E --&gt; F[全部关联完成]
+    B --&gt; G[侧栏汇合]
+    C --&gt; G
+    F --&gt; G
+    G --&gt; H[补充视图模型]
+    H --&gt; I[渲染页面]</pre>
+
+<p>图片关联依赖评论查询结果。统计、热门图片与最新评论分别由侧栏的并行任务获取，最终回调收齐结果，补充视图模型，再交给控制器渲染（p.151—153）。最新评论模块用 <code>async.each</code> 为每个关联查询提供完成回调，所有项完成后才调用传入 <code>newest</code> 的外层回调（p.148—150）。</p>
+<p>统计部分则区分了两个数学问题（p.154—156）：</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>书中处理</th>
+<th>结果含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>图片数、评论数</td>
+<td>对对应集合 <code>count</code></td>
+<td>数的是文档条数</td>
+</tr>
+<tr>
+<td>总浏览数、总点赞数</td>
+<td><code>aggregate</code>，按常量分组后对字段 <code>$sum</code></td>
+<td>累加的是每条文档中的数值</td>
+</tr>
+<tr>
+<td>空集合</td>
+<td>先把总数设为0，检查聚合结果数组长度后再读取首项</td>
+<td>没有聚合结果时返回0</td>
+</tr>
+</tbody></table>
+<p>浏览数聚合以一个常量作为分组键，把图片的 <code>views</code> 累加到 <code>viewsTotal</code>；点赞数同样累加 <code>likes</code>。统计 helper 把图片数、评论数和这两个总数交给最终回调，侧栏再把它们传入统计局部模板（p.154—157）。</p>
+<h2 id="九、删除功能：路由、控制器与页面交互的联动"><a href="#九、删除功能：路由、控制器与页面交互的联动" class="headerlink" title="九、删除功能：路由、控制器与页面交互的联动"></a>九、删除功能：路由、控制器与页面交互的联动</h2><p>来源：第7章 p.158—160。</p>
+<p>作者把删除留到应用已有基本功能之后加入，用这一功能展示四处联动：路由注册 DELETE、控制器新增 <code>remove</code>、模板增加按钮、jQuery 增加 AJAX 处理器（p.158—160）。</p>
+<p>服务器的顺序是：查询图片 → 删除对应文件 → 删除引用该图片的评论 → 删除图片文档 → 返回 JSON 结果。浏览器按钮负责触发 DELETE 并处理返回结果。p.159 的回调依次嵌套，作者也指出可用 <code>async.series</code> 表达这组顺序操作、减少嵌套。</p>
+<h2 id="十、REST-API：把页面需求改写成资源与协议"><a href="#十、REST-API：把页面需求改写成资源与协议" class="headerlink" title="十、REST API：把页面需求改写成资源与协议"></a>十、REST API：把页面需求改写成资源与协议</h2><p>来源：第8章 p.164—184。</p>
+<p>这一章另起一个小型电影 API：加载 JSON 数据，在内存数组上演示端点处理；GET 返回数据，POST、PUT、DELETE 分别演示新增、修改和删除（p.171—180）。</p>
+<table>
+<thead>
+<tr>
+<th>HTTP 方法</th>
+<th>书中入门语义</th>
+<th>书中端点处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>读取集合或按 ID 读取单项</td>
+<td>URL 标识要读取的资源</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>提交新记录</td>
+<td>数据在请求体中</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>更新既有记录</td>
+<td>路径中的 ID 确定目标</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>修改特定部分</td>
+<td>p.164 作概念介绍</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>移除指定记录</td>
+<td>按 ID 找到数组下标，再移除该项</td>
+</tr>
+</tbody></table>
+<p>原书还用 <code>/v1/accounts/:id/orders/:orderId</code> 一类路径说明资源间的层级关系（p.165）。作者将这种资源式路径称为常见约定，并说明端点可以采用其他形式。</p>
+<p>电影删除例子先遍历数据、比较电影 <code>Id</code> 与路径参数，记录匹配项的<strong>数组下标</strong>，再调用 <code>splice</code>；下标初值为 <code>-1</code>。书中用 <code>~indexToDel</code> 判断是否找到：按位取反使 <code>-1</code> 变为0，从而跳过删除（p.180）。</p>
+<p>消费外部 API 的一节，用 <code>request</code> 发 HTTP 请求，解析返回的 JSON，再筛选或重组为自己的响应。<code>request</code> 的配置对象指定方法和 URI，完成回调接收错误、响应对象与响应体。书中的 <code>/external-api</code> 先请求当前服务器已有的端点，用它模拟第三方服务（p.182—183）。</p>
+<p>接着的 IMDB 例子把外部搜索结果改组成电影字段。作者明确说明，演示利用的是网页搜索所用端点，正式使用 API 通常需要注册与 API key，以便服务方跟踪请求用量（p.184）。本章以 HTTP CRUD 介绍 REST 的基本用法。</p>
+<h2 id="十一、测试：断言、调用观察与依赖替换"><a href="#十一、测试：断言、调用观察与依赖替换" class="headerlink" title="十一、测试：断言、调用观察与依赖替换"></a>十一、测试：断言、调用观察与依赖替换</h2><p>来源：第9章 p.187—212。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>回答的问题</th>
+<th>书中的角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mocha</td>
+<td>哪些测试被组织和执行？</td>
+<td><code>describe</code>、<code>it</code>、生命周期钩子和运行报告</td>
+</tr>
+<tr>
+<td>Chai</td>
+<td>实际行为是否符合预期？</td>
+<td>断言值、对象、异常等</td>
+</tr>
+<tr>
+<td>Sinon spy</td>
+<td>某函数是否调用、如何调用？</td>
+<td>观察响应方法、连接方法等交互</td>
+</tr>
+<tr>
+<td>Sinon stub</td>
+<td>如何让依赖给出受控结果？</td>
+<td>固定返回值，或用指定数据触发回调</td>
+</tr>
+<tr>
+<td>Proxyquire</td>
+<td>模块内已经 <code>require</code> 的依赖怎样替换？</td>
+<td>加载被测模块时注入文件、网络或模型替身</td>
+</tr>
+</tbody></table>
+<p>原书用请求 Google 页面的小模块解释 Proxyquire 的用途：测试通过加载时的依赖替换，把模块内部的 <code>request</code> 换成 stub，控制响应体并观察请求调用，避免测试依赖真实网络连接和外部服务（p.194—195）。</p>
+<p>图片控制器测试逐步驱动回调执行：先观察查询是否收到预期参数，再用 stub 提供测试图片、评论等数据，检查浏览数保存、侧栏调用与最终渲染。<code>beforeEach</code> 为响应对象的 <code>render</code>、<code>json</code>、<code>redirect</code> 建立 spy，并重置请求参数和测试图片（p.208—211）。</p>
+<table>
+<thead>
+<tr>
+<th>测试对象</th>
+<th>书中要验证的行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>路由</td>
+<td>URL 和方法映射到预期控制器</td>
+</tr>
+<tr>
+<td>启动文件</td>
+<td>创建应用、设置目录与端口、配置、调用数据库连接、开始监听</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>字段及虚拟属性的表现</td>
+</tr>
+<tr>
+<td>图片控制器</td>
+<td>使用参数查询、增加浏览数并保存、查询评论、补侧栏、渲染</td>
+</tr>
+</tbody></table>
+<p>p.197—199 把公共初始化放进 <code>testhelper.js</code>：加载 Chai、Sinon 和 Sinon-Chai，统一设置断言与调用检查。测试按控制器、模型、服务器等模块组织，Mocha 用 <code>-r</code> 加载 helper、用 <code>-R spec</code> 输出分组结果；<code>package.json</code> 的 <code>test</code> 脚本把这条命令封装成 <code>npm test</code>。</p>
+<p>p.212 中，作者主张用 spy 观察外部调用、用 stub 提供外部返回，保持本章测试对其他系统的独立性；同时明确区分自有代码和第三方模块，测试集中于应用自身的行为。</p>
+<h2 id="十二、部署：启动、数据库连接与平台服务"><a href="#十二、部署：启动、数据库连接与平台服务" class="headerlink" title="十二、部署：启动、数据库连接与平台服务"></a>十二、部署：启动、数据库连接与平台服务</h2><p>来源：第10章 p.215—242，重点 p.216、p.221、p.226—230。</p>
+<p>本章依次介绍 Nodejitsu、Heroku、AWS、Azure、Digital Ocean 等当时的部署路径，讲解以下配置：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>书中体现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>启动命令</td>
+<td>Heroku <code>Procfile</code> 声明 <code>web: node server.js</code></td>
+</tr>
+<tr>
+<td>端口来源</td>
+<td>示例使用环境端口与本地默认值</td>
+</tr>
+<tr>
+<td>数据库地址</td>
+<td>从本地连接改成托管 MongoDB 连接串</td>
+</tr>
+<tr>
+<td>部署方式</td>
+<td>Heroku 通过 Git 推送源码，Nodejitsu 通过 CLI 打包部署</td>
+</tr>
+<tr>
+<td>平台服务</td>
+<td>用 add-on 添加数据库等配套服务，规格与费用随配置变化</td>
+</tr>
+</tbody></table>
+<p>书中以 PaaS 说明托管并运行应用的平台服务，以 IaaS 说明可配置的基础设施资源（p.216）。Heroku 示例先创建应用，配置 Git remote，增加 <code>Procfile</code>，再添加 MongoHQ 并设置数据库连接；Nodejitsu 示例取得托管数据库连接串后通过 <code>jitsu deploy</code> 上传应用（p.221、p.226—230）。这些服务名、命令与界面均按2015年版记录。</p>
+<h2 id="十三、SPA、前端工具与其他服务器框架"><a href="#十三、SPA、前端工具与其他服务器框架" class="headerlink" title="十三、SPA、前端工具与其他服务器框架"></a>十三、SPA、前端工具与其他服务器框架</h2><p>来源：第11章 p.243—256；第12章 p.260—264。</p>
+<p>第11章把 SPA 描述为由浏览器承担较多展示工作的应用：浏览器负责渲染页面、处理导航，并通过 API 获取和提交数据。作者用图片应用的 AJAX 点赞和 Gmail 说明局部更新的交互方式（p.243—244）。</p>
+<p>书中把 SPA 的运行过程分为三类工作（p.244）：启动时通过 AJAX 取得初始数据；监听用户操作，通过隐藏、显示或重画 DOM 区域切换屏幕；持续向服务器发送和接收数据。随着前端代码复杂度增加，框架用通用抽象组织模型、视图和导航。</p>
+<table>
+<thead>
+<tr>
+<th>书中框架</th>
+<th>作者强调的组织方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backbone.js</td>
+<td>模型管理数据、集合容纳模型、视图渲染 HTML、路由关联 URL 与应用区域；与 jQuery 集成</td>
+</tr>
+<tr>
+<td>Ember.js</td>
+<td>Application、模型和路由配合使用；通过命名约定减少样板，组件提供可复用的 HTML 单元</td>
+</tr>
+<tr>
+<td>AngularJS</td>
+<td>用指令扩展 HTML；<code>ng-model</code> 关联输入与展示，并提供依赖注入与测试支持</td>
+</tr>
+</tbody></table>
+<p>这些介绍与书中压缩体积、流行度描述均属于该版的历史语境。AngularJS 示例使用 <code>ng-app</code>、<code>ng-model</code>。</p>
+<p>第11章还把工具链拆成不同工作：Grunt、Gulp、Broccoli 组织任务；Bower 管理前端依赖；Require.js 与 Browserify 组织模块；模板引擎处理 HTML；CSS 转译工具处理样式；测试及无头浏览器验证行为。作者列举构建任务包括下载依赖、合并脚本、处理 Browserify 模块、检查语法、编译 LESS、复制文件、监听变动和运行测试（p.250—256）。Browserify 沿用 Node 的 <code>require</code> 与 <code>module.exports</code> 组织方式，Require.js 使用 AMD 定义依赖（p.253）。</p>
+<table>
+<thead>
+<tr>
+<th>第12章框架</th>
+<th>书中强调的方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Koa</td>
+<td>以 generator 改善回调组织，核心轻量，中间件由应用选择</td>
+</tr>
+<tr>
+<td>Meteor</td>
+<td>DDP、响应式渲染、统一构建与 Atmosphere 包系统</td>
+</tr>
+<tr>
+<td>Sails</td>
+<td>MVC、脚手架、自动 REST API、Socket.io 实时通信及构建配套；支持不同数据存储</td>
+</tr>
+<tr>
+<td>Hapi</td>
+<td>由 Walmart 移动网站团队的实践发展而来，提供 Web 应用框架与相关工具</td>
+</tr>
+<tr>
+<td>Flatiron</td>
+<td>按包选择所需能力，配合 ODM 处理数据管理与 CRUD</td>
+</tr>
+</tbody></table>
+<p>以上框架说明均按第12章原文整理，Koa 使用 generator 的介绍也保留在该版语境中。</p>
+<h2 id="十四、阅读限制与旧代码差异"><a href="#十四、阅读限制与旧代码差异" class="headerlink" title="十四、阅读限制与旧代码差异"></a>十四、阅读限制与旧代码差异</h2><ul>
+<li>**年代与验证范围：**本次为正文选择性核读，未运行配套代码；旧 API、平台套餐及界面未作当前版本核验。书中的 CAP 与云资源隔离说明属于入门概述。</li>
+<li>**中间件表述：**p.67 用四参数 <code>err, req, res, next</code> 介绍自定义中间件，示例采用错误处理形式；p.60 的 HTTP 动词说明出现 <code>UPDATE</code>，与该书实际路由中的方法名称存在表述差异。</li>
+<li>**查询边界：**p.122 年龄查询使用 <code>$gt:18</code>、<code>$lt:30</code>，p.124 静态方法使用 <code>$gt:min</code>、<code>$lte:max</code>；上界是否包含随谓词变化。</li>
+<li>**文件名比较值：**p.138 查重使用 <code>filename: imgUrl</code>，随后保存使用 <code>imgUrl + ext</code>，两处比较表示存在差异。</li>
+<li>**跨章路由接口：**p.62 使用 <code>express.Router()</code> 并导出函数；p.200 测试调用 <code>routes.initialize(app)</code>，并观察 <code>app.get/post/delete</code>，接口形式不一致。</li>
+</ul>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E6%B5%8B%E8%AF%95/'>
+                            软件测试
+                        </a>
+                    
+                        <a href='/tags/MongoDB/'>
+                            MongoDB
+                        </a>
+                    
+                        <a href='/tags/Node-js/'>
+                            Node.js
+                        </a>
+                    
+                        <a href='/tags/Web%E5%BC%80%E5%8F%91/'>
+                            Web开发
+                        </a>
+                    
+                        <a href='/tags/Express/'>
+                            Express
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/nodejs-with-koa2-amin-nagpure/'>《Nodejs With Koa2》读书笔记：会员网站的异步处理、认证会话与IIS托管</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/super-marketing-required-course-eight-books/">《超级营销必修课》（套装全8册）读书笔记：从差异化、内容与行为，到成交和数据闭环</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

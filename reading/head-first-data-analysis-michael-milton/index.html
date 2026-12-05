@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《深入浅出数据分析》读书笔记：从有效比较到有边界的决策" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《深入浅出数据分析》读书笔记：从有效比较到有边界的决策
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：9.9k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：34分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E5%8D%81%E4%B8%89%E7%AB%A0%E5%85%B6%E5%AE%9E%E5%9C%A8%E5%9B%9E%E7%AD%94%E5%93%AA%E4%BA%9B%E9%97%AE%E9%A2%98"><span class="post-toc-text">一、全书地图：十三章其实在回答哪些问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E7%AC%AC1%E7%AB%A0%EF%BC%9A%E7%A1%AE%E5%AE%9A%E9%97%AE%E9%A2%98%EF%BC%8C%E5%88%86%E8%A7%A3%E6%95%B0%E6%8D%AE%E5%B9%B6%E6%A3%80%E6%9F%A5%E5%BF%83%E6%99%BA%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">二、第1章：确定问题，分解数据并检查心智模型</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%B0%86%E5%AE%A2%E6%88%B7%E7%9A%84%E7%AC%BC%E7%BB%9F%E8%A6%81%E6%B1%82%E6%98%8E%E7%A1%AE%E4%B8%BA%E5%88%86%E6%9E%90%E9%97%AE%E9%A2%98"><span class="post-toc-text">1. 将客户的笼统要求明确为分析问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%BF%83%E6%99%BA%E6%A8%A1%E5%9E%8B%E5%86%B3%E5%AE%9A%E6%95%B0%E6%8D%AE%E8%A7%A3%E9%87%8A%E5%92%8C%E7%BB%9F%E8%AE%A1%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">2. 心智模型决定数据解释和统计模型</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%AC%AC2%E7%AB%A0%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%89%8D%E5%90%8E%E5%8F%98%E5%8C%96%E2%80%9D%E8%B5%B0%E5%90%91%E2%80%9C%E6%9C%89%E6%84%8F%E4%B9%89%E7%9A%84%E5%AF%B9%E7%85%A7%E2%80%9D"><span class="post-toc-text">三、第2章：从“前后变化”走向“有意义的对照”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%92%96%E5%95%A1%E4%BB%B7%E5%80%BC%E6%84%9F%E4%B8%8E%E9%94%80%E9%87%8F%E4%B8%80%E8%B5%B7%E4%B8%8B%E9%99%8D%EF%BC%8C%E4%BB%8D%E7%84%B6%E6%9C%89%E5%A4%9A%E7%A7%8D%E8%A7%A3%E9%87%8A"><span class="post-toc-text">1. 咖啡价值感与销量一起下降，仍然有多种解释</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%85%A8%E5%BA%97%E9%99%8D%E4%BB%B7%E5%90%8E%E7%9A%84%E7%BB%93%E6%9E%9C%E9%9C%80%E8%A6%81%E5%AF%B9%E7%85%A7%E5%9F%BA%E5%87%86"><span class="post-toc-text">2. 全店降价后的结果需要对照基准</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%B8%89%E7%BB%84%E5%AE%9E%E9%AA%8C%E7%9A%84%E9%80%BB%E8%BE%91%E4%B8%8E%E7%BB%93%E6%9E%9C"><span class="post-toc-text">3. 三组实验的逻辑与结果</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC3%E7%AB%A0%EF%BC%9A%E6%9C%80%E4%BC%98%E8%A7%A3%E4%BE%9D%E8%B5%96%E7%9B%AE%E6%A0%87%E5%87%BD%E6%95%B0%E3%80%81%E7%BA%A6%E6%9D%9F%E5%92%8C%E9%9C%80%E6%B1%82%E5%81%87%E8%AE%BE"><span class="post-toc-text">四、第3章：最优解依赖目标函数、约束和需求假设</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%9C%80%E4%BC%98%E5%8C%96%E9%97%AE%E9%A2%98%E7%9A%84%E5%9B%9B%E4%B8%AA%E7%BB%84%E6%88%90%E9%83%A8%E5%88%86"><span class="post-toc-text">1. 最优化问题的四个组成部分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%95%B0%E5%AD%A6%E4%B8%8A%E6%AD%A3%E7%A1%AE%E7%9A%84%E7%AD%94%E6%A1%88%E5%9C%A8%E7%8E%B0%E5%AE%9E%E9%87%8C%E5%A4%B1%E8%B4%A5"><span class="post-toc-text">2. 为什么数学上正确的答案在现实里失败</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC4%E7%AB%A0%EF%BC%9A%E9%80%9A%E8%BF%87%E5%9B%BE%E5%BD%A2%E6%AF%94%E8%BE%83%E5%8F%98%E9%87%8F%E4%B8%8E%E4%B8%8D%E5%90%8C%E8%A7%A3%E9%87%8A"><span class="post-toc-text">五、第4章：通过图形比较变量与不同解释</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AC%AC5%E7%AB%A0%EF%BC%9A%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C%E5%9C%A8%E8%BF%99%E9%87%8C%E4%B8%BB%E8%A6%81%E6%98%AF%E7%AB%9E%E4%BA%89%E5%81%87%E8%AE%BE%E5%88%86%E6%9E%90"><span class="post-toc-text">六、第5章：假设检验在这里主要是竞争假设分析</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%85%88%E5%88%86%E6%B8%85%E4%B8%A4%E7%A7%8D%E2%80%9C%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C%E2%80%9D"><span class="post-toc-text">1. 先分清两种“假设检验”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%94%AF%E6%8C%81%E5%BE%88%E5%A4%9A%E5%81%87%E8%AE%BE%E7%9A%84%E8%AF%81%E6%8D%AE%EF%BC%8C%E5%8F%AF%E8%83%BD%E6%B2%A1%E5%A4%9A%E5%B0%91%E9%89%B4%E5%88%AB%E4%BB%B7%E5%80%BC"><span class="post-toc-text">2. 支持很多假设的证据，可能没多少鉴别价值</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%AC%AC6%E7%AB%A0%EF%BC%9A%E8%B4%9D%E5%8F%B6%E6%96%AF%E6%9B%B4%E6%96%B0%EF%BC%8C%E5%85%88%E6%8A%8A%E6%9D%A1%E4%BB%B6%E7%9A%84%E6%96%B9%E5%90%91%E5%86%99%E5%AF%B9"><span class="post-toc-text">七、第6章：贝叶斯更新，先把条件的方向写对</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%A3%80%E6%B5%8B%E6%80%A7%E8%83%BD%E4%B8%8E%E9%98%B3%E6%80%A7%E5%90%8E%E7%9A%84%E6%82%A3%E7%97%85%E6%A6%82%E7%8E%87"><span class="post-toc-text">1. 检测性能与阳性后的患病概率</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%94%A81000%E4%BA%BA%E7%9A%84%E8%87%AA%E7%84%B6%E9%A2%91%E6%95%B0%E6%8A%8A%E5%88%86%E6%AF%8D%E6%89%BE%E5%9B%9E%E6%9D%A5"><span class="post-toc-text">2. 用1000人的自然频数把分母找回来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%94%A8%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%90%8E%E9%AA%8C%E4%BD%9C%E4%B8%BA%E7%AC%AC%E4%BA%8C%E6%AC%A1%E6%A3%80%E6%B5%8B%E7%9A%84%E5%85%88%E9%AA%8C"><span class="post-toc-text">3. 用第一次后验作为第二次检测的先验</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%AC%AC7%E7%AB%A0%EF%BC%9A%E7%94%A8%E4%B8%BB%E8%A7%82%E6%A6%82%E7%8E%87%E8%A1%A8%E8%BE%BE%E4%BF%A1%E5%BF%B5%E5%92%8C%E5%88%86%E6%AD%A7"><span class="post-toc-text">八、第7章：用主观概率表达信念和分歧</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%AC%AC8%E7%AB%A0%EF%BC%9A%E7%94%A8%E5%90%AF%E5%8F%91%E6%B3%95%E5%A4%84%E7%90%86%E9%9A%BE%E4%BB%A5%E5%85%A8%E9%9D%A2%E8%AE%A1%E9%87%8F%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">九、第8章：用启发法处理难以全面计量的问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%85%AC%E4%BC%97%E8%A7%82%E5%BF%B5%E6%8C%87%E6%A0%87%E4%B8%8E%E5%9E%83%E5%9C%BE%E5%87%8F%E5%B0%91%E7%9B%AE%E6%A0%87"><span class="post-toc-text">1. 公众观念指标与垃圾减少目标</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%BF%AB%E7%9C%81%E6%A0%91%E6%8A%8A%E6%9C%89%E9%99%90%E4%BF%A1%E6%81%AF%E5%8F%98%E6%88%90%E6%98%8E%E7%A1%AE%E7%9A%84%E5%81%9C%E6%AD%A2%E8%A7%84%E5%88%99"><span class="post-toc-text">2. 快省树把有限信息变成明确的停止规则</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%AC%AC9%E7%AB%A0%EF%BC%9A%E9%80%9A%E8%BF%87%E5%88%86%E7%AE%B1%E5%92%8C%E5%AD%90%E7%BE%A4%E6%AF%94%E8%BE%83%E8%A7%A3%E9%87%8A%E5%88%86%E5%B8%83"><span class="post-toc-text">十、第9章：通过分箱和子群比较解释分布</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%AC%AC10%E7%AB%A0%EF%BC%9A%E7%94%A8%E9%85%8D%E5%AF%B9%E5%85%B3%E7%B3%BB%E5%BB%BA%E7%AB%8B%E5%9B%9E%E5%BD%92%E9%A2%84%E6%B5%8B"><span class="post-toc-text">十一、第10章：用配对关系建立回归预测</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E5%8F%AA%E6%AF%94%E8%BE%83%E2%80%9C%E8%A6%81%E6%B1%82%E5%B9%85%E5%BA%A6%E2%80%9D%E5%92%8C%E2%80%9C%E5%AE%9E%E9%99%85%E5%B9%85%E5%BA%A6%E2%80%9D%E7%9A%84%E7%9B%B4%E6%96%B9%E5%9B%BE"><span class="post-toc-text">1. 为什么不能只比较“要求幅度”和“实际幅度”的直方图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%BB%8E%E5%8C%BA%E9%97%B4%E5%B9%B3%E5%9D%87%E5%80%BC%E5%88%B0%E7%9B%B4%E7%BA%BF%E6%96%B9%E7%A8%8B"><span class="post-toc-text">2. 从区间平均值到直线方程</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AC%AC11%E7%AB%A0%EF%BC%9A%E9%A2%84%E6%B5%8B%E7%9A%84%E9%80%82%E7%94%A8%E8%8C%83%E5%9B%B4%E3%80%81%E6%AE%8B%E5%B7%AE%E4%B8%8E%E5%88%86%E5%8C%BA"><span class="post-toc-text">十二、第11章：预测的适用范围、残差与分区</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E7%AC%AC%E4%B8%80%E7%B1%BB%E5%A4%B1%E8%B4%A5%EF%BC%9A%E6%8A%8A%E7%9B%B4%E7%BA%BF%E5%BB%B6%E4%BC%B8%E5%88%B0%E6%B2%A1%E6%9C%89%E8%AF%81%E6%8D%AE%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="post-toc-text">1. 第一类失败：把直线延伸到没有证据的地方</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%AC%AC%E4%BA%8C%E7%B1%BB%E5%A4%B1%E8%B4%A5%EF%BC%9A%E6%8A%8A%E5%B9%B3%E5%9D%87%E7%BB%93%E6%9E%9C%E5%BD%93%E4%BD%9C%E4%B8%AA%E4%BA%BA%E6%89%BF%E8%AF%BA"><span class="post-toc-text">2. 第二类失败：把平均结果当作个人承诺</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%AC%AC%E4%B8%89%E7%B1%BB%E5%A4%B1%E8%B4%A5%EF%BC%9A%E4%B8%80%E4%B8%AA%E8%AF%AF%E5%B7%AE%E6%95%B0%E5%80%BC%E6%8E%A9%E7%9B%96%E4%BA%86%E4%B8%8D%E5%90%8C%E9%A3%8E%E9%99%A9%E5%8C%BA%E5%9F%9F"><span class="post-toc-text">3. 第三类失败：一个误差数值掩盖了不同风险区域</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%AC%AC12%E7%AB%A0%EF%BC%9A%E6%B2%BF%E6%95%B0%E6%8D%AE%E8%A1%A8%E5%85%B3%E7%B3%BB%E5%AE%8C%E6%88%90%E5%85%B3%E8%81%94%E4%B8%8E%E6%B1%87%E6%80%BB"><span class="post-toc-text">十三、第12章：沿数据表关系完成关联与汇总</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E7%AC%AC13%E7%AB%A0%EF%BC%9A%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%A7%8B%E4%BA%8E%E7%9B%AE%E6%A0%87%E7%BB%93%E6%9E%84%EF%BC%8C%E7%BB%93%E6%9D%9F%E4%BA%8E%E4%B8%9A%E5%8A%A1%E5%AE%9E%E4%BD%93"><span class="post-toc-text">十四、第13章：数据清洗始于目标结构，结束于业务实体</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%85%88%E4%BF%9D%E6%8A%A4%E5%8E%9F%E5%A7%8B%E8%AF%81%E6%8D%AE%EF%BC%8C%E5%86%8D%E8%AF%86%E5%88%AB%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">1. 先保护原始证据，再识别可复用的模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%94%A8%E4%BA%BA%E5%91%98%E6%A0%87%E8%AF%86%E8%BE%A8%E8%AE%A4%E9%87%8D%E5%A4%8D%EF%BC%8C%E5%B9%B6%E5%8E%BB%E9%99%A4%E8%81%94%E7%B3%BB%E4%BA%8B%E4%BB%B6%E5%AD%97%E6%AE%B5"><span class="post-toc-text">2. 用人员标识辨认重复，并去除联系事件字段</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E9%99%84%E5%BD%95%E4%B8%8E%E5%8E%86%E5%8F%B2%E5%B7%A5%E5%85%B7%EF%BC%9A%E7%9F%A5%E9%81%93%E6%9C%AC%E4%B9%A6%E6%B2%A1%E6%9C%89%E8%AE%B2%E4%BB%80%E4%B9%88"><span class="post-toc-text">十五、附录与历史工具：知道本书没有讲什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E4%B8%BB%E8%A6%81%E6%A6%82%E5%BF%B5%E5%8C%BA%E5%88%AB%E4%B8%8E%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">十六、主要概念区别与回查索引</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><blockquote>
+<p>迈克尔·米尔顿（Michael Milton）著，李芳译，电子工业出版社；英文书名 <em>Head First Data Analysis</em>。依据本地中文 EPUB 的目录、正文和部分内嵌图表整理。译者序署于2010年8月；EPUB 元数据中的2018年日期不能直接当作原作或中译本初版年代。</p>
+<p><strong>阅读范围</strong>：按 OPF spine 顺序提取三个连续正文文件，选择性核读第1—13章的主要案例、方法解释与问答，浏览附录A，另核看贝叶斯、优化、回归和启发法的关键内嵌图。未逐一完成全部练习，未复现旧版软件操作及配套数据。电子书没有稳定纸本页码，以下以“章号＋原书小节标题”定位，不虚构页码。</p>
+</blockquote>
+<p>本书围绕数据分析支持决策的过程展开：**确定问题，分解问题与数据，比较和评估组块，提出建议；随新证据修正心智模型与统计模型，并说明预测的适用范围和误差。**这些内容贯穿第1章的基本流程，以及后续实验、最优化、假设检验和回归案例。</p>
+<p>书中的化妆品公司、咖啡连锁、玩具工厂、手机配件商、投资公司、公益组织及报社，构成一组教学情境。以下案例结论均按书内设定叙述。</p>
+<span id="more"></span>
+
+<h2 id="一、全书地图：十三章其实在回答哪些问题"><a href="#一、全书地图：十三章其实在回答哪些问题" class="headerlink" title="一、全书地图：十三章其实在回答哪些问题"></a>一、全书地图：十三章其实在回答哪些问题</h2><table>
+<thead>
+<tr>
+<th>章</th>
+<th>原书主题与案例</th>
+<th>主要知识</th>
+<th>回查小节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 分解数据</td>
+<td>Acme 保湿霜销量</td>
+<td>确定问题、分解组块、比较、心智模型与盲点</td>
+<td>“统计模型取决于心智模型”</td>
+</tr>
+<tr>
+<td>2 实验</td>
+<td>星巴仕咖啡销售策略</td>
+<td>混杂、同期对照、随机分组、区分观察和干预</td>
+<td>“以控制组为基准”“精心选择分组，避免混杂因素”</td>
+</tr>
+<tr>
+<td>3 最优化</td>
+<td>橡皮鸭与橡皮鱼生产</td>
+<td>决策变量、目标函数、约束、可行域、模型遗漏</td>
+<td>“你的模型只是描述了你规定的情况”</td>
+</tr>
+<tr>
+<td>4 数据图形化</td>
+<td>新军队网站主页测试</td>
+<td>让变量可比较，多元图形，图形不能独自证明机制</td>
+<td>“最优秀的图形都是多元图形”</td>
+</tr>
+<tr>
+<td>5 假设检验</td>
+<td>PodPhone 新机预测</td>
+<td>列举竞争假设、证伪、诊断性证据</td>
+<td>“借助诊断性找出否定性最小的假设”</td>
+</tr>
+<tr>
+<td>6 贝叶斯统计</td>
+<td>虚构的蜥蜴流感检测</td>
+<td>条件概率、基础概率、自然频数、连续更新</td>
+<td>“新信息会改变你的基础概率”</td>
+</tr>
+<tr>
+<td>7 主观概率</td>
+<td>俄罗斯石油业投资判断</td>
+<td>把模糊措辞数字化，显示专家分歧，证据更新</td>
+<td>“主观概率可能表明：根本不存在真正的分歧”</td>
+</tr>
+<tr>
+<td>8 启发法</td>
+<td>邋遢集公益项目评估</td>
+<td>目标与替代指标、快省树、有限资源下的判断</td>
+<td>“固定模式都具有启发性”</td>
+</tr>
+<tr>
+<td>9 直方图</td>
+<td>历年加薪分布</td>
+<td>分箱、频数、形状、混合总体与子群</td>
+<td>“用数据的子集绘制直方图”</td>
+</tr>
+<tr>
+<td>10 回归</td>
+<td>加薪计算器</td>
+<td>配对数据、回归线、截距和斜率、平均预测</td>
+<td>“回归方程与散点图密切相关”</td>
+</tr>
+<tr>
+<td>11 误差</td>
+<td>加薪计算器遭投诉</td>
+<td>外插、残差、误差量级、分区与过度拟合</td>
+<td>“分割的根本目的是管理误差”</td>
+</tr>
+<tr>
+<td>12 关系数据库</td>
+<td>杂志文章数与销量</td>
+<td>关系路径、标识字段、关联及汇总</td>
+<td>“通过汇总将文章数目和销量关联起来”</td>
+</tr>
+<tr>
+<td>13 整理数据</td>
+<td>猎头客户名单</td>
+<td>保留原始数据、识别模式、文本转换、业务去重</td>
+<td>“清理混乱数据的根本在于准备”</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[确定问题] --&gt; B[把问题和数据分解为组块]
+    B --&gt; C[比较并评估组块]
+    C --&gt; D[整合判断并提出建议]
+    D --&gt; E[新信息揭示原有假设的缺口]
+    E --&gt; F[补充原始数据并重新评估]
+    F --&gt; D</pre>
+
+<p>图示对应第1章“确定问题”“把问题和数据分解为更小的组块”“评估组块”“提出建议”，以及 Acme 案例在新信息出现后重新挖掘数据的过程。</p>
+<h2 id="二、第1章：确定问题，分解数据并检查心智模型"><a href="#二、第1章：确定问题，分解数据并检查心智模型" class="headerlink" title="二、第1章：确定问题，分解数据并检查心智模型"></a>二、第1章：确定问题，分解数据并检查心智模型</h2><h3 id="1-将客户的笼统要求明确为分析问题"><a href="#1-将客户的笼统要求明确为分析问题" class="headerlink" title="1. 将客户的笼统要求明确为分析问题"></a>1. 将客户的笼统要求明确为分析问题</h3><p>Acme 的首席执行官给出销售资料，希望提高旗舰保湿霜的销量。第1章“客户将帮助你确定问题”先要求分析师弄清业务：客户期待什么、现在相信什么、哪些因素值得比较。</p>
+<p>第1章“把问题和数据分解为更小的组块”强调两种分解同时发生：</p>
+<table>
+<thead>
+<tr>
+<th>分解对象</th>
+<th>怎么做</th>
+<th>为什么必要</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大问题</td>
+<td>将“如何提高销量”拆成可判断的小问题</td>
+<td>大问题过于含糊，无法直接得到行动结论</td>
+</tr>
+<tr>
+<td>汇总数据</td>
+<td>找到有意义的分组与比较因子</td>
+<td>总数可能遮蔽不同买家、渠道或情境</td>
+</tr>
+<tr>
+<td>业务解释</td>
+<td>把客户的确信写成明确假设</td>
+<td>便于发现它们与数据是否吻合</td>
+</tr>
+<tr>
+<td>未知信息</td>
+<td>列出不知道的部分，再补数据</td>
+<td>避免把“没有问过”误认为“不存在”</td>
+</tr>
+</tbody></table>
+<p>本章问答把探索性分析的具体目标表述为“寻找值得进一步测试的假设”。浏览数据由此服务于形成后续研究问题。</p>
+<h3 id="2-心智模型决定数据解释和统计模型"><a href="#2-心智模型决定数据解释和统计模型" class="headerlink" title="2. 心智模型决定数据解释和统计模型"></a>2. 心智模型决定数据解释和统计模型</h3><p>案例最初围绕少女消费者展开，追加广告似乎是自然选择；后来关于少女市场已高度使用该产品的信息，使“继续刺激少女市场”这一思路受到挑战。再挖掘原始交易资料、联系批发商，分析的方向也随之改变。</p>
+<p>作者借此区分：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>在分析中做什么</th>
+<th>典型失误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>心智模型</td>
+<td>决定哪些变量值得看、谁才是消费者、何种机制可能存在</td>
+<td>客户说得笃定，分析师就把它当事实</td>
+</tr>
+<tr>
+<td>统计模型</td>
+<td>用选择出的变量、关系和参数组织数据</td>
+<td>对错误的变量结构精确计算</td>
+</tr>
+<tr>
+<td>决策建议</td>
+<td>把判断翻译成客户可采取的行动</td>
+<td>报告很多数字，却不承担判断责任</td>
+</tr>
+</tbody></table>
+<p>“心智模型应当包括你不了解的因素”要求明确知识缺口。作者借“反查”的思路，说明列出尚未掌握的技能和信息有助于发现盲点，进而寻找补充资料的方向。</p>
+<p>在“提出建议”中，作者要求把设想和判断整合为客户能够理解的报告，让客户据此作出决策；“分析从你介入的那一刻开始”则强调分析师需要明确自己的假设和判断。</p>
+<h2 id="三、第2章：从“前后变化”走向“有意义的对照”"><a href="#三、第2章：从“前后变化”走向“有意义的对照”" class="headerlink" title="三、第2章：从“前后变化”走向“有意义的对照”"></a>三、第2章：从“前后变化”走向“有意义的对照”</h2><h3 id="1-咖啡价值感与销量一起下降，仍然有多种解释"><a href="#1-咖啡价值感与销量一起下降，仍然有多种解释" class="headerlink" title="1. 咖啡价值感与销量一起下降，仍然有多种解释"></a>1. 咖啡价值感与销量一起下降，仍然有多种解释</h3><p>星巴仕的调查中，顾客感知价值的变化与销售表现似乎相伴。但是，富裕的 SoHo 区分店经理提出异议。这让分析师意识到，不同地区顾客的财富与价格敏感程度不同。</p>
+<p>原书先用店址分组，因为拿不到每个人的财富数据。“店址可能对分析结果有哪些影响”的问答解释，作者假设较富裕的人更愿意在 SoHo 区消费，因此用店址提供分组线索；若能取得个人财富或消费承受程度的数据，还可据此再次分析。</p>
+<pre class="mermaid">flowchart LR
+    A[总体调查中价值感与销量一同下降] --&gt; B[SoHo 区经理提出异议]
+    B --&gt; C[考虑不同地区的顾客差异]
+    C --&gt; D[按店址拆分调查数据]
+    D --&gt; E[分别评估更同质的组块]</pre>
+
+<p>图示对应“观察分析法充满混杂因素”至“拆分数据块，管理混杂因素”。前文问答还提出反向解释：销售变化也可能影响顾客对价值的判断。</p>
+<h3 id="2-全店降价后的结果需要对照基准"><a href="#2-全店降价后的结果需要对照基准" class="headerlink" title="2. 全店降价后的结果需要对照基准"></a>2. 全店降价后的结果需要对照基准</h3><p>首席执行官急于行动，让所有分店在二月降价0.25美元。一个月后，即使知道收入上升还是下降，也无法知道其中多少由降价造成：<strong>如果不降价，本来会怎样？</strong></p>
+<table>
+<thead>
+<tr>
+<th>比较方式</th>
+<th>能回答的问题</th>
+<th>书内讨论的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>二月对一月</td>
+<td>两个月的表现不同吗</td>
+<td>季节、经济及其他变化是否造成差异</td>
+</tr>
+<tr>
+<td>今年二月对去年二月</td>
+<td>同月份跨年的表现不同吗</td>
+<td>两年的市场环境是否可比</td>
+</tr>
+<tr>
+<td>同期处理组对对照组</td>
+<td>在相同日历背景下，策略之间有何差别</td>
+<td>两组原本是否相似，是否受到其他差异干扰</td>
+</tr>
+<tr>
+<td>随机分配后的同期比较</td>
+<td>减少人为选择分组带来的系统差异</td>
+<td>按书内方法将相似分店随机分入各组</td>
+</tr>
+</tbody></table>
+<p>“精心选择分组，避免混杂因素”进一步说明，有控制组还不够：若把富裕区全部放进某一策略组，把普通地区放进另一组，差异仍可能是客群造成的。</p>
+<h3 id="3-三组实验的逻辑与结果"><a href="#3-三组实验的逻辑与结果" class="headerlink" title="3. 三组实验的逻辑与结果"></a>3. 三组实验的逻辑与结果</h3><p>原书最终比较“维持现状”“降价”“价值游说”三种策略。“结果在此”按日营业收入描述：价值游说组优于另外两组，降价组与控制组大致持平。</p>
+<pre class="mermaid">flowchart TD
+    A[具有可比性的分店集合] --&gt; B[随机分配]
+    B --&gt; C[对照组：维持现状]
+    B --&gt; D[实验组：降价]
+    B --&gt; E[实验组：价值游说]
+    C --&gt; F[同期观察同一结果指标]
+    D --&gt; F
+    E --&gt; F
+    F --&gt; G[比较策略差异]
+    G --&gt; H[在本实验条件下提出建议]</pre>
+
+<p>“星巴仕找到了与经验吻合的销售策略”将这次随机控制实验的结果用于选择价值游说策略。此前“随机访谈”的问答将随机分配解释为提高组间可比性、接近因果判断的办法，同时对“证明因果关系”的强断言保持谨慎。</p>
+<h2 id="四、第3章：最优解依赖目标函数、约束和需求假设"><a href="#四、第3章：最优解依赖目标函数、约束和需求假设" class="headerlink" title="四、第3章：最优解依赖目标函数、约束和需求假设"></a>四、第3章：最优解依赖目标函数、约束和需求假设</h2><h3 id="1-最优化问题的四个组成部分"><a href="#1-最优化问题的四个组成部分" class="headerlink" title="1. 最优化问题的四个组成部分"></a>1. 最优化问题的四个组成部分</h3><p>浴盆宝制造橡皮鸭和橡皮鱼，希望安排下个月的生产组合。可以控制的是各生产多少，不能随意改变的是时间和橡胶等资源。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>本章案例</th>
+<th>建模时的角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>决策变量</td>
+<td>鸭与鱼的生产数量</td>
+<td>要由求解器选择的值</td>
+</tr>
+<tr>
+<td>目标函数</td>
+<td>两种产品利润之和</td>
+<td>希望最大化的量</td>
+</tr>
+<tr>
+<td>约束条件</td>
+<td>生产时间、橡胶供应等</td>
+<td>限定允许选择的范围</td>
+</tr>
+<tr>
+<td>可行区域</td>
+<td>同时满足全部约束的数量组合</td>
+<td>先可行，再比较优劣</td>
+</tr>
+</tbody></table>
+<p>用统一记号重述原书例子，设鸭数量为 <code>d</code>、鱼数量为 <code>f</code>，图中单位利润分别为5美元、4美元，则目标是最大化 <code>P = 5d + 4f</code>。两项分别为鸭和鱼所贡献的利润，相加得到总利润，见“你的目标函数”。</p>
+<p>原书图中橡胶耗用为每只鸭100片、每条鱼125片，总量50,000片，所以有 <code>100d + 125f ≤ 50000</code>。这只是其中一条约束，不能只靠这一条就重建整套模型。</p>
+<p>图中最初求解结果为鸭400只、鱼80条，可以核算：</p>
+<table>
+<thead>
+<tr>
+<th>核算项</th>
+<th>计算</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>橡胶</td>
+<td><code>400×100 + 80×125</code></td>
+<td>50,000片，恰好达到图中上限</td>
+</tr>
+<tr>
+<td>模型利润</td>
+<td><code>400×5 + 80×4</code></td>
+<td>2,320美元</td>
+</tr>
+</tbody></table>
+<h3 id="2-为什么数学上正确的答案在现实里失败"><a href="#2-为什么数学上正确的答案在现实里失败" class="headerlink" title="2. 为什么数学上正确的答案在现实里失败"></a>2. 为什么数学上正确的答案在现实里失败</h3><p>“利润跌穿地板”中，鱼卖光，鸭积压。原模型涵盖生产资源约束，遗漏了顾客需求。“你的模型只是描述了你规定的情况”由此解释，最优结果依赖模型规定的条件。</p>
+<p>作者随后检查历史销售图，发现鸭和鱼的销量存在此消彼长的关系，总量变化也值得观察。“按照分析目标校正假设”与“提防负相关变量”要求在模型中考虑需求及产品间的关系。</p>
+<pre class="mermaid">flowchart LR
+    A[只建生产资源模型] --&gt; B[求出可行域内最优组合]
+    B --&gt; C[现实销售不符合预期]
+    C --&gt; D[检查遗漏的需求与变量关系]
+    D --&gt; E[调整模型和约束]
+    E --&gt; F[重新求解并观察结果]
+    F --&gt; D</pre>
+
+<p>“提防负相关变量”指出，案例中尚不清楚两种销量此消彼长的原因，但模型需要规定变量的相互关系。第3章“你的假设立足于不断变化的实际情况”进一步说明，依据观察数据建立的模型可能失效，分析师需要随着实际情况修改模型。</p>
+<p>本章以 Excel&#x2F;OpenOffice 的 Solver 演示目标单元格、更改单元格、添加约束和求解四个操作步骤，分别对应目标函数、决策变量、约束条件与计算结果。</p>
+<h2 id="五、第4章：通过图形比较变量与不同解释"><a href="#五、第4章：通过图形比较变量与不同解释" class="headerlink" title="五、第4章：通过图形比较变量与不同解释"></a>五、第4章：通过图形比较变量与不同解释</h2><p>新军队网站把访问者随机分配到三种主页设计，拿到浏览时间、页面浏览量、回访率、营业额等数据。前一位设计师的图形让人难以辨认隐含的数据，客户因此无法据图作出判断，见“这些图形隐含哪些数据？”与“体现数据！”。</p>
+<p>第4章“数据图形化的根本在于正确比较”与“同时展示多张图形，体现更多变量”提供了三个层次：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>图形呈现的内容</th>
+<th>解释时的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显示数据</td>
+<td>数据是什么、变量如何量度、差异在哪里</td>
+<td>让客户看得出图中包含哪些数据</td>
+</tr>
+<tr>
+<td>显示关系</td>
+<td>浏览时间、页面浏览量、回访率与营业额如何关联</td>
+<td>需要为不同变量安排相应比较</td>
+</tr>
+<tr>
+<td>显示替代解释</td>
+<td>不同理论各自能解释哪些现象</td>
+<td>与图形相符的解释可能有多个</td>
+</tr>
+</tbody></table>
+<p>“同时展示多张图形，体现更多变量”示范把相似散点图相邻排放，让读者比较浏览时间、页面浏览量、回访率与营业额的关系。多张图形共同呈现多种变量，便于同时进行多项比较。</p>
+<p>网站掌门人还想知道“为什么某种主页更有效”。“优秀的图形设计有助于思考的原因”说明，客户青睐的模型与数据吻合时，仍可存在其他吻合的解释，分析师需要把不同解释放在一起讨论。</p>
+<p>“实验设计师们有自己的假设”与“客户欣赏你的工作”中，分析师比较客户和实验设计师的解释，为后续测试提出建议；网站随后持续用这些图形考察新设计的实验结果。</p>
+<h2 id="六、第5章：假设检验在这里主要是竞争假设分析"><a href="#六、第5章：假设检验在这里主要是竞争假设分析" class="headerlink" title="六、第5章：假设检验在这里主要是竞争假设分析"></a>六、第5章：假设检验在这里主要是竞争假设分析</h2><h3 id="1-先分清两种“假设检验”"><a href="#1-先分清两种“假设检验”" class="headerlink" title="1. 先分清两种“假设检验”"></a>1. 先分清两种“假设检验”</h3><p>电肤公司想知道 PodPhone 是否即将发布新手机，以及可能是什么方案。资料混杂：内部消息、战略备忘录、图片及其他线索。作者主张先列多个备选解释，再逐条比较它们与证据的关系。</p>
+<table>
+<thead>
+<tr>
+<th>本章方法</th>
+<th>常见统计假设检验</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可以整合文字、图片及数字等异质证据</td>
+<td>通常需要明确的统计模型、数据和检验统计量</td>
+</tr>
+<tr>
+<td>比较多个竞争解释</td>
+<td>常以原假设和备择假设构成问题</td>
+</tr>
+<tr>
+<td>关注反证和证据的诊断性</td>
+<td>关注原假设下观察结果的概率性质等</td>
+</tr>
+<tr>
+<td>借助证据与各假设的相容情况组织判断</td>
+<td>用于数据与参数符合相应检验条件的问题</td>
+</tr>
+</tbody></table>
+<p>这一区分直接来自本章问答；附录A“其七：原假设-备择假设检验”也再次说明二者不同。</p>
+<h3 id="2-支持很多假设的证据，可能没多少鉴别价值"><a href="#2-支持很多假设的证据，可能没多少鉴别价值" class="headerlink" title="2. 支持很多假设的证据，可能没多少鉴别价值"></a>2. 支持很多假设的证据，可能没多少鉴别价值</h3><p>作者将挑中第一个看起来说得通的解释称为“满意法”。本章问答指出，这种做法容易使人坚持已经选定的假设，忽略其他解释和随后出现的反面证据；证伪式比较要求系统考虑候选假设。</p>
+<p>“借助诊断性找出否定性最小的假设”将<strong>诊断性</strong>解释为证据帮助区分候选假设相对强弱的能力。</p>
+<table>
+<thead>
+<tr>
+<th>证据情况</th>
+<th>看起来如何</th>
+<th>对选择的实际价值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对全部假设都相容</td>
+<td>好像每个都有支持</td>
+<td>很难改变排序</td>
+</tr>
+<tr>
+<td>与某些假设强烈矛盾</td>
+<td>不一定引人注目</td>
+<td>有助于淘汰或降低这些假设</td>
+</tr>
+<tr>
+<td>只与少数解释相容</td>
+<td>各假设的相容情况有差别</td>
+<td>有助于排列假设强弱</td>
+</tr>
+<tr>
+<td>新证据改变原排序</td>
+<td>收到关于新手机的图片短信</td>
+<td>将新信息放回假设表重新分析</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[列出多个可竞争的假设] --&gt; B[逐条排列现有证据]
+    B --&gt; C[检查哪些证据能区分假设]
+    C --&gt; D[优先寻找不相容与反证]
+    D --&gt; E{能否排除到只剩一个}
+    E --&gt;|不能| F[识别反证较少的当前最佳解释]
+    E --&gt;|可以| G[在现有证据范围内暂时保留]
+    F --&gt; H[新线索到来后重新比较]
+    G --&gt; H
+    H --&gt; B</pre>
+
+<p>“无法一一剔除所有假设，但可以判定哪个假设最强”说明，现有证据可能留下多个相容假设，此时暂时选取否定证据较少的解释。收到新的图片短信后，案例再次检查假设表，将新线索纳入比较。</p>
+<h2 id="七、第6章：贝叶斯更新，先把条件的方向写对"><a href="#七、第6章：贝叶斯更新，先把条件的方向写对" class="headerlink" title="七、第6章：贝叶斯更新，先把条件的方向写对"></a>七、第6章：贝叶斯更新，先把条件的方向写对</h2><h3 id="1-检测性能与阳性后的患病概率"><a href="#1-检测性能与阳性后的患病概率" class="headerlink" title="1. 检测性能与阳性后的患病概率"></a>1. 检测性能与阳性后的患病概率</h3><p>原书用虚构的蜥蜴流感演示条件概率。关键图中的参数为：</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>书内数值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础概率</td>
+<td>1%</td>
+<td>在读取个人检测结果之前，人群中患病的比例</td>
+</tr>
+<tr>
+<td>真阳性率</td>
+<td>90%</td>
+<td>已患病者测出阳性的概率</td>
+</tr>
+<tr>
+<td>假阳性率</td>
+<td>9%</td>
+<td>未患病者测出阳性的概率</td>
+</tr>
+</tbody></table>
+<p>设疾病为 <code>D</code>，阳性为 <code>+</code>。需要的是 <code>P(D｜+)</code>，给出的检测性能却是 <code>P(+｜D)</code> 与 <code>P(+｜非D)</code>。两者不能倒过来使用，也不能用“90%减9%”得到患病概率。</p>
+<h3 id="2-用1000人的自然频数把分母找回来"><a href="#2-用1000人的自然频数把分母找回来" class="headerlink" title="2. 用1000人的自然频数把分母找回来"></a>2. 用1000人的自然频数把分母找回来</h3><p>第6章“你需要算算”“1%的人患蜥蜴流感”让读者把小数概率变成可数的组。</p>
+<table>
+<thead>
+<tr>
+<th>人群</th>
+<th align="right">人数或期望人数</th>
+<th align="right">阳性期望人数</th>
+<th align="right">阴性期望人数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>患病</td>
+<td align="right">10</td>
+<td align="right">9</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>未患病</td>
+<td align="right">990</td>
+<td align="right">89.1</td>
+<td align="right">900.9</td>
+</tr>
+<tr>
+<td>总计</td>
+<td align="right">1000</td>
+<td align="right">98.1</td>
+<td align="right">901.9</td>
+</tr>
+</tbody></table>
+<p>按图中参数核算，阳性者中患病的比例是 <code>9 ÷ 98.1 ≈ 9.17%</code>。未患病人群较大，9%的假阳性率产生了比真阳性更多的阳性结果。原书图表把结果约写为9%；上表保留计算小数，人数列表示期望人数。</p>
+<pre class="mermaid">flowchart TD
+    A[假想人群1000人] --&gt; B[患病10人]
+    A --&gt; C[未患病990人]
+    B --&gt; D[阳性期望9人]
+    B --&gt; E[阴性期望1人]
+    C --&gt; F[阳性期望89.1人]
+    C --&gt; G[阴性期望900.9人]
+    D --&gt; H[全部阳性期望98.1人]
+    F --&gt; H
+    H --&gt; I[阳性后患病概率约9.17%]</pre>
+
+<p>一般写法为：</p>
+<p><code>后验 = 先验×真阳性率 ÷（先验×真阳性率 + 未患病先验×假阳性率）</code>。</p>
+<p>分母汇总产生阳性结果的两条路径：患病者中的真阳性，以及未患病者中的假阳性。</p>
+<h3 id="3-用第一次后验作为第二次检测的先验"><a href="#3-用第一次后验作为第二次检测的先验" class="headerlink" title="3. 用第一次后验作为第二次检测的先验"></a>3. 用第一次后验作为第二次检测的先验</h3><p>在“第二次试验结果：阴性”中，新检测的真阳性率为99%、假阳性率为1%。第一次阳性已经改变了当前所属的信息群体，第二次应从更新后的先验出发。</p>
+<p>原书为便于画1000人树，将第一次后验约为9%，再把第二次检测人数取整到约1名患病阴性者、901名未患病阴性者，得到约 <code>1/(1+901)</code>，即约0.1%。这是<strong>图中取整后的演示</strong>。</p>
+<p>“贝叶斯规则可以反复使用”与“新信息会改变你的基础概率”强调，第一轮结果将人从一般人群转入第一次检测阳性的人群，后续更新应利用这一轮已经获得的信息。</p>
+<h2 id="八、第7章：用主观概率表达信念和分歧"><a href="#八、第7章：用主观概率表达信念和分歧" class="headerlink" title="八、第7章：用主观概率表达信念和分歧"></a>八、第7章：用主观概率表达信念和分歧</h2><p>背水投资公司的分析师对俄罗斯是否支持石油业意见激烈，看起来分歧巨大。作者让他们将意见改写成主观概率：有人用“可能”，有人用“很有可能”，但语言差异未必代表信念差异。</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>书内用途</th>
+<th>回查小节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用数字表达信念</td>
+<td>把“可能”等措辞转为确认程度</td>
+<td>“主观概率体现专家信念”</td>
+</tr>
+<tr>
+<td>汇集每个人的判断</td>
+<td>显示真实分歧，辨认措辞差别</td>
+<td>“分析师们答复的主观概率”</td>
+</tr>
+<tr>
+<td>用点图呈现意见</td>
+<td>让客户观察判断的分布</td>
+<td>“首席执行官欣赏你的工作”</td>
+</tr>
+<tr>
+<td>计算标准偏差</td>
+<td>量度判断偏离平均值的程度</td>
+<td>“标准偏差量度分析点与平均值的偏差”</td>
+</tr>
+<tr>
+<td>收到消息后更新</td>
+<td>将新证据与原有信念结合</td>
+<td>“贝叶斯规则是修正主观概率的好办法”</td>
+</tr>
+</tbody></table>
+<p>“标准偏差量度分析点与平均值的偏差”介绍分析师概率判断之间的散布。书中以0.1说明偏差量级，在概率尺度上相当于10个百分点；标准偏差越大，表示分析师对假设成立可能性的分歧越大。</p>
+<p>新消息称俄罗斯要出售油田时，作者让分析师比较：若政府仍支持石油业，这条消息有多可能；若不支持，又有多可能。分析师据此更新主观概率，案例中的多数判断变化较小，少数判断有所改变。</p>
+<p>本章问答承认，数字可能让判断显得比实际更有把握。因此作者要求让客户了解这些概率的主观性质，并将主观概率作为精确传达个人信念的方法。</p>
+<h2 id="九、第8章：用启发法处理难以全面计量的问题"><a href="#九、第8章：用启发法处理难以全面计量的问题" class="headerlink" title="九、第8章：用启发法处理难以全面计量的问题"></a>九、第8章：用启发法处理难以全面计量的问题</h2><h3 id="1-公众观念指标与垃圾减少目标"><a href="#1-公众观念指标与垃圾减少目标" class="headerlink" title="1. 公众观念指标与垃圾减少目标"></a>1. 公众观念指标与垃圾减少目标</h3><p>邋遢集接受政府资助，目标是减少散乱垃圾。它提交的报告显示公众观念改善，市议会却想知道街头到底是否更干净。</p>
+<p>“他们的任务是减少散乱垃圾量”说明，邋遢集以改变公众行为习惯来减少垃圾；其调查衡量了观念改善，市议会还需要关于垃圾减少的证据。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>公益组织关注的量</th>
+<th>市议会关注的量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接证据</td>
+<td>人们对乱扔垃圾的态度</td>
+<td>实际散乱垃圾是否减少</td>
+</tr>
+<tr>
+<td>测量成本</td>
+<td>调查相对便宜</td>
+<td>全面统计很昂贵且复杂</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>以容易回答的问题替代困难问题</td>
+<td>要求全面模型，可能超出资源</td>
+</tr>
+<tr>
+<td>书内解决思路</td>
+<td>用少数关键线索设计快省树</td>
+<td>结合公众意识与清理人员的判断</td>
+</tr>
+</tbody></table>
+<h3 id="2-快省树把有限信息变成明确的停止规则"><a href="#2-快省树把有限信息变成明确的停止规则" class="headerlink" title="2. 快省树把有限信息变成明确的停止规则"></a>2. 快省树把有限信息变成明确的停止规则</h3><p>“使用快省树”先用丢包装袋说明简单分支规则。之后评估公益项目时，原书图中的折中方案先看公众对散乱垃圾的意识是否提高，再看固体垃圾清理工认为垃圾是否减少。前一项不足便停止，后一项也支持才继续资助。</p>
+<pre class="mermaid">flowchart TD
+    A[公众对散乱垃圾的意识提高了吗] --&gt;|否| B[不支持继续资助]
+    A --&gt;|是| C[清理人员认为散乱垃圾减少了吗]
+    C --&gt;|否| B
+    C --&gt;|是| D[支持继续资助]</pre>
+
+<p>这棵树对应“是否有更简单的方法评估邋遢集的成就？”中的方案：用少数变量形成较易执行的判断，在全面计量费用过高时，提供一套连接公众意识与垃圾变化的简化规则。</p>
+<p>本章“固定模式都具有启发性”以及相关问答的核心是：不存在一种方法能在所有问题上保证正确。最优化也需要人选择变量和假设，启发法则要说明它保留了哪些关键信息、舍弃了什么。</p>
+<p>本章将启发法放在直觉和最优化之间讨论：凭几个选定的关键数据形成规则，能够降低全面搜集和处理信息的成本；规则仍可能出错，分析师需要了解其适用的问题。</p>
+<h2 id="十、第9章：通过分箱和子群比较解释分布"><a href="#十、第9章：通过分箱和子群比较解释分布" class="headerlink" title="十、第9章：通过分箱和子群比较解释分布"></a>十、第9章：通过分箱和子群比较解释分布</h2><p>历年加薪记录太多，逐行看无法形成整体印象。直方图把数值分成区间，统计每个区间有多少人。</p>
+<table>
+<thead>
+<tr>
+<th>观察内容</th>
+<th>书内解释</th>
+<th>后续处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>区间柱高</td>
+<td>某个加薪幅度范围内的人数</td>
+<td>按数值区间汇总频数</td>
+</tr>
+<tr>
+<td>图形轮廓</td>
+<td>大多数加薪幅度位于数据中央，两端较少</td>
+<td>继续观察中央的形状</td>
+</tr>
+<tr>
+<td>两个峰</td>
+<td>总体包含分布不同的子群</td>
+<td>拆分谈判者与未谈判者的数据</td>
+</tr>
+<tr>
+<td>空区间</td>
+<td>某范围内无观察值，也可能与过细分箱有关</td>
+<td>检查并调整区间设置</td>
+</tr>
+<tr>
+<td>子群整体右移</td>
+<td>案例中谈判者的加薪幅度较高</td>
+<td>用相同坐标和区间比较两组</td>
+</tr>
+</tbody></table>
+<p>在“直方图不同区间之间的缺口即数据点之间的缺口”中，作者说明：空区间表示该范围内没有观察数据；若区间比数据点还多，图中也容易出现缺口，因此要结合区间设置解释形状。</p>
+<p>原书先看到两个峰，再把提出加薪要求与没有提出要求的人拆开，分别绘制直方图；两组分布不同，解释了总体形状。做比较时，坐标和区间大小要尽量一致，否则视觉差异也可能来自画法。</p>
+<p>“谈判要求加薪对你意味着什么？”中，作者依据案例两组分布的差异，建议案例主人公提出加薪要求。第10章沿着这个情节，进一步研究要求的幅度与实际加薪之间的关系。</p>
+<h2 id="十一、第10章：用配对关系建立回归预测"><a href="#十一、第10章：用配对关系建立回归预测" class="headerlink" title="十一、第10章：用配对关系建立回归预测"></a>十一、第10章：用配对关系建立回归预测</h2><h3 id="1-为什么不能只比较“要求幅度”和“实际幅度”的直方图"><a href="#1-为什么不能只比较“要求幅度”和“实际幅度”的直方图" class="headerlink" title="1. 为什么不能只比较“要求幅度”和“实际幅度”的直方图"></a>1. 为什么不能只比较“要求幅度”和“实际幅度”的直方图</h3><p>两张直方图可以分别描述两种变量，却丢掉了“同一个人要求多少、得到多少”的配对信息。回归需要这种配对关系，所以先画散点图。</p>
+<p>书内短例包括鲍勃要求5%得到5%、芳妮要求10%得到8%、朱莉娅要求2%得到10%。这三点的作用是解释坐标如何表达个人关系，不足以单独拟合本章整条回归线。</p>
+<h3 id="2-从区间平均值到直线方程"><a href="#2-从区间平均值到直线方程" class="headerlink" title="2. 从区间平均值到直线方程"></a>2. 从区间平均值到直线方程</h3><p>作者先按要求幅度分区，看每区的平均实际加薪，再用直线概括近似线性关系。原书图中的简化模型为：</p>
+<p><code>预测实际加薪百分数 = 2.3 + 0.7×要求加薪百分数</code>。</p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>在书内方程中的含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>x</code></td>
+<td>要求加薪的百分数数值，例如8</td>
+</tr>
+<tr>
+<td>截距2.3</td>
+<td>回归线在纵轴上的截距</td>
+</tr>
+<tr>
+<td>斜率0.7</td>
+<td>要求幅度增加1个百分点时，直线预测值增加0.7个百分点</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td>给定要求幅度时的平均实际加薪预测</td>
+</tr>
+</tbody></table>
+<p>书中代入 <code>x=8</code> 得到 <code>2.3 + 0.7×8 = 7.9</code>，即在案例模型中预测实际加薪7.9%，见“回归方程与散点图密切相关”。</p>
+<p>“回归线对于具有线性相关特点的数据很有用”将直线模型用于近似线性的数据关系。本章问答还区分两个预测方向：已知要求预测结果，以及已知结果预测要求，分别对应不同的平均值图和回归线；改变预测方向需要另建相应的回归关系。</p>
+<p>“用散点图比较两种变量”的问答说明，散点图显示成对关系，要说明一种变量为何影响另一种变量，还需要进一步分析原因。</p>
+<h2 id="十二、第11章：预测的适用范围、残差与分区"><a href="#十二、第11章：预测的适用范围、残差与分区" class="headerlink" title="十二、第11章：预测的适用范围、残差与分区"></a>十二、第11章：预测的适用范围、残差与分区</h2><h3 id="1-第一类失败：把直线延伸到没有证据的地方"><a href="#1-第一类失败：把直线延伸到没有证据的地方" class="headerlink" title="1. 第一类失败：把直线延伸到没有证据的地方"></a>1. 第一类失败：把直线延伸到没有证据的地方</h3><p>加薪计算器上线后，有客户提出25%的要求，超出书内模型所覆盖的范围，造成不良结果。“要求加薪25%的家伙不在模型范围内”借此引出内插与外插。</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>定义</th>
+<th>原书给出的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内插</td>
+<td>在已观察数值范围内估计</td>
+<td>个体仍可能偏离平均趋势</td>
+</tr>
+<tr>
+<td>外插</td>
+<td>推向已观察范围之外</td>
+<td>数据可能不存在，或关系已经改变</td>
+</tr>
+<tr>
+<td>跨时期推广</td>
+<td>用过去关系预测未来</td>
+<td>经济、老板、谈判环境可能改变</td>
+</tr>
+<tr>
+<td>跨人群推广</td>
+<td>将既有样本用于不同人群</td>
+<td>样本可能根本不具代表性</td>
+</tr>
+</tbody></table>
+<p>原书图中计算器注明的要求幅度范围是大于0%至22%。即使在这个范围内也不意味着每个人都能被准确预测；范围限制只解决了部分问题。</p>
+<p>“根据假设进行预测”讨论两种答复：资料不足时不作预测，或提出附加假设后给出预测。作者指出，后者虽能提供具体数值，低劣的预测也可能比不预测更糟。</p>
+<h3 id="2-第二类失败：把平均结果当作个人承诺"><a href="#2-第二类失败：把平均结果当作个人承诺" class="headerlink" title="2. 第二类失败：把平均结果当作个人承诺"></a>2. 第二类失败：把平均结果当作个人承诺</h3><p>第11章把实际值与模型值的偏差称为机会误差，也介绍残差这一术语。用统一记号说就是 <code>残差 = 实际值 − 预测值</code>。</p>
+<p>“机会误差访谈”用“要求加薪7%，可能得到6%至8%”说明区间表达：在预测中心之外，指出实际结果可能出现的偏离，帮助客户理解预测。</p>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>比较的中心</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标准偏差</td>
+<td>数据的平均值</td>
+<td>描述变量自身的散布</td>
+</tr>
+<tr>
+<td>残差</td>
+<td>模型对该点的预测</td>
+<td>看模型在哪些地方偏离现实</td>
+</tr>
+<tr>
+<td>均方根误差</td>
+<td>将残差平方、平均、再开方</td>
+<td>用同一结果单位概括典型误差量级</td>
+</tr>
+</tbody></table>
+<p>“R的线性模型汇总展示了均方根误差”使用 R 输出中的 <code>Residual standard error: 2.298</code> 说明回归线附近的误差量级。该案例以加薪百分数为单位，约对应2.3个百分点。</p>
+<h3 id="3-第三类失败：一个误差数值掩盖了不同风险区域"><a href="#3-第三类失败：一个误差数值掩盖了不同风险区域" class="headerlink" title="3. 第三类失败：一个误差数值掩盖了不同风险区域"></a>3. 第三类失败：一个误差数值掩盖了不同风险区域</h3><p>“分割的根本目的是管理误差”发现：要求幅度不超过10%的人，点云较紧；要求超过10%的人，结果分散得多。统一回归线及统一误差，会把前者风险说得过大、把后者风险说得过小。</p>
+<pre class="mermaid">flowchart TD
+    A[观察统一模型的残差] --&gt; B[识别10%两侧的误差差异]
+    B --&gt; C[分为不超过10%与超过10%两组]
+    C --&gt; D[分别建立回归模型]
+    D --&gt; E[分别表达趋势和误差]
+    E --&gt; F[客户据两种结果权衡风险]</pre>
+
+<p>“相比原来的模型，分区模型能更好地处理误差”中，胆小谈判者的模型误差较低，激进谈判者的模型误差较高；分区模型分别呈现这两组结果的差异。</p>
+<p>作者还故意提出把3000个数据点分成3000组：这样可以解释每一个既有点，误差甚至为零，却失去对新情况的预测能力。另一极端是给出宽到几乎包住所有可能值的范围，虽很少漏掉结果，却没有决策价值。</p>
+<p>“优秀的回归分析兼具解释功能和预测功能”通过这两个极端，说明模型需要兼顾对已有数据的解释和对新结果的预测。案例选择两个分区，让不同要求幅度对应各自的趋势和误差。</p>
+<h2 id="十三、第12章：沿数据表关系完成关联与汇总"><a href="#十三、第12章：沿数据表关系完成关联与汇总" class="headerlink" title="十三、第12章：沿数据表关系完成关联与汇总"></a>十三、第12章：沿数据表关系完成关联与汇总</h2><p>《数据邦新闻》想知道每期刊登多少篇文章更经济有效。数据散在四张电子表格里，分析师要先理解各表如何关联，再将文章数量和刊物销量放到同一比较单位上。</p>
+<p>“数据库就是一系列相互有特定关系的数据”与“找到一条贯穿各种关系的路线”强调，先识别连接表格的特定字段及其业务含义，再构造完成比较所需的关系路径。</p>
+<table>
+<thead>
+<tr>
+<th>分析步骤</th>
+<th>书内动作</th>
+<th>回查小节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>明确实体与标识</td>
+<td>理解文章、刊物、相关业务数据之间的关系</td>
+<td>“你需要知道数据表之间的相互关系”</td>
+</tr>
+<tr>
+<td>找关系路径</td>
+<td>看哪些特定字段贯穿不同表</td>
+<td>“找到一条贯穿各种关系的路线，以便进行必要的比较”</td>
+</tr>
+<tr>
+<td>汇总到需要的单位</td>
+<td>得到每期文章数，再与该期销量比较</td>
+<td>“通过汇总将文章数目和销量关联起来”</td>
+</tr>
+<tr>
+<td>绘制与解释</td>
+<td>比较文章数和销量等变量</td>
+<td>“看来你的散点图确实画得很好”</td>
+</tr>
+<tr>
+<td>用 RDBMS 管理</td>
+<td>借助关系和键维持数据结构，用 SQL 提取</td>
+<td>“用关系数据库管理关系”</td>
+</tr>
+</tbody></table>
+<p>“用关系数据库管理关系”说明，通过标识字段和键管理表格间的对应关系，能减少手工复制粘贴的繁琐。“RDBMS数据可以进行无穷无尽的比较”进一步指出，相同的数据可以按分析需要组合，支持更多比较；理解各表及其关系，有助于提出正确的查询问题。</p>
+<h2 id="十四、第13章：数据清洗始于目标结构，结束于业务实体"><a href="#十四、第13章：数据清洗始于目标结构，结束于业务实体" class="headerlink" title="十四、第13章：数据清洗始于目标结构，结束于业务实体"></a>十四、第13章：数据清洗始于目标结构，结束于业务实体</h2><p>猎头公司买到一份杂乱名单，需要提取姓名与电话号码。“数据分析不可告人的秘密”指出，数据整理会占用大量时间；本章开篇说明，整齐的数据便于分割、套用公式和阅读。</p>
+<h3 id="1-先保护原始证据，再识别可复用的模式"><a href="#1-先保护原始证据，再识别可复用的模式" class="headerlink" title="1. 先保护原始证据，再识别可复用的模式"></a>1. 先保护原始证据，再识别可复用的模式</h3><pre class="mermaid">flowchart LR
+    A[复制并保留原始数据] --&gt; B[想清楚需要的字段与结构]
+    B --&gt; C[识别反复出现的分隔符和脏字符]
+    C --&gt; D[分列与模式化替换]
+    D --&gt; E[检查结构及异常]
+    E --&gt; F[判断一行是什么业务记录]
+    F --&gt; G[按目标对象去重并导出]
+    E --&gt;|仍有问题| C</pre>
+
+<table>
+<thead>
+<tr>
+<th>书中工具</th>
+<th>用途</th>
+<th>对应原理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>以 <code>#</code> 分列</td>
+<td>把挤在一个文本域里的字段拆开</td>
+<td>利用已知分隔模式恢复结构</td>
+</tr>
+<tr>
+<td><code>SUBSTITUTE</code></td>
+<td>替换反复出现的无用符号，例如 <code>^</code></td>
+<td>用统一规则代替逐行修改</td>
+</tr>
+<tr>
+<td>嵌套文本公式</td>
+<td>组合查找、截取、清理等步骤</td>
+<td>模式复杂时，公式也会变得难读</td>
+</tr>
+<tr>
+<td>R 正则表达式与 <code>sub</code></td>
+<td>描述并替换更复杂的字符模式</td>
+<td>将可识别的规律编码成规则</td>
+</tr>
+<tr>
+<td>排序与 <code>unique</code></td>
+<td>观察重复并删除目标字段组合的重复记录</td>
+<td>重复必须相对于目标记录定义</td>
+</tr>
+</tbody></table>
+<h3 id="2-用人员标识辨认重复，并去除联系事件字段"><a href="#2-用人员标识辨认重复，并去除联系事件字段" class="headerlink" title="2. 用人员标识辨认重复，并去除联系事件字段"></a>2. 用人员标识辨认重复，并去除联系事件字段</h3><p>“可能尚未大功告成……”以 Alexia Rasmussen 重复出现为例：两条记录中的 <code>PersonID</code> 都等于127，表明案例中指向同一个人。“为数据排序，让重复数值集中出现”先通过排序集中观察重复，再检查数据原本的组织方式。</p>
+<p>“这些数据有可能来源于某个关系数据库”解释，一个人可能对应多条联系记录。“删除重复名字”随后删除客户不需要的 <code>CallID</code> 和 <code>Time</code> 字段，使用 <code>unique</code> 得到唯一记录，并写入新的 CSV 文件。</p>
+<table>
+<thead>
+<tr>
+<th>处理环节</th>
+<th>案例依据</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>发现重复</td>
+<td>客户指出 Alexia 出现多次</td>
+<td>找到初次清洗遗漏的问题</td>
+</tr>
+<tr>
+<td>辨认人员</td>
+<td>两条记录的 <code>PersonID</code> 均为127</td>
+<td>确认案例中属于同一人</td>
+</tr>
+<tr>
+<td>排序观察</td>
+<td>将重复数值集中</td>
+<td>减少在长名单中逐项寻找的工作</td>
+</tr>
+<tr>
+<td>检查结构</td>
+<td>人员可能对应多次联系</td>
+<td>理解重复行的来源</td>
+</tr>
+<tr>
+<td>删除事件字段并去重</td>
+<td>去掉 <code>CallID</code>、<code>Time</code>，再运行 <code>unique</code></td>
+<td>生成客户需要的人员名单</td>
+</tr>
+</tbody></table>
+<h2 id="十五、附录与历史工具：知道本书没有讲什么"><a href="#十五、附录与历史工具：知道本书没有讲什么" class="headerlink" title="十五、附录与历史工具：知道本书没有讲什么"></a>十五、附录与历史工具：知道本书没有讲什么</h2><p>附录A列出正文未展开的十个方向：统计工具、Excel技巧、Tufte的图形原则、数据透视表、R社区、非线性及多元回归、统计假设检验、随机性、Google Docs，以及自己的专业技能。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>原书介绍</th>
+<th>回查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>更多统计学</td>
+<td>继续学习正文未涉及的统计工具</td>
+<td>“其一：统计知识大全”</td>
+</tr>
+<tr>
+<td>非线性与多元回归</td>
+<td>通过变换、多项式或多个自变量扩展预测模型</td>
+<td>“其六：非线性与多元回归”</td>
+</tr>
+<tr>
+<td>随机性</td>
+<td>区分用模型解释既有事件与据此作出决定的能力</td>
+<td>“其八：随机性”</td>
+</tr>
+<tr>
+<td>R社区</td>
+<td>用户提供软件包，扩展平台的数据分析能力</td>
+<td>“其五：R社区”</td>
+</tr>
+<tr>
+<td>专业技能</td>
+<td>将数据分析与自身专业经验结合</td>
+<td>“其十：你的专业技能”</td>
+</tr>
+</tbody></table>
+<p><strong>阅读限制</strong>：本次未复现旧版 Solver、R 脚本及联网 <code>source()</code> 示例，未核验配套网站现状。第3章部分解释文字将目标函数系数也称为“约束条件”，本笔记依公式区分单位利润与资源限制；第11章借 <code>Residual standard error</code> 讲均方根误差，保留其误差尺度解释，二者的严格定义仍有区别。第6章人数图包含取整，正文已注明。第7章对一个标准差内覆盖范围的概括依赖分布条件。软件能力描述均按书中年代理解。</p>
+<h2 id="十六、主要概念区别与回查索引"><a href="#十六、主要概念区别与回查索引" class="headerlink" title="十六、主要概念区别与回查索引"></a>十六、主要概念区别与回查索引</h2><table>
+<thead>
+<tr>
+<th>容易混淆的两件事</th>
+<th>原书带来的纠正</th>
+<th>回查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>计算正确／解释正确</td>
+<td>错误心智模型和遗漏需求仍会让结果失败</td>
+<td>第1、3章</td>
+</tr>
+<tr>
+<td>数据前后变化／干预造成变化</td>
+<td>需要适当的同期比较与分组</td>
+<td>第2章</td>
+</tr>
+<tr>
+<td>支持性证据／诊断性证据</td>
+<td>能让多个解释拉开距离才更有选择价值</td>
+<td>第5章</td>
+</tr>
+<tr>
+<td>检测性能／个人后验概率</td>
+<td>基础概率决定阳性来自哪些人群</td>
+<td>第6章</td>
+</tr>
+<tr>
+<td>平均趋势／个人结果</td>
+<td>回归线必须与残差和适用范围一起使用</td>
+<td>第10、11章</td>
+</tr>
+<tr>
+<td>行的唯一性／对象的唯一性</td>
+<td>清洗要回到关系结构和业务定义</td>
+<td>第12、13章</td>
+</tr>
+</tbody></table>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/'>
+                            数据分析
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/'>
+                            数据可视化
+                        </a>
+                    
+                        <a href='/tags/%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1/'>
+                            实验设计
+                        </a>
+                    
+                        <a href='/tags/%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%BB%9F%E8%AE%A1/'>
+                            贝叶斯统计
+                        </a>
+                    
+                        <a href='/tags/%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90/'>
+                            回归分析
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/'>
+                            数据清洗
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/liangning-product-thinking-30/'>《产品思维30讲》读书笔记：从理解用户到交付可依赖的确定性</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/nodejs-with-koa2-amin-nagpure/">《Nodejs With Koa2》读书笔记：会员网站的异步处理、认证会话与IIS托管</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

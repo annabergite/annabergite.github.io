@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《決斷的演算》读书笔记：用十一种算法理解有限时间里的好决定" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《決斷的演算》读书笔记：用十一种算法理解有限时间里的好决定
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：11k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：38分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E4%B8%8D%E6%98%AF%E6%95%99%E4%BA%BA%E5%83%8F%E6%9C%BA%E5%99%A8%EF%BC%8C%E8%80%8C%E6%98%AF%E8%A7%A3%E9%87%8A%E6%9C%BA%E5%99%A8%E4%B8%BA%E4%BD%95%E4%B9%9F%E5%BF%85%E9%A1%BB%E5%A6%A5%E5%8D%8F"><span class="post-toc-text">一、全书不是教人像机器，而是解释机器为何也必须妥协</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%9C%80%E4%BD%B3%E5%81%9C%E6%AD%A2%EF%BC%9A%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%81%9C%E6%AD%A2%E5%AF%BB%E6%89%BE%EF%BC%9F"><span class="post-toc-text">二、最佳停止：什么时候停止寻找？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-37-%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E4%B8%80%E7%BB%84%E9%9D%9E%E5%B8%B8%E5%85%B7%E4%BD%93%E7%9A%84%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">2.1 37%解决的是一组非常具体的条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%80%E6%97%A6%E5%A4%9A%E7%9F%A5%E9%81%93%E4%B8%80%E4%BA%9B%E4%BA%8B%EF%BC%8C%E7%AD%89%E5%BE%85%E7%9A%84%E8%A7%84%E5%88%99%E5%B0%B1%E4%BC%9A%E5%8F%98"><span class="post-toc-text">2.2 一旦多知道一些事，等待的规则就会变</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%8E%A2%E7%B4%A2%E4%B8%8E%E5%88%A9%E7%94%A8%EF%BC%9A%E6%96%B0%E9%A4%90%E5%8E%85%E4%B8%BA%E4%BD%95%E4%B8%8D%E8%83%BD%E5%8F%AA%E5%92%8C%E8%80%81%E9%A4%90%E5%8E%85%E6%AF%94%E8%AF%84%E5%88%86%EF%BC%9F"><span class="post-toc-text">三、探索与利用：新餐厅为何不能只和老餐厅比评分？</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E6%97%B6%E9%97%B4%E8%8C%83%E5%9B%B4%E5%86%B3%E5%AE%9A%E4%BF%A1%E6%81%AF%E5%80%BC%E5%A4%9A%E5%B0%91%E9%92%B1"><span class="post-toc-text">3.1 时间范围决定信息值多少钱</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E4%B9%90%E8%A7%82%E4%B8%8D%E6%98%AF%E7%9B%B2%E7%9B%AE%EF%BC%8C%E8%80%8C%E6%98%AF%E8%AE%A9%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7%E8%BF%9B%E5%85%A5%E8%AE%A1%E7%AE%97"><span class="post-toc-text">3.2 乐观不是盲目，而是让不确定性进入计算</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%8E%92%E5%BA%8F%EF%BC%9A%E6%95%B4%E9%BD%90%E4%B8%8D%E6%98%AF%E5%85%8D%E8%B4%B9%E7%9A%84%EF%BC%8C%E5%85%88%E9%97%AE%E6%95%B4%E7%90%86%E4%B9%8B%E5%90%8E%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88"><span class="post-toc-text">四、排序：整齐不是免费的，先问整理之后要做什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%BC%93%E5%AD%98%EF%BC%9A%E8%AE%A9%E6%9C%80%E8%BF%91%E7%94%A8%E8%BF%87%E7%9A%84%E4%B8%9C%E8%A5%BF%E7%95%99%E5%9C%A8%E8%BF%91%E5%A4%84"><span class="post-toc-text">五、缓存：让最近用过的东西留在近处</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E6%8E%92%E7%A8%8B%EF%BC%9A%E5%85%88%E5%86%B3%E5%AE%9A%E8%A6%81%E4%BC%98%E5%8C%96%E4%BB%80%E4%B9%88%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E5%85%88%E5%81%9A%E4%BB%80%E4%B9%88"><span class="post-toc-text">六、排程：先决定要优化什么，再决定先做什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%90%8C%E4%B8%80%E5%A0%86%E5%B7%A5%E4%BD%9C%EF%BC%8C%E5%8F%AF%E8%83%BD%E6%9C%89%E5%9B%9B%E4%B8%AA%E4%B8%8D%E5%90%8C%E7%AD%94%E6%A1%88"><span class="post-toc-text">6.1 同一堆工作，可能有四个不同答案</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E4%BE%9D%E8%B5%96%E4%B8%8E%E5%88%87%E6%8D%A2%E8%83%BD%E8%AE%A9%E5%A5%BD%E8%A7%84%E5%88%99%E5%A4%B1%E7%81%B5"><span class="post-toc-text">6.2 依赖与切换能让好规则失灵</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E8%B4%9D%E5%8F%B6%E6%96%AF%EF%BC%9A%E8%AF%81%E6%8D%AE%E4%B8%8D%E4%BC%9A%E8%87%AA%E5%B7%B1%E8%AF%B4%E6%98%8E%E5%AE%83%E6%84%8F%E5%91%B3%E7%9D%80%E4%BB%80%E4%B9%88"><span class="post-toc-text">七、贝叶斯：证据不会自己说明它意味着什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%BB%8E%E7%9C%8B%E5%88%B0%E7%BB%93%E6%9E%9C%EF%BC%8C%E5%80%92%E6%8E%A8%E5%93%AA%E4%BA%9B%E5%8E%9F%E5%9B%A0%E6%9B%B4%E5%8F%AF%E4%BF%A1"><span class="post-toc-text">7.1 从看到结果，倒推哪些原因更可信</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%B0%8F%E6%A0%B7%E6%9C%AC%E4%BC%B0%E8%AE%A1%EF%BC%8C%E4%B8%8D%E5%BF%85%E8%B5%B0%E5%90%910-%E6%88%96100"><span class="post-toc-text">7.2 小样本估计，不必走向0%或100%</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E2%80%9C%E5%B7%B2%E7%BB%8F%E6%8C%81%E7%BB%AD%E5%A4%9A%E4%B9%85%E2%80%9D%E4%B8%8D%E8%83%BD%E8%84%B1%E7%A6%BB%E5%88%86%E5%B8%83%E6%9D%A5%E9%A2%84%E6%B5%8B"><span class="post-toc-text">7.3 “已经持续多久”不能脱离分布来预测</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E8%BF%87%E6%8B%9F%E5%90%88%EF%BC%9A%E6%83%B3%E5%BE%97%E6%9B%B4%E7%BB%86%EF%BC%8C%E6%9C%89%E6%97%B6%E5%8F%AA%E6%98%AF%E6%9B%B4%E5%87%86%E7%A1%AE%E5%9C%B0%E8%AE%B0%E4%BD%8F%E5%99%AA%E5%A3%B0"><span class="post-toc-text">八、过拟合：想得更细，有时只是更准确地记住噪声</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E6%9D%BE%E5%BC%9B%EF%BC%9A%E5%85%88%E6%8A%8A%E9%9A%BE%E9%A2%98%E5%8F%98%E6%88%90%E8%83%BD%E5%A4%84%E7%90%86%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">九、松弛：先把难题变成能处理的问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E9%9A%8F%E6%9C%BA%E6%80%A7%EF%BC%9A%E7%94%A8%E5%8F%AF%E6%8E%A7%E5%88%B6%E7%9A%84%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7%E6%8D%A2%E8%AE%A1%E7%AE%97%E8%B5%84%E6%BA%90"><span class="post-toc-text">十、随机性：用可控制的不确定性换计算资源</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E6%8A%BD%E6%A0%B7%E4%B8%8D%E6%98%AF%E6%87%92%E5%BE%97%E7%9C%8B%E5%AE%8C%EF%BC%8C%E8%80%8C%E6%98%AF%E5%8F%A6%E4%B8%80%E7%A7%8D%E6%B1%82%E8%A7%A3%E6%96%B9%E6%B3%95"><span class="post-toc-text">10.1 抽样不是懒得看完，而是另一种求解方法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E9%9A%8F%E6%9C%BA%E6%80%A7%E8%83%BD%E8%B7%A8%E8%BF%87%E2%80%9C%E5%86%8D%E6%94%B9%E4%B8%80%E7%82%B9%E4%B9%9F%E6%B2%A1%E7%94%A8%E4%BA%86%E2%80%9D%E7%9A%84%E9%99%B7%E9%98%B1"><span class="post-toc-text">10.2 随机性能跨过“再改一点也没用了”的陷阱</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%BD%91%E7%BB%9C%EF%BC%9A%E5%8F%AF%E9%9D%A0%E5%8D%8F%E4%BD%9C%E9%9D%A0%E5%8F%8D%E9%A6%88%EF%BC%8C%E4%B9%9F%E9%9D%A0%E6%89%BF%E8%AE%A4%E6%89%BF%E8%BD%BD%E8%83%BD%E5%8A%9B"><span class="post-toc-text">十一、网络：可靠协作靠反馈，也靠承认承载能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E6%B2%A1%E6%94%B6%E5%88%B0%E5%9B%9E%E5%BA%94%EF%BC%8C%E4%B8%8D%E8%B6%B3%E4%BB%A5%E5%88%A4%E5%AE%9A%E5%AF%B9%E6%96%B9%E5%9C%A8%E6%83%B3%E4%BB%80%E4%B9%88"><span class="post-toc-text">11.1 没收到回应，不足以判定对方在想什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%90%9E%E5%90%90%E9%87%8F%E4%B8%8E%E5%93%8D%E5%BA%94%E9%80%9F%E5%BA%A6%E6%98%AF%E4%B8%A4%E4%B8%AA%E6%8C%87%E6%A0%87"><span class="post-toc-text">11.2 吞吐量与响应速度是两个指标</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%8D%9A%E5%BC%88%EF%BC%9A%E5%88%AB%E5%8F%AA%E6%8A%8A%E8%87%AA%E5%B7%B1%E5%8F%98%E8%81%AA%E6%98%8E%EF%BC%8C%E4%B9%9F%E5%8F%AF%E4%BB%A5%E6%8A%8A%E8%A7%84%E5%88%99%E5%8F%98%E7%AE%80%E5%8D%95"><span class="post-toc-text">十二、博弈：别只把自己变聪明，也可以把规则变简单</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E5%9D%87%E8%A1%A1%E4%B8%8D%E6%98%AF%E5%A4%A7%E5%AE%B6%E9%83%BD%E6%BB%A1%E6%84%8F"><span class="post-toc-text">12.1 均衡不是大家都满意</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E4%BF%A1%E6%81%AF%E7%80%91%E5%B8%83%EF%BC%9A%E5%BE%88%E5%A4%9A%E4%BA%BA%E7%9A%84%E9%80%89%E6%8B%A9%EF%BC%8C%E5%8F%AF%E8%83%BD%E5%8F%AA%E6%98%AF%E5%90%8C%E4%B8%80%E6%9D%A1%E4%BF%A1%E6%81%AF%E7%9A%84%E5%9B%9E%E5%A3%B0"><span class="post-toc-text">12.2 信息瀑布：很多人的选择，可能只是同一条信息的回声</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E7%AC%AC%E4%BA%8C%E4%BB%B7%E6%A0%BC%E6%8B%8D%E5%8D%96%EF%BC%9A%E8%AE%A9%E8%AF%9A%E5%AE%9E%E5%B0%91%E4%B8%80%E7%82%B9%E8%AE%A1%E7%AE%97%E8%B4%9F%E6%8B%85"><span class="post-toc-text">12.3 第二价格拍卖：让诚实少一点计算负担</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%BB%93%E8%AF%AD%E2%80%9C%E8%BF%90%E7%AE%97%E7%9A%84%E5%96%84%E6%84%8F%E2%80%9D%EF%BC%9A%E4%B8%8D%E8%A6%81%E6%8A%8A%E6%89%80%E6%9C%89%E6%80%9D%E8%80%83%E9%83%BD%E5%A4%96%E5%8C%85%E7%BB%99%E5%88%AB%E4%BA%BA"><span class="post-toc-text">十三、结语“运算的善意”：不要把所有思考都外包给别人</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%8A%8A%E5%8D%81%E4%B8%80%E7%AB%A0%E6%94%BE%E5%9B%9E%E5%90%8C%E4%B8%80%E4%B8%AA%E5%88%A4%E6%96%AD%E6%A1%86%E6%9E%B6"><span class="post-toc-text">十四、把十一章放回同一个判断框架</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%9C%80%E5%90%8E%E5%BA%94%E4%BF%9D%E7%95%99%E7%9A%84%E4%BA%94%E4%B8%AA%E5%8C%BA%E5%88%AB"><span class="post-toc-text">最后应保留的五个区别</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95%E4%B8%8E%E9%98%85%E8%AF%BB%E8%BE%B9%E7%95%8C"><span class="post-toc-text">原书回查索引与阅读边界</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><blockquote>
+<p>书名：<strong>《決斷的演算：預測、分析與好決定的11堂邏輯課》</strong>；英文名 <em>Algorithms to Live By: The Computer Science of Human Decisions</em>。作者：布莱恩·克里斯汀（Brian Christian）、汤姆·葛瑞菲斯（Tom Griffiths）。本笔记依据指定本地繁体中文 EPUB，书内元数据署出版者为行路出版；文件元数据的修改时间不作为出版日期。</p>
+<p>全书最重要的转向：<strong>理性不是不计成本地算出完美答案，而是在信息、时间和计算能力都有限时，选择值得付出成本的决策程序。</strong></p>
+</blockquote>
+<p><strong>阅读与定位说明</strong>：按 EPUB 的 OPF spine 读取前言、十一章、结语的文本与章节组织，重点核读每章核心算法、解释段落及典型案例，是覆盖全书主题的选择性核读，不称逐字精读。未逐条核验各章文献注释，也未重做作者引用的实验。该电子书没有稳定纸页码，本文用“章号＋原书小节名”定位；文末另列 EPUB 正文文件索引。公式用统一符号重写，标为“笔记推导”的部分不是原书直接表述。主要内容来自原书，不作外部研究，也不把书中年代性的统计和技术介绍当作现况。</p>
+<span id="more"></span>
+
+<h2 id="一、全书不是教人像机器，而是解释机器为何也必须妥协"><a href="#一、全书不是教人像机器，而是解释机器为何也必须妥协" class="headerlink" title="一、全书不是教人像机器，而是解释机器为何也必须妥协"></a>一、全书不是教人像机器，而是解释机器为何也必须妥协</h2><p>前言用找房子引出一种熟悉的困境：看得少，怕错过更好的；看得多，喜欢的已经没了。困难不只是“缺乏理性”，而是<strong>信息按照时间到达，行动会改变以后能做什么</strong>。</p>
+<p>算法提供的是处理问题的程序，而不是替人决定什么值得追求。全书一再分开三件事：目标是什么、现有信息是什么、得到更好答案的成本是多少。</p>
+<pre class="mermaid">flowchart TD
+    A[需要做决定] --&gt; B[明确目标与代价]
+    B --&gt; C{主要困难是什么}
+    C --&gt; D[选项随时间出现]
+    C --&gt; E[存储与处理能力有限]
+    C --&gt; F[数据有噪声或问题太复杂]
+    C --&gt; G[还要与别人互动]
+    D --&gt; D1[停止时机与探索利用]
+    E --&gt; E1[排序 缓存 排程]
+    F --&gt; F1[贝叶斯 正则化 松弛 随机化]
+    G --&gt; G1[通信反馈与机制设计]
+    D1 --&gt; H[在约束内评估决策过程]
+    E1 --&gt; H
+    F1 --&gt; H
+    G1 --&gt; H</pre>
+
+<table>
+<thead>
+<tr>
+<th>章</th>
+<th>原书主题</th>
+<th>真正要解决的矛盾</th>
+<th>不能直接推出的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>最佳停止点</td>
+<td>多看一些与及时出手</td>
+<td>所有选择都应该等到37%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>开发与善用</td>
+<td>获取信息与兑现信息</td>
+<td>尝新永远比守旧好</td>
+</tr>
+<tr>
+<td>3</td>
+<td>排序</td>
+<td>事先整理与事后搜索</td>
+<td>有秩序就一定有效率</td>
+</tr>
+<tr>
+<td>4</td>
+<td>快取</td>
+<td>快速取用与有限空间</td>
+<td>最近没用过的东西都该扔</td>
+</tr>
+<tr>
+<td>5</td>
+<td>排程</td>
+<td>不同目标对应不同先后次序</td>
+<td>存在适用于所有人的时间管理法</td>
+</tr>
+<tr>
+<td>6</td>
+<td>贝氏法则</td>
+<td>新证据与既有知识</td>
+<td>先验只是可以忽略的主观偏见</td>
+</tr>
+<tr>
+<td>7</td>
+<td>过度配适</td>
+<td>对过去拟合与对未来预测</td>
+<td>数据越多、模型越复杂就越好</td>
+</tr>
+<tr>
+<td>8</td>
+<td>松弛</td>
+<td>原问题难度与近似解的可用性</td>
+<td>所有限制都可以讨价还价</td>
+</tr>
+<tr>
+<td>9</td>
+<td>随机性</td>
+<td>搜索成本、确定性与局部陷阱</td>
+<td>随便做决定就能找到最优解</td>
+</tr>
+<tr>
+<td>10</td>
+<td>网络</td>
+<td>可靠性、吞吐量与延迟</td>
+<td>不停重试或无限排队总能解决问题</td>
+</tr>
+<tr>
+<td>11</td>
+<td>赛局理论</td>
+<td>个体策略与群体结果</td>
+<td>均衡就是公平、有效或容易达到</td>
+</tr>
+</tbody></table>
+<h2 id="二、最佳停止：什么时候停止寻找？"><a href="#二、最佳停止：什么时候停止寻找？" class="headerlink" title="二、最佳停止：什么时候停止寻找？"></a>二、最佳停止：什么时候停止寻找？</h2><p><strong>定位：第1章“祕書問題”“為什麼是37％？”“孰優孰劣一目了然——完全資訊賽局”“什麼時候賣出最好？”</strong></p>
+<h3 id="2-1-37-解决的是一组非常具体的条件"><a href="#2-1-37-解决的是一组非常具体的条件" class="headerlink" title="2.1 37%解决的是一组非常具体的条件"></a>2.1 37%解决的是一组非常具体的条件</h3><p>秘书问题的标准设置是：已知有多少候选人，出现顺序随机，只能比较已见候选人的相对好坏；每见一人必须决定，拒绝不能反悔，被选者会接受，目标是尽可能选到<strong>全体中的第一名</strong>。</p>
+<p>最佳策略有两个阶段：先观察、不录取，建立比较基准；随后遇到第一个超过此前所有人的候选人就停止。候选人很多时，观察阶段约占总数的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">1/e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal">e</span></span></span></span>，即36.8%。</p>
+<table>
+<thead>
+<tr>
+<th>模型条件</th>
+<th>它为何重要</th>
+<th>现实偏离之后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>总人数已知</td>
+<td>才能界定观察阶段</td>
+<td>人数未知要改用其他停止模型</td>
+</tr>
+<tr>
+<td>随机出现</td>
+<td>防止候选质量与顺序系统相关</td>
+<td>招聘渠道、开放批次会改变策略</td>
+</tr>
+<tr>
+<td>只能相对比较</td>
+<td>无法直接说某人已达到足够高的分数</td>
+<td>已知质量分布时可使用动态门槛</td>
+</tr>
+<tr>
+<td>拒绝不能召回</td>
+<td>等待确实牺牲机会</td>
+<td>能回头会增加观察价值</td>
+</tr>
+<tr>
+<td>选择必被接受</td>
+<td>不存在被拒绝后的续搜问题</td>
+<td>双向选择不能原封不动套用</td>
+</tr>
+<tr>
+<td>目标是第一名</td>
+<td>第二名与最后一名都算没成功</td>
+<td>目标若是满意度、收益或合格率，答案会变</td>
+</tr>
+</tbody></table>
+<p><strong>笔记推导</strong>：有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 人，跳过前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 人后选择下一位刷新纪录者；第一名在第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> 位时，只有前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 位中的最好者落在被跳过的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 人内，第一名才会被选中。因此，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1\le r&lt;n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 时：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>选中第一名</mtext><mo stretchy="false">)</mo><mo>=</mo><mfrac><mi>r</mi><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>r</mi><mo>+</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mn>1</mn><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">P(\text{选中第一名})=\frac{r}{n}\sum_{k=r+1}^{n}\frac{1}{k-1}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">选中第一名</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0118em;vertical-align:-1.3604em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8479em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="mrel mtight">=</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3604em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></p>
+<p>大规模下令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>r</mi><mi mathvariant="normal">/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">x=r/n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mord">/</span><span class="mord mathnormal">n</span></span></span></span>，近似为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>x</mi><mi>ln</mi><mo>⁡</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">-x\ln x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span></span></span></span>，最大值在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">x=1/e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord mathnormal">e</span></span></span></span>。这里出现的两次37%分别是<strong>观察比例</strong>与<strong>最大成功概率的极限</strong>，不是“这样做有接近百分之百的把握”。</p>
+<pre class="mermaid">flowchart LR
+    A[确定候选总量和目标] --&gt; B[观察前约百分之三十七]
+    B --&gt; C[记录已见最高标准]
+    C --&gt; D{新候选是否刷新纪录}
+    D --&gt;|否| E[继续]
+    E --&gt; D
+    D --&gt;|是| F[立即选择]
+    E --&gt; G[到最后仍需结束选择]</pre>
+
+<h3 id="2-2-一旦多知道一些事，等待的规则就会变"><a href="#2-2-一旦多知道一些事，等待的规则就会变" class="headerlink" title="2.2 一旦多知道一些事，等待的规则就会变"></a>2.2 一旦多知道一些事，等待的规则就会变</h3><p>原书进一步区分：不知道绝对质量的秘书问题，与知道分数分布的“完全信息”版本。后一种情况下，不必只靠前面的人定标，可以直接设定接受门槛；期限越接近，继续等待的选择权越少，门槛通常需要下降。</p>
+<p>卖房子的例子又增加了等待成本：新的报价可能更好，但继续持有房子要付费用。这里真正需要比较的是<strong>再等一次的预期改善，是否超过等待成本</strong>，不是把房屋挂牌天数机械乘以37%。</p>
+<p>本章给人的安慰不是“保证不错过”，而是：即使程序已最优，也可能没有选到最好。应当分别评价<strong>决策时是否合理</strong>与<strong>事后运气如何</strong>。</p>
+<h2 id="三、探索与利用：新餐厅为何不能只和老餐厅比评分？"><a href="#三、探索与利用：新餐厅为何不能只和老餐厅比评分？" class="headerlink" title="三、探索与利用：新餐厅为何不能只和老餐厅比评分？"></a>三、探索与利用：新餐厅为何不能只和老餐厅比评分？</h2><p><strong>定位：第2章“把握時間”“吉廷斯指數”“遺憾與樂觀”“變化不定的世界”。原书的“开发与善用”在本文也写作“探索与利用”。</strong></p>
+<p>新餐厅有两种价值：今天这一餐的价值，以及让你知道以后是否值得再来的信息价值。老餐厅可能当下更稳，但“还没试过”不等于“不值得试”。</p>
+<h3 id="3-1-时间范围决定信息值多少钱"><a href="#3-1-时间范围决定信息值多少钱" class="headerlink" title="3.1 时间范围决定信息值多少钱"></a>3.1 时间范围决定信息值多少钱</h3><p>书中的城市生活例子很准确：刚搬来时愿意探索，离开前的最后几晚更适合去最喜欢的地方。新发现需要未来的重复选择才能兑现；剩余机会越少，探索的回报越难收回。</p>
+<table>
+<thead>
+<tr>
+<th>方法或概念</th>
+<th>原书提供的机制</th>
+<th>需要守住的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>赢了继续、输了换一台</td>
+<td>依据最近一次结果切换</td>
+<td>失败一次不代表选项很差，也可能过度切换</td>
+</tr>
+<tr>
+<td>吉廷斯指数</td>
+<td>把已知收益和继续学习的价值合为一个指数</td>
+<td>经典结果依赖特定独立臂、收益与折现设定</td>
+</tr>
+<tr>
+<td>信赖上界 UCB</td>
+<td>不只看当前均值，还给不确定性一个探索奖励</td>
+<td>不确定性要能被数据约束，不是无视负面证据</td>
+</tr>
+<tr>
+<td>遗憾 regret</td>
+<td>和“事先知道最好选项、每次都选它”的总收益相比</td>
+<td>这是数学比较基准，不是人的情绪测量</td>
+</tr>
+<tr>
+<td>非平稳环境</td>
+<td>餐厅、航班等的质量会变化</td>
+<td>旧证据会过时，不能一劳永逸地停止探索</td>
+</tr>
+</tbody></table>
+<p>吉廷斯指数的一大洞见是：不确定性不只是风险，也是获得新知识的机会。一个从未尝试过的选项，可能比已经充分证实“还不错”的选项更值得选择。</p>
+<p>但这种价值依赖未来：如果没有未来的重复机会，信息就失去了重要的兑现渠道。原书以几何折现说明这一点——越遥远的收益，当前权重越低。</p>
+<h3 id="3-2-乐观不是盲目，而是让不确定性进入计算"><a href="#3-2-乐观不是盲目，而是让不确定性进入计算" class="headerlink" title="3.2 乐观不是盲目，而是让不确定性进入计算"></a>3.2 乐观不是盲目，而是让不确定性进入计算</h3><p>UCB的思想可简写为：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>选择评分</mtext><mo>=</mo><mtext>已有平均表现</mtext><mo>+</mo><mtext>由不确定性产生的探索奖励</mtext><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\text{选择评分}=\text{已有平均表现}+\text{由不确定性产生的探索奖励}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">选择评分</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">已有平均表现</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">由不确定性产生的探索奖励</span></span><span class="mord">.</span></span></span></span></span></p>
+<p>这是概念表达，不是指定某个 UCB 变体的完整公式。只试两次、成功一次，与试一百次、成功五十次，平均值相同，但估计精度不同。随着反复尝试，新选项的“神秘加分”会收缩，不能永远靠未知得到优待。</p>
+<p>原书谈到的对数级遗憾，属于满足相应条件的多臂老虎机模型：意思是最优学习仍要付代价，但代价增长可以越来越慢；<strong>不是承诺人生遗憾按年份自动减少</strong>。</p>
+<pre class="mermaid">flowchart TD
+    A[反复面对多个选择] --&gt; B[估计收益与不确定性]
+    B --&gt; C{未来还有多少使用机会}
+    C --&gt;|很多| D[增加探索的信息价值]
+    C --&gt;|很少| E[偏向已知高收益选择]
+    D --&gt; F[尝试后更新证据]
+    E --&gt; F
+    F --&gt; G{环境是否改变}
+    G --&gt;|是| H[降低旧证据的支配力]
+    H --&gt; B
+    G --&gt;|否| B</pre>
+
+<h2 id="四、排序：整齐不是免费的，先问整理之后要做什么"><a href="#四、排序：整齐不是免费的，先问整理之后要做什么" class="headerlink" title="四、排序：整齐不是免费的，先问整理之后要做什么"></a>四、排序：整齐不是免费的，先问整理之后要做什么</h2><p><strong>定位：第3章“大O記號——衡量最差狀況的標準”“破除平方障礙：各個擊破”“比較之外：贏過對數”“亂得有理——照順序排好之後，要幹嘛？”</strong></p>
+<p>原书把“有条理”拆成两个成本：建立条理的成本，和以后利用条理节省的成本。整理一次后不再查找，就可能把全部时间花在没有回报的预处理上。</p>
+<table>
+<thead>
+<tr>
+<th>结构或做法</th>
+<th>典型成本增长</th>
+<th>书中思路的实际含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无序列表逐项查找</td>
+<td>每次 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></td>
+<td>查得少时可能够用</td>
+</tr>
+<tr>
+<td>冒泡、普通插入排序</td>
+<td>最坏 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></td>
+<td>熟悉、直观不等于规模大了仍高效</td>
+</tr>
+<tr>
+<td>归并排序</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n\log n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></td>
+<td>先拆成小组，再合并有序部分</td>
+</tr>
+<tr>
+<td>有序且支持随机访问的数据二分查找</td>
+<td>每次 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></td>
+<td>搜索便宜的前提是已经支付排序及维护成本</td>
+</tr>
+<tr>
+<td>利用数值范围的非比较方法</td>
+<td>可绕开比较排序的下界条件</td>
+<td>额外结构和空间换取效率，不能无条件推广</td>
+</tr>
+</tbody></table>
+<p><strong>笔记综合</strong>：假设未来要查 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> 次，可比较以下成本量级：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>不排序：</mtext><mi>O</mi><mo stretchy="false">(</mo><mi>q</mi><mi>n</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mtext>先排序：</mtext><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mo>⁡</mo><mi>n</mi><mo>+</mo><mi>q</mi><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\text{不排序：}O(qn),\qquad
+\text{先排序：}O(n\log n+q\log n).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">不排序：</span></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord cjk_fallback">先排序：</span></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></p>
+<p>它不是精确工时估计，但能把争论从“整齐是不是好习惯”变成“未来使用频率能否摊薄整理成本”。现实里还要算上插入新资料、修改分类、移动实体物品的成本。</p>
+<p>原书也用赛事说明：找出一个冠军，和给所有参赛者排出可信名次，不是同一个任务。淘汰赛善于筛出胜者，却不能仅凭一场失利就把所有败者的强弱精确排好。<strong>组织方式首先服务于目标，不能先选形式再假装它回答了全部问题。</strong></p>
+<h2 id="五、缓存：让最近用过的东西留在近处"><a href="#五、缓存：让最近用过的东西留在近处" class="headerlink" title="五、缓存：让最近用过的东西留在近处"></a>五、缓存：让最近用过的东西留在近处</h2><p><strong>定位：第4章“把常用的東西放在手邊——記憶體階層”“把隔最久才會再用的資料剔除——貝雷迪演算法”“關於書面資料怎麼歸檔，收納專家大多說錯了”。</strong></p>
+<p>缓存是保存“下一次很可能很快再用”的内容的快速层。它的关键不只是存量，而是<strong>访问延迟与空间成本之间的梯度</strong>：手边、房间、储藏室，可以理解为不同速度的层级。</p>
+<table>
+<thead>
+<tr>
+<th>淘汰规则</th>
+<th>问的是什么</th>
+<th>优点与局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bélády 理想规则</td>
+<td>哪个东西下一次会最晚被用到？</td>
+<td>已知未来访问序列时的比较基准，现实往往不知道</td>
+</tr>
+<tr>
+<td>FIFO 先进先出</td>
+<td>谁最早进入这个空间？</td>
+<td>实施简单，但进入时间不是最近使用时间</td>
+</tr>
+<tr>
+<td>LRU 最近最少使用</td>
+<td>谁已经最久没被用过？</td>
+<td>用过去预测未来，适合具有时间局部性的访问</td>
+</tr>
+<tr>
+<td>随机淘汰</td>
+<td>随机换掉一个</td>
+<td>不需复杂维护，但没有利用已知访问规律</td>
+</tr>
+</tbody></table>
+<p>LRU不是“扔最旧的东西”，也不是“扔用得最少的东西”。它看的是<strong>距上次使用的时间</strong>。一个买了十年却天天使用的工具应留在手边；一个昨天买但不再需要的物品，未必重要。</p>
+<p>野口悠纪雄的归档案例给出一个可见的机制：所有文件用完都放到最左边，下次从左往右找。久不用的自然后退，常用的自然前移。这与“按内容分类”的静态秩序不同，是让使用行为自己维护顺序。</p>
+<pre class="mermaid">flowchart LR
+    A[需要一份材料] --&gt; B{快速层里有吗}
+    B --&gt;|有| C[取用并移到前端]
+    B --&gt;|没有| D[去较慢层取回]
+    D --&gt; E{快速层满了吗}
+    E --&gt;|否| C
+    E --&gt;|是| F[按规则移出一个旧项目]
+    F --&gt; C</pre>
+
+<p>这里至少有三条限制：</p>
+<ul>
+<li>“从列表中找一个物品并移到前端”与“缓存空间满了淘汰哪个物品”相关，却不是完全相同的问题。</li>
+<li>LRU利用的是局部性，不是对所有序列都最优的预言；原书也承认其他策略在特定条件下可以更好。</li>
+<li>文件堆有效需要可辨识、可访问。实体物品的体积、腐坏、安全与长期保存价值，不在简单缓存模型里；<strong>从快取移走也不等于彻底删除</strong>。</li>
+</ul>
+<p>原书还把遗忘与环境中信息的复用规律联系起来。这适合作为理解记忆选择性的视角，不应据此诊断个人记忆问题，也不是“忘得越多越聪明”的证据。</p>
+<h2 id="六、排程：先决定要优化什么，再决定先做什么"><a href="#六、排程：先决定要优化什么，再决定先做什么" class="headerlink" title="六、排程：先决定要优化什么，再决定先做什么"></a>六、排程：先决定要优化什么，再决定先做什么</h2><p><strong>定位：第5章“如果『在期限內完成』最重要”“要是『劃掉待辦清單上越多項目越好』”“腳麻掉是要怎麼逃！——優先權反轉與優先權約束”“讓其他工作插隊的代價——上下文交換”“忙到變成在空轉——往復移動”。</strong></p>
+<h3 id="6-1-同一堆工作，可能有四个不同答案"><a href="#6-1-同一堆工作，可能有四个不同答案" class="headerlink" title="6.1 同一堆工作，可能有四个不同答案"></a>6.1 同一堆工作，可能有四个不同答案</h3><p>在最简单的单机模型中，所有工作已可开始，处理时间固定，没有切换开销，也没有依赖关系；只要最终全做完，总工作量不会因为调换顺序而减少。改变的是：谁先拿到结果、谁等待更久、谁误了期限。</p>
+<table>
+<thead>
+<tr>
+<th>要优化的目标</th>
+<th>原书算法</th>
+<th>为什么有效</th>
+<th>不能混淆为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最小化最大延迟</td>
+<td>最早到期日 EDD</td>
+<td>按截止时间由早到晚安排</td>
+<td>保证逾期任务数量最少</td>
+</tr>
+<tr>
+<td>最小化逾期任务数</td>
+<td>Moore算法</td>
+<td>按期限扫描，一旦不可行，就移出已纳入任务中耗时最长者</td>
+<td>永远把最长任务取消</td>
+</tr>
+<tr>
+<td>最小化完成时间之和</td>
+<td>最短处理时间 SPT</td>
+<td>先让短任务结束，降低累计等待</td>
+<td>缩短所有任务最后做完的时刻</td>
+</tr>
+<tr>
+<td>最小化加权完成时间之和</td>
+<td>按权重与耗时之比由高到低</td>
+<td>减少重要任务长期未完成的负担</td>
+<td>只做便宜小事，或只看绝对重要性</td>
+</tr>
+</tbody></table>
+<p><strong>原书算例</strong>：一个项目要4天，另一个要1天。先长后短，完成时刻分别为4和5，总和是9；先短后长，分别为1和5，总和是6。你的工作仍是5天，但两位客户累计等待少了3天。</p>
+<p>设任务耗时为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>、完成时刻为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">C_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>、权重为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，最后一种目标是最小化 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>w</mi><mi>i</mi></msub><msub><mi>C</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sum_i w_iC_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，对应按 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><msub><mi>p</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">w_i/p_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 降序安排。<strong>权重表示每单位等待带来的损失或重要程度</strong>；它不是“随便给任务打个分，就能算出人生最优解”。</p>
+<h3 id="6-2-依赖与切换能让好规则失灵"><a href="#6-2-依赖与切换能让好规则失灵" class="headerlink" title="6.2 依赖与切换能让好规则失灵"></a>6.2 依赖与切换能让好规则失灵</h3><p>原书以火星探路者的优先权反转说明：高优先任务可能等着一个低优先任务占用的资源，却不断被中等优先任务间接拖延。此时“只做最高优先级”不够，因为必须先让关键前置任务完成。优先级继承的思想是，让阻塞关键工作的那项任务暂时获得足够的处理优先权。</p>
+<table>
+<thead>
+<tr>
+<th>现实复杂性</th>
+<th>对简单排程的破坏</th>
+<th>原书启发</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工作之间存在依赖</td>
+<td>高价值任务可能暂时无法执行</td>
+<td>先解除关键阻塞，不只给终点排优先级</td>
+</tr>
+<tr>
+<td>新工作随时到达</td>
+<td>固定日程很快过时</td>
+<td>可考虑抢占与按剩余处理时间重排</td>
+</tr>
+<tr>
+<td>切换需要恢复上下文</td>
+<td>短任务插队可能引发隐性工时</td>
+<td>中断不是免费，需批处理和保护时间块</td>
+</tr>
+<tr>
+<td>在制任务太多</td>
+<td>工作集装不下，资源忙于来回装载</td>
+<td>限制并发工作，防止系统空转</td>
+</tr>
+<tr>
+<td>排序本身太费力</td>
+<td>每做一项前反复审查全部清单</td>
+<td>过载时先采用成本较低的规则</td>
+</tr>
+</tbody></table>
+<p>“往复移动”（thrashing）最值得记住：系统看起来每一秒都很忙，却把资源用在切换与恢复，而非产出。人的类比是不断看清单、换窗口、重新想起做到哪一步。</p>
+<pre class="mermaid">flowchart TD
+    A[接入更多任务] --&gt; B[并发工作集扩大]
+    B --&gt; C[切换与恢复上下文增加]
+    C --&gt; D[真正执行时间减少]
+    D --&gt; E[积压继续扩大]
+    E --&gt; A
+    F[减少在制任务和中断] --&gt; G[恢复连续工作空间]
+    G --&gt; H[完成并释放一个工作集]
+    H --&gt; I[再接入下一项]</pre>
+
+<p>原书的反直觉建议是：严重空转时，以不完美次序完成事情，可能比不断计算完美次序更好。这不是否定优先级，而是承认<strong>管理任务也会消耗执行任务所需的资源</strong>。</p>
+<h2 id="七、贝叶斯：证据不会自己说明它意味着什么"><a href="#七、贝叶斯：证据不会自己说明它意味着什么" class="headerlink" title="七、贝叶斯：证据不会自己说明它意味着什么"></a>七、贝叶斯：证据不会自己说明它意味着什么</h2><p><strong>定位：第6章“拉普拉斯定律”“貝氏法則和事前看法”“當貝斯遇見哥白尼”“真實世界的事前機率……”“……以及它們的預測規則”“機械複製時代中的事前分布”。</strong></p>
+<h3 id="7-1-从看到结果，倒推哪些原因更可信"><a href="#7-1-从看到结果，倒推哪些原因更可信" class="headerlink" title="7.1 从看到结果，倒推哪些原因更可信"></a>7.1 从看到结果，倒推哪些原因更可信</h3><p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>H</mi><mo>∣</mo><mi>D</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>D</mi><mo>∣</mo><mi>H</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>D</mi><mo stretchy="false">)</mo></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">P(H\mid D)=\frac{P(D\mid H)P(H)}{P(D)}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></p>
+<p>这里 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span></span></span></span> 是候选假设，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi></mrow><annotation encoding="application/x-tex">D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span></span></span></span> 是观察证据。后验同时取决于：假设原先多常见，以及它有多容易产生眼前证据。只说“这个假设解释得了结果”，还不够。</p>
+<p>原书用公平硬币与双正面硬币说明基率：若两枚各一，看到正面会偏向双正面；若袋中是九枚公平硬币和一枚双正面硬币，正面仍更支持双正面，但还不足以盖过原先9比1的数量差。</p>
+<p><strong>笔记计算</strong>：后一种情形下，双正面的后验为</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>10</mn></mrow><mrow><mn>1</mn><mo>×</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>10</mn><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo><mo>×</mo><mn>9</mn><mi mathvariant="normal">/</mi><mn>10</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>11</mn></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\frac{1\times 1/10}{1\times 1/10+(1/2)\times9/10}=\frac{2}{11}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1/10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1/2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">9/10</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1/10</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">11</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></p>
+<p>所以“证据提高了某假设的可能性”与“它已经成了最可能假设”是两回事。</p>
+<h3 id="7-2-小样本估计，不必走向0-或100"><a href="#7-2-小样本估计，不必走向0-或100" class="headerlink" title="7.2 小样本估计，不必走向0%或100%"></a>7.2 小样本估计，不必走向0%或100%</h3><p>原书介绍拉普拉斯继承律：观察 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 次，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> 次成功，下次成功概率估计为</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\frac{s+1}{n+2}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0908em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></p>
+<p>一次成功给出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span></span></span></span>，不是100%；一次失败给出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/3</span></span></span></span>，不是0%。它让极小样本不至于立即把结论锁死。</p>
+<p><strong>条件补充</strong>：这可理解为稳定、独立同分布的伯努利试验，以及成功率上均匀先验所得到的后验预测。它不是适合所有事件的通用成功率计算器。若过程改变、样本选择性很强，或存在可靠领域知识，应当修改模型与先验。</p>
+<h3 id="7-3-“已经持续多久”不能脱离分布来预测"><a href="#7-3-“已经持续多久”不能脱离分布来预测" class="headerlink" title="7.3 “已经持续多久”不能脱离分布来预测"></a>7.3 “已经持续多久”不能脱离分布来预测</h3><p>书中把寿命、持续时间等问题放回先验分布。相同的已持续时间，在不同分布下意味着不同的剩余时间。</p>
+<table>
+<thead>
+<tr>
+<th>经验结构</th>
+<th>原书提出的预测思路</th>
+<th>适用时应问什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>常态型，集中于典型尺度</td>
+<td>向已知平均水平靠近</td>
+<td>是否真有稳定的典型持续时间？</td>
+</tr>
+<tr>
+<td>幂律、长尾型</td>
+<td>已经很长寿可能支持更长的预期，常体现为乘法规则</td>
+<td>长尾假设与抽样方式是否成立？</td>
+</tr>
+<tr>
+<td>无记忆型等待</td>
+<td>已等待很久不改变剩余等待分布，体现为加法规则</td>
+<td>事件是否独立且发生率稳定？</td>
+</tr>
+</tbody></table>
+<p><strong>术语边界</strong>：本译本用“厄兰分布”解释加法与无记忆现象。这里应把无记忆结论限定在指数分布这一连续等待模型（以及相应离散几何模型）；不能把一般厄兰分布都说成无记忆。这是笔记对概念使用范围的收紧。</p>
+<p>由此还可以理解“赌徒谬误”：在独立、固定概率的重复试验中，连续失败并不使下一次成功变得“该来了”。本文仅说明概率条件，不提供赌博策略。</p>
+<p>本章最后还提醒：我们的先验来自接触到的世界，而媒体提供的世界并不是随机样本。新闻更容易展示异常、罕见或戏剧性事件，不能直接拿报道频率当日常发生率。</p>
+<h2 id="八、过拟合：想得更细，有时只是更准确地记住噪声"><a href="#八、过拟合：想得更细，有时只是更准确地记住噪声" class="headerlink" title="八、过拟合：想得更细，有时只是更准确地记住噪声"></a>八、过拟合：想得更细，有时只是更准确地记住噪声</h2><p><strong>定位：第7章“考慮得更複雜，卻預測得更不準”“揪出過度配適——交叉驗證”“如何對抗過度配適——懲罰複雜”“何時該抓大放小　什麼時候應該少想一點”。</strong></p>
+<p>过拟合不是“模型犯了错误”那么简单。它常常表现为对现有资料解释得越来越好，却对没见过的情况越来越差：模型把偶然波动也学成了规律。</p>
+<table>
+<thead>
+<tr>
+<th>抑制手段</th>
+<th>改变了什么</th>
+<th>对日常判断的启发</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>留出验证、交叉验证</td>
+<td>不只在用于拟合的资料上打分</td>
+<td>检查一套解释能否预测未参与建构的案例</td>
+</tr>
+<tr>
+<td>正则化</td>
+<td>在拟合误差之外惩罚复杂性</td>
+<td>增加规则、参数、例外都应有理由</td>
+</tr>
+<tr>
+<td>提前停止</td>
+<td>不把训练误差压到最低才罢手</td>
+<td>噪声很大时不值得无限微调</td>
+</tr>
+<tr>
+<td>简单启发式</td>
+<td>主动减少自由度和估计负担</td>
+<td>不可靠的精确估计可能输给稳健的粗略规则</td>
+</tr>
+</tbody></table>
+<p>其机制可以用一个示意目标表达：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>总目标</mtext><mo>=</mo><mtext>拟合误差</mtext><mo>+</mo><mi>λ</mi><mo>×</mo><mtext>复杂度惩罚</mtext><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\text{总目标}=\text{拟合误差}+\lambda\times\text{复杂度惩罚}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">总目标</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">拟合误差</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">复杂度惩罚</span></span><span class="mord">.</span></span></span></span></span></p>
+<p>这个式子不是说“复杂必坏”，而是让复杂性承担举证责任。如果额外细节不能换来更可靠的样本外表现，就不应只凭训练成绩获得奖励。</p>
+<pre class="mermaid">flowchart LR
+    A[有限且有噪声的数据] --&gt; B[增加模型复杂度]
+    B --&gt; C[现有数据上误差下降]
+    B --&gt; D[更容易吸收偶然波动]
+    D --&gt; E[新情境预测可能恶化]
+    F[交叉验证] --&gt; G[用未参与拟合的数据评价]
+    H[正则化与提前停止] --&gt; I[限制不必要的细节]
+    G --&gt; J[追求可迁移的解释]
+    I --&gt; J</pre>
+
+<p>原书借马尔可维茨没有为自己的退休金运行复杂最优化、而采用简单分配的故事，说明模型对输入误差可能极敏感。这个案例的重点是<strong>估计误差与稳健性</strong>，不是为读者推荐某个固定资产配置。</p>
+<p>另一个直观例子是设计时用粗记号笔：粗线条让人暂时无法纠结阴影、边框等细节。它把“避免过拟合”变成外部约束，而不只是要求自己别钻牛角尖。复杂情况当然仍需深入分析；书中强调的是，当相关资料缺失、未来评判标准不明时，不要用更细的自我推演假装填补事实缺口。</p>
+<h2 id="九、松弛：先把难题变成能处理的问题"><a href="#九、松弛：先把难题变成能处理的问题" class="headerlink" title="九、松弛：先把难题变成能处理的问题"></a>九、松弛：先把难题变成能处理的问题</h2><p><strong>定位：第8章“最知名的最佳化問題——業務員出差問題”“放鬆問題，提供解題的起點”“無限多的灰階：連續鬆弛法”“拉氏鬆弛法——只要你願意付出點代價”。</strong></p>
+<p>旅行商问题里，列出所有城市排列可以在原理上找到最佳路线，但可能路线随规模暴增。难题不一定是没想清楚，而可能是<strong>穷尽所有选择的成本本身不可承受</strong>。</p>
+<p>原书用婚礼座位与体育赛程说明：现实决策常同时包含目标、离散选择、关系约束与大量“绝对不行”。松弛不是放弃思考，而是看哪些困难条件可以暂时移开。</p>
+<table>
+<thead>
+<tr>
+<th>松弛方式</th>
+<th>怎么改写问题</th>
+<th>得到的价值</th>
+<th>后续仍要处理的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>放宽某些约束</td>
+<td>暂时允许原来不允许的方案</td>
+<td>提供起点、界限或较易求的参照</td>
+<td>解可能不满足原条件</td>
+</tr>
+<tr>
+<td>连续松弛</td>
+<td>把只能取整数的选择改为可取分数</td>
+<td>让某些离散问题更易求解</td>
+<td>取整后可能不可行，或损失很大</td>
+</tr>
+<tr>
+<td>拉格朗日式松弛</td>
+<td>把某些硬约束移入目标，违规加罚</td>
+<td>显示约束代价，便于权衡</td>
+<td>惩罚权重、可接受程度与可行性要另查</td>
+</tr>
+</tbody></table>
+<p><strong>笔记示意</strong>：若原先要求某限制不能被违反，可以暂时考察</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>原有成本</mtext><mo>+</mo><mi>λ</mi><mo>×</mo><mtext>违反约束的程度</mtext><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\text{原有成本}+\lambda\times\text{违反约束的程度}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">原有成本</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">违反约束的程度</span></span><span class="mord">.</span></span></span></span></span></p>
+<p>“绝不允许”由此变成“要多付出多少”。不过，安全、法律与人的基本权利不是随意贴价的偏好项；数学上能写惩罚函数，并不构成现实中的伦理授权。</p>
+<p>原书体育排程案例很有价值：联盟声称某些对战安排“从来不会发生”，排程者翻查过去赛程，却发现其实发生过，只是次数少。把“不允许”改写为“最多允许几次、有什么代价”，使实际求解成为可能。</p>
+<p><strong>理论边界</strong>：本章并不构成“旅行商不存在多项式算法”的证明；书内也保留了这类问题是否具有效率精确算法的不确定性。应读作“不能指望任意规模都廉价求得最优”，而不是“已经证明所有算法都不可能有效”。同样，松弛也不保证原来难解的问题一概变容易。</p>
+<h2 id="十、随机性：用可控制的不确定性换计算资源"><a href="#十、随机性：用可控制的不确定性换计算资源" class="headerlink" title="十、随机性：用可控制的不确定性换计算资源"></a>十、随机性：用可控制的不确定性换计算资源</h2><p><strong>定位：第9章“抽樣”“隨機化演算法”“取捨『確定程度』——電腦給的答案不一定對”“離開局部最大值”“模擬退火”。</strong></p>
+<h3 id="10-1-抽样不是懒得看完，而是另一种求解方法"><a href="#10-1-抽样不是懒得看完，而是另一种求解方法" class="headerlink" title="10.1 抽样不是懒得看完，而是另一种求解方法"></a>10.1 抽样不是懒得看完，而是另一种求解方法</h3><p>原书从布丰投针谈到乌拉姆玩接龙：当所有牌局的枚举太复杂，可以多次实际生成牌局，估计完成比例。蒙特卡洛方法的转向是：不必先写出全部可能性的精确解，才能获得有用的数量判断。</p>
+<p>关键不只是“样本大”，而是<strong>抽样机制是否代表目标过程</strong>。增加同样偏斜的样本，不能自动消除选择偏差。</p>
+<h3 id="10-2-随机性能跨过“再改一点也没用了”的陷阱"><a href="#10-2-随机性能跨过“再改一点也没用了”的陷阱" class="headerlink" title="10.2 随机性能跨过“再改一点也没用了”的陷阱"></a>10.2 随机性能跨过“再改一点也没用了”的陷阱</h3><p>爬山法每次只接受改善，最后可能停在局部峰顶；附近一小步都更差，并不意味着远处没有更高峰。旅行路线、芯片布局等问题可能需要暂时变差，才能打开新路径。</p>
+<table>
+<thead>
+<tr>
+<th>搜索办法</th>
+<th>如何离开局部最优</th>
+<th>付出的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>小幅随机抖动</td>
+<td>扰动当前方案，再继续改善</td>
+<td>可能破坏已有好结构</td>
+</tr>
+<tr>
+<td>随机重启</td>
+<td>换一个起点重新搜索</td>
+<td>放弃部分已有进展，增加计算</td>
+</tr>
+<tr>
+<td>Metropolis式接受</td>
+<td>改善必接受，变差也以一定概率接受</td>
+<td>需要设定接受规则并控制搜索预算</td>
+</tr>
+<tr>
+<td>模拟退火</td>
+<td>起初接受较大扰动，逐渐降低“温度”</td>
+<td>冷却太快可能卡住，太慢可能算不起</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[生成初始方案] --&gt; B[产生一个邻近方案]
+    B --&gt; C{是否更好}
+    C --&gt;|是| D[接受]
+    C --&gt;|否| E{按温度和变差程度决定是否接受}
+    E --&gt;|接受| D
+    E --&gt;|拒绝| F[保留原方案]
+    D --&gt; G[逐渐降低温度]
+    F --&gt; G
+    G --&gt; H{搜索预算是否用尽}
+    H --&gt;|否| B
+    H --&gt;|是| I[返回找到的最好方案]</pre>
+
+<p>这个流程是根据原书机制整理的示意，不是某个库的完整实现。原书芯片布局案例体现的是：早期更大胆地探索，后期更集中地打磨，可能好过从第一步起只接受局部改善。它不能保证任意有限时间内必达全局最优。</p>
+<p>随机算法还引入一个新权衡：除时间与空间外，可以允许极小的错误概率换取效率。应该按错误的代价决定可接受的置信水平，而不是把“概率很小”当作所有场景下的免责理由。</p>
+<h2 id="十一、网络：可靠协作靠反馈，也靠承认承载能力"><a href="#十一、网络：可靠协作靠反馈，也靠承认承载能力" class="headerlink" title="十一、网络：可靠协作靠反馈，也靠承认承载能力"></a>十一、网络：可靠协作靠反馈，也靠承认承载能力</h2><p><strong>定位：第10章“應答——怎麼知道訊息有沒有送達？”“指數退讓——寬恕的演算法”“控制流量和避免壅塞”“緩衝爆滿——笨蛋，問題出在延遲！”</strong></p>
+<h3 id="11-1-没收到回应，不足以判定对方在想什么"><a href="#11-1-没收到回应，不足以判定对方在想什么" class="headerlink" title="11.1 没收到回应，不足以判定对方在想什么"></a>11.1 没收到回应，不足以判定对方在想什么</h3><p>一条消息没有回应，可能是原消息丢了、确认丢了、对方忙、系统慢，也可能是对方故障。可靠协议通过确认、序号、超时与重传，处理这些不同可能，而不是把沉默直接解释为拒绝。</p>
+<p>书中用两名将军通过不可靠信使协调进攻，说明确认的确认可以无限延伸。<strong>笔记术语说明</strong>：该情景是“两军问题”；不要和通常讨论恶意或故障节点一致性的“拜占庭将军问题”混为一谈，虽然本译本在这里使用了后一个名称。本文取其“有限确认无法制造绝对共同确定性”的思想，不把书中协议简化叙述当工程规范。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>原书解释</th>
+<th>人类协作中的有限类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>确认 ACK</td>
+<td>给发出者可观察的收讫反馈</td>
+<td>“已收到，周五前处理”比完全沉默信息量大</td>
+</tr>
+<tr>
+<td>指数退避</td>
+<td>连续失败后，扩大重试间隔</td>
+<td>不必在不断催促与彻底绝交间二选一</td>
+</tr>
+<tr>
+<td>AIMD</td>
+<td>顺利时小步增加，过载时较大幅减负</td>
+<td>根据反馈调整承诺，不把试探性加码当永久容量</td>
+</tr>
+<tr>
+<td>限制缓冲队列</td>
+<td>避免用等待掩盖处理能力不足</td>
+<td>对积压说清时限，必要时停止接单</td>
+</tr>
+</tbody></table>
+<p>指数退避不是“重复直到成功”。间隔逐渐扩大是在保留机会的同时降低负担。若涉及紧急、安全、明确拒绝或边界侵犯，仍须另外判断，不能用通信隐喻替代对当事人的尊重。</p>
+<h3 id="11-2-吞吐量与响应速度是两个指标"><a href="#11-2-吞吐量与响应速度是两个指标" class="headerlink" title="11.2 吞吐量与响应速度是两个指标"></a>11.2 吞吐量与响应速度是两个指标</h3><p>书中的 AIMD，指加法递增、乘法递减：逐渐增加传输，发现拥塞后明显回退。这里的价值是通过反馈适应未知容量，而非预先假定自己永远知道极限。</p>
+<p>缓冲区的作用是吸收短时突发，<strong>不能解决长期到达速度超过服务速度的问题</strong>。队列看起来“都接住了”，却可能使等待不断延长，连重要反馈也被堵住。</p>
+<p>作者以可丽饼摊说明这个差别：排队、点单以后，还得再等很久；前台接单不代表后台正在及时完成。一个系统忙得满满当当，客户体验仍可能很差。</p>
+<pre class="mermaid">flowchart LR
+    A[请求短时增加] --&gt; B[缓冲吸收波动]
+    B --&gt; C{长期到达量是否超过服务量}
+    C --&gt;|否| D[稍后消化积压]
+    C --&gt;|是| E[队列不断增长]
+    E --&gt; F[延迟增加且反馈变慢]
+    F --&gt; G[限流 拒绝 取消或扩容]</pre>
+
+<p>把队列从视野里藏起来，不等于消除了它；把所有任务都答应下来，也不等于提高了产出。这与第5章的空转形成同一条提醒：<strong>负载管理是决策的一部分，而不是意志力不够时才用的补救。</strong></p>
+<h2 id="十二、博弈：别只把自己变聪明，也可以把规则变简单"><a href="#十二、博弈：别只把自己变聪明，也可以把规则变简单" class="headerlink" title="十二、博弈：别只把自己变聪明，也可以把规则变简单"></a>十二、博弈：别只把自己变聪明，也可以把规则变简单</h2><p><strong>定位：第11章“遞迴”“主導策略，無論如何都要這麼做”“機制設計：改變賽局”“資訊瀑布：悲慘的理性泡沫”“忠於自己”。</strong></p>
+<h3 id="12-1-均衡不是大家都满意"><a href="#12-1-均衡不是大家都满意" class="headerlink" title="12.1 均衡不是大家都满意"></a>12.1 均衡不是大家都满意</h3><p>如果我的最佳行动依赖你怎么做，而你也在猜我怎么做，就会出现递归推演。纳什均衡的关键是：在其他人的策略给定时，没有任何一人能靠单方面改变策略改善自己的收益。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>意味着什么</th>
+<th>不意味着什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>纳什均衡</td>
+<td>单方面改变无利可图</td>
+<td>公平、总体最优、唯一或容易找到</td>
+</tr>
+<tr>
+<td>占优策略</td>
+<td>无论别人怎么选，某策略都不更差或更好，依具体定义而定</td>
+<td>它一定让群体受益</td>
+</tr>
+<tr>
+<td>囚徒困境</td>
+<td>个体激励把人推向较差的集体结果</td>
+<td>人天生邪恶，合作必不可能</td>
+</tr>
+<tr>
+<td>无政府价格</td>
+<td>无协调的均衡相较集中最优可能有损失</td>
+<td>任何集中管理都会更有效</td>
+</tr>
+<tr>
+<td>机制设计</td>
+<td>改变信息、支付、选择规则，让激励更一致</td>
+<td>能靠一项规则消灭所有利益冲突</td>
+</tr>
+</tbody></table>
+<p>有限策略博弈允许混合策略时，有相应均衡存在的保证；但“存在”不等于“容易计算出来”，更不等于现实参与者必然自动收敛。原书从计算复杂性出发，要求我们对预测他人行为的精确程度保持谦逊。</p>
+<h3 id="12-2-信息瀑布：很多人的选择，可能只是同一条信息的回声"><a href="#12-2-信息瀑布：很多人的选择，可能只是同一条信息的回声" class="headerlink" title="12.2 信息瀑布：很多人的选择，可能只是同一条信息的回声"></a>12.2 信息瀑布：很多人的选择，可能只是同一条信息的回声</h3><p>观察别人选择某家餐厅，可以获得信息；但若后来的每个人都只是模仿前面的顾客，人数增加并不等于独立证据增加。</p>
+<p>其链条是：早期行动被公开观察，后人把它当作先前信息的汇总，逐渐压过自己的私人信号；更后面的人只能看到一致行动，却看不到被放弃的独立判断。即便参与者在局部都很合理，整体仍可能沿错误方向走。</p>
+<p>这并不证明任何具体泡沫都“没有人需要负责”，而是说明解释群体错误时，不能只找一个非理性的人。<strong>要问证据是否独立、行动为何发生、是否存在只看别人行为却不看理由的反馈。</strong></p>
+<h3 id="12-3-第二价格拍卖：让诚实少一点计算负担"><a href="#12-3-第二价格拍卖：让诚实少一点计算负担" class="headerlink" title="12.3 第二价格拍卖：让诚实少一点计算负担"></a>12.3 第二价格拍卖：让诚实少一点计算负担</h3><p>原书介绍维克里拍卖：密封出价，最高者得标，但支付第二高价。</p>
+<p><strong>沿用原书的机制、用自拟数值说明</strong>：你对物品估值100，别人最高出价80。你报100可以以80买到，报150不会进一步便宜；若别人出价120，虚报150反而可能迫使你支付超过估值的价格。报低到70，又会失去本来可以在80买到的交易。</p>
+<p>因此在标准的单物品、私人价值、相应效用假设下，报出真实估值是弱占优策略。重点不是劝所有拍卖都诚实报价，而是说明：**可以设计规则，让参与者不必猜别人会猜什么，也能做对自己有利的事。**共同价值、串谋、预算限制等会改变分析，不能把这个结果当成一切现实拍卖的保证。</p>
+<p>机制设计把问题从“人为什么不配合”推进到“诚实与配合在这套规则下是否有利”。好的系统应尽量减少复杂算计的必要性，而不只是要求使用者更自律。</p>
+<h2 id="十三、结语“运算的善意”：不要把所有思考都外包给别人"><a href="#十三、结语“运算的善意”：不要把所有思考都外包给别人" class="headerlink" title="十三、结语“运算的善意”：不要把所有思考都外包给别人"></a>十三、结语“运算的善意”：不要把所有思考都外包给别人</h2><p><strong>定位：结语“運算的善意”。</strong></p>
+<p>作者约访时发现，提出一个具体时段，往往比“下周你什么时候都可以”更容易得到回应。后者选择多，却把筛选、协调与猜测的工作都交给对方。</p>
+<p>书中的西班牙旅行故事也很贴切：三人都以为另外两人想看斗牛，于是维持一项其实没人喜欢的计划。没有表达偏好，并不等于没有给群体增加成本。</p>
+<table>
+<thead>
+<tr>
+<th>看似客气的说法</th>
+<th>隐藏的计算任务</th>
+<th>更有信息量的做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>我都可以</td>
+<td>对方要猜偏好、提出并评估全部方案</td>
+<td>表明一个偏好和可接受范围</td>
+</tr>
+<tr>
+<td>下周有空约一下</td>
+<td>对方要扫描整个日历并设计候选</td>
+<td>提出一两个具体时间供确认</td>
+</tr>
+<tr>
+<td>什么都能做，你定</td>
+<td>把取舍和承担否决风险都转移出去</td>
+<td>先排除自己不愿意的选项</td>
+</tr>
+<tr>
+<td>都收下，以后再处理</td>
+<td>让等待者猜队列位置与承诺可信度</td>
+<td>明说容量、期限及不能接受的部分</td>
+</tr>
+</tbody></table>
+<p>本书最后不是把人压成算法，而是让人看见：别人也有有限算力。<strong>清楚表达偏好、提供可回应的提议、承认自己的容量，既是效率，也是一种体谅。</strong></p>
+<h2 id="十四、把十一章放回同一个判断框架"><a href="#十四、把十一章放回同一个判断框架" class="headerlink" title="十四、把十一章放回同一个判断框架"></a>十四、把十一章放回同一个判断框架</h2><p>以下是笔记综合，不是作者额外提出的一套万能决策法。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>先问的问题</th>
+<th>可借用的章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目标</td>
+<td>我是在找第一名、满意解、最短等待，还是最少逾期？</td>
+<td>停止、排程、博弈</td>
+</tr>
+<tr>
+<td>信息</td>
+<td>证据是否独立？先验从哪里来？还有没有学习机会？</td>
+<td>探索、贝叶斯、信息瀑布</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>再计算、再整理、再等待的成本由谁承担？</td>
+<td>排序、缓存、排程</td>
+</tr>
+<tr>
+<td>难度</td>
+<td>是资料不足，还是组合空间太大？</td>
+<td>过拟合、松弛、随机性</td>
+</tr>
+<tr>
+<td>反馈</td>
+<td>系统能否迅速发现过载并恢复？</td>
+<td>网络、排程</td>
+</tr>
+<tr>
+<td>规则</td>
+<td>是否能改变激励，而不是不停猜测和催促？</td>
+<td>机制设计、运算的善意</td>
+</tr>
+</tbody></table>
+<h3 id="最后应保留的五个区别"><a href="#最后应保留的五个区别" class="headerlink" title="最后应保留的五个区别"></a>最后应保留的五个区别</h3><ol>
+<li><strong>最优程序不等于最好结果。</strong> 秘书问题的最佳策略仍有很大的失败概率。</li>
+<li><strong>多想不等于多知道。</strong> 没有新证据的细化，可能只是过拟合。</li>
+<li><strong>忙碌不等于吞吐，吞吐不等于及时。</strong> 空转与缓冲膨胀从两个方向说明这一点。</li>
+<li><strong>近似不等于草率。</strong> 松弛、抽样、随机搜索都可以有明确模型和预算。</li>
+<li><strong>个人聪明不等于系统聪明。</strong> 激励冲突和相互模仿，可能让个体合理行为导向群体坏结果。</li>
+</ol>
+<p>这本书最有价值的不是“用37%决定人生”，而是形成一种问题意识：<strong>我正在优化什么，哪些条件真的成立，为了更好的答案还应该付出多少成本？</strong></p>
+<h2 id="原书回查索引与阅读边界"><a href="#原书回查索引与阅读边界" class="headerlink" title="原书回查索引与阅读边界"></a>原书回查索引与阅读边界</h2><p>EPUB 正文根目录为 <code>OEBPS/Text/</code>。下表文件顺序来自 OPF spine，不是 ZIP 条目排列；章名保留原书用字。无需依赖本笔记的临时提取文件，即可在支持解包的阅读工具中回查。</p>
+<table>
+<thead>
+<tr>
+<th>EPUB文件</th>
+<th>原书章节</th>
+<th>本笔记重点核读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Foreword.xhtml</code></td>
+<td>前言：为什么我们能跟电脑学决策？</td>
+<td>找房子问题、有限资源下的程序</td>
+</tr>
+<tr>
+<td><code>01.xhtml</code></td>
+<td>1 最佳停止點</td>
+<td>秘书模型、37%、完全信息与卖房变体</td>
+</tr>
+<tr>
+<td><code>02.xhtml</code></td>
+<td>2 開發與善用</td>
+<td>时间范围、吉廷斯指数、UCB、环境变化</td>
+</tr>
+<tr>
+<td><code>03.xhtml</code></td>
+<td>3 排序</td>
+<td>复杂度、归并、排序与搜索权衡、赛事</td>
+</tr>
+<tr>
+<td><code>04.xhtml</code></td>
+<td>4 快取</td>
+<td>层级、理想淘汰、LRU、野口归档</td>
+</tr>
+<tr>
+<td><code>05.xhtml</code></td>
+<td>5 排程</td>
+<td>不同目标、加权排序、依赖、切换与空转</td>
+</tr>
+<tr>
+<td><code>06.xhtml</code></td>
+<td>6 貝氏法則</td>
+<td>硬币例子、继承律、分布与预测、媒体先验</td>
+</tr>
+<tr>
+<td><code>07.xhtml</code></td>
+<td>7 過度配適</td>
+<td>验证、复杂度惩罚、简单规则与提前停止</td>
+</tr>
+<tr>
+<td><code>08.xhtml</code></td>
+<td>8 鬆弛</td>
+<td>旅行商、连续松弛、惩罚约束与赛程</td>
+</tr>
+<tr>
+<td><code>09.xhtml</code></td>
+<td>9 隨機性</td>
+<td>接龙抽样、局部最优、随机重启、模拟退火</td>
+</tr>
+<tr>
+<td><code>10.xhtml</code></td>
+<td>10 網路</td>
+<td>确认、重试、AIMD、缓冲膨胀</td>
+</tr>
+<tr>
+<td><code>11.xhtml</code></td>
+<td>11 賽局理論</td>
+<td>均衡计算、激励、信息瀑布、维克里拍卖</td>
+</tr>
+<tr>
+<td><code>Epilogue.xhtml</code></td>
+<td>结语：運算的善意</td>
+<td>具体提议、表达偏好、减少他人的运算负担</td>
+</tr>
+</tbody></table>
+<p><strong>限制</strong>：本笔记不逐段摘抄，也不完整覆盖所有历史轶事、脚注、图表与模型变体；未把文献注释当作独立阅读来源。算法的最优性总相对于目标及假设，生活类比不构成算法适用性的证明。书中部分译名和通俗化表述已经在相应段落标明使用边界，不以其为网络协议、概率统计或复杂性理论的正式技术规范。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E5%86%B3%E7%AD%96/'>
+                            决策
+                        </a>
+                    
+                        <a href='/tags/%E6%97%B6%E9%97%B4%E7%AE%A1%E7%90%86/'>
+                            时间管理
+                        </a>
+                    
+                        <a href='/tags/%E6%A6%82%E7%8E%87%E6%80%9D%E7%BB%B4/'>
+                            概率思维
+                        </a>
+                    
+                        <a href='/tags/%E7%AE%97%E6%B3%95/'>
+                            算法
+                        </a>
+                    
+                        <a href='/tags/%E5%8D%9A%E5%BC%88%E8%AE%BA/'>
+                            博弈论
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/bu-name-wanmei-ye-mei-guanxi-inoue/'>《不那么完美也没关系》读书笔记：放下面子与过度自责，保留行动和责任</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/deep-work-cal-newport/">阅读笔记——《深度工作》：把专注变成可持续的能力与工作制度</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

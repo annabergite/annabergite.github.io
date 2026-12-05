@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Nodejs With Koa2》读书笔记：会员网站的异步处理、认证会话与IIS托管" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Nodejs With Koa2》读书笔记：会员网站的异步处理、认证会话与IIS托管
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：5.9k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：22分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%8E%9F%E4%B9%A6%E4%BF%A1%E6%81%AF%E4%B8%8E%E7%AB%A0%E8%8A%82%E7%B4%A2%E5%BC%95"><span class="post-toc-text">一、原书信息与章节索引</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E9%A1%B9%E7%9B%AE%E8%83%8C%E6%99%AF%E4%B8%8E%E7%BB%84%E4%BB%B6%E9%80%89%E6%8B%A9"><span class="post-toc-text">二、项目背景与组件选择</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BD%9C%E8%80%85%E7%9A%84%E5%BC%80%E5%8F%91%E8%83%8C%E6%99%AF%E4%B8%8E%E9%A1%B9%E7%9B%AE%E8%8C%83%E5%9B%B4"><span class="post-toc-text">1. 作者的开发背景与项目范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%89%88%E6%9C%AC%E5%8F%98%E5%8C%96%E5%92%8C%E6%A8%A1%E5%9D%97%E7%BB%84%E5%90%88%E5%B8%A6%E6%9D%A5%E7%9A%84%E5%AD%A6%E4%B9%A0%E5%9B%B0%E9%9A%BE"><span class="post-toc-text">2. 版本变化和模块组合带来的学习困难</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%88%9D%E5%A7%8B%E5%8C%96%E3%80%81%E4%BE%9D%E8%B5%96%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84"><span class="post-toc-text">三、初始化、依赖与目录结构</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%8Epackage-json%E5%88%B0%E5%BA%94%E7%94%A8%E6%96%87%E4%BB%B6"><span class="post-toc-text">1. 从package.json到应用文件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%96%87%E4%BB%B6%E5%88%86%E5%88%AB%E6%89%BF%E6%8B%85%E4%BB%80%E4%B9%88%E8%81%8C%E8%B4%A3"><span class="post-toc-text">2. 文件分别承担什么职责</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%9C%80%E5%B0%8F%E5%93%8D%E5%BA%94%E3%80%81Babel%E5%85%A5%E5%8F%A3%E4%B8%8E%E5%BC%82%E6%AD%A5%E5%87%BD%E6%95%B0"><span class="post-toc-text">四、最小响应、Babel入口与异步函数</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-Hello-World%E7%9A%84%E4%B8%89%E4%B8%AA%E5%8A%A8%E4%BD%9C"><span class="post-toc-text">1. Hello World的三个动作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%90%ABasync-await%E7%9A%84%E5%BA%94%E7%94%A8%E6%80%8E%E6%A0%B7%E5%90%AF%E5%8A%A8"><span class="post-toc-text">2. 含async&#x2F;await的应用怎样启动</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%B9%A6%E4%B8%AD%E5%90%8C%E6%97%B6%E5%87%BA%E7%8E%B0%E7%9A%84%E5%BC%82%E6%AD%A5%E8%A1%A8%E8%BE%BE"><span class="post-toc-text">3. 书中同时出现的异步表达</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E3%80%81%E6%A8%A1%E6%9D%BF%E4%B8%8E%E8%A1%A8%E5%8D%95%E6%80%8E%E6%A0%B7%E8%BF%9E%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">五、数据库、模板与表单怎样连起来</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%AF%BC%E5%87%BAusers%E9%9B%86%E5%90%88"><span class="post-toc-text">1. 导出users集合</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%A1%B5%E9%9D%A2%E6%B8%B2%E6%9F%93%E7%9A%84%E8%A3%85%E9%85%8D%E4%B8%8E%E8%B0%83%E7%94%A8"><span class="post-toc-text">2. 页面渲染的装配与调用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%A1%A8%E5%8D%95%E5%AD%97%E6%AE%B5%E8%BF%9B%E5%85%A5%E8%AF%B7%E6%B1%82%E4%BD%93"><span class="post-toc-text">3. 表单字段进入请求体</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E6%9C%AC%E5%9C%B0%E8%AE%A4%E8%AF%81%E3%80%81%E4%BC%9A%E8%AF%9D%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%99%BB%E5%87%BA"><span class="post-toc-text">六、本地认证、会话恢复与登出</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-app-js%E4%B8%AD%E7%9A%84%E4%B8%AD%E9%97%B4%E4%BB%B6%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">1. app.js中的中间件顺序</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-LocalStrategy%E7%9A%84%E6%9F%A5%E8%AF%A2%E5%92%8C%E7%BB%93%E6%9E%9C"><span class="post-toc-text">2. LocalStrategy的查询和结果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-serializeUser%E4%B8%8EdeserializeUser"><span class="post-toc-text">3. serializeUser与deserializeUser</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E9%A1%B5%E9%9D%A2%E5%92%8C%E7%99%BB%E5%87%BA%E8%B7%AF%E7%94%B1"><span class="post-toc-text">4. 页面和登出路由</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81Google%E8%AE%A4%E8%AF%81%E4%B8%8E%E9%A6%96%E6%AC%A1%E7%94%A8%E6%88%B7%E5%BB%BA%E6%A1%A3"><span class="post-toc-text">七、Google认证与首次用户建档</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%87%AD%E8%AF%81%E3%80%81%E5%85%A5%E5%8F%A3%E4%B8%8E%E5%9B%9E%E8%B0%83"><span class="post-toc-text">1. 凭证、入口与回调</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%94%A8google-id%E5%85%B3%E8%81%94%E6%9C%AC%E5%9C%B0%E8%AE%B0%E5%BD%95"><span class="post-toc-text">2. 用google_id关联本地记录</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%9F%A5%E7%9C%8B%E3%80%81%E7%BC%96%E8%BE%91%E4%B8%8E%E5%88%A0%E9%99%A4%E8%B5%84%E6%96%99"><span class="post-toc-text">八、查看、编辑与删除资料</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E8%AF%B7%E6%B1%82%E8%B7%AF%E5%BE%84%E4%B8%8E%E5%A4%84%E7%90%86%E5%87%BD%E6%95%B0"><span class="post-toc-text">1. 请求路径与处理函数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%BC%96%E8%BE%91%E9%A1%B5%E9%9D%A2%E4%B8%8E%E6%9B%B4%E6%96%B0%E6%93%8D%E4%BD%9C"><span class="post-toc-text">2. 编辑页面与更新操作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%88%A0%E9%99%A4%E7%A1%AE%E8%AE%A4%E4%B8%8E%E5%88%A0%E9%99%A4%E5%A4%84%E7%90%86"><span class="post-toc-text">3. 删除确认与删除处理</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81Windows-Server%E4%B8%8EIIS%E6%89%98%E7%AE%A1"><span class="post-toc-text">九、Windows Server与IIS托管</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%8E%9F%E4%B9%A6%E7%8E%AF%E5%A2%83%E5%92%8C%E5%85%A5%E5%8F%A3%E9%85%8D%E7%BD%AE"><span class="post-toc-text">1. 原书环境和入口配置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%9B%91%E5%90%AC%E5%8F%82%E6%95%B0%E4%B8%8E%E8%AE%A4%E8%AF%81%E5%9C%B0%E5%9D%80%E9%9A%8F%E6%89%98%E7%AE%A1%E6%94%B9%E5%8F%98"><span class="post-toc-text">2. 监听参数与认证地址随托管改变</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%85%8D%E7%BD%AE%E9%A1%B9%E7%9A%84%E5%90%AB%E4%B9%89"><span class="post-toc-text">3. 配置项的含义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%BD%9C%E8%80%85%E7%9A%84%E9%83%A8%E7%BD%B2%E9%A1%BA%E5%BA%8F%E4%B8%8E%E6%95%85%E9%9A%9C%E7%BB%8F%E5%8E%86"><span class="post-toc-text">4. 作者的部署顺序与故障经历</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%8E%9F%E4%B9%A6%E4%B8%AD%E7%9A%84%E8%B0%83%E8%AF%95%E4%B8%8E%E6%B5%8B%E8%AF%95%E6%8F%90%E7%A4%BA"><span class="post-toc-text">十、原书中的调试与测试提示</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E9%98%85%E8%AF%BB%E9%99%90%E5%88%B6%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%B7%AE%E5%BC%82"><span class="post-toc-text">十一、阅读限制与代码差异</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>《Nodejs With Koa2》围绕一个会员网站，介绍Koa应用的创建、Swig页面渲染、MongoDB数据访问、Passport身份认证、会话恢复，以及资料查看、修改和删除。最后，作者将网站部署到Windows Server 2008 R2上的IIS。下面沿着书中的项目展开，整理各模块的职责、数据流和配置关系。</p>
+<span id="more"></span>
+
+<h2 id="一、原书信息与章节索引"><a href="#一、原书信息与章节索引" class="headerlink" title="一、原书信息与章节索引"></a>一、原书信息与章节索引</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本次核对结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>书名</td>
+<td>PDF元数据为 <em>Nodejs With Koa2: Build Next Generation Webapps, With Async and await</em>；封面写作 <em>Node.js With Koa2</em></td>
+</tr>
+<tr>
+<td>作者</td>
+<td>元数据署名amin nagpure，第77页署名Amin B Nagpure</td>
+</tr>
+<tr>
+<td>时间线索</td>
+<td>PDF创建日期为2016-09-01，正式出版日期和版次未在本次材料中确认</td>
+</tr>
+<tr>
+<td>材料</td>
+<td>用户指定的本地PDF，共77页，正文文字可直接提取</td>
+</tr>
+<tr>
+<td>实际核读</td>
+<td>核对第3页12章目录并逐章核读正文，重点检查第16—56页代码、第58—73页部署与排错；另查看封面及第67—72页部署截图缩略拼图</td>
+</tr>
+<tr>
+<td>页码约定</td>
+<td>本文所有页码均为PDF从1开始计数的物理页码</td>
+</tr>
+<tr>
+<td>核读深度</td>
+<td>各章按主题整理；HTML、XML配置和截图细字未逐字精读；旧依赖及外部服务未实际运行</td>
+</tr>
+</tbody></table>
+<p>第14页指定Node v4.4.7和MongoDB v3.2.3，第18—20页使用Koa 2.0.0-alpha.4、Babel 6及当年的中间件。下文中的API、运行方式、Google资料字段和IIS配置都按这套历史环境解释。</p>
+<table>
+<thead>
+<tr>
+<th>章</th>
+<th>PDF页</th>
+<th>内容索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 Introduction</td>
+<td>5</td>
+<td>作者背景、目标读者、Meteor部署经历与服务化设想</td>
+</tr>
+<tr>
+<td>2 Why Should you Learn…</td>
+<td>7</td>
+<td>模块化、回调与选择Koa的动机</td>
+</tr>
+<tr>
+<td>3 Why is it Difficult…</td>
+<td>9—10</td>
+<td>框架变化、模块依赖、替代组件选型</td>
+</tr>
+<tr>
+<td>4 Constant changes…</td>
+<td>12</td>
+<td>通过配套网站补充代码更新</td>
+</tr>
+<tr>
+<td>5 What are we going to Learn</td>
+<td>14</td>
+<td>会员网站功能与Node、MongoDB版本</td>
+</tr>
+<tr>
+<td>6 Lets Start Coding</td>
+<td>16—20</td>
+<td>npm项目、依赖列表、目录与Babel入口</td>
+</tr>
+<tr>
+<td>7 Very basic project</td>
+<td>21—22</td>
+<td>Hello World、响应体、监听端口</td>
+</tr>
+<tr>
+<td>8 Real Functionality</td>
+<td>24—56</td>
+<td>数据库、模板、两种认证策略、会话与资料管理</td>
+</tr>
+<tr>
+<td>9 Windows 2008 R2 IIS</td>
+<td>58—72</td>
+<td>iisnode、URL Rewrite、监听参数、权限与应用池</td>
+</tr>
+<tr>
+<td>10 Errors you may face</td>
+<td>73</td>
+<td>日志、异步、重定向、异常和测试提示</td>
+</tr>
+<tr>
+<td>11 Downloading Entire Project</td>
+<td>75</td>
+<td>完整项目的下载与依赖安装说明</td>
+</tr>
+<tr>
+<td>12 About us</td>
+<td>77</td>
+<td>作者信息</td>
+</tr>
+</tbody></table>
+<h2 id="二、项目背景与组件选择"><a href="#二、项目背景与组件选择" class="headerlink" title="二、项目背景与组件选择"></a>二、项目背景与组件选择</h2><h3 id="1-作者的开发背景与项目范围"><a href="#1-作者的开发背景与项目范围" class="headerlink" title="1. 作者的开发背景与项目范围"></a>1. 作者的开发背景与项目范围</h3><p>第5页假定读者已了解JavaScript、Web开发和Node.js，并接触过AngularJS或React。作者自述曾使用Meteor开发并托管一个交友网站，在部署和网站故障方面遇到困难，因而希望使用能够在Windows环境中托管的Node网站。第7页进一步交代其ASP.NET MVC、C#开发背景。</p>
+<p>作者把模块化、事件驱动、实时应用和微服务作为学习Node的动机，并提出按使用量付费的小型服务设想。这些内容是作者在当时技术环境中的经验与判断。书内的实际项目是一套登录、注册和资料管理网站。（第5—7、14、16页）</p>
+<h3 id="2-版本变化和模块组合带来的学习困难"><a href="#2-版本变化和模块组合带来的学习困难" class="headerlink" title="2. 版本变化和模块组合带来的学习困难"></a>2. 版本变化和模块组合带来的学习困难</h3><p>第9页列出几个来源：网上例子的年代不同；框架与模块持续更新；依赖某模块的包可能尚未跟进；初学Node时同时引入多个前端框架，会增加学习内容。作者为本例选择服务器渲染HTML，页面使用Bootstrap 3和Bootswatch主题。（第9、16页）</p>
+<p>第10页列出多个承担相似任务的模块，并说明作者曾创建独立实验项目，分别尝试后选定本书的一组组件。其选型理由以个人使用体验为主：</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>原书比较的选项</th>
+<th>本例选择与作者说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MongoDB访问</td>
+<td>Monk、co-monk、Mongoose</td>
+<td>采用Monk与co-monk；同时提到Mongoose可定义schema和预设函数</td>
+</tr>
+<tr>
+<td>表单解析</td>
+<td>co-body、koa-bodyparser</td>
+<td>采用koa-bodyparser，在后续路由中读取请求体</td>
+</tr>
+<tr>
+<td>视图渲染</td>
+<td>koa-swig、koa-views、co-views</td>
+<td>采用koa-views，集中设置模板目录和扩展名映射</td>
+</tr>
+<tr>
+<td>路由</td>
+<td>koa-route、koa-router</td>
+<td>作者选择koa-route，并提到其存在限制，本节未具体展开</td>
+</tr>
+<tr>
+<td>模板</td>
+<td>Swig、Handlebars、Underscore等</td>
+<td>选择Swig，使用布局块、变量插入和条件语句</td>
+</tr>
+</tbody></table>
+<p>作者在第12页预期代码可能随生态变化而过时，因此安排配套网站提供更新和答疑。第75页介绍完整项目下载后运行 <code>npm install</code> 的使用方式。本次阅读以本地PDF为依据，未下载网站上的项目。</p>
+<h2 id="三、初始化、依赖与目录结构"><a href="#三、初始化、依赖与目录结构" class="headerlink" title="三、初始化、依赖与目录结构"></a>三、初始化、依赖与目录结构</h2><h3 id="1-从package-json到应用文件"><a href="#1-从package-json到应用文件" class="headerlink" title="1. 从package.json到应用文件"></a>1. 从package.json到应用文件</h3><p>第16—17页在WebStorm中创建空项目，执行 <code>npm init</code>，填写名称、版本、描述和入口等信息，生成package.json。示例的main字段为 <code>app.js</code>；后续章节再为含异步语法的应用配置Babel启动入口。</p>
+<p>第18页通过当时的 <code>koa@next</code> 安装Koa 2，得到的版本是 <code>2.0.0-alpha.4</code>。作者明确注明这是尚未稳定的版本。第20页的依赖表示例包括：</p>
+<table>
+<thead>
+<tr>
+<th>组件组</th>
+<th>PDF中的版本示例</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Koa</td>
+<td><code>^2.0.0-alpha.4</code></td>
+<td>Web应用框架</td>
+</tr>
+<tr>
+<td>Babel</td>
+<td>babel-core <code>^6.13.2</code>、babel-polyfill <code>^6.9.1</code></td>
+<td>配合当时运行环境处理示例中的语法与运行支持</td>
+</tr>
+<tr>
+<td>Babel预设</td>
+<td>es2015 <code>^6.13.2</code>、stage-0 <code>^6.5.0</code></td>
+<td>转换配置</td>
+</tr>
+<tr>
+<td>数据访问</td>
+<td>monk <code>^3.1.1</code>、co-monk <code>^1.0.0</code></td>
+<td>连接MongoDB并包装集合</td>
+</tr>
+<tr>
+<td>视图</td>
+<td>koa-views <code>^5.0.2</code>、swig <code>^1.4.2</code></td>
+<td>渲染HTML模板</td>
+</tr>
+<tr>
+<td>会话</td>
+<td>koa-generic-session <code>^1.11.3</code>、koa-convert <code>^1.2.0</code></td>
+<td>会话及中间件兼容</td>
+</tr>
+<tr>
+<td>认证</td>
+<td>koa-passport <code>^2.2.2</code>、passport-local <code>^1.0.0</code>、passport-google-auth <code>^1.0.1</code></td>
+<td>本地和Google策略</td>
+</tr>
+</tbody></table>
+<p>其他依赖包括koa-route、koa-static、koa-bodyparser和path；第18页还说明co用于执行generator函数。这里保留原书版本，供定位代码所处环境。</p>
+<h3 id="2-文件分别承担什么职责"><a href="#2-文件分别承担什么职责" class="headerlink" title="2. 文件分别承担什么职责"></a>2. 文件分别承担什么职责</h3><table>
+<thead>
+<tr>
+<th>文件或目录</th>
+<th>书中用途</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>lib/db.js</code></td>
+<td>创建数据库连接，导出users集合</td>
+<td>第19、25页</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>保存CSS、图片等静态文件</td>
+<td>第19、26页</td>
+</tr>
+<tr>
+<td><code>routes</code></td>
+<td>存放首页、登录、成员、资料等请求处理函数</td>
+<td>第19、37、44—49页</td>
+</tr>
+<tr>
+<td><code>views</code></td>
+<td>布局、首页、登录、成员、编辑、资料和删除确认模板</td>
+<td>第19、30—32、38—40、53—56页</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>创建应用，注册中间件和路由，监听请求</td>
+<td>第22、26、41、50—51页</td>
+</tr>
+<tr>
+<td><code>auth.js</code></td>
+<td>注册认证策略，定义用户序列化与反序列化</td>
+<td>第33—35页</td>
+</tr>
+<tr>
+<td><code>babel.app.js</code></td>
+<td>先初始化Babel，再加载app.js</td>
+<td>第26页</td>
+</tr>
+<tr>
+<td><code>package.json</code></td>
+<td>保存项目元数据、依赖和启动命令</td>
+<td>第16—20、29页</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[babel.app.js 第26页] --&gt;|初始化后加载| B[app.js]
+    B --&gt;|注册处理函数| C[routes]
+    B --&gt;|载入策略| D[auth.js]
+    C --&gt;|访问users| E[lib/db.js]
+    D --&gt;|查询或插入用户| E
+    C --&gt;|渲染| F[views]
+    B --&gt;|静态资源中间件| G[public]</pre>
+
+<p>图中关系来自第25—26、33、41、46—50页展示的加载、查询和渲染代码。</p>
+<h2 id="四、最小响应、Babel入口与异步函数"><a href="#四、最小响应、Babel入口与异步函数" class="headerlink" title="四、最小响应、Babel入口与异步函数"></a>四、最小响应、Babel入口与异步函数</h2><h3 id="1-Hello-World的三个动作"><a href="#1-Hello-World的三个动作" class="headerlink" title="1. Hello World的三个动作"></a>1. Hello World的三个动作</h3><p>第22页的最小程序创建Koa实例，使用 <code>app.use</code> 注册处理函数，把Hello World放进 <code>ctx.body</code>，最后调用 <code>app.listen(3000)</code>。作者通过启动日志和浏览器访问 <code>localhost:3000</code> 检查结果。</p>
+<h3 id="2-含async-await的应用怎样启动"><a href="#2-含async-await的应用怎样启动" class="headerlink" title="2. 含async&#x2F;await的应用怎样启动"></a>2. 含async&#x2F;await的应用怎样启动</h3><p>第26页引入 <code>babel.app.js</code>，按以下顺序执行：</p>
+<ol>
+<li>调用 <code>babel-core/register</code>，配置es2015与stage-0预设。</li>
+<li>加载 <code>babel-polyfill</code>。</li>
+<li>加载 <code>./app.js</code>。</li>
+</ol>
+<p>第29页把通过Babel入口启动的命令写入package.json的start脚本，然后用 <code>npm start</code> 运行应用。这组步骤对应原书的Node 4与Babel 6环境。</p>
+<h3 id="3-书中同时出现的异步表达"><a href="#3-书中同时出现的异步表达" class="headerlink" title="3. 书中同时出现的异步表达"></a>3. 书中同时出现的异步表达</h3><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>使用位置</th>
+<th>代码中的顺序关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>async (ctx) =&gt; …</code></td>
+<td>首页和资料路由</td>
+<td>将路由处理函数写为异步函数</td>
+</tr>
+<tr>
+<td><code>await ctx.render(…)</code></td>
+<td>第29、37、44、46、49页</td>
+<td>在处理函数中等待页面渲染</td>
+</tr>
+<tr>
+<td><code>await db.users.update(…)</code></td>
+<td>第46—48页</td>
+<td>执行资料更新后再转向资料页</td>
+</tr>
+<tr>
+<td><code>co(function *() …)</code></td>
+<td>第33—35页Google策略</td>
+<td>用co执行generator</td>
+</tr>
+<tr>
+<td><code>yield db.users.findOne(…)</code></td>
+<td>第33、35页</td>
+<td>查询完成后判断是否已有该Google用户</td>
+</tr>
+<tr>
+<td><code>yield db.users.insert(…)</code></td>
+<td>第34—35页</td>
+<td>对首次用户执行插入，再交回用户对象</td>
+</tr>
+<tr>
+<td><code>convert(session())</code></td>
+<td>第41—42页</td>
+<td>包装示例中的session中间件</td>
+</tr>
+</tbody></table>
+<p>作者在第35页解释，在Google认证回调中使用co包裹generator，使查询、判断和插入按代码中的顺序展开。路由中的async&#x2F;await与这段generator并存于同一项目。</p>
+<h2 id="五、数据库、模板与表单怎样连起来"><a href="#五、数据库、模板与表单怎样连起来" class="headerlink" title="五、数据库、模板与表单怎样连起来"></a>五、数据库、模板与表单怎样连起来</h2><h3 id="1-导出users集合"><a href="#1-导出users集合" class="headerlink" title="1. 导出users集合"></a>1. 导出users集合</h3><p>第25页的 <code>lib/db.js</code> 使用Monk连接 <code>localhost/loginReg</code>，通过 <code>db.get(&quot;users&quot;)</code> 取得集合，再交给co-monk包装，最后以 <code>module.exports.users</code> 导出。后面的认证、资料修改和删除文件都通过这个出口访问users。</p>
+<h3 id="2-页面渲染的装配与调用"><a href="#2-页面渲染的装配与调用" class="headerlink" title="2. 页面渲染的装配与调用"></a>2. 页面渲染的装配与调用</h3><p>第26页用koa-views设置views目录，并将html映射为Swig模板。首页路由在第29页调用 <code>ctx.render(&#39;home&#39;)</code>，把页面渲染交给已经配置的视图中间件。koa-static则把public目录中的CSS等资源提供给页面。</p>
+<p>第30—32页将导航、CSS引用和页脚放入layout模板，定义title与content两个块；home模板继承layout，填入本页标题和欢迎内容。成员、登录、编辑、资料与删除确认页继续使用这套布局。（第38—40、53—56页）</p>
+<table>
+<thead>
+<tr>
+<th>模板用法</th>
+<th>本例中的作用</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>继承layout</td>
+<td>复用页面公共结构</td>
+<td>第32页及后续页面</td>
+</tr>
+<tr>
+<td>title块</td>
+<td>为各页面提供标题</td>
+<td>第30、32、38页</td>
+</tr>
+<tr>
+<td>content块</td>
+<td>放入各页面主体</td>
+<td>第31—32页</td>
+</tr>
+<tr>
+<td>条件分支</td>
+<td>根据传入的user值显示登录或成员、登出链接</td>
+<td>第30—31、37页</td>
+</tr>
+<tr>
+<td>字段插入</td>
+<td>在资料页展示姓名、生日、性别、加入日期和简介</td>
+<td>第55页</td>
+</tr>
+</tbody></table>
+<h3 id="3-表单字段进入请求体"><a href="#3-表单字段进入请求体" class="headerlink" title="3. 表单字段进入请求体"></a>3. 表单字段进入请求体</h3><p>第38—39页的登录表单以POST提交到 <code>/login</code>，输入项命名为username和password。作者强调，这些名称要与LocalStrategy接收的字段对应。</p>
+<p>第53—54页的编辑表单以POST提交到 <code>/edit</code>，包含name、password、gender、bdate、about等字段。koa-bodyparser在应用中提前注册，更新路由通过 <code>ctx.request.body</code> 读取表单数据。（第26、46—48页）</p>
+<pre class="mermaid">flowchart LR
+    A[编辑表单 第53至54页] --&gt;|POST edit| B[koa-bodyparser]
+    B --&gt; C[ctx.request.body]
+    C --&gt; D[构造userToUpdate]
+    D --&gt; E[users集合执行set更新]
+    E --&gt; F[转向资料页]</pre>
+
+<p>此图对应第46—48页的资料修改分支；认证检查和目标ID来源见下文。</p>
+<h2 id="六、本地认证、会话恢复与登出"><a href="#六、本地认证、会话恢复与登出" class="headerlink" title="六、本地认证、会话恢复与登出"></a>六、本地认证、会话恢复与登出</h2><h3 id="1-app-js中的中间件顺序"><a href="#1-app-js中的中间件顺序" class="headerlink" title="1. app.js中的中间件顺序"></a>1. app.js中的中间件顺序</h3><p>第41—42页的装配顺序是：视图中间件、代理设置、session、表单解析、静态文件、认证初始化与会话支持，随后注册路由。第50—51页在此基础上补入资料管理路由。</p>
+<table>
+<thead>
+<tr>
+<th>装配项</th>
+<th>书中调用或配置</th>
+<th>在本例中的用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>会话配置</td>
+<td>设置app.keys，注册 <code>convert(session())</code></td>
+<td>配合登录后的会话处理</td>
+</tr>
+<tr>
+<td>表单解析</td>
+<td><code>bodyParser()</code></td>
+<td>提供请求体数据</td>
+</tr>
+<tr>
+<td>策略注册</td>
+<td>加载 <code>./auth</code></td>
+<td>执行auth.js中的Passport设置</td>
+</tr>
+<tr>
+<td>Passport初始化</td>
+<td><code>passport.initialize()</code></td>
+<td>注册认证支持</td>
+</tr>
+<tr>
+<td>Passport会话</td>
+<td><code>passport.session()</code></td>
+<td>配合用户序列化与恢复</td>
+</tr>
+<tr>
+<td>路由</td>
+<td><code>route.get</code>、<code>route.post</code></td>
+<td>将请求交给页面处理或认证策略</td>
+</tr>
+</tbody></table>
+<p>原书设置了两个app.keys字符串，并用koa-convert包装koa-generic-session。PDF对cookie编码的解释较简略，存储与保密方面的核读限制见末节。</p>
+<h3 id="2-LocalStrategy的查询和结果"><a href="#2-LocalStrategy的查询和结果" class="headerlink" title="2. LocalStrategy的查询和结果"></a>2. LocalStrategy的查询和结果</h3><p>第33页创建LocalStrategy，接收username与password，按username查询users。查询回调中分别处理数据库错误、无用户、字段匹配和口令不匹配的结果。</p>
+<p>第42—43页把该策略用于POST <code>/login</code>：认证成功转向 <code>/members</code>，失败转向 <code>/login?err=local</code>。页面路由提供成功与失败后的去向，策略回调交回认证结果。</p>
+<h3 id="3-serializeUser与deserializeUser"><a href="#3-serializeUser与deserializeUser" class="headerlink" title="3. serializeUser与deserializeUser"></a>3. serializeUser与deserializeUser</h3><p>第33页的序列化回调把用户的 <code>_id</code> 交给Passport；反序列化回调再按这个ID查询users，把查到的用户交回。第37、45—49页的路由随后使用认证检查和恢复后的用户对象。</p>
+<pre class="mermaid">sequenceDiagram
+    participant B as 浏览器
+    participant R as 登录路由
+    participant P as LocalStrategy
+    participant D as users集合
+    participant S as Passport会话支持
+    B-&gt;&gt;R: POST username与password
+    R-&gt;&gt;P: authenticate local
+    P-&gt;&gt;D: 按username查询
+    D--&gt;&gt;P: 查询结果
+    P--&gt;&gt;R: 交回认证结果
+    Note over R,S: 以下为认证成功分支
+    R-&gt;&gt;S: serializeUser交回用户ID
+    R--&gt;&gt;B: 转向members
+    B-&gt;&gt;S: 后续请求
+    S-&gt;&gt;D: deserializeUser按ID查询
+    D--&gt;&gt;S: 交回用户对象</pre>
+
+<p>图中登录及后续恢复过程，依据第33、41—45页的策略、序列化回调与session装配整理。</p>
+<h3 id="4-页面和登出路由"><a href="#4-页面和登出路由" class="headerlink" title="4. 页面和登出路由"></a>4. 页面和登出路由</h3><p>第44页登录页面处理函数调用 <code>ctx.render(&quot;login&quot;)</code>。登出处理函数依次调用 <code>ctx.logout()</code>、清空 <code>ctx.session</code>，再重定向到首页。第45页成员路由检查 <code>ctx.isAuthenticated()</code>，登录用户的数据来自书中的 <code>ctx.passport.user</code>。</p>
+<h2 id="七、Google认证与首次用户建档"><a href="#七、Google认证与首次用户建档" class="headerlink" title="七、Google认证与首次用户建档"></a>七、Google认证与首次用户建档</h2><p>第32—36页用Google认证完成首次注册和后续登录。作者希望减少手工填写注册表单，并提出借助Google账户降低无效邮箱注册的情况；这是作者对该方案的设计意图。</p>
+<h3 id="1-凭证、入口与回调"><a href="#1-凭证、入口与回调" class="headerlink" title="1. 凭证、入口与回调"></a>1. 凭证、入口与回调</h3><p>第33—35页为GoogleStrategy配置clientId、clientSecret和callbackURL。书中本地回调路径为 <code>/auth/google/callback</code>；Google项目与凭证的创建仅作简要说明，详细操作由作者引用的外部材料承担。</p>
+<p>第42—43页注册两个路由：</p>
+<table>
+<thead>
+<tr>
+<th>路由</th>
+<th>配置内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/auth/google</code></td>
+<td>Google认证，申请email与profile范围，另设书中展示的访问参数</td>
+<td>发起授权</td>
+</tr>
+<tr>
+<td><code>/auth/google/callback</code></td>
+<td>Google认证结果处理，设置successRedirect和failureRedirect</td>
+<td>认证成功转向成员页，失败回登录页</td>
+</tr>
+</tbody></table>
+<h3 id="2-用google-id关联本地记录"><a href="#2-用google-id关联本地记录" class="headerlink" title="2. 用google_id关联本地记录"></a>2. 用google_id关联本地记录</h3><p>Google策略回调取得token、tokenSecret、profile和done参数。作者在其中运行co包装的generator，按 <code>profile.id</code> 查询本地 <code>google_id</code>；找到用户就交回现有记录，未找到时先构造用户并插入，再调用done交回用户。（第33—35页）</p>
+<pre class="mermaid">flowchart TD
+    A[Google策略取得profile] --&gt; B[按google_id查询users]
+    B --&gt; C{找到用户}
+    C --&gt;|是| D[done交回用户]
+    C --&gt;|否| E[从profile构造本地记录]
+    E --&gt; F[yield等待插入]
+    F --&gt; D</pre>
+
+<p>这条分支来自第33—35页的查询、条件判断和插入代码。</p>
+<table>
+<thead>
+<tr>
+<th>本地字段</th>
+<th>书中赋值</th>
+<th>后续用途或书内说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>name</td>
+<td>profile.displayName</td>
+<td>姓名展示与资料修改</td>
+</tr>
+<tr>
+<td>email、username</td>
+<td>profile.emails中的第一个邮箱</td>
+<td>本地登录名与邮箱信息</td>
+</tr>
+<tr>
+<td>provider、google_id</td>
+<td>google标识、profile.id</td>
+<td>记录来源并查询已有用户</td>
+</tr>
+<tr>
+<td>imgurl、gplusurl、gender</td>
+<td>当时Google profile中的相应字段</td>
+<td>保存外部资料</td>
+</tr>
+<tr>
+<td>createdAt、updatedAt</td>
+<td>当前日期</td>
+<td>加入及更新信息</td>
+</tr>
+<tr>
+<td>bdate、about</td>
+<td>当前日期、默认简介</td>
+<td>为资料编辑准备初始字段</td>
+</tr>
+<tr>
+<td>password</td>
+<td>固定字符串1234</td>
+<td>作者用于后续本地登录演示</td>
+</tr>
+</tbody></table>
+<p>第45页要求读者在Google注册后检查MongoDB中的loginReg数据库和users集合，然后尝试登出，再用username和默认口令做本地登录。这一演示把外部建档、本地记录、会话与两种登录方式连接起来。</p>
+<h2 id="八、查看、编辑与删除资料"><a href="#八、查看、编辑与删除资料" class="headerlink" title="八、查看、编辑与删除资料"></a>八、查看、编辑与删除资料</h2><h3 id="1-请求路径与处理函数"><a href="#1-请求路径与处理函数" class="headerlink" title="1. 请求路径与处理函数"></a>1. 请求路径与处理函数</h3><p>第50—52页完成本例的路由表：</p>
+<table>
+<thead>
+<tr>
+<th>请求</th>
+<th>处理内容</th>
+<th>正文定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET <code>/</code></td>
+<td>首页及导航</td>
+<td>第37、50页</td>
+</tr>
+<tr>
+<td>GET <code>/login</code>、POST <code>/login</code></td>
+<td>登录页面、本地认证</td>
+<td>第38—44、50—51页</td>
+</tr>
+<tr>
+<td>GET <code>/logout</code></td>
+<td>登出、清会话、回首页</td>
+<td>第44、51页</td>
+</tr>
+<tr>
+<td>GET <code>/members</code></td>
+<td>成员页与资料操作入口</td>
+<td>第40、45、51页</td>
+</tr>
+<tr>
+<td>GET <code>/profile</code></td>
+<td>查看当前用户资料</td>
+<td>第49、51、55页</td>
+</tr>
+<tr>
+<td>GET <code>/edit</code>、POST <code>/edit</code></td>
+<td>展示编辑页、写入修改</td>
+<td>第46—48、51—54页</td>
+</tr>
+<tr>
+<td>GET <code>/delConfirm</code>、GET <code>/deluser</code></td>
+<td>删除确认页、执行删除</td>
+<td>第46—47、51—52、56页</td>
+</tr>
+<tr>
+<td>GET <code>/auth/google</code>及其callback</td>
+<td>Google授权与返回</td>
+<td>第42—43、51页</td>
+</tr>
+</tbody></table>
+<h3 id="2-编辑页面与更新操作"><a href="#2-编辑页面与更新操作" class="headerlink" title="2. 编辑页面与更新操作"></a>2. 编辑页面与更新操作</h3><p>第46页的editUser先检查认证状态，读取当前用户，传给edit模板；未认证时重定向到首页。第53—54页编辑页显示username，允许填写姓名、口令、性别、生日和简介。</p>
+<p>提交后的updateUser仍检查认证状态：从 <code>ctx.passport.user._id</code> 取得目标ID，从 <code>ctx.request.body</code> 取得表单，再显式构造userToUpdate。写入字段包括name、gender、bdate、password、about，以及新的updatedAt。</p>
+<p>第48页解释更新语句的两个部分：用 <code>_id</code> 匹配记录；用 <code>$set</code> 指定要更新的字段，保留其他字段。代码等待update后转向profile。资料页的第49、55页分别提供路由与模板：前者传入当前用户，后者展示头像、姓名、生日、性别、加入日期和简介。</p>
+<h3 id="3-删除确认与删除处理"><a href="#3-删除确认与删除处理" class="headerlink" title="3. 删除确认与删除处理"></a>3. 删除确认与删除处理</h3><p>第46页的delConfirm渲染确认模板，第56页模板提供链接到 <code>/deluser</code>。第47页delUser检查认证状态，从当前用户取得 <code>_id</code>，调用users.remove，然后登出、清空会话并跳转登录页。书中的remove调用未写await，具体执行与错误处理限制见末节。</p>
+<p>作者在第56页要求按“登录、编辑、检查数据库、删除资料”的顺序试用这些功能，并在发生错误时回到终端查看信息。</p>
+<h2 id="九、Windows-Server与IIS托管"><a href="#九、Windows-Server与IIS托管" class="headerlink" title="九、Windows Server与IIS托管"></a>九、Windows Server与IIS托管</h2><h3 id="1-原书环境和入口配置"><a href="#1-原书环境和入口配置" class="headerlink" title="1. 原书环境和入口配置"></a>1. 原书环境和入口配置</h3><p>第58页列出的条件包括Windows Server 2008 R2、IIS 7.5、Node、iisnode及IIS URL Rewrite模块。作者用远程桌面操作服务器，将站点通过IIS托管。</p>
+<p>第58—59、65—66页在应用根目录放置web.config：handler指定由iisnode处理 <code>babel.app.js</code>；重写规则把站点请求交给这个入口；另配置Node执行文件和iisnode拦截文件路径。</p>
+<pre class="mermaid">flowchart LR
+    A[站点请求] --&gt; B[IIS URL Rewrite]
+    B --&gt; C[babel.app.js的iisnode处理器]
+    C --&gt; D[Node执行文件与Babel入口]
+    D --&gt; E[app.js应用]</pre>
+
+<p>这张图对应第59、65—67页中的handler、重写、执行路径与启动代码。</p>
+<h3 id="2-监听参数与认证地址随托管改变"><a href="#2-监听参数与认证地址随托管改变" class="headerlink" title="2. 监听参数与认证地址随托管改变"></a>2. 监听参数与认证地址随托管改变</h3><p>第67页把固定的3000改为从 <code>process.env.PORT</code> 读取，缺省时使用3000；随后把Google凭证与callbackURL由本地地址调整为实际站点地址。PDF对PORT的说明较简略，同章的配置文档还讨论了IIS到Node的命名管道连接。</p>
+<h3 id="3-配置项的含义"><a href="#3-配置项的含义" class="headerlink" title="3. 配置项的含义"></a>3. 配置项的含义</h3><table>
+<thead>
+<tr>
+<th>参数或参数组</th>
+<th>原书解释</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>node_env</td>
+<td>将环境设置传给子Node进程的NODE_ENV</td>
+<td>第59页</td>
+</tr>
+<tr>
+<td>nodeProcessCommandLine</td>
+<td>启动Node的命令行或执行文件路径</td>
+<td>第59、65—66页</td>
+</tr>
+<tr>
+<td>interceptor</td>
+<td>在实际应用之前运行的拦截程序，默认支持日志</td>
+<td>第60页</td>
+</tr>
+<tr>
+<td>nodeProcessCountPerApplication</td>
+<td>每应用Node进程数量，0表示按处理器数量建立</td>
+<td>第60页</td>
+</tr>
+<tr>
+<td>maxConcurrentRequestsPerProcess</td>
+<td>单个Node进程可处理的并发请求上限</td>
+<td>第60页</td>
+</tr>
+<tr>
+<td>命名管道连接设置</td>
+<td>连接重试次数、重试延迟、连接池大小和连接年龄</td>
+<td>第60页</td>
+</tr>
+<tr>
+<td>请求缓冲设置</td>
+<td>初始缓冲大小，以及序列化请求或响应头的缓冲限制</td>
+<td>第60—61页</td>
+</tr>
+<tr>
+<td>watchedFiles</td>
+<td>被监视文件发生变化时回收应用</td>
+<td>第61页</td>
+</tr>
+<tr>
+<td>gracefulShutdownTimeout</td>
+<td>回收时给旧请求完成的时间；新请求交给新进程</td>
+<td>第61页</td>
+</tr>
+<tr>
+<td>loggingEnabled、logDirectory</td>
+<td>捕获stdout、stderr，保存日志及索引</td>
+<td>第61页</td>
+</tr>
+<tr>
+<td>debugger相关参数</td>
+<td>是否开放调试、端口范围和调试路径</td>
+<td>第62页</td>
+</tr>
+<tr>
+<td>maxLogFileSizeInKB等</td>
+<td>单日志大小、日志总大小和文件数限制</td>
+<td>第62页</td>
+</tr>
+<tr>
+<td>devErrorsEnabled</td>
+<td>是否把详细错误放入HTTP响应；启用时可用200返回错误详情，关闭时返回通用5xx</td>
+<td>第62页</td>
+</tr>
+</tbody></table>
+<p>第61—62页说明日志可经HTTP访问，并提醒含敏感信息的日志需要相应保护。第63—66页列出示例值与执行路径。这里按书中释义整理，未进行服务器配置实验或性能测量。</p>
+<h3 id="4-作者的部署顺序与故障经历"><a href="#4-作者的部署顺序与故障经历" class="headerlink" title="4. 作者的部署顺序与故障经历"></a>4. 作者的部署顺序与故障经历</h3><p>第66—67页先清理待上传项目的node_modules，再通过FTP上传；服务器上进入应用目录安装依赖。随后在IIS设置应用池和站点物理目录。（第67—68页正文及截图）</p>
+<p>第69—71页给站点目录添加应用池身份，并配置Node和iisnode相关文件访问权限。第71—72页记录了作者排查404、权限和IISNode配置错误的经历：检查文件权限、检查包安装，必要时重新安装依赖并重新配置权限，再回收应用池。作者还说明文件变化或回收期间可能短暂出现错误。这些是该旧版环境下的实际处理记录。</p>
+<h2 id="十、原书中的调试与测试提示"><a href="#十、原书中的调试与测试提示" class="headerlink" title="十、原书中的调试与测试提示"></a>十、原书中的调试与测试提示</h2><table>
+<thead>
+<tr>
+<th>作者提出的方法</th>
+<th>书中的具体对象</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>启动前运行MongoDB</td>
+<td>登录与注册依赖users集合</td>
+<td>第45页</td>
+</tr>
+<tr>
+<td>检查终端错误</td>
+<td>浏览器出现找不到页面或内部错误时查看</td>
+<td>第45、56、73页</td>
+</tr>
+<tr>
+<td>使用console.log</td>
+<td>查看取得的数据和变量内容</td>
+<td>第45—48、56页</td>
+</tr>
+<tr>
+<td>用数据库工具检查记录</td>
+<td>作者用Robomongo检查注册插入和资料变化</td>
+<td>第45、56页</td>
+</tr>
+<tr>
+<td>检查声明、名称和依赖</td>
+<td>确认变量与模块已声明、包已安装</td>
+<td>第73页</td>
+</tr>
+<tr>
+<td>try&#x2F;catch与查询回调</td>
+<td>捕获异常，用err、data了解数据库结果</td>
+<td>第73页</td>
+</tr>
+<tr>
+<td>测试工具</td>
+<td>提到Mocha与Supertest，并建议开发时配合测试项目</td>
+<td>第73页</td>
+</tr>
+</tbody></table>
+<p>第73页还讨论了generator与co、await使用和过多重定向。该节以作者遇到的问题和处理提示为主，PDF未提供对应的完整自动化测试或逐项运行证明。</p>
+<h2 id="十一、阅读限制与代码差异"><a href="#十一、阅读限制与代码差异" class="headerlink" title="十一、阅读限制与代码差异"></a>十一、阅读限制与代码差异</h2><p>本文依据本地PDF核读，未安装旧依赖、运行网站、调用Google认证或连接IIS，配套源码亦未下载。下面保留可定位的文本和代码差异：</p>
+<ul>
+<li>第10页出现 <code>app.user</code> 等写法，后续应用代码使用 <code>app.use</code>；第33页auth.js使用co，但该文件的展示片段未导入co；第34页catch未提供处理函数。</li>
+<li>第37、45页在模块顶层保存user；第40页模板读取用户属性，第45页却传入JSON字符串。PDF内的状态保存和视图数据形状存在疑点，运行表现未验证。</li>
+<li>第33—36页直接比较口令，并给新用户默认口令1234；第53页将口令回显到text输入框。这些属于原书的登录和编辑示例；本文未作当前账户安全实现的验证。</li>
+<li>第47页删除调用未写await；第51、56页以GET链接执行删除。上述流程按原样记录，删除成功与错误路径未运行验证。</li>
+<li>第42页的cookie“秘密编码”、第67页的PORT解释和第73页关于await数量的表述较简略；PDF不足以支持进一步的存储、保密或异步错误机制结论。</li>
+</ul>
+<p>全篇按原书环境说明会员网站各模块的连接方式；代码兼容性、外部接口状态和部署效果均限于上述核读范围。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/MongoDB/'>
+                            MongoDB
+                        </a>
+                    
+                        <a href='/tags/Node-js/'>
+                            Node.js
+                        </a>
+                    
+                        <a href='/tags/Koa/'>
+                            Koa
+                        </a>
+                    
+                        <a href='/tags/JavaScript/'>
+                            JavaScript
+                        </a>
+                    
+                        <a href='/tags/Web%E5%BC%80%E5%8F%91/'>
+                            Web开发
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/head-first-data-analysis-michael-milton/'>《深入浅出数据分析》读书笔记：从有效比较到有边界的决策</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/web-development-mongodb-nodejs-second-edition/">《Web Development with MongoDB and NodeJS》读书笔记：从请求流水线到持久化、测试与部署</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

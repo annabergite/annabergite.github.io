@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Competitive Intelligence》读书笔记：Michelle Cook、Curtis Cook 的竞争情报决策闭环" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Competitive Intelligence》读书笔记：Michelle Cook、Curtis Cook 的竞争情报决策闭环
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：10.9k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：38分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E7%89%88%E6%9C%AC%E3%80%81%E5%AE%9E%E9%99%85%E9%98%85%E8%AF%BB%E8%8C%83%E5%9B%B4%E4%B8%8E%E9%A1%B5%E7%A0%81"><span class="post-toc-text">一、版本、实际阅读范围与页码</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%83%85%E6%8A%A5%E7%9A%84%E5%9F%BA%E6%9C%AC%E5%8D%95%E4%BD%8D%EF%BC%9A%E4%B8%80%E4%B8%AA%E6%9C%89%E8%A1%8C%E5%8A%A8%E6%84%8F%E4%B9%89%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">二、情报的基本单位：一个有行动意义的问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%8E%E6%95%B0%E6%8D%AE%E5%88%B0%E6%83%85%E6%8A%A5%EF%BC%8C%E6%94%B9%E5%8F%98%E7%9A%84%E6%98%AF%E8%A7%A3%E9%87%8A%E4%B8%8E%E7%94%A8%E9%80%94"><span class="post-toc-text">1. 从数据到情报，改变的是解释与用途</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%AB%9E%E4%BA%89%E6%83%85%E6%8A%A5%E7%9A%84%E5%AF%B9%E8%B1%A1%E6%AF%94%E2%80%9C%E7%AB%9E%E4%BA%89%E5%AF%B9%E6%89%8B%E2%80%9D%E6%9B%B4%E5%B9%BF"><span class="post-toc-text">2. 竞争情报的对象比“竞争对手”更广</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%8E%9F%E4%B9%A6%E7%9A%84%E4%BA%BA%E5%91%98%E6%B5%81%E5%A4%B1%E4%BE%8B%E5%AD%90%EF%BC%9A%E6%AF%94%E8%BE%83%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%83%BD%E8%A6%81%E6%B1%82%E6%9B%B4%E6%8D%A2%E8%A7%A3%E9%87%8A"><span class="post-toc-text">3. 原书的人员流失例子：比较结果可能要求更换解释</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%8D%81%E9%98%B6%E6%AE%B5%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%8A%8A%E7%A0%94%E7%A9%B6%E6%8E%A5%E5%88%B0%E8%A1%8C%E5%8A%A8%E4%B8%8E%E5%AD%A6%E4%B9%A0"><span class="post-toc-text">三、十阶段模型：把研究接到行动与学习</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%9C%80%E6%B1%82%E8%AF%84%E4%BC%B0%E5%8C%85%E5%90%AB%E5%9B%9B%E4%B8%AA%E7%BB%B4%E5%BA%A6"><span class="post-toc-text">1. 需求评估包含四个维度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%BA%BA%E5%8A%9B%E3%80%81%E8%B4%A2%E5%8A%A1%E3%80%81%E6%8A%80%E6%9C%AF%E4%B8%8E%E4%BF%A1%E6%81%AF%E5%9B%9B%E7%B1%BB%E8%B5%84%E6%BA%90"><span class="post-toc-text">2. 人力、财务、技术与信息四类资源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%BF%A1%E6%81%AF%E5%85%85%E5%88%86%E6%80%A7%E4%B8%8E%E5%88%86%E6%9E%90%E6%97%B6%E9%97%B4"><span class="post-toc-text">3. 信息充分性与分析时间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E8%AF%84%E4%BC%B0%E5%86%B3%E5%AE%9A%E3%80%81%E6%B4%BB%E5%8A%A8%E4%B8%8E%E6%83%85%E6%8A%A5%E8%BF%87%E7%A8%8B"><span class="post-toc-text">4. 评估决定、活动与情报过程</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BF%A1%E6%81%AF%E6%9D%A5%E6%BA%90%EF%BC%9A%E5%85%88%E7%9B%98%E7%82%B9%E8%BA%AB%E8%BE%B9%E7%9A%84%E7%9F%A5%E8%AF%86%EF%BC%8C%E5%86%8D%E5%AF%BB%E6%89%BE%E5%A4%96%E9%83%A8%E2%80%9C%E5%A4%A9%E7%BA%BF%E2%80%9D"><span class="post-toc-text">四、信息来源：先盘点身边的知识，再寻找外部“天线”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%85%AC%E5%8F%B8%E7%A0%94%E7%A9%B6%E5%85%88%E7%A1%AE%E5%AE%9A%E8%A6%81%E7%9F%A5%E9%81%93%E5%93%AA%E4%B8%80%E7%B1%BB%E4%BA%8B%E6%83%85"><span class="post-toc-text">1. 公司研究先确定要知道哪一类事情</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%86%85%E9%83%A8%E7%9F%A5%E8%AF%86%E5%BE%80%E5%BE%80%E5%88%86%E6%95%A3%E5%9C%A8%E4%B8%8D%E5%90%8C%E8%81%8C%E8%83%BD%E4%B8%AD"><span class="post-toc-text">2. 内部知识往往分散在不同职能中</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%80%9A%E8%BF%87%E4%BF%A1%E6%81%AF%E7%9A%84%E4%BD%BF%E7%94%A8%E8%80%85%E5%AF%BB%E6%89%BE%E6%9D%A5%E6%BA%90"><span class="post-toc-text">3. 通过信息的使用者寻找来源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%8E%9F%E5%A7%8B%E6%9D%A5%E6%BA%90%E5%92%8C%E4%BA%8C%E6%89%8B%E6%9D%A5%E6%BA%90%EF%BC%8C%E5%90%84%E6%9C%89%E7%94%A8%E9%80%94%E4%B8%8E%E5%81%8F%E5%B7%AE"><span class="post-toc-text">4. 原始来源和二手来源，各有用途与偏差</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E8%AE%BF%E8%B0%88%EF%BC%9A%E6%8F%90%E9%AB%98%E4%BF%A1%E6%81%AF%E8%B4%A8%E9%87%8F%EF%BC%8C%E4%B9%9F%E6%8E%A7%E5%88%B6%E7%94%B1%E9%97%AE%E9%A2%98%E5%88%B6%E9%80%A0%E7%9A%84%E5%81%8F%E5%B7%AE"><span class="post-toc-text">五、访谈：提高信息质量，也控制由问题制造的偏差</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%88%86%E6%9E%90%E7%9A%84%E4%B8%89%E4%B8%AA%E5%B1%82%E6%AC%A1%EF%BC%9A%E5%B8%82%E5%9C%BA%E3%80%81%E8%A1%8C%E4%B8%9A%E3%80%81%E5%85%AC%E5%8F%B8"><span class="post-toc-text">六、分析的三个层次：市场、行业、公司</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%B8%82%E5%9C%BA%E5%9B%A0%E7%B4%A0%E5%88%86%E6%9E%90%EF%BC%9A%E6%96%B0%E5%9C%B0%E5%8C%BA%E7%9A%84%E7%AB%9E%E4%BA%89%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">1. 市场因素分析：新地区的竞争条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%83%85%E6%8A%A5%E5%9C%B0%E5%9B%BE%EF%BC%9A%E5%85%88%E6%89%BE%E5%BD%93%E5%9C%B0%E6%9C%80%E6%9C%89%E6%95%88%E7%9A%84%E4%BF%A1%E6%81%AF%E5%85%A5%E5%8F%A3"><span class="post-toc-text">2. 情报地图：先找当地最有效的信息入口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%A1%8C%E4%B8%9A%E5%88%86%E6%9E%90%EF%BC%9A%E4%BB%8E%E7%9B%B4%E6%8E%A5%E5%AF%B9%E6%89%8B%E6%89%A9%E5%B1%95%E5%88%B0%E5%88%A9%E6%B6%A6%E7%BB%93%E6%9E%84"><span class="post-toc-text">3. 行业分析：从直接对手扩展到利润结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%85%AC%E5%8F%B8%E5%88%86%E6%9E%90%EF%BC%9A%E7%BB%93%E5%90%88%E8%B4%A2%E5%8A%A1%E3%80%81%E7%AE%A1%E7%90%86%E6%96%87%E5%8C%96%E4%B8%8E%E8%BF%90%E8%90%A5"><span class="post-toc-text">4. 公司分析：结合财务、管理文化与运营</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E5%85%AC%E5%8F%B8%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7%EF%BC%9A%E8%83%BD%E5%8A%9B%E3%80%81%E4%BA%8B%E4%BB%B6%E3%80%81%E4%B8%93%E5%88%A9%E4%B8%8E%E8%B4%A2%E5%8A%A1"><span class="post-toc-text">七、公司分析工具：能力、事件、专利与财务</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-SWOT%EF%BC%9A%E5%8C%BA%E5%88%86%E5%85%AC%E5%8F%B8%E5%B1%82%E9%9D%A2%E7%9A%84%E8%83%BD%E5%8A%9B%E5%92%8C%E7%8E%AF%E5%A2%83%E5%B1%82%E9%9D%A2%E7%9A%84%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">1. SWOT：区分公司层面的能力和环境层面的条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%BA%8B%E4%BB%B6%E5%88%86%E6%9E%90%EF%BC%9A%E7%94%B1%E4%BC%81%E4%B8%9A%E6%B4%BB%E5%8A%A8%E5%88%A4%E6%96%AD%E5%8F%91%E5%B1%95%E6%96%B9%E5%90%91"><span class="post-toc-text">2. 事件分析：由企业活动判断发展方向</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%B8%93%E5%88%A9%E4%B8%8E%E7%AE%A1%E7%90%86%E8%80%85%E7%94%BB%E5%83%8F%EF%BC%9A%E7%BA%BF%E7%B4%A2%E4%BB%B7%E5%80%BC%E5%92%8C%E8%AF%81%E6%8D%AE%E8%BE%B9%E7%95%8C"><span class="post-toc-text">3. 专利与管理者画像：线索价值和证据边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E8%B4%A2%E5%8A%A1%E6%AF%94%E7%8E%87%EF%BC%9A%E7%9C%8B%E7%BA%A6%E6%9D%9F%EF%BC%8C%E4%B9%9F%E6%A0%B8%E5%AF%B9%E5%8F%A3%E5%BE%84"><span class="post-toc-text">4. 财务比率：看约束，也核对口径</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%A0%87%E6%9D%86%E7%AE%A1%E7%90%86%EF%BC%9A%E7%A0%94%E7%A9%B6%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E5%A6%82%E4%BD%95%E9%80%82%E9%85%8D%E8%87%AA%E5%B7%B1"><span class="post-toc-text">八、标杆管理：研究最佳实践如何适配自己</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BA%94%E4%B8%AA%E8%AF%AF%E8%A7%A3%E4%B8%8E%E4%B8%A4%E4%B8%AA%E5%B1%82%E6%AC%A1"><span class="post-toc-text">1. 五个误解与两个层次</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%85%AB%E9%98%B6%E6%AE%B5%E8%BF%87%E7%A8%8B%E7%9A%84%E9%87%8D%E7%82%B9%EF%BC%8C%E5%9C%A8%E6%AF%94%E8%BE%83%E4%B9%8B%E5%90%8E"><span class="post-toc-text">2. 八阶段过程的重点，在比较之后</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-Xerox-%E4%B8%8E-Dell%EF%BC%9A%E8%B4%A8%E9%87%8F%E6%94%B9%E8%BF%9B%E3%80%81%E5%AE%A2%E6%88%B7%E4%BF%9D%E9%9A%9C%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%90%88%E4%BD%9C"><span class="post-toc-text">3. Xerox 与 Dell：质量改进、客户保障与服务合作</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E4%BA%A4%E4%BB%98%E6%83%85%E6%8A%A5%EF%BC%9A%E5%BD%A2%E5%BC%8F%E4%B8%8E%E9%80%9F%E5%BA%A6%E6%9C%8D%E4%BB%8E%E5%86%B3%E7%AD%96%E6%83%85%E5%A2%83"><span class="post-toc-text">九、交付情报：形式与速度服从决策情境</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%8A%8A%E9%A1%B9%E7%9B%AE%E8%83%BD%E5%8A%9B%E5%8F%98%E6%88%90%E7%BB%84%E7%BB%87%E8%83%BD%E5%8A%9B"><span class="post-toc-text">十、把项目能力变成组织能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%8C%81%E7%BB%AD%E6%83%85%E6%8A%A5%E4%B8%8E%E4%B8%93%E9%A1%B9%E6%83%85%E6%8A%A5%E5%BF%85%E9%A1%BB%E5%90%8C%E6%97%B6%E5%AD%98%E5%9C%A8"><span class="post-toc-text">1. 持续情报与专项情报必须同时存在</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%AB%98%E5%B1%82%E6%94%AF%E6%8C%81%E5%BF%85%E9%A1%BB%E8%90%BD%E5%AE%9E%E5%88%B0%E8%81%8C%E8%83%BD%E4%B8%8E%E8%B5%84%E6%BA%90"><span class="post-toc-text">2. 高层支持必须落实到职能与资源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%94%80%E5%94%AE%E7%BD%91%E7%BB%9C%E6%98%AF%E6%9D%A5%E6%BA%90%EF%BC%8C%E5%8F%8D%E9%A6%88%E8%AE%BE%E8%AE%A1%E5%86%B3%E5%AE%9A%E5%AE%83%E8%83%BD%E5%90%A6%E6%8C%81%E7%BB%AD"><span class="post-toc-text">3. 销售网络是来源，反馈设计决定它能否持续</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%8A%80%E6%9C%AF%E8%A7%A3%E5%86%B3%E4%BF%A1%E6%81%AF%E5%A4%84%E7%90%86%E9%97%AE%E9%A2%98%EF%BC%8C%E4%B8%8D%E8%83%BD%E5%85%8D%E9%99%A4%E7%AE%A1%E7%90%86%E5%88%A4%E6%96%AD"><span class="post-toc-text">4. 技术解决信息处理问题，不能免除管理判断</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E4%BC%A6%E7%90%86%E3%80%81%E5%8F%8D%E6%83%85%E6%8A%A5%E4%B8%8E%E5%AF%B9%E6%89%8B%E5%8F%8D%E5%BA%94"><span class="post-toc-text">十一、伦理、反情报与对手反应</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E7%A0%94%E7%A9%B6%E5%AF%B9%E6%89%8B%E5%BF%85%E9%A1%BB%E4%BB%8E%E5%90%88%E6%B3%95%E3%80%81%E5%90%88%E4%BC%A6%E7%90%86%E7%9A%84%E6%9D%A5%E6%BA%90%E5%87%BA%E5%8F%91"><span class="post-toc-text">1. 研究对手必须从合法、合伦理的来源出发</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%8F%8D%E6%83%85%E6%8A%A5%E6%98%AF%E7%90%86%E8%A7%A3%E8%87%AA%E5%B7%B1%E7%9A%84%E6%9A%B4%E9%9C%B2%E9%9D%A2"><span class="post-toc-text">2. 反情报是理解自己的暴露面</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%86%B3%E7%AD%96%E5%89%8D%E5%88%86%E6%9E%90%E2%80%9C%E8%B0%81%E4%BC%9A%E6%80%8E%E6%A0%B7%E5%8F%8D%E5%BA%94%E2%80%9D"><span class="post-toc-text">3. 决策前分析“谁会怎样反应”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%9B%9B%E7%BB%84%E5%8E%9F%E4%B9%A6%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8A%8A%E6%96%B9%E6%B3%95%E6%94%BE%E5%9B%9E%E5%85%B7%E4%BD%93%E5%86%B3%E7%AD%96"><span class="post-toc-text">十二、四组原书案例：把方法放回具体决策</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-Corel%EF%BC%9A%E4%BF%A1%E6%81%AF%E6%9D%A5%E8%87%AA%E7%BD%91%E7%BB%9C%EF%BC%8C%E4%BB%B7%E5%80%BC%E6%9D%A5%E8%87%AA%E7%BB%84%E5%90%88"><span class="post-toc-text">1. Corel：信息来自网络，价值来自组合</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%96%B0%E8%BF%9B%E5%85%A5%E8%80%85%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%AE%83%E6%98%AF%E8%B0%81%E2%80%9D%E8%BF%BD%E9%97%AE%E2%80%9C%E5%AE%A2%E6%88%B7%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E9%80%89%E5%AE%83%E2%80%9D"><span class="post-toc-text">2. 新进入者：从“它是谁”追问“客户为什么会选它”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%94%BE%E6%9D%BE%E7%AE%A1%E5%88%B6%EF%BC%9A%E9%87%8D%E6%96%B0%E5%88%86%E6%9E%90%E8%A7%84%E5%88%99%E5%8F%98%E5%8C%96%E5%90%8E%E7%9A%84%E8%83%BD%E5%8A%9B"><span class="post-toc-text">3. 放松管制：重新分析规则变化后的能力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%B9%B6%E8%B4%AD%EF%BC%9A%E4%BA%92%E8%A1%A5%E6%80%A7%E3%80%81%E6%96%87%E5%8C%96%E4%B8%8E%E5%AE%9E%E6%96%BD%E8%83%BD%E5%8A%9B%E9%83%BD%E8%A6%81%E5%88%86%E6%9E%90"><span class="post-toc-text">4. 并购：互补性、文化与实施能力都要分析</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><p>Michelle Cook 与 Curtis Cook 将竞争情报定义为有组织、有结构地收集、分析和处理信息，以支持战略决策。全书围绕四个问题展开：企业要解决什么问题？哪些信息足以支持行动？谁会使用判断？行动以后学到了什么？</p>
+<p>本文依据指定本地英文原书 <em>Competitive Intelligence: Create an Intelligent Organization and Compete to Win</em>，Kogan Page，2000 年首次出版，ISBN 0 7494 3312 4。扉页与版权页明确署名 <strong>Michelle Cook、Curtis Cook</strong>。它与 Douglas Bernhardt 的同名著作是不同作品。</p>
+<span id="more"></span>
+
+<h2 id="一、版本、实际阅读范围与页码"><a href="#一、版本、实际阅读范围与页码" class="headerlink" title="一、版本、实际阅读范围与页码"></a>一、版本、实际阅读范围与页码</h2><p>原文件共 273 个 PDF 页面，有可提取的文字层。此次提取全文件文字，核对扉页、版权页、两页目录；重点核读第 1—3、6—8、12—14 章的定义、流程、方法与案例，并选择性阅读第 4—5、9—11 章。各国资料机构清单、互联网工具名录及法律条文没有逐条核验，也没有把所有正文页面、图表和参考文献逐一精读。</p>
+<p>下文页码均为<strong>书内印刷页码</strong>。已核对的正文映射为：<strong>PDF 页序＝印刷页码＋9</strong>，例如印刷第 116 页位于 PDF 第 125 页。目录在 PDF 第 5—6 页。文字层有零星 OCR 错字和空页：例如印刷第 36 页未提取出正文，故不据此补造细节。</p>
+<table>
+<thead>
+<tr>
+<th>原书章节</th>
+<th align="right">印刷页码</th>
+<th>本文提炼的知识</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Competitive intelligence</td>
+<td align="right">5—14</td>
+<td>数据、信息、知识、情报的区别；情报的使用对象</td>
+</tr>
+<tr>
+<td>2. Setting up a competitive intelligence project</td>
+<td align="right">15—29</td>
+<td>十阶段模型、信息缺口回路、资源与时间配置</td>
+</tr>
+<tr>
+<td>3. Finding the information you need</td>
+<td align="right">30—58</td>
+<td>公司研究、问题表述、内外部来源、访谈和交叉核实</td>
+</tr>
+<tr>
+<td>4. Sources of information</td>
+<td align="right">59—82</td>
+<td>政府、协会、商会与不同国家的信息入口；选择性核读</td>
+</tr>
+<tr>
+<td>5. Online and electronic sources of information</td>
+<td align="right">83—115</td>
+<td>当年的互联网和电子信息资源；选择性核读</td>
+</tr>
+<tr>
+<td>6. Analysis: turning information into intelligence</td>
+<td align="right">116—144</td>
+<td>市场、行业、公司三个分析层次及其组合</td>
+</tr>
+<tr>
+<td>7. Analysing your company through benchmarking</td>
+<td align="right">145—155</td>
+<td>标杆管理的误解、两类标杆与八阶段过程</td>
+</tr>
+<tr>
+<td>8. Presenting and using your findings</td>
+<td align="right">156—164</td>
+<td>及时交付、受众差异、实施、反馈与评估</td>
+</tr>
+<tr>
+<td>9. Technology tools and techniques</td>
+<td align="right">165—174</td>
+<td>信息系统的作用与当时的能力边界；选择性核读</td>
+</tr>
+<tr>
+<td>10. Legal and ethical considerations</td>
+<td align="right">175—190</td>
+<td>公开采集、商业秘密、职业伦理与竞争行为；选择性核读</td>
+</tr>
+<tr>
+<td>11. Competing around the world</td>
+<td align="right">191—205</td>
+<td>文化、语言、政治法律背景；选择性核读</td>
+</tr>
+<tr>
+<td>12. Setting up a competitive intelligence function</td>
+<td align="right">206—218</td>
+<td>管理支持、跨部门团队、持续情报与专项情报</td>
+</tr>
+<tr>
+<td>13. Counter-intelligence</td>
+<td align="right">219—229</td>
+<td>信息暴露面、人员沟通、展会与对手反应</td>
+</tr>
+<tr>
+<td>14. Competitive intelligence in action</td>
+<td align="right">230—247</td>
+<td>Corel、新进入者、放松管制、兼并收购四组应用</td>
+</tr>
+</tbody></table>
+<p>**阅读限制：**这是一部 2000 年的管理实务书，网站、软件、法律及国别描述均有其历史语境。管理者访谈中的经营数字保留归属；并购评价限于作者写作时掌握的阶段。书中称为“law”的技术影响论述，以及身体语言、笔迹与国民性分析，均按作者当时的主张理解。第 28—29 页部分工时比例表达不一致；第 138 页应收账款指标说明混入库存表述，下文按公式列示。</p>
+<h2 id="二、情报的基本单位：一个有行动意义的问题"><a href="#二、情报的基本单位：一个有行动意义的问题" class="headerlink" title="二、情报的基本单位：一个有行动意义的问题"></a>二、情报的基本单位：一个有行动意义的问题</h2><h3 id="1-从数据到情报，改变的是解释与用途"><a href="#1-从数据到情报，改变的是解释与用途" class="headerlink" title="1. 从数据到情报，改变的是解释与用途"></a>1. 从数据到情报，改变的是解释与用途</h3><p>第 1 章第 6—7 页用同一个竞争者的信号说明概念区别：产品降价、停车场车辆减少、雇员减少，可以被解释为经营困难，也可以被解释为组织精简、效率提升。观察本身不会自动指定解释。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>原书的含义</th>
+<th>原书示例所说明的变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据 Data</td>
+<td>尚未形成关系的观察或数字</td>
+<td>价格、员工数量、停车场车辆等</td>
+</tr>
+<tr>
+<td>信息 Information</td>
+<td>把数据连接起来</td>
+<td>由降价、减员等推测竞争者“出了问题”</td>
+</tr>
+<tr>
+<td>知识 Knowledge</td>
+<td>分析过的信息</td>
+<td>进一步分析后，可能发现它实际上在精简运营</td>
+</tr>
+<tr>
+<td>情报 Intelligence</td>
+<td>经核实、分析，并联系本企业决策的知识</td>
+<td>若其业务互补，精简后的竞争者可能成为并购候选</td>
+</tr>
+</tbody></table>
+<p>作者用这个简化例子说明：信息经过核实和分析，再联系本公司的业务需要，才能形成并购候选等决策判断。（第 6—7 页）</p>
+<pre class="mermaid">flowchart LR
+    A[数据：零散观察] --&gt; B[信息：连接数据]
+    B --&gt; C[知识：分析信息]
+    C --&gt; D[情报：核实并应用于企业决策]</pre>
+
+<h3 id="2-竞争情报的对象比“竞争对手”更广"><a href="#2-竞争情报的对象比“竞争对手”更广" class="headerlink" title="2. 竞争情报的对象比“竞争对手”更广"></a>2. 竞争情报的对象比“竞争对手”更广</h3><p>第 5—6、17—18、206 页将供应商、客户、监管者、分销商、现有对手和潜在对手都纳入视野。原因在于：影响竞争位置的事件并不都由直接对手发起。监管开放市场可能改变准入条件；供应商也可能提高成本；相邻行业的新技术可能改变客户满足同一需要的方式。</p>
+<p>第 19 页要求项目参与者围绕一个明确的问题达成一致，例如：对手是否比我们具有更低的制造成本？低成本从何而来？谁是适合我们的并购对象？是否应该进入某个市场？</p>
+<p>作者认为，共同的问题能使项目保持方向，使情报具有针对性，也便于决策者理解并使用研究结果。（第 19、28 页）</p>
+<h3 id="3-原书的人员流失例子：比较结果可能要求更换解释"><a href="#3-原书的人员流失例子：比较结果可能要求更换解释" class="headerlink" title="3. 原书的人员流失例子：比较结果可能要求更换解释"></a>3. 原书的人员流失例子：比较结果可能要求更换解释</h3><p>第 37 页讨论“是否应该匹配竞争者的薪酬福利”。如果会计部门员工不断流向对手，调查发现对手工资和福利更低，作者提出可以维持现有待遇，转而检查员工士气或管理关系。</p>
+<p>这个例子的推理链是：<strong>人员流失 → 调查竞争者的待遇 → 比较双方薪酬福利 → 根据结果确定待遇策略及后续调查方向。</strong></p>
+<h2 id="三、十阶段模型：把研究接到行动与学习"><a href="#三、十阶段模型：把研究接到行动与学习" class="headerlink" title="三、十阶段模型：把研究接到行动与学习"></a>三、十阶段模型：把研究接到行动与学习</h2><p>第 2 章第 16—28 页给出了全书的骨架。它将通常笼统描述的“采集—分析—分发”展开，明确加入需求评估、资源组织、信息充分性检查，以及行动后的评估。</p>
+<pre class="mermaid">flowchart TD
+    A[1 评估需求] --&gt; B[2 表述具体问题]
+    B --&gt; C[3 组织资源与过程]
+    C --&gt; D[4 收集数据]
+    D --&gt; E[5 整理为信息]
+    E --&gt; F{6 信息质量和数量足够吗}
+    F --&gt;|不足| G[6A 找出具体缺口]
+    G --&gt; D
+    F --&gt;|足够| H[7 分析成情报]
+    H --&gt; I[8 交付决策者]
+    I --&gt; J[9 决策并行动]
+    J --&gt; K[10 评估过程与结果]
+    K --&gt; A</pre>
+
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>需要解决的问题</th>
+<th>第 16—28 页说明的工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>需求评估</td>
+<td>为什么此时需要情报，涉及哪些行业、市场和预测期限</td>
+<td>确定项目起因与范围</td>
+</tr>
+<tr>
+<td>表述问题</td>
+<td>研究结束后要回答什么决策问题</td>
+<td>形成参与者共同认可的问题</td>
+</tr>
+<tr>
+<td>组织过程</td>
+<td>人、资金、技术和信息资源是否匹配任务</td>
+<td>盘点现有资源并补足缺口</td>
+</tr>
+<tr>
+<td>收集与整理</td>
+<td>哪些数据与问题相关，如何建立联系</td>
+<td>同时开展文献研究和现场研究，整理数据</td>
+</tr>
+<tr>
+<td>充分性评估</td>
+<td>准确性、可靠性、质量和充分性是否可接受</td>
+<td>信息不足时明确缺口并返回采集</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>这些信息对企业处境意味着什么</td>
+<td>使用适合问题的市场、行业和公司分析方法</td>
+</tr>
+<tr>
+<td>交付与行动</td>
+<td>怎样向决策者解释结果并据此行动</td>
+<td>简洁传递情报，制定和实施战略决定</td>
+</tr>
+<tr>
+<td>结果评估</td>
+<td>决定、活动和情报过程怎样改进</td>
+<td>将经验带入下一轮项目</td>
+</tr>
+</tbody></table>
+<h3 id="1-需求评估包含四个维度"><a href="#1-需求评估包含四个维度" class="headerlink" title="1. 需求评估包含四个维度"></a>1. 需求评估包含四个维度</h3><p>第 17—18 页的四个维度是：竞争威胁、行业、市场和时间范围。它们决定研究的边界。</p>
+<ul>
+<li>**竞争威胁或机会：**是新产品、潜在收购对象、新市场伙伴，还是监管变化？不同触发事件需要不同证据。</li>
+<li>**行业：**考察本行业及相关行业。作者用当时的团购式电子商务服务说明，零售业的竞争变化可能来自新的交易机制。</li>
+<li>**市场：**明确需要研究的国家、地区及细分市场，以确定项目所需资源。</li>
+<li>**时间：**明确需要预测六个月、三年，或立即回答某个紧急问题。</li>
+</ul>
+<p>作者把技术对市场竞争的影响称为“law of technological influence”，主张技术使用程度及其影响应进入行业研究。在团购服务的例子中，购买人数增加带来价格下降，可能影响传统零售和电子商务的竞争方式。（第 18 页）</p>
+<h3 id="2-人力、财务、技术与信息四类资源"><a href="#2-人力、财务、技术与信息四类资源" class="headerlink" title="2. 人力、财务、技术与信息四类资源"></a>2. 人力、财务、技术与信息四类资源</h3><p>第 19—25 页要求盘点人力、财务、技术、信息四类资源。人力清单包含文献检索、数据库检索、访谈、市场与行业分析、财务分析、语言、项目管理和沟通能力。</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>需要盘点什么</th>
+<th>作者提醒的缺口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人力</td>
+<td>能找到资料、评价来源、分析、表达和决策的人</td>
+<td>人员技能覆盖检索、访谈、分析、语言和沟通</td>
+</tr>
+<tr>
+<td>财务</td>
+<td>研究、数据库、协会、出版物、薪酬和顾问成本</td>
+<td>付费来源和专业支持要进入预算</td>
+</tr>
+<tr>
+<td>技术</td>
+<td>访问、存储、组织、筛选和传递信息的工具</td>
+<td>软件可以辅助，不能补齐所有判断能力</td>
+</tr>
+<tr>
+<td>信息</td>
+<td>内部已有材料，以及竞争者、供应商、政府等外部资料</td>
+<td>检查项目需要的资料并补充外部来源</td>
+</tr>
+</tbody></table>
+<h3 id="3-信息充分性与分析时间"><a href="#3-信息充分性与分析时间" class="headerlink" title="3. 信息充分性与分析时间"></a>3. 信息充分性与分析时间</h3><p>第 26、28 页要求整理并评价现有材料，再确定具体缺口。遇到某类信息持续难以获得时，需要分析原因并调整采集策略，然后回到第四阶段。</p>
+<p>作者建议为分析保留约 <strong>35%</strong> 的项目时间，并指出自己见到的某些企业只给分析约 <strong>10%</strong>。这组数字来自作者的咨询观察与工时建议。（第 26、28—29 页）</p>
+<p>作者将收集、整理、充分性评估组成一个循环，通过持续评价已有信息判断何时转入分析，减少采集工作对分析时间的挤占。（第 28 页）</p>
+<h3 id="4-评估决定、活动与情报过程"><a href="#4-评估决定、活动与情报过程" class="headerlink" title="4. 评估决定、活动与情报过程"></a>4. 评估决定、活动与情报过程</h3><p>第 27 页列出七个评估问题：决定对行业或竞争者产生了什么影响？结果对本公司有什么好处或损害？能否作出更好的决定？哪些有用信息没有找到？哪些信息或分析能帮助改善决定？未来的情报过程怎样改进？怎样改善此次决定给企业带来的结果？这些经验将进入下一轮需求评估。</p>
+<h2 id="四、信息来源：先盘点身边的知识，再寻找外部“天线”"><a href="#四、信息来源：先盘点身边的知识，再寻找外部“天线”" class="headerlink" title="四、信息来源：先盘点身边的知识，再寻找外部“天线”"></a>四、信息来源：先盘点身边的知识，再寻找外部“天线”</h2><h3 id="1-公司研究先确定要知道哪一类事情"><a href="#1-公司研究先确定要知道哪一类事情" class="headerlink" title="1. 公司研究先确定要知道哪一类事情"></a>1. 公司研究先确定要知道哪一类事情</h3><p>第 34—38、133—137 页按公司职能列出研究清单。第 34 页说明，先确定研究所需的主要领域，再将需求细分为具体信息项目。</p>
+<table>
+<thead>
+<tr>
+<th>信息类别</th>
+<th>原书包含的主要项目</th>
+<th>可以支持的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>背景与治理</td>
+<td>历史、所有权、主要行业、管理层与顾问</td>
+<td>控制关系、经验、可能的战略偏好</td>
+</tr>
+<tr>
+<td>战略</td>
+<td>过去与未来重点、新产品、市场进入、并购和联盟</td>
+<td>在争夺什么，可能往哪里发展</td>
+</tr>
+<tr>
+<td>财务</td>
+<td>收入、盈利、成本、债务、资本、研发支出</td>
+<td>有多大实施能力，哪些计划受约束</td>
+</tr>
+<tr>
+<td>运营与技术</td>
+<td>设施、产能、流程、使用技术</td>
+<td>成本和交付能力从何而来</td>
+</tr>
+<tr>
+<td>市场与销售</td>
+<td>客户、份额、营销方式、销售队伍和渠道</td>
+<td>目标是谁，如何触达和说服客户</td>
+</tr>
+<tr>
+<td>产品与分销</td>
+<td>产品线、规格、原材料、供应链和运输</td>
+<td>哪些业务重叠，是否存在差异化优势</td>
+</tr>
+<tr>
+<td>员工与研发</td>
+<td>人员结构、劳动关系、工程与研发投入</td>
+<td>能力建设和组织瓶颈在哪里</td>
+</tr>
+</tbody></table>
+<p>第 133 页举例说，一个敢于冒险、计划激进营销的团队，如果资金紧张且技术能力薄弱，宏大计划未必能落实。这正说明各类信息必须合读：看见意愿，同时追问能力。</p>
+<h3 id="2-内部知识往往分散在不同职能中"><a href="#2-内部知识往往分散在不同职能中" class="headerlink" title="2. 内部知识往往分散在不同职能中"></a>2. 内部知识往往分散在不同职能中</h3><p>第 38 页列举：财务部门可能了解行业信用变化；人力资源部门可能了解待遇和人员流动；采购熟悉供应商；公关关注对手公告；销售直接接触客户、分销商及竞争产品。</p>
+<p>作者建议先盘点企业现有的信息和知识，再通过外部研究填补缺口。（第 38—39 页）</p>
+<pre class="mermaid">flowchart LR
+    A[财务与采购] --&gt; E[与当前问题相关的内部知识]
+    B[销售与客户接触] --&gt; E
+    C[研发与技术人员] --&gt; E
+    D[人力与公关] --&gt; E
+    E --&gt; F[识别尚未解决的问题]
+    F --&gt; G[选择外部文献与访谈来源]
+    G --&gt; H[核实并组合分析]</pre>
+
+<h3 id="3-通过信息的使用者寻找来源"><a href="#3-通过信息的使用者寻找来源" class="headerlink" title="3. 通过信息的使用者寻找来源"></a>3. 通过信息的使用者寻找来源</h3><p>第 39 页建议，在补缺口时追问：还有谁需要、掌握或跟踪同类信息？第 54—55 页的房地产投资者案例很具体：要了解社区的安全、声誉与吸引力，可以接触长期在当地生活和工作的人。所谓专家并不总是收费昂贵的顾问。</p>
+<p>作者用这个案例说明，了解某地情况的人也可以提供有用的专业知识。投资者通过这些信息选择社区中的待改善物业，并考虑购买、翻修和租金策略。（第 54—55 页）</p>
+<h3 id="4-原始来源和二手来源，各有用途与偏差"><a href="#4-原始来源和二手来源，各有用途与偏差" class="headerlink" title="4. 原始来源和二手来源，各有用途与偏差"></a>4. 原始来源和二手来源，各有用途与偏差</h3><p>第 39 页按是否经过改编、编辑来区分来源：未编辑演讲、电话访谈、年报和新闻稿列为原始来源；文章、经过编辑的演讲、传闻和分析师报告等列为二手来源。</p>
+<p>作者将来源类型与来源评价分别处理：第 39 页说明材料是否经过编辑，第 57 页讨论提供者的经历、动机和利益如何影响信息。</p>
+<p>第 25 页主张文献研究和现场研究相互推进：文章能找到值得采访的人，事先看过研究材料也能提高访谈质量。第 57 页又强调，协会负责人对增长前景可能有利益偏向，至少应另找来源核实。</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>第 25、38—39、57、59 页所述用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>政府及监管材料</td>
+<td>企业申报、国家、市场和行业资料，政策与监管变化</td>
+</tr>
+<tr>
+<td>协会与商会</td>
+<td>行业资料及继续开展研究的入口</td>
+</tr>
+<tr>
+<td>公司公开材料</td>
+<td>年报、新闻稿、演讲等直接发布的材料</td>
+</tr>
+<tr>
+<td>行业媒体与分析师</td>
+<td>公司事件、专家线索、行业观点；媒体报道也可能引向公开听证记录</td>
+</tr>
+<tr>
+<td>访谈及一线接触</td>
+<td>客户、供应商、渠道和其他知情者提供的相关经验与观察</td>
+</tr>
+</tbody></table>
+<p>第 4 章列出巴西、加拿大、中国、法国、德国、意大利、日本、英国和美国等九国的部分信息机构，以政府及相关机构、协会、商会为研究起点。目录中的具体联络信息属于出版时的资料。</p>
+<h2 id="五、访谈：提高信息质量，也控制由问题制造的偏差"><a href="#五、访谈：提高信息质量，也控制由问题制造的偏差" class="headerlink" title="五、访谈：提高信息质量，也控制由问题制造的偏差"></a>五、访谈：提高信息质量，也控制由问题制造的偏差</h2><p>第 55—58 页的访谈方法，可以压缩为三件事：让对方愿意解释，避免把自己的答案塞进问题，确认你理解的内容。</p>
+<table>
+<thead>
+<tr>
+<th>原书建议</th>
+<th>第 55—58 页说明的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>友好、尊重时间，必要时另约</td>
+<td>让对方愿意交流</td>
+</tr>
+<tr>
+<td>少打断，允许停顿</td>
+<td>给受访者补充背景和细节的空间</td>
+</tr>
+<tr>
+<td>多问开放式问题</td>
+<td>获得较完整的解释</td>
+</tr>
+<tr>
+<td>避免诱导式提问</td>
+<td>减少对方迎合访谈者判断的倾向</td>
+</tr>
+<tr>
+<td>换一种说法确认同一问题</td>
+<td>补充信息，核对跨语言交流中的理解</td>
+</tr>
+<tr>
+<td>提供非保密的有用信息</td>
+<td>通过有用的信息或联系人建立交流关系</td>
+</tr>
+<tr>
+<td>询问其他联系人和出版物</td>
+<td>使一次访谈继续产生新的研究线索</td>
+</tr>
+<tr>
+<td>找其他来源交叉核实</td>
+<td>检查利益立场可能带来的偏差</td>
+</tr>
+</tbody></table>
+<p>第 55—56 页建议保持自然的交谈语气，耐心听取解释，避免用已有知识打断对方。第 176—177 页收录的职业伦理准则同时要求：<strong>访谈前准确披露相关身份与组织，尊重保密请求。</strong></p>
+<p>跨语言交流中，第 57—58 页提醒提前学习名称读法、避免俚语和地方行话、控制语速，并用不同表达核对理解。对职级和责任范围也应提前确认，以便接触负责相关问题的人。</p>
+<h2 id="六、分析的三个层次：市场、行业、公司"><a href="#六、分析的三个层次：市场、行业、公司" class="headerlink" title="六、分析的三个层次：市场、行业、公司"></a>六、分析的三个层次：市场、行业、公司</h2><p>第 117—118 页将分析分成市场、行业、公司三大层次，工具随研究问题与竞争目标而选择。</p>
+<pre class="mermaid">flowchart TD
+    A[竞争分析] --&gt; B[市场分析]
+    A --&gt; C[行业分析]
+    A --&gt; D[公司分析]
+    B --&gt; E[政治 经济 社会 技术 行业因素]
+    C --&gt; F[盈利 成功因素 生命周期 五力]
+    D --&gt; G[财务与定量状况 管理文化 运营]</pre>
+
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>原书主要工具</th>
+<th>主要产出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>市场</td>
+<td>政治、经济、社会、技术及行业因素；情报地图</td>
+<td>进入一个市场的条件、风险和信息入口</td>
+</tr>
+<tr>
+<td>行业</td>
+<td>五力、竞争者画像、生命周期等</td>
+<td>竞争压力、利润空间、成功因素与潜在进入者</td>
+</tr>
+<tr>
+<td>公司</td>
+<td>财务、运营、管理文化、SWOT、事件、专利、并购等</td>
+<td>能力、限制、方向与可能反应</td>
+</tr>
+</tbody></table>
+<h3 id="1-市场因素分析：新地区的竞争条件"><a href="#1-市场因素分析：新地区的竞争条件" class="headerlink" title="1. 市场因素分析：新地区的竞争条件"></a>1. 市场因素分析：新地区的竞争条件</h3><p>第 118—123 页把市场因素分为政治、经济、社会、技术和行业五类。其逻辑是：产品在原市场的成功，不足以证明新市场有相同的基础条件。</p>
+<ul>
+<li>**政治与法律：**分析法律规定、执行方式、稳定性、可能变化以及行业中的政府角色。</li>
+<li>**经济与社会：**购买和投资环境、接受新产品与新商业模式的方式，会影响同一策略的结果。</li>
+<li>**技术：**分析目标市场的技术使用、采用速度，以及支撑企业运营的基础设施和供应条件。</li>
+<li>**行业：**将宏观环境继续收窄到具体行业的对手、替代方式和竞争规则。</li>
+</ul>
+<p>第 122—123 页的例子是：一家高度自动化企业，在供电不可靠、先进硬件难以本地采购的地方可能遇到运营困难。作者借此说明，技术分析需要考察<strong>企业能力与当地条件的匹配</strong>。</p>
+<p>第 11 章继续讨论文化、语言、政治与法律环境，主张国际竞争研究考虑各地信息来源与商业环境的差异。这些国别描述反映作者写作时期的观察。</p>
+<h3 id="2-情报地图：先找当地最有效的信息入口"><a href="#2-情报地图：先找当地最有效的信息入口" class="headerlink" title="2. 情报地图：先找当地最有效的信息入口"></a>2. 情报地图：先找当地最有效的信息入口</h3><p>第 123—124 页介绍 Leonard Fuld 的 intelligence mapping，用来标识<strong>一个国家或地区中更可能提供及时、准确信息的来源</strong>。</p>
+<p>方法是先选定公司或事件，询问跟踪当地商业的分析师、银行、记者、政府贸易人员或领事机构：若要查某家私营公司，首先找谁？哪些来源更及时准确？可以怎样排序？将较强的“天线”作为后续研究的重点入口。</p>
+<p>作者认为，各国收集和保存商业信息的方式不同。项目早期建立情报地图，可以减少搜索时间；此后研究同一国家时，也可以继续参考这张来源地图。</p>
+<h3 id="3-行业分析：从直接对手扩展到利润结构"><a href="#3-行业分析：从直接对手扩展到利润结构" class="headerlink" title="3. 行业分析：从直接对手扩展到利润结构"></a>3. 行业分析：从直接对手扩展到利润结构</h3><p>第 124—128 页先问行业盈利、成功因素和生命周期，再引入波特五力：现有竞争者、新进入者、供应商、客户、替代品。研究范围包括地区性小公司、非传统对手和替代满足方式。</p>
+<p>竞争者画像则把主要企业放在同一组维度下比较：历史、管理、战略、财务、运营、营销、销售、产品、分销、员工、研发、技术及形象等。作者提出可以对各功能使用 1—10 分作概览，但也明确它比深入标杆研究粗略。</p>
+<p>第 128 页的示例将竞争者的各项职能分别评分，再用图表概览主要公司的强弱。作者将这种画像定位为概览，深入的竞争标杆研究将在第 7 章展开。</p>
+<h3 id="4-公司分析：结合财务、管理文化与运营"><a href="#4-公司分析：结合财务、管理文化与运营" class="headerlink" title="4. 公司分析：结合财务、管理文化与运营"></a>4. 公司分析：结合财务、管理文化与运营</h3><p>第 129—130 页把公司分析分为 technical、personality、operational 三部分。其中 technical 指财务等定量状况，personality 涉及管理、治理与文化，operational 涉及企业各项运营职能。</p>
+<p>原书的假设例子对比两家公司：A 现金流好、债务少，但管理保守、创新弱；B 现金流差、负债较多，却把资源投入人才和研发，管理团队积极进取。只读财务，会低估 B 的潜在威胁。</p>
+<table>
+<thead>
+<tr>
+<th>观察维度</th>
+<th>能说明什么</th>
+<th>单独使用时容易漏掉什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>财务与定量状况</td>
+<td>资金、盈利、负债和短期承受力</td>
+<td>资金为什么被消耗，是否正在形成新能力</td>
+</tr>
+<tr>
+<td>管理、治理与文化</td>
+<td>如何看待自己、如何作选择</td>
+<td>意愿能否被资源支撑</td>
+</tr>
+<tr>
+<td>运营</td>
+<td>研发、制造、营销、销售、分销、服务能力</td>
+<td>运营表现背后的制度与决策逻辑</td>
+</tr>
+</tbody></table>
+<p>第 143—144 页将组合分析的目标概括为：通过资源与能力理解竞争者能做什么，通过管理与文化判断其可能采取的行动。</p>
+<h2 id="七、公司分析工具：能力、事件、专利与财务"><a href="#七、公司分析工具：能力、事件、专利与财务" class="headerlink" title="七、公司分析工具：能力、事件、专利与财务"></a>七、公司分析工具：能力、事件、专利与财务</h2><h3 id="1-SWOT：区分公司层面的能力和环境层面的条件"><a href="#1-SWOT：区分公司层面的能力和环境层面的条件" class="headerlink" title="1. SWOT：区分公司层面的能力和环境层面的条件"></a>1. SWOT：区分公司层面的能力和环境层面的条件</h3><p>第 130—132 页明确：优势与劣势在公司或业务层面分析，机会与威胁在市场或行业层面分析。</p>
+<table>
+<thead>
+<tr>
+<th>内部能力</th>
+<th>外部条件</th>
+<th>原书展示的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人才、资金、研发、产品、渠道、品牌</td>
+<td>监管、人口变化、原料、利率、潜在进入者</td>
+<td>机会能否利用，取决于本企业能力</td>
+</tr>
+<tr>
+<td>新创企业技术独特但缺乏资金</td>
+<td>技术与本公司业务互补</td>
+<td>可能成为合作或并购机会</td>
+</tr>
+<tr>
+<td>同一家新创企业获得充足融资与强管理团队</td>
+<td>有能力扩大竞争</td>
+<td>也可能转变为威胁</td>
+</tr>
+</tbody></table>
+<p>原书通过同一家新创企业的两种处境，说明资金、管理与技术条件变化会改变它与本公司的竞争关系。（第 131 页）</p>
+<h3 id="2-事件分析：由企业活动判断发展方向"><a href="#2-事件分析：由企业活动判断发展方向" class="headerlink" title="2. 事件分析：由企业活动判断发展方向"></a>2. 事件分析：由企业活动判断发展方向</h3><p>第 140—141 页提出，持续观察许可协议、谅解备忘录、购地、收购等事件，可以帮助发现扩张、产品或技术方向的变化。</p>
+<pre class="mermaid">flowchart LR
+    A[许可协议或谅解备忘录] --&gt; B[市场 技术或产品扩展的线索]
+    C[购地] --&gt; D[未来建设设施的线索]
+    E[集中购买广告版面] --&gt; F[新品发布或营销变化的线索]
+    G[大量招聘工程或营销人员] --&gt; H[研发或推广活动变化的线索]</pre>
+
+<p>第 140—141 页还提出将事件放进历史背景：例如电力行业放松管制，使长期处于稳定环境中的公司开始重新安排竞争策略、并购、联盟与业务组合。企业过去的经历有助于解释其应对变化的方式。</p>
+<h3 id="3-专利与管理者画像：线索价值和证据边界"><a href="#3-专利与管理者画像：线索价值和证据边界" class="headerlink" title="3. 专利与管理者画像：线索价值和证据边界"></a>3. 专利与管理者画像：线索价值和证据边界</h3><p>第 141 页提出，通过专利和商标分析企业创新与技术布局，包括技术领先者、战略联盟、母子公司关系、技术成熟度、研发资金方向，以及企业内部参与创新的人员。</p>
+<p>第 141—143 页将管理者画像用于预测企业方向。作者主张调查教育、工作经历、目标，以及过去成功和失败的策略，并从地方报纸与公司报道拼接资料。例如，重视财务结果的管理者可能继续优先支持高利润业务；有营销背景的管理者可能持续重视营销。身体语言和笔迹也出现在该节，属于作者当时列举的分析方法。</p>
+<p>第 144 页的 Pointcast 案例将管理选择与实施能力结合：公司曾拒绝大企业的收购和营销协助，选择独立推广推送技术，后来以更低价格被收购。作者认为，它积极独立发展的管理风格，与其人力、资金和商业化能力之间存在差距。这是作者根据案例经历作出的解释。</p>
+<h3 id="4-财务比率：看约束，也核对口径"><a href="#4-财务比率：看约束，也核对口径" class="headerlink" title="4. 财务比率：看约束，也核对口径"></a>4. 财务比率：看约束，也核对口径</h3><p>第 137—140 页使用流动性、应收账款、存货、负债和盈利比率帮助判断对手。下表列出原书主要公式及其用途。</p>
+<table>
+<thead>
+<tr>
+<th>比率</th>
+<th>书中表达的口径</th>
+<th>用来追问什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>流动比率</td>
+<td>流动资产 ÷ 流动负债</td>
+<td>短期偿付资源是否充足</td>
+</tr>
+<tr>
+<td>速动比率</td>
+<td>（流动资产－存货）÷ 流动负债</td>
+<td>不依靠存货变现时，流动性如何</td>
+</tr>
+<tr>
+<td>应收账款周转率</td>
+<td>销售额 ÷ 应收账款余额</td>
+<td>回款周期是否给资金带来压力</td>
+</tr>
+<tr>
+<td>平均收款天数</td>
+<td>365 ÷ 应收账款周转率</td>
+<td>销售转成现金需要多久</td>
+</tr>
+<tr>
+<td>存货周转率</td>
+<td>销售额或销售成本 ÷ 存货；作者指出销售成本通常更适合</td>
+<td>巨额存货是不是可快速使用的优势</td>
+</tr>
+<tr>
+<td>平均存货天数</td>
+<td>365 ÷ 存货周转率</td>
+<td>库存占用多久</td>
+</tr>
+<tr>
+<td>总债务资产比</td>
+<td>总债务 ÷ 总资产</td>
+<td>资产对债务的承受关系</td>
+</tr>
+<tr>
+<td>书中债务权益比</td>
+<td>长期债务 ÷ 股东权益</td>
+<td>进一步融资和支持增长的空间</td>
+</tr>
+<tr>
+<td>资产回报率、权益回报率</td>
+<td>净利润 ÷ 总资产；净利润 ÷ 股东权益</td>
+<td>盈利与所用资源的关系</td>
+</tr>
+</tbody></table>
+<p>书内两组计算可直接复核：</p>
+<ul>
+<li>第 138 页：流动资产 750,000 欧元，流动负债 500,000 欧元，流动比率为 <strong>1.5</strong>。</li>
+<li>同页：销售额 10,000,000 欧元，应收余额 1,000,000 欧元，按书中简化口径周转率为 <strong>10</strong>，平均收款期为 <strong>36.5 天</strong>。</li>
+</ul>
+<p>第 139 页说明，销售额口径与销售成本口径会给出不同的存货周转结果，作者认为销售成本通常更准确。债务权益比的可接受水平也随行业变化。第 140 页将约 20% 的权益回报率称为“健康”，同时要求先比较行业平均；这是该书给出的经验判断。</p>
+<h2 id="八、标杆管理：研究最佳实践如何适配自己"><a href="#八、标杆管理：研究最佳实践如何适配自己" class="headerlink" title="八、标杆管理：研究最佳实践如何适配自己"></a>八、标杆管理：研究最佳实践如何适配自己</h2><p>第 145 页把 benchmarking 定义为持续寻找、研究和分析优秀组织、产品、服务或实践，以改进本组织的过程。</p>
+<h3 id="1-五个误解与两个层次"><a href="#1-五个误解与两个层次" class="headerlink" title="1. 五个误解与两个层次"></a>1. 五个误解与两个层次</h3><table>
+<thead>
+<tr>
+<th>误解</th>
+<th>第 146—149 页的纠正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只能与竞争对手比较</td>
+<td>同一功能的优秀实践可能来自其他行业</td>
+</tr>
+<tr>
+<td>就是裁员、削减成本</td>
+<td>可能重新分配资源，也可能增加投入</td>
+</tr>
+<tr>
+<td>公司表现好就不需要</td>
+<td>企业仍可通过分析他人的做法改进竞争能力</td>
+</tr>
+<tr>
+<td>知道别人做法就能直接照抄</td>
+<td>预算、能力、文化和流程可能不允许复制</td>
+</tr>
+<tr>
+<td>只适合商业企业</td>
+<td>政府和其他组织也能从跨组织学习中受益</td>
+</tr>
+</tbody></table>
+<p>原书区分<strong>运营标杆</strong>与<strong>战略标杆</strong>：前者比较具体职能、流程、产品或服务的做法，后者比较组织层面的战略选择。作者主张两者同时进行，以理解企业在运营和战略层面的成功原因；运营层面的深入采集与分析通常更费时。（第 149 页）</p>
+<h3 id="2-八阶段过程的重点，在比较之后"><a href="#2-八阶段过程的重点，在比较之后" class="headerlink" title="2. 八阶段过程的重点，在比较之后"></a>2. 八阶段过程的重点，在比较之后</h3><pre class="mermaid">flowchart TD
+    A[1 选定职能或战略] --&gt; B[2 明确成本与质量变量]
+    B --&gt; C[3 选择优秀比较对象]
+    C --&gt; D[4 测量自己的表现]
+    D --&gt; E[5 测量比较对象]
+    E --&gt; F[6 解释差距]
+    F --&gt; G[7 设计适合自己的改进方式]
+    G --&gt; H[8 制定实施目标]
+    H --&gt; I[持续观察与改进]
+    I --&gt; A</pre>
+
+<p>第 153—154 页强调，很多组织漏掉第七步。第七步根据本企业的预算、人员和文化条件设计实施策略，第八步确定改进目标并将其纳入公司战略；作者提出，这两步可以同时开展。</p>
+<p>作者还主张，在可能时把标杆对象视为伙伴。双方愿意交流，比单方从公开材料猜测更能理解过程；但对手间合作也需要保留合适的信息边界。</p>
+<h3 id="3-Xerox-与-Dell：质量改进、客户保障与服务合作"><a href="#3-Xerox-与-Dell：质量改进、客户保障与服务合作" class="headerlink" title="3. Xerox 与 Dell：质量改进、客户保障与服务合作"></a>3. Xerox 与 Dell：质量改进、客户保障与服务合作</h3><p>第 149—150 页叙述 Xerox 学习 Fuji Xerox 的质量流程，并通过跨行业标杆改造客户保障。Xerox 调查发现，客户重视复印设备正常工作及故障后的支持。它在研究客户满意度领先企业后，推出购机后三年内对不满意设备免费更换的保障安排。</p>
+<p>第 150—151 页的 Dell／IBM 案例展示了服务合作。Dell 识别 IBM 在企业客户支持方面的能力后，与其合作，为 Dell 硬件用户提供服务支持。作者将此作为竞争者也能成为标杆伙伴的案例。</p>
+<h2 id="九、交付情报：形式与速度服从决策情境"><a href="#九、交付情报：形式与速度服从决策情境" class="headerlink" title="九、交付情报：形式与速度服从决策情境"></a>九、交付情报：形式与速度服从决策情境</h2><p>第 156—164 页指出，即使研究已经完成，项目仍可能在交付阶段失败。决策者没有参与、报告无法理解、传递太晚、行动责任不明确，都可能使分析失去价值。</p>
+<table>
+<thead>
+<tr>
+<th>情境</th>
+<th>原书例子</th>
+<th>交付方式为什么不同</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>竞争者突然降价</td>
+<td>销售在客户处听到对手全线降价</td>
+<td>先及时电话传递并提出核实方向，长报告可能错过窗口</td>
+</tr>
+<tr>
+<td>正式财务研究</td>
+<td>计划性地评估竞争者财务状况</td>
+<td>图表与面对面解释更利于理解及追问</td>
+</tr>
+<tr>
+<td>情报转为战略实施</td>
+<td>新产品特性、营销、工程、销售要协调</td>
+<td>需要清楚的目标、时间、职责和双向反馈</td>
+</tr>
+</tbody></table>
+<p>第 157 页建议，销售人员将对手降价消息及核实、行动建议及时打电话告知营销负责人。这类非计划性的紧急信息，需要与较正式的财务研究采用不同的交付方式。</p>
+<p>第 163 页还把执行与保密放在一起讨论：销售需要准备，但竞争者过早获知产品细节也可能损害优势。其原则是让执行者得到完成职责所需的信息，并选择合适的披露时机。</p>
+<p>第 164 页说明，市场结果会受到对手反应影响。夺得客户之后，对手可能降价、增加宣传或提供激励；企业的每次行动和战略实施也会产生新的情报需求，使情报周期继续运行。</p>
+<h2 id="十、把项目能力变成组织能力"><a href="#十、把项目能力变成组织能力" class="headerlink" title="十、把项目能力变成组织能力"></a>十、把项目能力变成组织能力</h2><h3 id="1-持续情报与专项情报必须同时存在"><a href="#1-持续情报与专项情报必须同时存在" class="headerlink" title="1. 持续情报与专项情报必须同时存在"></a>1. 持续情报与专项情报必须同时存在</h3><p>第 156、210 页区分：一类是日常持续跟踪，另一类是围绕并购、新进入者或特殊决策开展专项研究。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>第 156、210 页所述任务</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>持续情报</td>
+<td>持续收集和分析日常信息，供企业相关人员使用</td>
+</tr>
+<tr>
+<td>专项情报</td>
+<td>针对随时可能出现的具体战略需要，组织专项研究和交付</td>
+</tr>
+</tbody></table>
+<p>第 210 页提出，情报职能的需求分析同时覆盖两类需要，并保留适应未来组织需求变化的灵活性。</p>
+<h3 id="2-高层支持必须落实到职能与资源"><a href="#2-高层支持必须落实到职能与资源" class="headerlink" title="2. 高层支持必须落实到职能与资源"></a>2. 高层支持必须落实到职能与资源</h3><p>第 207—208 页讲了一位电子公司业务开发人员推广 CI 的遭遇。高层口头认可，却把推动工作交给不了解 CI、担心额外工作、缺少跨部门视角的职能经理，也没有明确宣布这是公司工作方式的重要变化。最后实施不力，反被解释成 CI 没用。</p>
+<p>作者将该案例的实施障碍归于职能经理对额外工作和资源占用的顾虑，以及管理层缺少明确推动。高层提供了少量资金，职能间缺少协调，最终未能形成有效的情报职能。（第 207—208 页）</p>
+<p>第 209—213 页主张跨部门团队，也承认小企业可能由一个人兼任采集、分析与交付。企业可使用现有人员、外聘专家或两者合作。作者提出，选择外部帮助时调查其技能、相关经验及合法、合伦理的采集方式。</p>
+<h3 id="3-销售网络是来源，反馈设计决定它能否持续"><a href="#3-销售网络是来源，反馈设计决定它能否持续" class="headerlink" title="3. 销售网络是来源，反馈设计决定它能否持续"></a>3. 销售网络是来源，反馈设计决定它能否持续</h3><p>第 217—218 页给销售团队提出的建议包括：说明公司目前需要知道什么，训练访谈，解释保密范围，建立简短便利的反馈渠道，减少报告对销售工作的占用，并让一线人员从整体情报工作中获得价值。</p>
+<pre class="mermaid">flowchart LR
+    A[销售团队参与情报工作] --&gt; B[了解情报概念与战略需要]
+    A --&gt; C[学习访谈方法和来源接触方式]
+    A --&gt; D[明确保密范围]
+    A --&gt; E[通过简便渠道及时反馈]
+    A --&gt; F[获得工作价值并能提出建议]</pre>
+
+<p>作者提到，有企业以金钱激励销售人员获取情报，导致人员使用非法或不合伦理的手段。作者也指出，若高层将销售人员的反馈视为浪费时间，信息提供会很快停止。（第 217—218 页）</p>
+<h3 id="4-技术解决信息处理问题，不能免除管理判断"><a href="#4-技术解决信息处理问题，不能免除管理判断" class="headerlink" title="4. 技术解决信息处理问题，不能免除管理判断"></a>4. 技术解决信息处理问题，不能免除管理判断</h3><p>第 165—171、213—216 页讨论网页采集、数据库、数据仓库、数据挖掘、电话、电子邮件和内部网络。作者反对把购买“商业智能”软件当作完成竞争情报建设。</p>
+<p>在书中讨论的软件环境下，数据仓库、数据挖掘和数据库提供存储、组织、提取及定量分析支持。作者主张将这些工具与研究、分析及决策人员的技能相结合。（第 165—171、216—218 页）</p>
+<p>第 213—214 页从销售网络出发讨论技术配置：根据人员需要与预算，可采用电话热线、电子邮件、内部网络或简短表单。接收者需要理解信息意义，并及时转交相关决策人员。</p>
+<h2 id="十一、伦理、反情报与对手反应"><a href="#十一、伦理、反情报与对手反应" class="headerlink" title="十一、伦理、反情报与对手反应"></a>十一、伦理、反情报与对手反应</h2><h3 id="1-研究对手必须从合法、合伦理的来源出发"><a href="#1-研究对手必须从合法、合伦理的来源出发" class="headerlink" title="1. 研究对手必须从合法、合伦理的来源出发"></a>1. 研究对手必须从合法、合伦理的来源出发</h3><p>第 175—176 页用经过适度虚构的 GM／Volkswagen 商业秘密案件作开场，区分招募有经验的员工与携带前雇主秘密文件。作者明确把盗窃、黑客、敲诈等排除在正当竞争情报之外。</p>
+<p>第 176—177 页收录的 SCIP 伦理准则要求遵守适用法律、公司政策，访谈时披露身份与组织，尊重保密请求，并推动承包商遵守相关标准。</p>
+<p>第 185—186 页把法律环境继续联系到战略实施：反垄断审查、监管干预和诉讼可能改变竞争策略的实施条件与预期收益。</p>
+<h3 id="2-反情报是理解自己的暴露面"><a href="#2-反情报是理解自己的暴露面" class="headerlink" title="2. 反情报是理解自己的暴露面"></a>2. 反情报是理解自己的暴露面</h3><p>第 219—224 页把视线转回本企业：研究者能通过公开材料、对话、人员流动和展会拼出对手的状态，对手也能如此研究我们。</p>
+<table>
+<thead>
+<tr>
+<th>暴露面</th>
+<th>书中提醒</th>
+<th>管理含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>员工交流</td>
+<td>不满者可能抱怨，热情者也可能夸耀新品和计划</td>
+<td>明确哪些业务信息属于保密范围</td>
+</tr>
+<tr>
+<td>公开文件与诉讼</td>
+<td>某些争议会使财务、运营或技术资料进入公开记录</td>
+<td>理解公开过程可能披露哪些材料</td>
+</tr>
+<tr>
+<td>展会与印刷资料</td>
+<td>集中宣传可能暴露战略细节</td>
+<td>事前审阅材料，说明可公开与不可公开内容</td>
+</tr>
+<tr>
+<td>合作与销售接触</td>
+<td>供应链和客户网络也能传播细节</td>
+<td>训练沟通并管理保密边界</td>
+</tr>
+</tbody></table>
+<p>第 224 页描述一家技术公司在展台用照片、摄像头与保安驱离疑似对手员工。作者批评这种安排，并指出普通访客仍可接触展台信息；他提出展前训练人员、审阅宣传材料，以减少敏感信息的公开。</p>
+<h3 id="3-决策前分析“谁会怎样反应”"><a href="#3-决策前分析“谁会怎样反应”" class="headerlink" title="3. 决策前分析“谁会怎样反应”"></a>3. 决策前分析“谁会怎样反应”</h3><p>第 227—228 页提出一组对手反应问题：谁可能反击？它为什么反击？是否有资源、技能和动力？会使用营销、价格还是法律手段？我们如何减少反应或减轻影响？</p>
+<pre class="mermaid">flowchart TD
+    A[对手反应分析] --&gt; B[谁可能反击及其原因]
+    A --&gt; C[对方是否倾向积极反应]
+    A --&gt; D[资源 技能与动机是否足够]
+    A --&gt; E[可能采用什么反击方式]
+    A --&gt; F[本企业如何减少反击及其影响]</pre>
+
+<p>作者要求对每个可能反击的企业分别回答这些问题，因为各企业的资源、文化及其对本公司竞争位置的看法不同。（第 228 页）</p>
+<h2 id="十二、四组原书案例：把方法放回具体决策"><a href="#十二、四组原书案例：把方法放回具体决策" class="headerlink" title="十二、四组原书案例：把方法放回具体决策"></a>十二、四组原书案例：把方法放回具体决策</h2><h3 id="1-Corel：信息来自网络，价值来自组合"><a href="#1-Corel：信息来自网络，价值来自组合" class="headerlink" title="1. Corel：信息来自网络，价值来自组合"></a>1. Corel：信息来自网络，价值来自组合</h3><p>第 231—235 页根据 Corel 营销副总裁 David Hayes 的介绍，描述这家软件公司的 CI 实践。案例中的市场份额、股价、Linux 前景等都属于当时叙述。</p>
+<table>
+<thead>
+<tr>
+<th>书中事件或做法</th>
+<th>情报怎样进入决策</th>
+<th>第 233—235 页的分析联系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>购买剪贴画业务</td>
+<td>原先寻求素材，进一步发现收购机会；Hayes 称购买很快回本</td>
+<td>来源研究可能改变交易形式，从采购变为能力收购</td>
+</tr>
+<tr>
+<td>跟踪对手新品预热</td>
+<td>比较素材数量、产品档次与价格，安排自身上市竞争</td>
+<td>根据对手预告，安排同时上市且价格相近的产品</td>
+</tr>
+<tr>
+<td>工程向营销解释新技术</td>
+<td>技术特性转成营销能理解的利益</td>
+<td>营销根据工程说明，分析新技术的市场与销售意义</td>
+</tr>
+<tr>
+<td>某潜在收购各方面契合</td>
+<td>深入财务分析却提示不宜交易</td>
+<td>战略契合不足以覆盖财务约束</td>
+</tr>
+<tr>
+<td>研究对手的错误</td>
+<td>辨认其无效产品、营销或服务投入</td>
+<td>情报也帮助决定哪些事不做</td>
+</tr>
+</tbody></table>
+<p>“两个月回本”是 Hayes 对该笔剪贴画业务收购的陈述。（第 234 页）</p>
+<h3 id="2-新进入者：从“它是谁”追问“客户为什么会选它”"><a href="#2-新进入者：从“它是谁”追问“客户为什么会选它”" class="headerlink" title="2. 新进入者：从“它是谁”追问“客户为什么会选它”"></a>2. 新进入者：从“它是谁”追问“客户为什么会选它”</h3><p>第 235—240 页提供一组调查问题，围绕新进入者的身份、资源、产品、进入动机、定位与目标客户，分析它与本公司的竞争关系。</p>
+<table>
+<thead>
+<tr>
+<th>问题组</th>
+<th>原书讨论的内容</th>
+<th>对行动的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份与关键人员</td>
+<td>结构、所在地、管理者经历</td>
+<td>判断经验、资源网络与实施条件</td>
+</tr>
+<tr>
+<td>产品重叠</td>
+<td>直接竞争哪些产品线，是否是本企业核心利润来源</td>
+<td>决定保护重点或重新配置资源</td>
+</tr>
+<tr>
+<td>产品路径</td>
+<td>模仿、改进还是创新</td>
+<td>区分价格争夺与新价值创造</td>
+</tr>
+<tr>
+<td>进入动机</td>
+<td>为何它觉得这个行业存在机会</td>
+<td>发现自己因惯性忽略的商业模式</td>
+</tr>
+<tr>
+<td>定位与客户</td>
+<td>它向谁出售，以什么理由让客户转向</td>
+<td>检查本企业被利用的弱点</td>
+</tr>
+</tbody></table>
+<p>作者以传统航空公司面对新地区航空公司为例，提出调查机型、航线、机场、定价、人员和薪酬等安排，以理解新进入者看见的机会。（第 237 页）</p>
+<p>第 239—240 页还讲述一个匿名客户：研究新对手的定位后，识别自身产品被攻击的弱点，提前调整宣传，并增加运营投入以推进产品上市。作者认为，该公司由此改善了面对新竞争者时的处境。</p>
+<h3 id="3-放松管制：重新分析规则变化后的能力"><a href="#3-放松管制：重新分析规则变化后的能力" class="headerlink" title="3. 放松管制：重新分析规则变化后的能力"></a>3. 放松管制：重新分析规则变化后的能力</h3><p>第 240—243 页指出，原本受保护、利润稳定的企业，面对开放竞争可能失去旧有优势。作者要求重新分析现有企业与潜在进入者在新规则下的竞争能力。</p>
+<p>需要问：时间表怎样？哪些新旧企业是威胁，为什么？新进入者会需要什么能力？会收购、降价还是推出新服务？并购和联盟如何改变局面？客户需要及服务方式是否变化？</p>
+<p>其推理是：**准入与价格等规则改变 → 利润机会和竞争者集合改变 → 旧能力的价值重新排序 → 战略与运营必须重新配置。**本书将事件分析、公司画像、财务比率和并购分析连接起来，用于理解这种结构变化。</p>
+<h3 id="4-并购：互补性、文化与实施能力都要分析"><a href="#4-并购：互补性、文化与实施能力都要分析" class="headerlink" title="4. 并购：互补性、文化与实施能力都要分析"></a>4. 并购：互补性、文化与实施能力都要分析</h3><p>第 143 页援引 Cisco 的 John Chambers，列出五项收购考量：共同愿景与角色互补、被收购员工的短期收益、股东及其他相关方的长期收益、文化与化学反应、地理接近。作者随后强调，不能把这套经验当成适合所有企业的公式。</p>
+<p>第 244—247 页用 Daimler Benz／Chrysler 展示另一种组合：产品线互补、进入新细分市场的机会、财务表现、管理风格与整合问题。作者将其视为当时颇成功的案例，并推测双方应当分析过哪些事项；其中不少论述是作者的重构，而非谈判过程的直接档案。</p>
+<p>本例对并购的正面评价属于 2000 年出版时的早期判断。案例重点呈现作者如何组合产品互补、财务状况、管理风格与组织整合分析。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E7%AB%9E%E4%BA%89%E6%83%85%E6%8A%A5/'>
+                            竞争情报
+                        </a>
+                    
+                        <a href='/tags/Michelle-Cook/'>
+                            Michelle Cook
+                        </a>
+                    
+                        <a href='/tags/Curtis-Cook/'>
+                            Curtis Cook
+                        </a>
+                    
+                        <a href='/tags/%E6%88%98%E7%95%A5%E5%88%86%E6%9E%90/'>
+                            战略分析
+                        </a>
+                    
+                        <a href='/tags/%E6%A0%87%E6%9D%86%E7%AE%A1%E7%90%86/'>
+                            标杆管理
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E5%95%86%E4%B8%9A%E7%AE%A1%E7%90%86/'>
+                            商业管理
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/workplace-politics-abc-lu-li/">《职场政治ABC》读书笔记：非正式权力、绩效可见性与合作边界</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

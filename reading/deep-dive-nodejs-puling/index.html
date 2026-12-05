@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《深入浅出Node.js》读书笔记：异步机制、资源边界与服务稳定性" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《深入浅出Node.js》读书笔记：异步机制、资源边界与服务稳定性
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：10.4k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：38分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E7%89%88%E6%9C%AC%E3%80%81%E6%A0%B8%E8%AF%BB%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">一、版本、核读范围与全书地图</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81Node-%E7%9A%84%E9%95%BF%E5%A4%84%E6%98%AF%E5%87%8F%E5%B0%91%E7%AD%89%E5%BE%85%E6%8D%9F%E8%80%97%EF%BC%8C%E8%BE%B9%E7%95%8C%E6%98%AF%E5%85%B1%E4%BA%AB%E6%89%A7%E8%A1%8C%E6%97%B6%E9%97%B4"><span class="post-toc-text">二、Node 的长处是减少等待损耗，边界是共享执行时间</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%A8%A1%E5%9D%97%E6%9C%BA%E5%88%B6%EF%BC%9A%E4%BD%9C%E7%94%A8%E5%9F%9F%E9%9A%94%E7%A6%BB%E3%80%81%E5%AF%BC%E5%87%BA%E5%AF%B9%E8%B1%A1%E4%B8%8E%E7%BC%93%E5%AD%98%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98%E7%9A%84%E4%B8%89%E9%9D%A2"><span class="post-toc-text">三、模块机制：作用域隔离、导出对象与缓存是同一个问题的三面</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-require-%E6%98%AF%E4%B8%80%E6%AC%A1%E5%8A%A0%E8%BD%BD%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">1. require() 是一次加载协议</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-exports-%E4%B8%8E-module-exports-%E7%9A%84%E5%8C%BA%E5%88%AB%E6%9D%A5%E8%87%AA%E5%BC%95%E7%94%A8%E5%85%B3%E7%B3%BB"><span class="post-toc-text">2. exports 与 module.exports 的区别来自引用关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%A8%A1%E5%9D%97%E7%BC%93%E5%AD%98%E6%97%A2%E6%98%AF%E6%80%A7%E8%83%BD%E6%94%B6%E7%9B%8A%EF%BC%8C%E4%B9%9F%E6%98%AF%E5%86%85%E5%AD%98%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">3. 模块缓存既是性能收益，也是内存责任</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E5%BC%82%E6%AD%A5-I-O%EF%BC%9A%E8%AF%B7%E6%B1%82%E5%AF%B9%E8%B1%A1%E6%8A%8A%E4%B8%A4%E4%B8%AA%E6%97%B6%E9%97%B4%E9%98%B6%E6%AE%B5%E8%BF%9E%E6%8E%A5%E8%B5%B7%E6%9D%A5"><span class="post-toc-text">四、异步 I&#x2F;O：请求对象把两个时间阶段连接起来</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%9D%9E%E9%98%BB%E5%A1%9E%E4%B8%8E%E5%BC%82%E6%AD%A5%EF%BC%8C%E5%9B%9E%E7%AD%94%E7%9A%84%E6%98%AF%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">1. 非阻塞与异步，回答的是不同问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%BB%8E-fs-open-%E8%BF%BD%E8%B8%AA%E4%B8%80%E6%AC%A1%E8%B0%83%E7%94%A8"><span class="post-toc-text">2. 从 fs.open() 追踪一次调用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%9B%9E%E8%B0%83%E6%89%A7%E8%A1%8C%E4%BB%8D%E9%9C%80%E8%A6%81%E6%8E%92%E9%98%9F"><span class="post-toc-text">3. 回调执行仍需要排队</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B%EF%BC%9A%E4%BE%9D%E8%B5%96%E5%8D%8F%E4%BD%9C%E3%80%81%E9%94%99%E8%AF%AF%E4%BC%A0%E6%92%AD%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6"><span class="post-toc-text">五、异步编程：依赖协作、错误传播与并发控制</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%B5%8C%E5%A5%97%E4%B8%8D%E4%B8%80%E5%AE%9A%E4%BB%A3%E8%A1%A8%E4%BE%9D%E8%B5%96"><span class="post-toc-text">1. 嵌套不一定代表依赖</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%BC%82%E5%B8%B8%E8%B7%A8%E8%B6%8A%E4%BA%86%E6%89%A7%E8%A1%8C%E9%98%B6%E6%AE%B5%EF%BC%8C%E5%8E%9F%E6%9D%A5%E7%9A%84-try-catch-%E5%B0%B1%E5%A4%B1%E5%8E%BB%E4%BA%86%E8%A6%86%E7%9B%96%E8%8C%83%E5%9B%B4"><span class="post-toc-text">2. 异常跨越了执行阶段，原来的 try&#x2F;catch 就失去了覆盖范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%AF%B7%E6%B1%82%E5%90%88%E5%B9%B6%EF%BC%9A%E8%A7%A3%E5%86%B3%E2%80%9C%E6%AD%A3%E5%9C%A8%E6%9F%A5%E5%90%8C%E4%B8%80%E4%B8%AA%E7%BB%93%E6%9E%9C%E2%80%9D%E7%9A%84%E9%87%8D%E5%A4%8D%E5%8A%B3%E5%8A%A8"><span class="post-toc-text">3. 请求合并：解决“正在查同一个结果”的重复劳动</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-Promise%EF%BC%8FDeferred%EF%BC%9A%E6%8A%8A%E2%80%9C%E5%8F%96%E5%BE%97%E7%BB%93%E6%9E%9C%E2%80%9D%E4%B8%8E%E2%80%9C%E7%99%BB%E8%AE%B0%E5%90%8E%E7%BB%AD%E5%A4%84%E7%90%86%E2%80%9D%E5%88%86%E5%BC%80"><span class="post-toc-text">4. Promise／Deferred：把“取得结果”与“登记后续处理”分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E5%B9%B6%E5%8F%91%E9%99%90%E5%88%B6%E4%B8%8E%E9%98%9F%E5%88%97%E9%99%90%E5%88%B6%E8%A7%A3%E5%86%B3%E4%B8%A4%E4%B8%AA%E4%B8%8D%E5%90%8C%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">5. 并发限制与队列限制解决两个不同的问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%86%85%E5%AD%98%E6%8E%A7%E5%88%B6%EF%BC%9A%E5%8F%AF%E8%BE%BE%E6%80%A7%E3%80%81%E5%AF%B9%E8%B1%A1%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6"><span class="post-toc-text">六、内存控制：可达性、对象生命周期与垃圾回收</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%88%86%E4%BB%A3%E5%9B%9E%E6%94%B6%E7%9A%84%E4%BE%9D%E6%8D%AE%E6%98%AF%E5%AF%B9%E8%B1%A1%E5%AD%98%E6%B4%BB%E7%89%B9%E5%BE%81"><span class="post-toc-text">1. 分代回收的依据是对象存活特征</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%B3%84%E6%BC%8F%E5%B8%B8%E5%B8%B8%E6%98%AF%E2%80%9C%E4%BB%8D%E7%84%B6%E5%8F%AF%E8%BE%BE%EF%BC%8C%E4%BD%86%E4%B8%9A%E5%8A%A1%E5%B7%B2%E7%BB%8F%E4%B8%8D%E9%9C%80%E8%A6%81%E2%80%9D"><span class="post-toc-text">2. 泄漏常常是“仍然可达，但业务已经不需要”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%9C%8B%E5%86%85%E5%AD%98%E6%97%B6%EF%BC%8C%E5%85%88%E5%88%86%E6%B8%85%E6%8C%87%E6%A0%87"><span class="post-toc-text">3. 看内存时，先分清指标</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81Buffer%EF%BC%9A%E5%88%86%E5%9D%97%E4%BC%A0%E8%BE%93%E4%B8%8E%E8%B7%A8%E5%9D%97%E5%AD%97%E7%AC%A6%E8%A7%A3%E7%A0%81"><span class="post-toc-text">七、Buffer：分块传输与跨块字符解码</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%AD%97%E8%8A%82%E6%98%AF%E5%AD%97%E8%8A%82%EF%BC%8C%E5%AD%97%E7%AC%A6%E6%98%AF%E8%A7%A3%E9%87%8A%E7%BB%93%E6%9E%9C"><span class="post-toc-text">1. 字节是字节，字符是解释结果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E3%80%8A%E9%9D%99%E5%A4%9C%E6%80%9D%E3%80%8B%E4%B9%B1%E7%A0%81%E6%A1%88%E4%BE%8B%EF%BC%9A%E9%94%99%E8%AF%AF%E5%8F%91%E7%94%9F%E5%9C%A8%E6%AF%8F%E5%9D%97%E5%8D%95%E7%8B%AC%E8%A7%A3%E7%A0%81%E6%97%B6"><span class="post-toc-text">2. 《静夜思》乱码案例：错误发生在每块单独解码时</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%A2%84%E5%85%88%E8%BD%AC%E6%8D%A2%E9%9D%99%E6%80%81%E5%86%85%E5%AE%B9%E4%B8%8E%E8%AF%BB%E5%8F%96%E5%9D%97%E5%A4%A7%E5%B0%8F"><span class="post-toc-text">3. 预先转换静态内容与读取块大小</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%BD%91%E7%BB%9C%E4%B8%8E-Web%EF%BC%9A%E5%8D%8F%E8%AE%AE%E6%8F%90%E4%BE%9B%E8%AF%AD%E4%B9%89%EF%BC%8C%E6%A1%86%E6%9E%B6%E7%BB%84%E7%BB%87%E5%A4%8D%E6%9D%82%E6%80%A7"><span class="post-toc-text">八、网络与 Web：协议提供语义，框架组织复杂性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%8E%E8%BF%9E%E6%8E%A5%E5%88%B0%E6%B6%88%E6%81%AF%EF%BC%8C%E9%9C%80%E8%A6%81%E4%B8%80%E5%B1%82%E8%A7%A3%E6%9E%90"><span class="post-toc-text">1. 从连接到消息，需要一层解析</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Session-%E7%9A%84%E6%A0%B8%E5%BF%83%E6%98%AF%E6%9C%8D%E5%8A%A1%E7%AB%AF%E7%8A%B6%E6%80%81%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%A0%87%E8%AF%86%E7%9A%84%E6%98%A0%E5%B0%84"><span class="post-toc-text">2. Session 的核心是服务端状态与客户端标识的映射</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-HTTP-%E7%BC%93%E5%AD%98%E6%9C%89%E2%80%9C%E5%A4%8D%E7%94%A8%E5%86%85%E5%AE%B9%E2%80%9D%E5%92%8C%E2%80%9C%E7%A1%AE%E8%AE%A4%E6%9C%AA%E5%8F%98%E2%80%9D%E4%B8%A4%E6%9D%A1%E8%B7%AF%E5%BE%84"><span class="post-toc-text">3. HTTP 缓存有“复用内容”和“确认未变”两条路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%B8%8A%E4%BC%A0%E9%99%90%E5%88%B6%E4%B8%8E-CSRF-%E5%88%86%E5%88%AB%E5%AE%88%E4%BD%8F%E8%B5%84%E6%BA%90%E5%92%8C%E6%84%8F%E5%9B%BE"><span class="post-toc-text">4. 上传限制与 CSRF 分别守住资源和意图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E4%B8%AD%E9%97%B4%E4%BB%B6%E6%98%AF%E6%8E%A7%E5%88%B6%E6%B5%81%E5%8D%8F%E8%AE%AE%EF%BC%8C%E4%B9%9F%E6%98%AF%E4%B8%80%E7%BB%84%E5%89%8D%E7%BD%AE%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">5. 中间件是控制流协议，也是一组前置条件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-Bigpipe-%E4%BC%98%E5%8C%96%E7%9A%84%E6%98%AF%E9%A6%96%E6%89%B9%E5%8F%AF%E8%A7%81%E5%86%85%E5%AE%B9%E7%9A%84%E7%AD%89%E5%BE%85"><span class="post-toc-text">6. Bigpipe 优化的是首批可见内容的等待</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%A4%9A%E8%BF%9B%E7%A8%8B%EF%BC%9A%E8%AE%A9%E6%95%85%E9%9A%9C%E8%BF%9B%E7%A8%8B%E9%80%80%E5%87%BA%EF%BC%8C%E5%90%8C%E6%97%B6%E8%AE%A9%E6%9C%8D%E5%8A%A1%E6%B4%BB%E4%B8%8B%E5%8E%BB"><span class="post-toc-text">九、多进程：让故障进程退出，同时让服务活下去</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%BB%E4%BB%8E%E7%BB%93%E6%9E%84%E8%A7%A3%E5%86%B3%E4%B8%A4%E7%A7%8D%E9%99%90%E5%88%B6"><span class="post-toc-text">1. 主从结构解决两种限制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%B9%B3%E6%BB%91%E9%87%8D%E5%90%AF%EF%BC%9A%E6%8F%90%E5%89%8D%E8%A1%A5%E5%BB%BA%E8%BF%9B%E7%A8%8B%EF%BC%8C%E6%8E%92%E7%A9%BA%E5%B7%B2%E6%9C%89%E8%BF%9E%E6%8E%A5"><span class="post-toc-text">2. 平滑重启：提前补建进程，排空已有连接</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%A4%9A%E8%BF%9B%E7%A8%8B%E4%B9%8B%E5%90%8E%EF%BC%8C%E7%8A%B6%E6%80%81%E9%97%AE%E9%A2%98%E5%8F%98%E5%BE%97%E6%98%BE%E6%80%A7"><span class="post-toc-text">3. 多进程之后，状态问题变得显性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%B5%8B%E8%AF%95%EF%BC%9A%E6%8A%8A%E2%80%9C%E5%AE%8C%E6%88%90%E4%BA%86%E2%80%9D%E7%BA%B3%E5%85%A5%E6%96%AD%E8%A8%80%EF%BC%8C%E6%8A%8A%E2%80%9C%E5%BF%AB%E2%80%9D%E6%94%BE%E8%BF%9B%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">十、测试：把“完成了”纳入断言，把“快”放进条件</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%BC%82%E6%AD%A5%E6%B5%8B%E8%AF%95%E9%9C%80%E8%A6%81%E4%B8%80%E4%B8%AA%E6%98%8E%E7%A1%AE%E7%9A%84%E7%BB%93%E6%9D%9F%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">1. 异步测试需要一个明确的结束协议</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%BE%AE%E5%9F%BA%E5%87%86%E4%B8%8E%E6%8E%A5%E5%8F%A3%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95%E4%B8%8D%E8%83%BD%E4%BA%92%E7%9B%B8%E6%9B%BF%E4%BB%A3"><span class="post-toc-text">2. 微基准与接口压力测试不能互相替代</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E4%BA%A7%E5%93%81%E5%8C%96%EF%BC%9A%E9%83%A8%E7%BD%B2%E3%80%81%E6%97%A5%E5%BF%97%E5%92%8C%E7%9B%91%E6%8E%A7%E5%85%B1%E5%90%8C%E6%9E%84%E6%88%90%E5%8F%8D%E9%A6%88%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">十一、产品化：部署、日志和监控共同构成反馈系统</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%B5%8B%E8%AF%95%E7%8E%AF%E5%A2%83%E4%B8%8E%E9%A2%84%E5%8F%91%E5%B8%83%E7%8E%AF%E5%A2%83%E5%88%86%E5%88%AB%E9%AA%8C%E8%AF%81%E4%B8%8D%E5%90%8C%E9%A3%8E%E9%99%A9"><span class="post-toc-text">1. 测试环境与预发布环境分别验证不同风险</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%9D%99%E6%80%81%E5%88%86%E5%8F%91%E3%80%81%E7%BC%93%E5%AD%98%E4%B8%8E%E8%AF%BB%E5%86%99%E5%88%86%E7%A6%BB"><span class="post-toc-text">2. 静态分发、缓存与读写分离</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%97%A5%E5%BF%97%E8%A7%A3%E9%87%8A%E5%B7%B2%E7%BB%8F%E5%8F%91%E7%94%9F%E7%9A%84%E4%BA%8B%EF%BC%8C%E7%9B%91%E6%8E%A7%E6%8E%A8%E5%8A%A8%E5%8F%8A%E6%97%B6%E5%A4%84%E7%90%86"><span class="post-toc-text">3. 日志解释已经发生的事，监控推动及时处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%95%85%E9%9A%9C%E5%9F%9F%E5%86%B3%E5%AE%9A%E5%86%97%E4%BD%99%E6%98%AF%E5%90%A6%E6%9C%89%E6%95%88"><span class="post-toc-text">4. 故障域决定冗余是否有效</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><p>《深入浅出Node.js》从模块、异步 I&#x2F;O 与内存管理讲到网络、Web 应用、多进程、测试和产品化，解释 JavaScript 服务端程序的执行机制：I&#x2F;O 等待期间的任务调度、请求对象对回调状态的保存、模块缓存中的数据生命周期，以及工作进程的替换与连接排空。</p>
+<p>书中将异步编程与资源控制联系起来：<strong>异步 I&#x2F;O 允许多个等待过程重叠；并发控制约束活跃调用数，内存管理关注对象的保留与释放，多进程管理负责工作进程的扩展和恢复。</strong>（第3—5、9章）</p>
+<span id="more"></span>
+
+<h2 id="一、版本、核读范围与全书地图"><a href="#一、版本、核读范围与全书地图" class="headerlink" title="一、版本、核读范围与全书地图"></a>一、版本、核读范围与全书地图</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>核实结果与阅读约定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书</td>
+<td>朴灵《深入浅出Node.js》，图灵数字版，ISBN 978-7-115-33550-0；版权信息见 PDF 第2页</td>
+</tr>
+<tr>
+<td>指定来源</td>
+<td>本地同名 PDF，共517页，可直接提取文字，未上传外部服务</td>
+</tr>
+<tr>
+<td>年代依据</td>
+<td>§1.1 在 PDF 第19页明确以2013年7月13日为写作时间点，所述稳定版为 v0.10.13</td>
+</tr>
+<tr>
+<td>实际范围</td>
+<td>核对完整目录，重点核读第1—11章中的模块、异步 I&#x2F;O、异常与并发、GC、Buffer、协议与 Web 基础、多进程、测试及产品化；C&#x2F;C++扩展完整实现、流程库全部代码、模板引擎完整实现及附录未逐段核读</td>
+</tr>
+<tr>
+<td>定位方法</td>
+<td>下文“PDF p.”统一指阅读器从封面起计的物理页码；此 PDF 为重排电子版；同时附章、节定位</td>
+</tr>
+<tr>
+<td>技术边界</td>
+<td>解释的是书中年代的实现与 API。本文没有运行书内旧代码，也没有做当前 Node 版本兼容验证；源码细节、固定容量、工具名和性能数据均不视为当前保证</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>要回答的问题</th>
+<th>本笔记的重点索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第1章</td>
+<td>Node 为什么选择这种执行模型？</td>
+<td>I&#x2F;O 等待、单线程的适用条件，PDF pp.24—34</td>
+</tr>
+<tr>
+<td>第2章</td>
+<td>一次 <code>require()</code> 到底完成了什么？</td>
+<td>解析、缓存、包装作用域与导出，pp.39—51</td>
+</tr>
+<tr>
+<td>第3章</td>
+<td>从发起调用到执行回调，中间怎样衔接？</td>
+<td>请求对象、执行设施、完成通知与事件循环，pp.93—118</td>
+</tr>
+<tr>
+<td>第4章</td>
+<td>如何组织异步依赖并控制失控风险？</td>
+<td>异常边界、请求合并、汇合、Promise、并发队列，pp.128—182</td>
+</tr>
+<tr>
+<td>第5章</td>
+<td>为什么有 GC 仍然会内存泄漏？</td>
+<td>分代回收、可达性、缓存和队列、堆内外指标，pp.188—220</td>
+</tr>
+<tr>
+<td>第6章</td>
+<td>字节为什么不能随手当字符串处理？</td>
+<td>slab、字符跨块、解码状态、转换成本，pp.225—242</td>
+</tr>
+<tr>
+<td>第7章</td>
+<td>HTTP、WebSocket 怎样建立在网络之上？</td>
+<td>连接事件、HTTP 解析与协议升级，pp.246—281</td>
+</tr>
+<tr>
+<td>第8章</td>
+<td>一个 Web 框架封装了哪些复杂性？</td>
+<td>Session、缓存、上传、CSRF、中间件与页面分块，pp.297—367</td>
+</tr>
+<tr>
+<td>第9章</td>
+<td>单个进程脆弱，服务怎样持续工作？</td>
+<td>IPC、句柄、提前补位、限量重启和共享状态，pp.375—403</td>
+</tr>
+<tr>
+<td>第10章</td>
+<td>怎样知道代码正确，性能也满足要求？</td>
+<td>异步测试、覆盖率、mock、基准与压力测试，pp.408—438</td>
+</tr>
+<tr>
+<td>第11章</td>
+<td>从可以运行到可以维护，还缺什么？</td>
+<td>部署、日志、监控、依赖和故障域，pp.442—470</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+  A[全书章节] --&gt; B[第2章：模块机制]
+  A --&gt; C[第3至4章：异步 I/O 与编程]
+  A --&gt; D[第5至6章：内存与 Buffer]
+  A --&gt; E[第7至8章：网络与 Web]
+  A --&gt; F[第9章：多进程]
+  A --&gt; G[第10至11章：测试与产品化]</pre>
+
+<h2 id="二、Node-的长处是减少等待损耗，边界是共享执行时间"><a href="#二、Node-的长处是减少等待损耗，边界是共享执行时间" class="headerlink" title="二、Node 的长处是减少等待损耗，边界是共享执行时间"></a>二、Node 的长处是减少等待损耗，边界是共享执行时间</h2><p>第1章用两个文件读取任务说明：独立 I&#x2F;O 可以连续提交。书中将两个读取任务的串行耗时表示为两者之和，将并行耗时归结为较慢的那个读取任务，用来说明等待重叠的收益。（§1.4.1，PDF pp.24—26）</p>
+<p>书中的“单线程”指 JavaScript 业务执行的串行性。Node 底层还使用 I&#x2F;O 线程等执行设施。这样的模型减少了业务代码共享状态时的线程同步负担；一个长时间执行的 JavaScript 回调会占住其他回调获得执行的机会。（§1.4.3、§1.5、§3.3.5，pp.28—34、110—111）</p>
+<table>
+<thead>
+<tr>
+<th>书中场景</th>
+<th>执行特征</th>
+<th>书中说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个独立文件读取</td>
+<td>发起调用后继续执行后续代码</td>
+<td>多个 I&#x2F;O 等待可以重叠，见§1.4.1</td>
+</tr>
+<tr>
+<td>I&#x2F;O 密集的网络服务</td>
+<td>事件循环处理请求</td>
+<td>省去每请求创建线程的资源开销，见§1.5.1</td>
+</tr>
+<tr>
+<td>长时间的大循环计算</td>
+<td>长计算持续占用执行线程</td>
+<td>分解为小任务，使 I&#x2F;O 可以得到调度，见§1.5.2</td>
+</tr>
+<tr>
+<td>专门的计算任务</td>
+<td>使用原生扩展或常驻子进程处理</td>
+<td>通过扩展提高执行效率，或用消息取得子进程结果，见§1.5.2</td>
+</tr>
+</tbody></table>
+<p>第4章建议将大量计算拆分成小量计算，通过 <code>setImmediate()</code> 调度，使每轮执行较快结束，给后续 I&#x2F;O 留出执行机会。作者在当时语境下提出单次 CPU 耗用控制在10 ms以内的建议。（§4.2，PDF p.128）</p>
+<h2 id="三、模块机制：作用域隔离、导出对象与缓存是同一个问题的三面"><a href="#三、模块机制：作用域隔离、导出对象与缓存是同一个问题的三面" class="headerlink" title="三、模块机制：作用域隔离、导出对象与缓存是同一个问题的三面"></a>三、模块机制：作用域隔离、导出对象与缓存是同一个问题的三面</h2><h3 id="1-require-是一次加载协议"><a href="#1-require-是一次加载协议" class="headerlink" title="1. require() 是一次加载协议"></a>1. <code>require()</code> 是一次加载协议</h3><p>书中将加载划分为路径分析、文件定位、编译执行。缓存保存模块执行后的导出结果，让后续加载绕过重复工作。核心模块有自己的优先级与加载路径。（§2.2，PDF pp.43—48）</p>
+<pre class="mermaid">flowchart TD
+  A[require 标识符] --&gt; B{相应缓存中已存在？}
+  B -- 是 --&gt; C[返回已加载的导出结果]
+  B -- 否 --&gt; D[分析核心模块或文件模块路径]
+  D --&gt; E[定位文件或包入口]
+  E --&gt; F[按类型读取和处理]
+  F --&gt; G[JavaScript 包装并执行]
+  F --&gt; H[JSON 解析或原生扩展加载]
+  G --&gt; I[建立模块导出与缓存]
+  H --&gt; I
+  I --&gt; C</pre>
+
+<table>
+<thead>
+<tr>
+<th>书中的加载细节</th>
+<th>处理方式</th>
+<th>对应开销与结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通包名通过模块路径逐级寻找</td>
+<td>以当前模块位置生成查找路径</td>
+<td>路径越深，可能尝试的查找位置越多</td>
+</tr>
+<tr>
+<td>缺少扩展名时尝试不同文件类型</td>
+<td>尝试 <code>.js</code>、<code>.json</code>、<code>.node</code></td>
+<td>涉及同步文件存在性判断；书中建议为 JSON 和原生模块标出扩展名</td>
+</tr>
+<tr>
+<td>目录按 <code>package.json</code> 的 <code>main</code> 等规则找入口</td>
+<td>按入口定位，或继续查找目录默认文件</td>
+<td>全部候选路径失败后抛出查找异常</td>
+</tr>
+<tr>
+<td>JavaScript、JSON、<code>.node</code> 使用不同处理方式</td>
+<td>分别执行包装编译、JSON 解析、动态加载</td>
+<td>结果通过模块的导出对象返回</td>
+</tr>
+<tr>
+<td>第一次加载涉及同步读取与执行</td>
+<td>编译完成后按文件路径缓存</td>
+<td>后续加载直接复用导出结果</td>
+</tr>
+</tbody></table>
+<h3 id="2-exports-与-module-exports-的区别来自引用关系"><a href="#2-exports-与-module-exports-的区别来自引用关系" class="headerlink" title="2. exports 与 module.exports 的区别来自引用关系"></a>2. <code>exports</code> 与 <code>module.exports</code> 的区别来自引用关系</h3><p>JavaScript 模块在执行前被包装进函数，得到 <code>exports</code>、<code>require</code>、<code>module</code>、<code>__filename</code>、<code>__dirname</code> 等参数，所以“模块顶层变量”不会自然成为其他模块的全局变量。<code>exports</code> 最初指向导出对象；给它添加属性会修改这个对象，但把 <code>exports</code> 变量重新指向另一对象，只改变了局部绑定。模块加载最终返回 <code>module.exports</code>，为其赋值可以替换整体导出。（§2.2.3，PDF pp.49—51）</p>
+<table>
+<thead>
+<tr>
+<th>操作意图</th>
+<th>引用层面的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>exports.someMethod = ...</code></td>
+<td>修改初始导出对象的属性</td>
+</tr>
+<tr>
+<td><code>exports = anotherObject</code></td>
+<td>仅把局部变量改指向，未必改变模块实际导出</td>
+</tr>
+<tr>
+<td><code>module.exports = anotherObject</code></td>
+<td>替换模块的导出结果</td>
+</tr>
+</tbody></table>
+<h3 id="3-模块缓存既是性能收益，也是内存责任"><a href="#3-模块缓存既是性能收益，也是内存责任" class="headerlink" title="3. 模块缓存既是性能收益，也是内存责任"></a>3. 模块缓存既是性能收益，也是内存责任</h3><p>第5章回到模块机制：模块长期被缓存，导出函数又可以访问模块私有变量，因此私有数据可能随模块长期存活。把数组藏在模块作用域里，并没有赋予它自动清理能力。书中的 <code>leakArray</code> 示例不断追加数据，外界却没有清空接口，就形成持续增长的保留路径。（§5.4.1，PDF pp.210—211）</p>
+<p>书中建议为这类持续增加数据的模块提供清空接口，使调用者能够释放不再需要的数据。（§5.4.1，PDF p.211）</p>
+<h2 id="四、异步-I-O：请求对象把两个时间阶段连接起来"><a href="#四、异步-I-O：请求对象把两个时间阶段连接起来" class="headerlink" title="四、异步 I&#x2F;O：请求对象把两个时间阶段连接起来"></a>四、异步 I&#x2F;O：请求对象把两个时间阶段连接起来</h2><h3 id="1-非阻塞与异步，回答的是不同问题"><a href="#1-非阻塞与异步，回答的是不同问题" class="headerlink" title="1. 非阻塞与异步，回答的是不同问题"></a>1. 非阻塞与异步，回答的是不同问题</h3><p>第3章先从操作系统 I&#x2F;O 方式讲起。阻塞调用会让调用方等操作完成；非阻塞调用可以立即返回“暂时未就绪”，但若调用方不断轮询，仍然要支付检查成本。异步接口进一步要求完成后的通知与结果交付机制。（§3.2，PDF pp.97—104）</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>书中描述</th>
+<th>处理结果的方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>阻塞 I&#x2F;O</td>
+<td>调用线程等待操作完成</td>
+<td>操作结束后返回数据</td>
+</tr>
+<tr>
+<td>非阻塞 I&#x2F;O</td>
+<td>调用可以立即返回，但数据可能尚未就绪</td>
+<td>通过后续检查取得完整结果</td>
+</tr>
+<tr>
+<td>理想的异步 I&#x2F;O</td>
+<td>提交工作后处理下一个任务</td>
+<td>工作完成后用信号或回调通知应用</td>
+</tr>
+<tr>
+<td>Node 的执行分工</td>
+<td>JavaScript 执行线程与底层 I&#x2F;O 执行设施协作</td>
+<td>保存请求状态，完成后由事件循环调度回调</td>
+</tr>
+</tbody></table>
+<h3 id="2-从-fs-open-追踪一次调用"><a href="#2-从-fs-open-追踪一次调用" class="headerlink" title="2. 从 fs.open() 追踪一次调用"></a>2. 从 <code>fs.open()</code> 追踪一次调用</h3><p>书中用请求对象说明回调为何不会丢失：JavaScript 传入的路径、参数和回调被封装，交给底层执行；调用立即返回后，对象仍保有完成操作所需的状态。工作完成，结果被写回并产生完成通知，最终由事件循环安排 JavaScript 回调。（§3.3，PDF pp.105—111）</p>
+<pre class="mermaid">sequenceDiagram
+  participant JS as JavaScript 调用方
+  participant R as 请求对象与封装层
+  participant IO as 底层执行设施
+  participant L as 事件循环
+  JS-&gt;&gt;R: 提交参数与回调
+  R-&gt;&gt;IO: 发起文件 I/O 工作
+  R--&gt;&gt;JS: 立即返回
+  Note over JS: 继续执行后续代码
+  IO-&gt;&gt;R: 保存完成结果
+  R-&gt;&gt;L: 提供完成通知
+  L-&gt;&gt;JS: 调用回调并交付结果</pre>
+
+<p>图中对应书内 <code>fs.open()</code> 的示例调用链。书中还分别介绍 Windows 的 IOCP、Linux 的 epoll、FreeBSD 的 kqueue 等平台机制。（§3.3，PDF pp.108—110）</p>
+<h3 id="3-回调执行仍需要排队"><a href="#3-回调执行仍需要排队" class="headerlink" title="3. 回调执行仍需要排队"></a>3. 回调执行仍需要排队</h3><p>完成通知交给事件循环后，回调等待调度执行。定时器的检查与回调执行也由事件循环推进；其他任务的执行耗时会影响实际触发时间。书中还比较了 <code>process.nextTick()</code> 与 <code>setImmediate()</code> 的延迟执行方式，描述的是当时版本的观察者顺序与实现。（§3.4，PDF pp.112—116）</p>
+<h2 id="五、异步编程：依赖协作、错误传播与并发控制"><a href="#五、异步编程：依赖协作、错误传播与并发控制" class="headerlink" title="五、异步编程：依赖协作、错误传播与并发控制"></a>五、异步编程：依赖协作、错误传播与并发控制</h2><h3 id="1-嵌套不一定代表依赖"><a href="#1-嵌套不一定代表依赖" class="headerlink" title="1. 嵌套不一定代表依赖"></a>1. 嵌套不一定代表依赖</h3><p>书中用“读模板、查数据、取本地化资源，然后渲染”说明问题：三项输入彼此独立，只是渲染依赖它们全部完成。若按层层回调嵌套书写，便把三个可以并行的任务无意间串行化。作者用哨兵计数和结果集合实现汇合，再借助高阶函数或库把这种模式封装起来。（§4.2.2、§4.3.1，PDF pp.130—131、139—145）</p>
+<pre class="mermaid">flowchart LR
+  A[开始请求] --&gt; B[读取模板]
+  A --&gt; C[查询数据]
+  A --&gt; D[取得本地化资源]
+  B --&gt; E{输入是否齐备？}
+  C --&gt; E
+  D --&gt; E
+  E -- 是 --&gt; F[渲染一次]
+  E -- 否 --&gt; G[保存结果并继续等待]</pre>
+
+<p>书中的哨兵变量累计三项输入的完成次数，并按名称保存结果，达到三次后调用渲染。后续 EventProxy 示例将这种多事件协作封装起来，并用 <code>fail()</code> 与 <code>done()</code> 组织错误处理和结果交付。（§4.3.1，PDF pp.139—145）</p>
+<h3 id="2-异常跨越了执行阶段，原来的-try-catch-就失去了覆盖范围"><a href="#2-异常跨越了执行阶段，原来的-try-catch-就失去了覆盖范围" class="headerlink" title="2. 异常跨越了执行阶段，原来的 try/catch 就失去了覆盖范围"></a>2. 异常跨越了执行阶段，原来的 <code>try/catch</code> 就失去了覆盖范围</h3><p>提交异步任务与以后执行回调处于两个分离的执行阶段。提交处的 <code>try/catch</code> 只能捕获当次调用中的异常；后续回调中的异常需要在对应执行阶段处理。书中采用错误优先回调约定：把错误放在第一个参数，由调用者明确处理。（§4.2.2，PDF pp.128—130）</p>
+<p>一个尤其具体的反例是：本来只想捕获 <code>JSON.parse()</code> 的异常，却把用户回调也放进 <code>try</code>。如果用户回调抛错，<code>catch</code> 又调用一次错误回调，就会使同一个回调被执行两次。</p>
+<table>
+<thead>
+<tr>
+<th>错误边界</th>
+<th>书中处理方式</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同步解析阶段</td>
+<td><code>try</code> 仅包围 <code>JSON.parse()</code>，用户回调在其外执行</td>
+<td>避免用户回调抛错后被再次调用</td>
+</tr>
+<tr>
+<td>异步完成阶段</td>
+<td>将错误放在回调的第一个参数</td>
+<td>结果处理与提交请求处于分离的执行阶段</td>
+</tr>
+<tr>
+<td>一次操作的结束</td>
+<td>执行调用者回调，并正确传回异常</td>
+<td>调用者由回调取得结果或错误</td>
+</tr>
+<tr>
+<td>多事件协作</td>
+<td>EventProxy 通过 <code>fail()</code> 处理错误，<code>done()</code> 包装错误优先回调</td>
+<td>将错误分支与成功结果事件的触发组织起来</td>
+</tr>
+</tbody></table>
+<h3 id="3-请求合并：解决“正在查同一个结果”的重复劳动"><a href="#3-请求合并：解决“正在查同一个结果”的重复劳动" class="headerlink" title="3. 请求合并：解决“正在查同一个结果”的重复劳动"></a>3. 请求合并：解决“正在查同一个结果”的重复劳动</h3><p>作者把高并发下缓存失效、大量相同查询同时打向数据库称为“雪崩问题”。书中先展示 <code>pending</code> 状态锁：它只让第一个调用发起查询，后续调用缺少结果交付。接着引入事件队列：先为每个调用登记一次性监听器；由第一个调用启动查询；查询完成后向全部等待者广播同一结果。（§4.3.1，PDF pp.137—138）</p>
+<pre class="mermaid">sequenceDiagram
+  participant A as 首个调用
+  participant Q as 同键等待队列
+  participant D as 数据源
+  participant B as 后续相同调用
+  A-&gt;&gt;Q: 登记一次性回调
+  Q-&gt;&gt;D: 当前无任务，发起查询
+  B-&gt;&gt;Q: 登记一次性回调
+  Note over Q: 查询进行中，不重复发起
+  D--&gt;&gt;Q: 返回结果
+  Q--&gt;&gt;A: 交付结果并移除监听
+  Q--&gt;&gt;B: 交付同一结果并移除监听</pre>
+
+<p>这个示例处理同一条 SQL 在一次查询期间收到的重复调用。<code>once()</code> 在结果触发后移除对应监听器，使每个登记的回调接收一次结果。作者指出，这种方式也适用于可共用结果的重复远程调用。（§4.3.1，PDF p.138）</p>
+<h3 id="4-Promise／Deferred：把“取得结果”与“登记后续处理”分开"><a href="#4-Promise／Deferred：把“取得结果”与“登记后续处理”分开" class="headerlink" title="4. Promise／Deferred：把“取得结果”与“登记后续处理”分开"></a>4. Promise／Deferred：把“取得结果”与“登记后续处理”分开</h3><p>书中介绍的是 CommonJS Promises&#x2F;A 等历史提案及其示范实现。Promise 抽象待定、成功、失败三种状态，只允许从待定走向一个终态；Deferred 则负责推进状态、交付结果。这样调用者可以先取得代表未来结果的对象，再组织后续处理。（§4.3.2，PDF pp.145—150）</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>书中表达的协作关系</th>
+<th>实现要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事件发布／订阅</td>
+<td>一个事件通知多个监听者</td>
+<td><code>on()</code> 登记监听，<code>emit()</code> 触发，<code>once()</code> 在触发后移除监听</td>
+</tr>
+<tr>
+<td>结果汇合</td>
+<td>多项输入都齐备后执行后续动作</td>
+<td>记录结果与完成次数，或通过 EventProxy 组织多事件协作</td>
+</tr>
+<tr>
+<td>Promise／Deferred</td>
+<td>一个异步结果的状态与后续依赖链</td>
+<td>终态记忆、异常传播及链式结果规则</td>
+</tr>
+<tr>
+<td>流程控制库</td>
+<td>串行、并行、瀑布及批处理等常用模式</td>
+<td>以不同流程表达任务之间的依赖关系</td>
+</tr>
+</tbody></table>
+<p>原书先用 <code>EventEmitter</code> 演示 Promise／Deferred，并逐步讨论状态保存与链式调用；书中的 Promises&#x2F;A 接口还包括可选的进度通知。（§4.3.2，PDF pp.147—158）</p>
+<h3 id="5-并发限制与队列限制解决两个不同的问题"><a href="#5-并发限制与队列限制解决两个不同的问题" class="headerlink" title="5. 并发限制与队列限制解决两个不同的问题"></a>5. 并发限制与队列限制解决两个不同的问题</h3><p>§4.4 的 Bagpipe 方案维护执行计数与等待队列：有空位时运行任务，完成后释放位置并启动下一项。这样可以避免一次性提交过多工作，冲垮文件描述符或数据库等有限资源；作者还讨论拒绝模式和超时控制。（PDF pp.177—182）</p>
+<table>
+<thead>
+<tr>
+<th>控制机制</th>
+<th>书中实现</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>活跃调用计数</td>
+<td>调用启动时增加，完成回调时减少</td>
+<td>限定同时处于未完成状态的调用数</td>
+</tr>
+<tr>
+<td>等待队列</td>
+<td>达到活跃上限后暂存调用，空位释放后取出下一项</td>
+<td>将待执行调用顺序组织起来</td>
+</tr>
+<tr>
+<td>拒绝模式</td>
+<td>等待队列也满时，向新调用返回队列繁忙异常</td>
+<td>对实时性要求较高的任务快速反馈失败</td>
+</tr>
+<tr>
+<td>超时控制</td>
+<td>到达时间基线后传回超时错误，释放活跃位置并推进队列</td>
+<td>避免过慢调用长期占据执行名额</td>
+</tr>
+</tbody></table>
+<p>Bagpipe 通过替换原回调，注入计数减少与下一任务调度逻辑；原异步方法仍按原参数形式执行。（§4.4.1，PDF pp.179—181）</p>
+<h2 id="六、内存控制：可达性、对象生命周期与垃圾回收"><a href="#六、内存控制：可达性、对象生命周期与垃圾回收" class="headerlink" title="六、内存控制：可达性、对象生命周期与垃圾回收"></a>六、内存控制：可达性、对象生命周期与垃圾回收</h2><h3 id="1-分代回收的依据是对象存活特征"><a href="#1-分代回收的依据是对象存活特征" class="headerlink" title="1. 分代回收的依据是对象存活特征"></a>1. 分代回收的依据是对象存活特征</h3><p>第5章介绍当时 V8 将对象分为新生代和老生代。新生代里多数对象很快死亡，因此 Scavenge 复制少量活对象，交换空间角色；长期存活的对象晋升到老生代，后者采用标记清除与标记整理配合，减少复制大量活对象的成本。（§5.1.4，PDF pp.188—195）</p>
+<pre class="mermaid">flowchart TD
+  A[对象分配到新生代] --&gt; B[回收时检查可达性]
+  B --&gt; C[不可达：空间随回收释放]
+  B --&gt; D[可达：复制存活对象]
+  D --&gt; E{满足书中晋升条件？}
+  E -- 否 --&gt; F[继续留在新生代]
+  F --&gt; B
+  E -- 是 --&gt; G[进入老生代]
+  G --&gt; H[标记活对象并清除死亡对象]
+  H --&gt; I[必要时整理以减少碎片]</pre>
+
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>书中描述的工作方式</th>
+<th>换来的收益</th>
+<th>付出的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scavenge</td>
+<td>在两个空间间复制存活对象</td>
+<td>对少量存活对象处理高效</td>
+<td>预留另一块空间，且会移动对象</td>
+</tr>
+<tr>
+<td>Mark-Sweep</td>
+<td>标记活对象，清除死亡对象</td>
+<td>不必复制所有存活数据</td>
+<td>产生碎片，可能无法满足大块分配</td>
+</tr>
+<tr>
+<td>Mark-Compact</td>
+<td>标记后把活对象移到一端</td>
+<td>形成连续空闲空间</td>
+<td>对象移动有额外成本</td>
+</tr>
+<tr>
+<td>增量标记</td>
+<td>把一次标记拆成多个步进，穿插业务执行</td>
+<td>缩短一次连续停顿</td>
+<td>垃圾回收与业务执行交替占用时间</td>
+</tr>
+</tbody></table>
+<p>书中描述了两个晋升条件：对象已经历过新生代回收，或复制时 To 空间使用比例超过25%。To 空间在交换角色后用于新分配，因此需要留下分配空间。这些条件与数字对应书中年代的 V8。（§5.1.4，PDF pp.191—193）</p>
+<h3 id="2-泄漏常常是“仍然可达，但业务已经不需要”"><a href="#2-泄漏常常是“仍然可达，但业务已经不需要”" class="headerlink" title="2. 泄漏常常是“仍然可达，但业务已经不需要”"></a>2. 泄漏常常是“仍然可达，但业务已经不需要”</h3><table>
+<thead>
+<tr>
+<th>保留来源</th>
+<th>书中案例／机制</th>
+<th>书中处理方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模块级集合</td>
+<td>导出函数不断向私有数组追加</td>
+<td>提供清空接口，供调用者释放数据</td>
+</tr>
+<tr>
+<td>闭包</td>
+<td>返回的函数保有外层作用域中被引用的数据</td>
+<td>在所引用作用域可被释放后回收相关对象</td>
+</tr>
+<tr>
+<td>无界缓存</td>
+<td>记忆化函数为输入保存结果</td>
+<td>设置容量，并按淘汰策略移除旧项</td>
+</tr>
+<tr>
+<td>异步队列</td>
+<td>生产速度高于消费速度，待处理任务持有上下文</td>
+<td>监控队列长度，设置超时或拒绝模式</td>
+</tr>
+<tr>
+<td>多进程本地缓存</td>
+<td>每个进程都有自己的数据副本</td>
+<td>将缓存放到进程外，供多个进程共享</td>
+</tr>
+</tbody></table>
+<p>原书先给了一个有限长度、先进先出淘汰的缓存，再介绍 LRU 缓存与外部缓存。将缓存迁往 Redis、Memcached 等进程外系统，可以减少进程内常驻对象，并让多个进程共享缓存。（§5.2、§5.4，PDF pp.199—212）</p>
+<p>书中的日志案例展示了队列积压：把日志写入数据库，若消费慢于日志生产，相关作用域会持续保留。改用直接写文件可以提高消费速度；生产激增或消费因故障变慢时仍可能积压。作者进一步提出监控队列长度、产生告警，并通过超时和拒绝模式控制拥塞。（§5.4.2，PDF p.212）</p>
+<h3 id="3-看内存时，先分清指标"><a href="#3-看内存时，先分清指标" class="headerlink" title="3. 看内存时，先分清指标"></a>3. 看内存时，先分清指标</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>书中用途</th>
+<th>解释限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>heapUsed</code></td>
+<td>已使用的 V8 堆内存</td>
+<td>不能代表进程全部内存</td>
+</tr>
+<tr>
+<td><code>heapTotal</code></td>
+<td>V8 已申请的堆空间</td>
+<td>已申请不等于全部正在放业务对象</td>
+</tr>
+<tr>
+<td><code>rss</code></td>
+<td>进程常驻物理内存规模</td>
+<td>包括堆以外的部分，不能直接与一个堆指标等同</td>
+</tr>
+<tr>
+<td>系统总／空闲内存</td>
+<td>观察整机资源</td>
+<td>整机尚有内存，也不表示当前进程一定可以继续分配</td>
+</tr>
+</tbody></table>
+<p>书中将 Array 分配实验改成 Buffer 分配实验，说明堆内曲线与进程内存曲线可以不同。处理大文件时，Stream 逐段读取与处理数据，减少一次性载入整个文件的内存需求。（§5.3、§5.6，PDF pp.203—207、220—221）</p>
+<p>§5.5 介绍通过堆快照观察对象及其引用，比较前后快照中的对象变化；还介绍用监测工具记录垃圾回收与内存增长信息，以缩小泄漏排查范围。（PDF pp.213—219）</p>
+<h2 id="七、Buffer：分块传输与跨块字符解码"><a href="#七、Buffer：分块传输与跨块字符解码" class="headerlink" title="七、Buffer：分块传输与跨块字符解码"></a>七、Buffer：分块传输与跨块字符解码</h2><h3 id="1-字节是字节，字符是解释结果"><a href="#1-字节是字节，字符是解释结果" class="headerlink" title="1. 字节是字节，字符是解释结果"></a>1. 字节是字节，字符是解释结果</h3><p>Buffer 用于二进制数据，单个元素表示一个字节，取值范围为0—255。原书通过“深入浅出node.js”的编码展示字符数与字节数不同：样例汉字在 UTF-8 中各占3字节，英文和半角标点各占1字节。（§6.1，PDF pp.225—226）</p>
+<p>作者随后解释当时的 slab 分配：先申请固定大小的区域，再让多个小 Buffer 使用其中一部分，以减少频繁向系统申请内存的成本。多个 Buffer 共同引用一个 slab 时，该 slab 要等这些 Buffer 都可回收时才能释放。书中用一个1字节的 Buffer 说明，小对象的持续存活可能使其占用的整个8 KB slab 保留。（§6.1.3，PDF pp.226—230）</p>
+<h3 id="2-《静夜思》乱码案例：错误发生在每块单独解码时"><a href="#2-《静夜思》乱码案例：错误发生在每块单独解码时" class="headerlink" title="2. 《静夜思》乱码案例：错误发生在每块单独解码时"></a>2. 《静夜思》乱码案例：错误发生在每块单独解码时</h3><p>书中把读取块限制为11字节。第一个块的末尾只包含“月”字编码的前两个字节，下一块才收到剩余字节。若每次收到块就执行 <code>data += chunk</code>，隐式字符串转换会分别解码两个不完整序列，结果已经损坏；事后连接字符串无法恢复原字节关系。（§6.3，PDF pp.234—236）</p>
+<pre class="mermaid">flowchart TD
+  A[一个字符的编码跨越两个数据块] --&gt; B{何时解码？}
+  B --&gt; C[每块独立转字符串]
+  C --&gt; D[不完整序列被错误解释]
+  D --&gt; E[连接字符串无法补救]
+  B --&gt; F[有状态解码器保留残留字节]
+  F --&gt; G[下块到来后组成完整字符]
+  B --&gt; H[先按字节合并完整内容]
+  H --&gt; I[再按目标编码解码]</pre>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>为何有效</th>
+<th>条件或成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>setEncoding()</code>／<code>StringDecoder</code></td>
+<td>解码器保留块尾不完整字符，接续下一块</td>
+<td>按所支持编码使用；不会改变网络或文件分块的事实</td>
+</tr>
+<tr>
+<td>收集 Buffer 后 <code>Buffer.concat()</code></td>
+<td>在完整字节序列上进行统一解码</td>
+<td>用数组保存片段、累计总长度，再合并并转码</td>
+</tr>
+<tr>
+<td>只传输原始 Buffer</td>
+<td>不把无须理解的字节转成字符串再转回</td>
+<td>适合内容不需文本修改的传输路径</td>
+</tr>
+</tbody></table>
+<p>原书说明当时 <code>StringDecoder</code> 支持 UTF-8、Base64 和 UCS-2／UTF-16LE；需要处理其他编码时，书中示例先合并字节，再交给 <code>iconv-lite</code> 一类的模块解码。（§6.3.2—6.3.3，PDF pp.235—238）</p>
+<h3 id="3-预先转换静态内容与读取块大小"><a href="#3-预先转换静态内容与读取块大小" class="headerlink" title="3. 预先转换静态内容与读取块大小"></a>3. 预先转换静态内容与读取块大小</h3><p>§6.4 在响应固定文本时先把它转换成 Buffer，减少每次响应的重复转换。书内同一组历史测试的 QPS 从2527.64变为4843.28，约为1.92倍，增幅约91.6%。作者将提升归因于预先转换节省了重复的 CPU 开销。（PDF pp.239—240）</p>
+<p><code>highWaterMark</code> 的案例说明读取块大小会影响 Buffer 分配、磁盘系统调用和 <code>data</code> 事件次数。书中对同一个大文件的测试显示，读取块从1024字节增加到1048576字节时，记录的吞吐随之上升。作者将小块读取的成本与较多系统调用联系起来。（PDF pp.240—242）</p>
+<h2 id="八、网络与-Web：协议提供语义，框架组织复杂性"><a href="#八、网络与-Web：协议提供语义，框架组织复杂性" class="headerlink" title="八、网络与 Web：协议提供语义，框架组织复杂性"></a>八、网络与 Web：协议提供语义，框架组织复杂性</h2><h3 id="1-从连接到消息，需要一层解析"><a href="#1-从连接到消息，需要一层解析" class="headerlink" title="1. 从连接到消息，需要一层解析"></a>1. 从连接到消息，需要一层解析</h3><p>第7章依次介绍 TCP、UDP、HTTP、WebSocket 和安全传输。TCP 提供连接上的字节流，UDP 以数据报交互；HTTP 模块在底层数据上解析请求方法、路径、头与消息体，把请求事件与消息体数据流暴露给应用。（§7.1—7.3，PDF pp.246—261）</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>数据与交互形式</th>
+<th>书中接口与机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TCP</td>
+<td>持续连接上的字节流</td>
+<td><code>net</code> 模块建立连接，以 <code>data</code> 等事件交付数据</td>
+</tr>
+<tr>
+<td>UDP</td>
+<td>无连接的数据报交互</td>
+<td><code>dgram</code> 模块创建套接字，发送和接收消息</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>请求／响应、头与消息体</td>
+<td>解析请求头后触发 <code>request</code>，消息体由流接收</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>升级后按帧组织的双向消息</td>
+<td>HTTP 握手后转入 WebSocket 帧协议</td>
+</tr>
+<tr>
+<td>TLS／HTTPS</td>
+<td>加密传输与证书身份验证</td>
+<td><code>tls</code> 提供安全连接，HTTPS 将其用于 HTTP</td>
+</tr>
+</tbody></table>
+<p>WebSocket 分为握手与数据传输阶段：先通过 HTTP 握手与 <code>Upgrade</code> 建立协议切换，服务器响应101；此后同一连接承载 WebSocket 帧。帧头包含终帧标志、操作码、掩码与长度等信息；一个消息可以分成多帧。书中规定客户端发送帧带掩码，服务端发送帧无掩码；ping 与 pong 帧用于检测对端响应状态。（§7.4，PDF pp.268—273）</p>
+<h3 id="2-Session-的核心是服务端状态与客户端标识的映射"><a href="#2-Session-的核心是服务端状态与客户端标识的映射" class="headerlink" title="2. Session 的核心是服务端状态与客户端标识的映射"></a>2. Session 的核心是服务端状态与客户端标识的映射</h3><p>书中先指出：若业务直接相信 Cookie 中的 <code>isVIP</code> 一类字段，用户修改 Cookie 就可能越权。Session 把实际状态留在服务端，客户端携带映射标识。请求到来时查找、校验过期状态、必要时创建并回写标识。（§8.1.5，PDF pp.297—303）</p>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>书中实现</th>
+<th>请求处理中的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>客户端 Session 标识</td>
+<td>将会话口令写入 Cookie</td>
+<td>后续请求据此找到服务端数据</td>
+</tr>
+<tr>
+<td>服务端 Session 数据</td>
+<td>在服务端保存会话对象</td>
+<td>客户端通过口令关联数据，敏感状态留在服务端</td>
+</tr>
+<tr>
+<td>过期处理</td>
+<td>检查有效期，未过期则续期，过期则删除并重新生成</td>
+<td>为会话设置有限的有效时间</td>
+</tr>
+<tr>
+<td>共享存储</td>
+<td>将 Session 放到集中存储中</td>
+<td>支持请求分发到多个进程或多台机器</td>
+</tr>
+</tbody></table>
+<p>原书先用内存对象演示映射关系，再讨论多进程会话共享、口令签名和 XSS 风险：口令被修改后签名校验失败；若攻击者取得真实的口令和签名，则仍可能伪装用户。书中以未转义的输入进入页面、脚本取得 Cookie 为例解释泄漏过程。（§8.1.5，PDF pp.298—305）</p>
+<h3 id="3-HTTP-缓存有“复用内容”和“确认未变”两条路径"><a href="#3-HTTP-缓存有“复用内容”和“确认未变”两条路径" class="headerlink" title="3. HTTP 缓存有“复用内容”和“确认未变”两条路径"></a>3. HTTP 缓存有“复用内容”和“确认未变”两条路径</h3><p>§8.1.6 讨论了过期时间、缓存控制，以及 <code>Last-Modified</code>／<code>If-Modified-Since</code>、<code>ETag</code>／<code>If-None-Match</code> 等条件请求。前者让客户端在有效期内复用缓存，后者允许重新询问服务端并在未变化时以304避免重发完整内容。（PDF pp.306—309）</p>
+<table>
+<thead>
+<tr>
+<th>缓存阶段</th>
+<th>对应机制</th>
+<th>书中处理结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缓存仍在有效期内</td>
+<td><code>Expires</code> 或 <code>Cache-Control</code> 的新鲜度设置</td>
+<td>客户端直接使用缓存内容</td>
+</tr>
+<tr>
+<td>按修改时间验证</td>
+<td><code>Last-Modified</code>／<code>If-Modified-Since</code></td>
+<td>内容未变时返回304</td>
+</tr>
+<tr>
+<td>按实体标识验证</td>
+<td><code>ETag</code>／<code>If-None-Match</code></td>
+<td>比较标识，匹配时返回304，省去完整消息体</td>
+</tr>
+</tbody></table>
+<h3 id="4-上传限制与-CSRF-分别守住资源和意图"><a href="#4-上传限制与-CSRF-分别守住资源和意图" class="headerlink" title="4. 上传限制与 CSRF 分别守住资源和意图"></a>4. 上传限制与 CSRF 分别守住资源和意图</h3><p>书中讨论无上限收集上传内容会让并发请求迅速消耗内存。作者提出两种处理方式：限制上传大小，以及流式解析并导向磁盘。大小检查同时覆盖声明长度和实际收到的累计字节，因为请求可能缺少 <code>Content-Length</code>。书中代码对声明长度超限响应413，对接收过程中累计超限的连接执行销毁。（§8.2.4，PDF pp.318—319）</p>
+<p>CSRF 案例则说明：用户已经登录，浏览器会携带身份 Cookie，但请求可能由其他站点诱发。攻击者甚至不需要知道 Session ID。书中通过 Session 中的随机 token 和请求字段比对，增加对请求来源意图的验证。（PDF pp.320—322）</p>
+<p>书中接收端从请求读取 <code>_csrf</code> 字段，与 Session 保存的值比较；匹配后继续处理，不匹配时返回403。（§8.2.4，PDF pp.321—322）</p>
+<h3 id="5-中间件是控制流协议，也是一组前置条件"><a href="#5-中间件是控制流协议，也是一组前置条件" class="headerlink" title="5. 中间件是控制流协议，也是一组前置条件"></a>5. 中间件是控制流协议，也是一组前置条件</h3><p><code>req</code>、<code>res</code> 加上 <code>next</code>，把解析查询、Cookie、Session、路由与业务动作串起来。每个中间件封装一部分基础功能，处理完成后调用 <code>next()</code> 交出控制权；请求和响应对象承载处理所需的上下文。（§8.4，PDF pp.335—343）</p>
+<pre class="mermaid">flowchart LR
+  A[HTTP 请求] --&gt; B[查询与 Cookie 解析]
+  B --&gt; C[Session 与必要校验]
+  C --&gt; D[匹配路由的业务处理]
+  D --&gt; E[输出响应]
+  B -- 错误 --&gt; F[错误处理链]
+  C -- 错误 --&gt; F
+  D -- 错误 --&gt; F
+  F --&gt; E</pre>
+
+<p>顺序有真实依赖：Session 查找依赖 Cookie 标识，后续业务处理使用 Session。同步抛错可由框架在调用边界捕获；异步完成时产生的错误，通过 <code>next(err)</code> 传入错误路径。书中还提出按路由组织中间件，让特定请求执行所需的处理，减少无关解析与计算。（§8.4.1—8.4.2，PDF pp.340—343）</p>
+<h3 id="6-Bigpipe-优化的是首批可见内容的等待"><a href="#6-Bigpipe-优化的是首批可见内容的等待" class="headerlink" title="6. Bigpipe 优化的是首批可见内容的等待"></a>6. Bigpipe 优化的是首批可见内容的等待</h3><p>第8章最后讨论页面分块：传统页面往往等全部数据就绪后一次输出；Bigpipe 先交付页面框架，再将各块结果送到前端对应区域。它把服务端不同数据源的等待与用户看到内容的时序重新组织起来。（§8.5.4，PDF pp.364—367）</p>
+<p>书中先输出页面布局，再将异步完成的页面片段传到浏览器，由前端逻辑把片段填入对应区域。不同片段可以随各自数据就绪而输出。（§8.5.4，PDF pp.364—367）</p>
+<h2 id="九、多进程：让故障进程退出，同时让服务活下去"><a href="#九、多进程：让故障进程退出，同时让服务活下去" class="headerlink" title="九、多进程：让故障进程退出，同时让服务活下去"></a>九、多进程：让故障进程退出，同时让服务活下去</h2><h3 id="1-主从结构解决两种限制"><a href="#1-主从结构解决两种限制" class="headerlink" title="1. 主从结构解决两种限制"></a>1. 主从结构解决两种限制</h3><p>多个工作进程可以利用更多 CPU，并使单个进程出错后由其他进程继续服务。主进程负责创建、监督、分配资源，工作进程负责业务。书中的 IPC 通过 <code>send()</code> 发送消息，以 <code>message</code> 事件接收消息。（§9.2，PDF pp.375—380）</p>
+<table>
+<thead>
+<tr>
+<th>进程创建方式</th>
+<th>书中强调的特征</th>
+<th>结果交付方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spawn</code></td>
+<td>根据命令创建子进程</td>
+<td>通过流处理标准输入输出</td>
+</tr>
+<tr>
+<td><code>exec</code></td>
+<td>通过 shell 执行命令</td>
+<td>回调接收执行结果与输出</td>
+</tr>
+<tr>
+<td><code>execFile</code></td>
+<td>启动指定可执行文件</td>
+<td>回调接收结果，与 <code>exec</code> 的启动方式不同</td>
+</tr>
+<tr>
+<td><code>fork</code></td>
+<td>创建 Node 子进程，并建立 IPC 通道</td>
+<td>父子进程用消息事件通信</td>
+</tr>
+</tbody></table>
+<p>让主进程向工作进程的端口建立代理连接，会多一段连接与相应文件描述符开销。书中使用 <code>child.send(message, sendHandle)</code> 传递 socket／server 等资源句柄，让工作进程接手处理。句柄标识底层资源，接收方据此建立可操作的对象。（§9.2.3，PDF pp.380—387）</p>
+<h3 id="2-平滑重启：提前补建进程，排空已有连接"><a href="#2-平滑重启：提前补建进程，排空已有连接" class="headerlink" title="2. 平滑重启：提前补建进程，排空已有连接"></a>2. 平滑重启：提前补建进程，排空已有连接</h3><p>最初方案在工作进程退出后补建进程。但异常进程可能先停止接受新连接、等待旧连接结束；若多个进程都停在这个排空阶段，新请求就可能无人接收。作者因此增加退出意图通知，让主进程在旧进程彻底退出之前就启动替代者。（§9.3.2，PDF pp.390—396）</p>
+<pre class="mermaid">sequenceDiagram
+  participant W as 出错的旧工作进程
+  participant M as 主进程
+  participant N as 新工作进程
+  W-&gt;&gt;W: 记录异常
+  W-&gt;&gt;M: 通知准备退出
+  M-&gt;&gt;N: 创建替代进程
+  W-&gt;&gt;W: 停止接收新连接
+  Note over W: 等待已有连接完成
+  N-&gt;&gt;N: 接受后续连接
+  W-&gt;&gt;W: 排空完成或达到退出时限
+  W--&gt;&gt;M: 退出</pre>
+
+<table>
+<thead>
+<tr>
+<th>风险</th>
+<th>书中措施</th>
+<th>执行过程</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>未捕获异常导致进程退出</td>
+<td>记录异常，由主进程创建替代者</td>
+<td>旧进程停止接收新连接，等待已有连接完成</td>
+</tr>
+<tr>
+<td>等退出后才重启，出现接入空窗</td>
+<td>提前发送准备退出的消息</td>
+<td>主进程收到消息即补建进程</td>
+</tr>
+<tr>
+<td>长连接使排空等待过久</td>
+<td>设置强制退出时限</td>
+<td>书中示例在5秒后强制退出</td>
+</tr>
+<tr>
+<td>启动后反复出错</td>
+<td>限制单位时间内重启次数</td>
+<td>超过限制触发 <code>giveup</code>，通知放弃重启</td>
+</tr>
+</tbody></table>
+<p>书中的限量重启使用时间队列记录近期重启时刻，判断短时间内重启是否过于频繁。（§9.3.2，PDF pp.396—397）</p>
+<h3 id="3-多进程之后，状态问题变得显性"><a href="#3-多进程之后，状态问题变得显性" class="headerlink" title="3. 多进程之后，状态问题变得显性"></a>3. 多进程之后，状态问题变得显性</h3><p>进程内 Session 或缓存只对本进程可见。书中将共享数据放入第三方存储，再讨论工作进程所持副本的更新。各进程定时轮询时，频率过高会增加重复查询，频率过低会延迟更新。主动通知方案将查询集中到通知进程：工作进程注册信息，通知进程发现变化后推送更新；跨机器时使用 TCP 或 UDP 传递通知。（§9.3.4，PDF pp.398—400）</p>
+<p>Cluster 将工作进程创建与连接分发封装起来。书中描述的 Node v0.11 引入 Round-Robin 策略，由主进程依次分发连接，以减少不同进程 CPU 与 I&#x2F;O 繁忙程度差异造成的负载不均。（§9.3.3—9.4，PDF pp.397—403）</p>
+<h2 id="十、测试：把“完成了”纳入断言，把“快”放进条件"><a href="#十、测试：把“完成了”纳入断言，把“快”放进条件" class="headerlink" title="十、测试：把“完成了”纳入断言，把“快”放进条件"></a>十、测试：把“完成了”纳入断言，把“快”放进条件</h2><h3 id="1-异步测试需要一个明确的结束协议"><a href="#1-异步测试需要一个明确的结束协议" class="headerlink" title="1. 异步测试需要一个明确的结束协议"></a>1. 异步测试需要一个明确的结束协议</h3><p>同步函数能直接比较返回值，异步函数则必须等结果交付后再断言，并告诉测试框架这个用例已经结束。否则用例可能尚未检查结果就被计为通过，或者回调再也不来而永久等待。第10章把断言、测试框架、测试用例、覆盖率和 mock 连起来讲。（§10.1，PDF pp.408—425）</p>
+<table>
+<thead>
+<tr>
+<th>检验目标</th>
+<th>需要的证据</th>
+<th>常见盲点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正常结果</td>
+<td>输入对应的输出与副作用</td>
+<td>只看“不抛异常”</td>
+</tr>
+<tr>
+<td>异步完成</td>
+<td>在回调中断言并完成用例</td>
+<td>回调未执行，测试却提前结束</td>
+</tr>
+<tr>
+<td>错误路径</td>
+<td>控制依赖返回错误或抛错</td>
+<td>生产故障很难靠普通输入稳定触发</td>
+</tr>
+<tr>
+<td>分支覆盖</td>
+<td>观察哪些路径实际执行</td>
+<td>部分异常分支可能尚无用例触发</td>
+</tr>
+<tr>
+<td>状态隔离</td>
+<td>每次测试恢复替换的依赖</td>
+<td>一个 mock 污染后续用例</td>
+</tr>
+</tbody></table>
+<p>书中伪造 <code>fs.readFileSync()</code> 抛错，测试上层是否返回约定结果，然后通过钩子恢复原方法。这样可以构造权限或文件系统错误等难以用普通输入稳定触发的异常。（PDF pp.424—425）</p>
+<p>覆盖率工具在执行代码里插入计数，记录语句等位置的执行情况。书中比较了预先生成插桩文件与介入模块加载时插桩两种方式：后者利用 JavaScript 模块的加载处理环节，省去手工切换原始代码与插桩代码的步骤。（PDF pp.419—423）</p>
+<h3 id="2-微基准与接口压力测试不能互相替代"><a href="#2-微基准与接口压力测试不能互相替代" class="headerlink" title="2. 微基准与接口压力测试不能互相替代"></a>2. 微基准与接口压力测试不能互相替代</h3><table>
+<thead>
+<tr>
+<th>测试</th>
+<th>原书例子</th>
+<th>测试条件</th>
+<th>输出指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>微基准</td>
+<td>数组 <code>map</code> 与显式循环</td>
+<td>对相同输入重复执行相同次数</td>
+<td>总耗时与相对执行成本</td>
+</tr>
+<tr>
+<td>基准测试套件</td>
+<td>Benchmark 组织多个待测函数</td>
+<td>多次抽样，记录每组运行结果</td>
+<td>每秒速率、采样次数及误差相关输出</td>
+</tr>
+<tr>
+<td>接口压力测试</td>
+<td><code>ab</code> 固定并发持续请求</td>
+<td>指定并发数、持续时间与目标接口</td>
+<td>吞吐、响应时间、失败数与耗时分布</td>
+</tr>
+</tbody></table>
+<p>书中对相同数组重复执行100万次，记录 <code>map</code> 耗时873 ms、显式循环122 ms，随后用 Benchmark 套件演示抽样测试。结果对应作者当时的机器、运行时和示例输入。（§10.2.1，PDF pp.431—433）</p>
+<p><code>ab</code> 报告包含两种 <code>Time per request</code>。书中样例并发为10、吞吐为3857.60请求／秒：<code>1000 ÷ 3857.60 ≈ 0.259 ms</code>，对应按总吞吐折算的每请求时间；乘以并发数约为2.592 ms，对应另一行均值口径。报告另列出99%请求在6 ms以内完成、最长耗时35 ms，以展示请求耗时的分布。（§10.2.2，PDF pp.433—435；计算按书内数据复核）</p>
+<h2 id="十一、产品化：部署、日志和监控共同构成反馈系统"><a href="#十一、产品化：部署、日志和监控共同构成反馈系统" class="headerlink" title="十一、产品化：部署、日志和监控共同构成反馈系统"></a>十一、产品化：部署、日志和监控共同构成反馈系统</h2><h3 id="1-测试环境与预发布环境分别验证不同风险"><a href="#1-测试环境与预发布环境分别验证不同风险" class="headerlink" title="1. 测试环境与预发布环境分别验证不同风险"></a>1. 测试环境与预发布环境分别验证不同风险</h3><p>普通测试环境便于隔离变量、验证功能；预发布环境使用更接近线上的数据规模与形态，补足小型测试数据集无法暴露的问题。书中部署部分还讨论后台启动、进程管理与依赖安装，将这些操作纳入可重复的部署流程。（§11.1—11.2，PDF pp.442—452）</p>
+<p>工程化部分将目录结构、构建工具、编码规范与代码审查列为基本工作。示例把控制器、中间件、测试、静态资源、配置和日志分目录组织，并用 Make、Grunt 等工具配置文件合并、压缩、打包与编译操作。（§11.1，PDF pp.442—448）</p>
+<h3 id="2-静态分发、缓存与读写分离"><a href="#2-静态分发、缓存与读写分离" class="headerlink" title="2. 静态分发、缓存与读写分离"></a>2. 静态分发、缓存与读写分离</h3><p>第11章讨论静态与动态内容分离、使用缓存、数据库读写分离等办法。静态内容交给专门服务分发，动态内容由应用生成；缓存减少重复生成与查询；数据库读写分离则把读取请求与写入请求分发到不同服务节点。（§11.3，PDF pp.453—455）</p>
+<h3 id="3-日志解释已经发生的事，监控推动及时处理"><a href="#3-日志解释已经发生的事，监控推动及时处理" class="headerlink" title="3. 日志解释已经发生的事，监控推动及时处理"></a>3. 日志解释已经发生的事，监控推动及时处理</h3><table>
+<thead>
+<tr>
+<th>观察面</th>
+<th>书中关注内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务与访问日志</td>
+<td>请求、行为、异常等记录</td>
+<td>分析业务状态，定位异常发生的位置与过程</td>
+</tr>
+<tr>
+<td>进程</td>
+<td>存活、工作进程数量</td>
+<td>发现进程退出或数量低于预期</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>长时间变化与回落</td>
+<td>观察内存增长，结合近期变更追踪异常</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>用户态、内核态、等待等</td>
+<td>分析业务计算、调度和 I&#x2F;O 等待的开销</td>
+</tr>
+<tr>
+<td>磁盘与 I&#x2F;O</td>
+<td>空间、读写压力</td>
+<td>发现日志占满磁盘等风险</td>
+</tr>
+<tr>
+<td>网络与 DNS</td>
+<td>流入流出、解析状态</td>
+<td>观察流量变化并发现解析故障</td>
+</tr>
+<tr>
+<td>应用健康</td>
+<td>状态接口与依赖检查</td>
+<td>返回时间戳，或数据库、缓存等依赖的状态</td>
+</tr>
+<tr>
+<td>告警与监控自身</td>
+<td>通知渠道和监控系统可靠性</td>
+<td>通过邮件、IM、短信或电话通知责任人，并保持监控系统可靠运行</td>
+</tr>
+</tbody></table>
+<p>（§11.4—11.5，PDF pp.456—467）</p>
+<p>书中将 CPU 用户态、内核态与 I&#x2F;O 等待分别联系到业务计算、调度和系统调用、磁盘等待。作者也讨论了按请求次数轮换工作进程来规避内存泄漏影响的方案，并明确将其评价为处理表象的规避方式。（PDF pp.464—465）</p>
+<h3 id="4-故障域决定冗余是否有效"><a href="#4-故障域决定冗余是否有效" class="headerlink" title="4. 故障域决定冗余是否有效"></a>4. 故障域决定冗余是否有效</h3><p>多进程应对进程级故障，多机器应对机器级故障，多机房进一步提供跨地点的容灾。书中指出，多台虚拟服务器若位于同一物理机，一次物理故障可能使它们一起失效；数据库、缓存等应用依赖也需要容灾和备份。（§11.6，PDF pp.468—469）</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/Node-js/'>
+                            Node.js
+                        </a>
+                    
+                        <a href='/tags/JavaScript/'>
+                            JavaScript
+                        </a>
+                    
+                        <a href='/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/'>
+                            网络编程
+                        </a>
+                    
+                        <a href='/tags/%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/'>
+                            异步编程
+                        </a>
+                    
+                        <a href='/tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/'>
+                            内存管理
+                        </a>
+                    
+                        <a href='/tags/%E6%9C%8D%E5%8A%A1%E7%A8%B3%E5%AE%9A%E6%80%A7/'>
+                            服务稳定性
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/business-and-competitive-analysis-fleisher-bensoussan/'>《商业竞争分析》读书笔记：从信息、方法组合到可行动的竞争判断</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading-notes/workplace-politics-yi-jinsheng/">《职场政治》读书笔记：能力、规则与利益如何共同决定职业结果</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
