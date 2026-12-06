@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《深入实践DDD》读书笔记（DeepSeek版）：用DDDML把领域模型变成可运行软件" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《深入实践DDD》读书笔记（DeepSeek版）：用DDDML把领域模型变成可运行软件
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：6.7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：25分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%B7%B1%E5%85%A5%E5%AE%9E%E8%B7%B5DDD%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《深入实践DDD》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读依据与边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E4%B8%BB%E7%BA%BF"><span class="post-toc-text">一、全书主线</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%9B%9B%E9%83%A8%E5%88%86%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="post-toc-text">二、四部分解决什么问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81DDD-%E7%9A%84%E5%85%B3%E9%94%AE%E5%88%A4%E6%96%AD"><span class="post-toc-text">三、DDD 的关键判断</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E5%85%88%E7%90%86%E8%A7%A3%E2%80%9C%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%E2%80%9D"><span class="post-toc-text">3.1 先理解“领域模型”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E6%88%98%E6%9C%AF%E5%B1%82%EF%BC%9A%E8%81%9A%E5%90%88%E6%98%AF%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E6%A6%82%E5%BF%B5"><span class="post-toc-text">3.2 战术层：聚合是最重要的概念</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E6%88%98%E7%95%A5%E5%B1%82%EF%BC%9A%E4%B8%8A%E4%B8%8B%E6%96%87%E6%98%AF%E6%A6%82%E5%BF%B5%E8%BE%B9%E7%95%8C%EF%BC%8C%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%98%AF%E7%89%A9%E7%90%86%E8%BE%B9%E7%95%8C"><span class="post-toc-text">3.3 战略层：上下文是概念边界，微服务是物理边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-%E9%A2%86%E5%9F%9F-ID%EF%BC%9A%E5%85%88%E8%87%AA%E7%84%B6%E9%94%AE%EF%BC%8C%E4%BB%A3%E7%90%86%E9%94%AE%E5%8F%AA%E6%98%AF%E4%BC%98%E5%8C%96%E6%8A%80%E5%B7%A7"><span class="post-toc-text">3.4 领域 ID：先自然键，代理键只是优化技巧</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-5-%E5%91%BD%E4%BB%A4%E3%80%81%E4%BA%8B%E4%BB%B6%E3%80%81%E7%8A%B6%E6%80%81%E6%98%AF%E4%B8%89%E7%B1%BB%E4%B8%8D%E5%90%8C%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">3.5 命令、事件、状态是三类不同对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-6-CQRS%E3%80%81%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90%E4%B8%8E%E6%B5%81%E5%A4%84%E7%90%86%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">3.6 CQRS、事件溯源与流处理不是一回事</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E7%94%A8-DDDML-%E8%BF%99%E7%B1%BB-DSL"><span class="post-toc-text">四、为什么用 DDDML 这类 DSL</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E9%97%AE%E9%A2%98%E4%B8%8D%E6%98%AF%E6%A6%82%E5%BF%B5%E5%A4%AA%E9%9A%BE%EF%BC%8C%E8%80%8C%E6%98%AF%E7%BC%BA%E4%B9%8F-DDD-%E5%8E%9F%E7%94%9F%E5%B7%A5%E5%85%B7"><span class="post-toc-text">4.1 问题不是概念太难，而是缺乏 DDD 原生工具</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-DSL-%E7%9A%84%E5%9B%9B%E4%B8%AA%E8%AE%BE%E8%AE%A1%E8%A6%81%E6%B1%82"><span class="post-toc-text">4.2 DSL 的四个设计要求</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81DDDML-%E7%9A%84%E6%A8%A1%E5%9E%8B%E8%A1%A8%E8%BE%BE%E5%8A%9B"><span class="post-toc-text">五、DDDML 的模型表达力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-DDDML-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="post-toc-text">5.1 DDDML 是什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%80%BC%E5%AF%B9%E8%B1%A1%E7%9A%84%E4%B8%89%E7%B1%BB%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">5.2 值对象的三类位置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E8%81%9A%E5%90%88%E4%B8%8E%E5%AE%9E%E4%BD%93%E7%9A%84-DDDML-%E8%A7%84%E5%88%99"><span class="post-toc-text">5.3 聚合与实体的 DDDML 规则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E8%A1%8C%E4%B8%BA%E5%BB%BA%E6%A8%A1%EF%BC%9A%E6%96%B9%E6%B3%95%E3%80%81%E5%91%BD%E4%BB%A4%E4%B8%8E%E7%BA%A6%E6%9D%9F"><span class="post-toc-text">5.4 行为建模：方法、命令与约束</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%B7%A5%E5%85%B7%E9%93%BE%EF%BC%9A%E4%BB%8E-DDDML-%E5%88%B0%E5%8F%AF%E8%BF%90%E8%A1%8C%E8%BD%AF%E4%BB%B6"><span class="post-toc-text">六、工具链：从 DDDML 到可运行软件</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E9%A1%B9%E7%9B%AE%E7%BB%84%E7%BB%87"><span class="post-toc-text">6.1 项目组织</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%80%BC%E5%AF%B9%E8%B1%A1%E7%9A%84%E6%8C%81%E4%B9%85%E5%8C%96"><span class="post-toc-text">6.2 值对象的持久化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E8%81%9A%E5%90%88%E4%B8%8E%E5%AE%9E%E4%BD%93%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90"><span class="post-toc-text">6.3 聚合与实体代码生成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E4%B8%89%E7%A7%8D%E5%86%85%E7%BD%AE%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">6.4 三种内置模式</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E8%B4%A6%E5%8A%A1%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">账务模式</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E7%8A%B6%E6%80%81%E6%9C%BA%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">状态机模式</span></a></li><li class="post-toc-item post-toc-level-4"><a class="post-toc-link" href="#%E6%A0%91%E7%BB%93%E6%9E%84%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">树结构模式</span></a></li></ol></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E4%B8%80%E8%87%B4%E6%80%A7%E3%80%81%E9%A2%86%E5%9F%9F%E4%BA%8B%E4%BB%B6%E4%B8%8E-Saga"><span class="post-toc-text">七、一致性、领域事件与 Saga</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%80%E8%87%B4%E6%80%A7%E9%80%89%E6%8B%A9"><span class="post-toc-text">7.1 一致性选择</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E6%9C%80%E7%BB%88%E4%B8%80%E8%87%B4%E6%80%A7%E7%9A%84%E7%9C%9F%E5%AE%9E%E9%9A%BE%E7%82%B9"><span class="post-toc-text">7.2 最终一致性的真实难点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%8F%91%E5%B8%83%E4%B8%8E%E6%B6%88%E8%B4%B9%E9%A2%86%E5%9F%9F%E4%BA%8B%E4%BB%B6"><span class="post-toc-text">7.3 发布与消费领域事件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E7%BC%96%E5%88%B6%E5%BC%8F-Saga-%E7%A4%BA%E4%BE%8B"><span class="post-toc-text">7.4 编制式 Saga 示例</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81RESTful-API-%E4%B8%8E-Admin-UI"><span class="post-toc-text">八、RESTful API 与 Admin UI</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-API-%E8%AE%BE%E8%AE%A1%E7%BA%A6%E5%AE%9A"><span class="post-toc-text">8.1 API 设计约定</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E4%B8%A4%E6%9D%A1-UI-%E8%B7%AF%E7%BA%BF"><span class="post-toc-text">8.2 两条 UI 路线</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%BB%BA%E6%A8%A1%E6%BC%AB%E8%B0%88%E9%87%8C%E7%9A%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">九、建模漫谈里的判断</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E9%87%8D%E6%9E%84%E4%B8%8D%E6%98%AF%E4%B8%87%E8%83%BD%E7%81%B5%E8%8D%AF"><span class="post-toc-text">9.1 重构不是万能灵药</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E8%AE%A2%E5%8D%95%E8%A3%85%E8%BF%90%E4%B8%8E%E6%94%AF%E4%BB%98%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">9.2 订单装运与支付模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E5%AE%9E%E4%BE%8B%E5%8C%96%E9%9C%80%E6%B1%82%E4%B8%8E-BDD"><span class="post-toc-text">9.3 实例化需求与 BDD</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E8%AE%A9-User-%E6%B6%88%E5%A4%B1%EF%BC%8C%E8%AE%A4%E8%AF%86-Party"><span class="post-toc-text">9.4 让 User 消失，认识 Party</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81SaaS-%E4%B8%8E%E5%9B%A2%E9%98%9F%E5%88%86%E5%B7%A5"><span class="post-toc-text">十、SaaS 与团队分工</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-SaaS-%E9%9C%80%E8%A6%81-DDD"><span class="post-toc-text">10.1 SaaS 需要 DDD</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-DDDML-Builder-%E5%B1%95%E7%A4%BA%E7%9A%84%E5%88%86%E5%B7%A5"><span class="post-toc-text">10.2 DDDML Builder 展示的分工</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%8F%AF%E7%9B%B4%E6%8E%A5%E5%B8%A6%E5%9B%9E%E9%A1%B9%E7%9B%AE%E7%9A%84%E5%88%A4%E6%96%AD%E6%B8%85%E5%8D%95"><span class="post-toc-text">十一、可直接带回项目的判断清单</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AB%A0%E8%8A%82%E9%80%9F%E6%9F%A5"><span class="post-toc-text">十二、章节速查</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81DDDML-%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84%E9%80%9F%E6%9F%A5"><span class="post-toc-text">十三、DDDML 关键路径速查</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《深入实践DDD》读书笔记（DeepSeek版）"><a href="#《深入实践DDD》读书笔记（DeepSeek版）" class="headerlink" title="《深入实践DDD》读书笔记（DeepSeek版）"></a>《深入实践DDD》读书笔记（DeepSeek版）</h1><blockquote>
+<p>完整书名：《深入实践DDD：以DSL驱动复杂软件开发》。<br>作者：杨捷锋；本地 EPUB 元数据出版社为北京奥维博世图书发行有限公司。<br>本书最有价值的地方，不是再讲一遍实体、值对象、聚合这些 DDD 名词，而是给出一个可落地的答案：<strong>把领域模型写成一门严格但不过度复杂的 DSL，再让工具链把 DSL 忠实映射为代码、数据库、API 和 UI</strong>。</p>
+</blockquote>
+<p>这份笔记把原书四部分 17 章重组为六个主题：先讲清 DDD 的关键判断，再解释为什么需要 DSL，然后拆解 DDDML 的模型表达力，接着看工具链如何生成代码，最后把 RESTful API、Admin UI 和建模方法论收口。它不覆盖博客中已有的《领域驱动设计——读书笔记.md》和《中台架构与实现：基于DDD和微服务——读书笔记.md》，也不修改它们；当前目录未发现本书同名普通稿或 DeepSeek 版。</p>
+<span id="more"></span>
+
+<h2 id="阅读依据与边界"><a href="#阅读依据与边界" class="headerlink" title="阅读依据与边界"></a>阅读依据与边界</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>核对结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>作者</td>
+<td>杨捷锋</td>
+</tr>
+<tr>
+<td>完整书名</td>
+<td>深入实践DDD：以DSL驱动复杂软件开发</td>
+</tr>
+<tr>
+<td>本地 EPUB 元数据出版社</td>
+<td>北京奥维博世图书发行有限公司</td>
+</tr>
+<tr>
+<td>结构</td>
+<td>前言、四部分 17 章、附录 DDDML 示例与缩写表</td>
+</tr>
+<tr>
+<td>核读方式</td>
+<td>提取全部正文与目录，重点核读关键概念、DDDML 规范、代码生成与建模案例</td>
+</tr>
+<tr>
+<td>图表处理</td>
+<td>原书大量截图未逐图 OCR；本笔记的图是结构重绘，不是原书插图复制</td>
+</tr>
+<tr>
+<td>回查方式</td>
+<td>使用章节号与 DDDML 关键字路径，不依赖阅读器页码</td>
+</tr>
+<tr>
+<td>说明</td>
+<td>文中“原书认为&#x2F;作者认为”表示转述作者观点；“工程补充”表示本笔记的解释与重组</td>
+</tr>
+</tbody></table>
+<h2 id="一、全书主线"><a href="#一、全书主线" class="headerlink" title="一、全书主线"></a>一、全书主线</h2><p>作者的核心主张可以压成一条链：</p>
+<pre class="mermaid">flowchart LR
+    A["复杂领域的业务知识"] --&gt; B["DDD 概念模型：实体、值对象、聚合、上下文"]
+    B --&gt; C["DDDML：用 YAML/JSON 严格描述模型"]
+    C --&gt; D["工具链生成代码、DDL、API、SDK、UI"]
+    D --&gt; E["领域专家通过可运行软件确认模型"]
+    E --&gt;|发现模型错误| B</pre>
+
+<p>传统 DDD 的问题不在概念错，而在“模型难以被严格描述和验证”。DDDML 用开放文本格式承载 DDD 的领域模型，再用生成器把模型映射到可扩展、可上生产的代码，让概念建模不再只是画图和写文档。</p>
+<h2 id="二、四部分解决什么问题"><a href="#二、四部分解决什么问题" class="headerlink" title="二、四部分解决什么问题"></a>二、四部分解决什么问题</h2><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>章节</th>
+<th>解决的问题</th>
+<th>本笔记重点关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一、概念</td>
+<td>1-3</td>
+<td>DDD 的关键概念、ID、命令事件状态、CQRS&#x2F;ES</td>
+<td>聚合边界、上下文与微服务、代理键与自然键</td>
+</tr>
+<tr>
+<td>二、设计</td>
+<td>4-9</td>
+<td>为什么需要 DSL，DDDML 如何表达模型</td>
+<td>DDDML 的 DOM、值对象、实体、方法、模式</td>
+</tr>
+<tr>
+<td>三、实践</td>
+<td>10-14</td>
+<td>从 DDDML 生成持久化、服务、REST API、UI</td>
+<td>Hibernate 扁平化、Saga、API 约定、Admin UI</td>
+</tr>
+<tr>
+<td>四、漫谈</td>
+<td>15-17</td>
+<td>建模方法论、SaaS、DDDML Builder</td>
+<td>订单装运支付模型、Party、团队分工</td>
+</tr>
+<tr>
+<td>附录</td>
+<td>DDDML 示例与缩写</td>
+<td>Package、Party、Person 完整示例</td>
+<td>作为速查</td>
+</tr>
+</tbody></table>
+<h2 id="三、DDD-的关键判断"><a href="#三、DDD-的关键判断" class="headerlink" title="三、DDD 的关键判断"></a>三、DDD 的关键判断</h2><h3 id="3-1-先理解“领域模型”"><a href="#3-1-先理解“领域模型”" class="headerlink" title="3.1 先理解“领域模型”"></a>3.1 先理解“领域模型”</h3><p>原书反复引用 Evans 的判断：领域模型不是一张图，而是图想传达的思想；不是领域专家脑中的全部知识，而是经过严格组织、选择性抽象的知识。因此，模型必须“足够严格”，否则无法成为编码基础。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>原书表达</th>
+<th>工程含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心复杂性</td>
+<td>概念及概念关系的可能组合随范围近似爆炸</td>
+<td>靠切分缩减每次要解决的问题范围</td>
+</tr>
+<tr>
+<td>领域模型</td>
+<td>系统化、可交流、可直接指导实现的领域知识</td>
+<td>模型与代码之间应有映射，而不是分析后被丢弃</td>
+</tr>
+<tr>
+<td>自顶而下</td>
+<td>从总体目标到高层结构，再逐层求精</td>
+<td>先概念建模，再物理建模</td>
+</tr>
+<tr>
+<td>模型驱动</td>
+<td>开发人员加入建模，选择能在代码中恰当表达的模型</td>
+<td>领域专家、分析师、开发人员共同维护语言</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-战术层：聚合是最重要的概念"><a href="#3-2-战术层：聚合是最重要的概念" class="headerlink" title="3.2 战术层：聚合是最重要的概念"></a>3.2 战术层：聚合是最重要的概念</h3><p>原书认为，聚合是 DDD 战术层最重要的武器。它把“强一致与最终一致”的选择提前到设计阶段。</p>
+<pre class="mermaid">flowchart TD
+    A["两个实体状态是否必须同时成立？"] --&gt;|是| B["放入同一个聚合，保证强一致"]
+    A --&gt;|否| C["放入不同聚合，按最终一致处理"]
+    B --&gt; D["客户端只能先拿到聚合根"]
+    D --&gt; E["聚合根控制内部实体生命周期"]
+    C --&gt; F["通过领域服务、事件或 Saga 协作"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>判据</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实体</td>
+<td>有稳定 ID，状态可变但身份不变</td>
+<td>银行账户</td>
+</tr>
+<tr>
+<td>值对象</td>
+<td>无 ID，描述领域某方面，建议不可变</td>
+<td>Money、Email、BigDecimal</td>
+</tr>
+<tr>
+<td>聚合根</td>
+<td>聚合唯一入口</td>
+<td>OrderHeader</td>
+</tr>
+<tr>
+<td>聚合内部实体</td>
+<td>生命周期由聚合根控制，局部 ID 即可</td>
+<td>OrderItem</td>
+</tr>
+<tr>
+<td>服务</td>
+<td>不适合归属于单一对象的跨实例行为</td>
+<td>TransferService</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-战略层：上下文是概念边界，微服务是物理边界"><a href="#3-3-战略层：上下文是概念边界，微服务是物理边界" class="headerlink" title="3.3 战略层：上下文是概念边界，微服务是物理边界"></a>3.3 战略层：上下文是概念边界，微服务是物理边界</h3><p>作者用外卖订单的例子强调：两个微服务如果共享同一套 <code>OrderCreated</code>、<code>TicketCreated</code> 类型和统一语言，它们仍可能属于同一个限界上下文。上下文大小不由进程数决定，而由团队能在多大范围内守住概念完整性决定。</p>
+<pre class="mermaid">flowchart LR
+    subgraph BC["一个限界上下文：概念边界"]
+        L["统一语言与核心模型"]
+        S1["Order Service"]
+        S2["Kitchen Service"]
+    end
+    EXT["外部 CRM / 送餐系统"]
+    ACL["防腐层适配器"]
+    L &lt;--&gt; ACL &lt;--&gt; EXT</pre>
+
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>原书观点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>限界上下文</td>
+<td>术语有明确解释的边界；与其纠结大小，不如盯模型质量</td>
+</tr>
+<tr>
+<td>微服务</td>
+<td>物理软件组件；可与聚合或领域服务边界对齐，但不等于上下文</td>
+</tr>
+<tr>
+<td>防腐层</td>
+<td>在上下文边界翻译概念，应作为独立类库或清晰物理边界维护</td>
+</tr>
+<tr>
+<td>统一语言</td>
+<td>基于模型的主干语言，进入 PPT、代码、测试和日常沟通</td>
+</tr>
+</tbody></table>
+<h3 id="3-4-领域-ID：先自然键，代理键只是优化技巧"><a href="#3-4-领域-ID：先自然键，代理键只是优化技巧" class="headerlink" title="3.4 领域 ID：先自然键，代理键只是优化技巧"></a>3.4 领域 ID：先自然键，代理键只是优化技巧</h3><p>作者的主张很明确：实体 ID 有 99.99% 的可能需要被最终用户看到，所以它对应的应是自然键；代理键只应作为后期技术优化手段，而且必须同时保留业务上的自然键。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原书判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>如何区分自然键和代理键</td>
+<td>关键标准是“能否见最终用户”</td>
+</tr>
+<tr>
+<td>实体的领域 ID</td>
+<td>应该可见，因此映射到自然键</td>
+</tr>
+<tr>
+<td>一个表只有自增代理键</td>
+<td>大多数时候应反对，缺少备用键会带来导入、幂等、测试、分片等麻烦</td>
+</tr>
+<tr>
+<td>代理键何时用</td>
+<td>后期确有必要时作为 Trick 引入，不在建模开始时机械添加</td>
+</tr>
+<tr>
+<td>生成方式</td>
+<td>不能作为区分自然键&#x2F;代理键的标准；UUID、自增、HiLo 都可生成自然键</td>
+</tr>
+</tbody></table>
+<p>聚合内部实体的 ID 是局部 ID，再加上外层实体 ID 形成全局 ID。例如订单行项可以用“订单号 + 产品 ID”定位，必要时为 Global ID 创建专门值对象，并映射到组合主键。</p>
+<h3 id="3-5-命令、事件、状态是三类不同对象"><a href="#3-5-命令、事件、状态是三类不同对象" class="headerlink" title="3.5 命令、事件、状态是三类不同对象"></a>3.5 命令、事件、状态是三类不同对象</h3><pre class="mermaid">flowchart LR
+    C["命令：我想要系统做什么"] --&gt;|合法并被接受| E["事件：已经发生的事实"]
+    E --&gt; S["状态：系统现在或某刻是什么"]
+    T["时间流逝等无需命令的事实"] --&gt; E</pre>
+
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>命名建议</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>命令</td>
+<td>动词或动词性短语</td>
+<td>CreateOrder、Rename</td>
+</tr>
+<tr>
+<td>事件</td>
+<td>过去分词</td>
+<td>OrderCreated、Renamed</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>名词，可加 State 后缀</td>
+<td>OrderState、PersonState</td>
+</tr>
+</tbody></table>
+<p>面向聚合内部实体发的命令，本质仍是“聚合的命令”，必须保证聚合整体一致性。</p>
+<h3 id="3-6-CQRS、事件溯源与流处理不是一回事"><a href="#3-6-CQRS、事件溯源与流处理不是一回事" class="headerlink" title="3.6 CQRS、事件溯源与流处理不是一回事"></a>3.6 CQRS、事件溯源与流处理不是一回事</h3><p>作者特别纠正三个常被混用的概念：</p>
+<pre class="mermaid">flowchart TD
+    W["写模型：命令与当前状态"] --&gt; CMD["合法命令转成事件"]
+    CMD --&gt; ES["事件存储"]
+    ES --&gt; DEN["Denormalizer 订阅事件"]
+    DEN --&gt; R["读模型数据库"]
+    R --&gt; Q["查询视图"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>核心</th>
+<th>不应当被误读为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CQRS</td>
+<td>概念模型上的读写分离</td>
+<td>数据库主从读写分离本身不等于 CQRS</td>
+</tr>
+<tr>
+<td>事件溯源</td>
+<td>捕获全部状态变更事件，可重放派生历史状态</td>
+<td>只是为了审计或分析</td>
+</tr>
+<tr>
+<td>流处理</td>
+<td>主要面向事后分析</td>
+<td>CQRS&#x2F;ES 的另一种叫法</td>
+</tr>
+<tr>
+<td>From-Thru</td>
+<td>用 fromDate&#x2F;thruDate 记录时间切片</td>
+<td>普通的一张主表</td>
+</tr>
+</tbody></table>
+<p>From-Thru 示例来自 Apache OFBiz。<code>ProductPrice</code> 更新时只关闭旧记录并追加新记录，而不是覆盖；<code>ProductPriceMaster</code> 可作为聚合根或 CQRS 读模型，帮助快速查询当前价格。</p>
+<h2 id="四、为什么用-DDDML-这类-DSL"><a href="#四、为什么用-DDDML-这类-DSL" class="headerlink" title="四、为什么用 DDDML 这类 DSL"></a>四、为什么用 DDDML 这类 DSL</h2><h3 id="4-1-问题不是概念太难，而是缺乏-DDD-原生工具"><a href="#4-1-问题不是概念太难，而是缺乏-DDD-原生工具" class="headerlink" title="4.1 问题不是概念太难，而是缺乏 DDD 原生工具"></a>4.1 问题不是概念太难，而是缺乏 DDD 原生工具</h3><p>作者认为，通用 OO 语言只有类、接口、继承这些抽象，缺少实体、值对象、聚合、领域服务等更高层概念。靠“编码规范 + 最佳实践”要求初阶开发人员时刻不越界，非常困难。框架若不建立约束，就无法阻止人做蠢事。</p>
+<h3 id="4-2-DSL-的四个设计要求"><a href="#4-2-DSL-的四个设计要求" class="headerlink" title="4.2 DSL 的四个设计要求"></a>4.2 DSL 的四个设计要求</h3><table>
+<thead>
+<tr>
+<th>原则</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信仰中立</td>
+<td>不绑定 PHP、Java、.NET 等平台，把注意力拉回领域</td>
+</tr>
+<tr>
+<td>DDD 原生</td>
+<td>用原汁原味的 DDD 概念描述模型，而不是从数据库反推</td>
+</tr>
+<tr>
+<td>复杂与简单平衡</td>
+<td>表现力够用即可，不预设基本类型；状态集合只用 Set，方法参数集合用 List</td>
+</tr>
+<tr>
+<td>重塑过程</td>
+<td>从建模、生成、验证到 UI 确认，形成快速闭环</td>
+</tr>
+</tbody></table>
+<p>原书用“Cross 表”的例子说明数据库反推代码的问题：一张隐含点与线的表，反推只能得到 <code>Line1_Point1_X</code> 这类字段，领域模型却能生成 <code>Line</code> 和 <code>Point</code> 两个值对象，避免重要概念丢失。</p>
+<h2 id="五、DDDML-的模型表达力"><a href="#五、DDDML-的模型表达力" class="headerlink" title="五、DDDML 的模型表达力"></a>五、DDDML 的模型表达力</h2><h3 id="5-1-DDDML-是什么"><a href="#5-1-DDDML-是什么" class="headerlink" title="5.1 DDDML 是什么"></a>5.1 DDDML 是什么</h3><p>DDDML 是 Domain-Driven Design Modeling Language 的缩写。它的核心不是某一种文件语法，而是一个可用 JSON 表述的 DOM 树；实践中最常用 YAML 编写，也可以转成 JSON，甚至 XML&#x2F;TOML。</p>
+<table>
+<thead>
+<tr>
+<th>DDDML 术语</th>
+<th>对应概念</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Node 结点</td>
+<td>DOM 树中的元素，用路径选取</td>
+</tr>
+<tr>
+<td>Map</td>
+<td>等价于 JSON Object</td>
+</tr>
+<tr>
+<td>List</td>
+<td>等价于 JSON Array</td>
+</tr>
+<tr>
+<td>Object</td>
+<td>等价于 JSON Value，是所有值的基类型</td>
+</tr>
+<tr>
+<td>关键字</td>
+<td>camelCase 命名，如 <code>aggregates</code>、<code>properties</code></td>
+</tr>
+<tr>
+<td>对象名</td>
+<td>推荐 PascalCase，如 <code>Car</code>、<code>WheelId</code></td>
+</tr>
+</tbody></table>
+<p>DDDML 文档根结点允许 <code>aggregates</code>、<code>valueObjects</code>、<code>enumObjects</code>、<code>typeDefinitions</code>、<code>configuration</code>、<code>services</code>、<code>superObjects</code> 等。每个限界上下文通常是一个目录，工具读取目录中所有 YAML 并合并为一个模型。</p>
+<h3 id="5-2-值对象的三类位置"><a href="#5-2-值对象的三类位置" class="headerlink" title="5.2 值对象的三类位置"></a>5.2 值对象的三类位置</h3><pre class="mermaid">flowchart TD
+    A["值对象"] --&gt; B["/typeDefinitions 领域基础类型"]
+    A --&gt; C["/valueObjects 数据值对象"]
+    A --&gt; D["聚合或实体内 valueObjects"]
+    A --&gt; E["enumObjects 枚举对象"]
+    B --&gt; F["映射 Java/C#/SQL/UI 类型，可含方法"]
+    C --&gt; G["只有属性的数据结构，便于生成代码和 UI"]
+    E --&gt; H["按 baseType 生成 enum 或常量类"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>示例</th>
+<th>处理重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域基础类型</td>
+<td>date-time、currency-amount、Money</td>
+<td>持久化、序列化、UI 组件、查询参数</td>
+</tr>
+<tr>
+<td>数据值对象</td>
+<td>PersonalName、Contact</td>
+<td>属性只能是值对象；生成字段、getter&#x2F;setter、equals&#x2F;hashCode</td>
+</tr>
+<tr>
+<td>枚举对象</td>
+<td>DocumentAction、WheelId</td>
+<td>可生成 Java&#x2F;C# enum，也可替换成 baseType 常量</td>
+</tr>
+</tbody></table>
+<p>DDDML 不预设基本类型。原因是不想让 <code>int</code>、<code>long</code>、<code>string</code> 替代领域中的 Email、Money、PostalCode；同时避免把 DDDML 变成一门通用编程语言。未显式定义的值对象也可以直接使用，抓住概念优先于技术细节。</p>
+<h3 id="5-3-聚合与实体的-DDDML-规则"><a href="#5-3-聚合与实体的-DDDML-规则" class="headerlink" title="5.3 聚合与实体的 DDDML 规则"></a>5.3 聚合与实体的 DDDML 规则</h3><pre class="mermaid">flowchart TD
+    Root["aggregates/Car：聚合与聚合根同结点"] --&gt; Wheels["properties/Wheels: itemType Wheel"]
+    Root --&gt; Tires["properties/Tires: itemType Tire"]
+    Tires --&gt; Pos["entities/Tire/entities/Position"]
+    Pos --&gt; Ref["Position.properties/WheelId: referenceType Wheel"]</pre>
+
+<p>DDDML 的关键选择：</p>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实体间基本关系</td>
+<td>只有外层实体指向直接内层实体的一种一对多关系</td>
+</tr>
+<tr>
+<td>集合语义</td>
+<td>状态属性集合是 Set；方法参数集合是 List</td>
+</tr>
+<tr>
+<td>多对一引用</td>
+<td>由 <code>referenceType</code>&#x2F;<code>referenceName</code> 从 ID 属性派生</td>
+</tr>
+<tr>
+<td>非聚合根实体 ID</td>
+<td>局部 ID + 外层 ID 链组成 Global ID</td>
+</tr>
+<tr>
+<td>Global ID 列名</td>
+<td>按从外到内排序；嵌套值对象按深度优先展开</td>
+</tr>
+<tr>
+<td>不变实体</td>
+<td><code>immutable: true</code>，如已封箱的 Box，缓存无需失效</td>
+</tr>
+<tr>
+<td>动态实体</td>
+<td><code>isDynamic: true</code>，运行时增加未定义属性</td>
+</tr>
+<tr>
+<td>继承</td>
+<td>聚合根支持 <code>inheritedFrom</code>、<code>discriminator</code>，映射到 TPCH&#x2F;TPCC&#x2F;TPS</td>
+</tr>
+<tr>
+<td>扩展点</td>
+<td><code>reservedProperties</code> 与 <code>metadata</code> 承接技术元数据</td>
+</tr>
+</tbody></table>
+<p>DDDML 把乐观锁版本号等纯技术属性放进 <code>reservedProperties</code>，避免和领域中的 <code>Version</code> 概念冲突。</p>
+<h3 id="5-4-行为建模：方法、命令与约束"><a href="#5-4-行为建模：方法、命令与约束" class="headerlink" title="5.4 行为建模：方法、命令与约束"></a>5.4 行为建模：方法、命令与约束</h3><p>业务逻辑应分布在三个位置：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>适合承载什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域基础类型的方法</td>
+<td>金额、时间等通用逻辑</td>
+</tr>
+<tr>
+<td>实体方法</td>
+<td>只修改单个聚合实例状态；声明 <code>eventName</code> 产生领域事件</td>
+</tr>
+<tr>
+<td>领域服务</td>
+<td>修改多个聚合实例状态</td>
+</tr>
+</tbody></table>
+<p>方法参数中，<code>isAggregateId</code>、<code>isAggregateVersion</code>、<code>isCommandId</code>、<code>isRequesterId</code> 等特殊参数由工具自动补全。命令 ID 用“聚合类型 + 聚合根 ID + CommandId”实现幂等；乐观锁要求“你所做的必须基于你看到的”。</p>
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>eventName</code></td>
+<td>命令成功后产生的领域事件</td>
+</tr>
+<tr>
+<td><code>notInstanceMethod</code></td>
+<td>标记聚合根的非实例方法</td>
+</tr>
+<tr>
+<td><code>commandType</code> &#x2F; <code>commandName</code></td>
+<td>在属性上定义命令，只通过命令改该属性</td>
+</tr>
+<tr>
+<td><code>derivationLogic</code></td>
+<td>属性读取的派生逻辑</td>
+</tr>
+<tr>
+<td><code>filter</code></td>
+<td>派生集合的过滤逻辑</td>
+</tr>
+<tr>
+<td><code>inverseOf</code></td>
+<td>从多对一引用派生反向一对多集合</td>
+</tr>
+<tr>
+<td><code>itemPropertyMap</code></td>
+<td>用多个属性映射派生实体集合</td>
+</tr>
+<tr>
+<td><code>validationLogic</code></td>
+<td>实体或属性约束</td>
+</tr>
+<tr>
+<td><code>referenceFilter</code></td>
+<td>限制引用对象实例范围</td>
+</tr>
+</tbody></table>
+<h2 id="六、工具链：从-DDDML-到可运行软件"><a href="#六、工具链：从-DDDML-到可运行软件" class="headerlink" title="六、工具链：从 DDDML 到可运行软件"></a>六、工具链：从 DDDML 到可运行软件</h2><h3 id="6-1-项目组织"><a href="#6-1-项目组织" class="headerlink" title="6.1 项目组织"></a>6.1 项目组织</h3><p>一个限界上下文是一个目录或一个 <code>.project</code> 文件入口，可以包含或排除 YAML 文件。例如 <code>wms.project</code> 和 <code>iam.project</code> 可以从同一目录里挑出不同上下文，用于拆分应用边界。</p>
+<h3 id="6-2-值对象的持久化"><a href="#6-2-值对象的持久化" class="headerlink" title="6.2 值对象的持久化"></a>6.2 值对象的持久化</h3><p>嵌套数据值对象需要“压平”到数据库列：</p>
+<pre class="mermaid">flowchart LR
+    P["Person.EmergencyContact: Contact"] --&gt; C["Contact.PersonalName: PersonalName"]
+    C --&gt; F1["emergencyContactPersonalNameFirstName"]
+    C --&gt; F2["emergencyContactPersonalNameLastName"]
+    P --&gt; F3["emergencyContactPhoneNumber"]</pre>
+
+<p>DDDML 工具为值对象生成字段、getter&#x2F;setter、<code>equals</code>、<code>hashCode</code> 和压平访问器，再在 Hibernate 映射中用 <code>&lt;component&gt;</code> 或 <code>&lt;composite-id&gt;</code> 映射。值对象集合映射为独立 Set 表。</p>
+<p>值对象作为 URL 路径参数时，不序列化成一长串 JSON；而是按文档属性顺序、深度优先展开，以逗号连接，例如 <code>/People/Yang,Jiefeng,1</code>。</p>
+<h3 id="6-3-聚合与实体代码生成"><a href="#6-3-聚合与实体代码生成" class="headerlink" title="6.3 聚合与实体代码生成"></a>6.3 聚合与实体代码生成</h3><p>默认生成的聚合代码采用事件溯源：命令先转成事件，再应用事件改变状态；也可以关闭 ES，走普通状态持久化。DDDML 支持生成接口、实现、事件对象、事件存储、Repository、Validation 等静态类型代码。</p>
+<table>
+<thead>
+<tr>
+<th>继承策略</th>
+<th>映射方式</th>
+<th>书中例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TPCH</td>
+<td>每个类一张表</td>
+<td>产品、产品组</td>
+</tr>
+<tr>
+<td>TPCC</td>
+<td>每个具体类一张表</td>
+<td>Party 家族</td>
+</tr>
+<tr>
+<td>TPS</td>
+<td>单表 + discriminator + join</td>
+<td>Lead 与 InvestmentComment</td>
+</tr>
+</tbody></table>
+<h3 id="6-4-三种内置模式"><a href="#6-4-三种内置模式" class="headerlink" title="6.4 三种内置模式"></a>6.4 三种内置模式</h3><h4 id="账务模式"><a href="#账务模式" class="headerlink" title="账务模式"></a>账务模式</h4><p>重要数量必须可追溯。数量不直接改，而是通过追加 Entry 改变，余额等于条目合计。</p>
+<pre class="mermaid">flowchart LR
+    A["Account 当前余额"] --&gt; B["Entry 1"]
+    A --&gt; C["Entry 2"]
+    A --&gt; D["Entry N"]
+    E["来源事件唯一约束"] --&gt;|防重复入账| B
+    E --&gt; C
+    E --&gt; D</pre>
+
+<p>书中以库存单元为例，<code>OnHandQuantity</code> 等是账目，<code>InventoryItemEntry</code> 是条目；唯一约束含 <code>sourceLineSubSeqId</code>，因此“完成后再反转”不会因重复来源违反唯一约束。</p>
+<h4 id="状态机模式"><a href="#状态机模式" class="headerlink" title="状态机模式"></a>状态机模式</h4><pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Drafted
+    Drafted --&gt; Completed: Complete
+    Drafted --&gt; Voided: Void
+    Completed --&gt; Closed: Close
+    Completed --&gt; Reversed: Reverse</pre>
+
+<p>DDDML 允许用 <code>guard</code> 加守备条件，并生成状态机图。状态字段在 Create&#x2F;MergePatch 命令中不再暴露，只能通过属性命令触发状态转换。</p>
+<h4 id="树结构模式"><a href="#树结构模式" class="headerlink" title="树结构模式"></a>树结构模式</h4><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>简单树</td>
+<td>结点内容和父子关系在同一个实体里，如 Locator</td>
+</tr>
+<tr>
+<td><code>structureType</code></td>
+<td>用独立结构实体表达父子关系，如 OrganizationStructure</td>
+</tr>
+<tr>
+<td><code>structureTypeFilter</code></td>
+<td>只取符合条件的结构实例建树</td>
+</tr>
+</tbody></table>
+<p>工具可以根据树定义生成服务端查询和前端树组件。</p>
+<h2 id="七、一致性、领域事件与-Saga"><a href="#七、一致性、领域事件与-Saga" class="headerlink" title="七、一致性、领域事件与 Saga"></a>七、一致性、领域事件与 Saga</h2><h3 id="7-1-一致性选择"><a href="#7-1-一致性选择" class="headerlink" title="7.1 一致性选择"></a>7.1 一致性选择</h3><pre class="mermaid">flowchart TD
+    A["领域服务要改几个聚合？"] --&gt;|一个| B["本地事务"]
+    A --&gt;|多个且同库/工期紧| C["可妥协使用本地事务"]
+    A --&gt;|多个且跨服务| D["Saga 最终一致性"]
+    D --&gt; E["协作式 Saga"]
+    D --&gt; F["编制式 Saga"]</pre>
+
+<p>原书承认聚合外最终一致最好，但不必在一切场景都“一个聚合一个数据库”。先做好聚合分析，单体内部仍可妥协用本地事务。</p>
+<h3 id="7-2-最终一致性的真实难点"><a href="#7-2-最终一致性的真实难点" class="headerlink" title="7.2 最终一致性的真实难点"></a>7.2 最终一致性的真实难点</h3><p>库存调拨例子说明了没有数据库事务时的补偿风险：源货位先扣减，其他人又出库，随后取消调拨时，应在“当前值 800”上加回 100，而不是恢复到最初的 1000。DDDML 工具通过命令幂等和离线乐观锁，帮助开发人员直面这类问题。</p>
+<h3 id="7-3-发布与消费领域事件"><a href="#7-3-发布与消费领域事件" class="headerlink" title="7.3 发布与消费领域事件"></a>7.3 发布与消费领域事件</h3><p>DDDML 服务方法可声明 <code>domainEventHandler</code>，工具生成事件发布器和 Eventuate Tram 封包类。聚合 metadata 中的 <code>PublishingEventEnabled: true</code> 控制是否发布领域事件。基于协作的 Saga 由此获得大部分事件基础。</p>
+<h3 id="7-4-编制式-Saga-示例"><a href="#7-4-编制式-Saga-示例" class="headerlink" title="7.4 编制式 Saga 示例"></a>7.4 编制式 Saga 示例</h3><p>书中以“创建或更新库存单元，必要时创建一张入库&#x2F;出库单并完成它”为例：</p>
+<pre class="mermaid">sequenceDiagram
+    participant Client
+    participant Saga as Saga Manager
+    participant Inv as InventoryItem Service
+    participant InOut as InOut Service
+    Client-&gt;&gt;Saga: CreateOrUpdateInventoryItem
+    Saga-&gt;&gt;Inv: GetInventoryItem
+    Inv--&gt;&gt;Saga: 当前状态或不存在
+    Saga-&gt;&gt;InOut: InternalCreateSingleLineInOut
+    InOut--&gt;&gt;Saga: 已创建草稿单
+    Saga-&gt;&gt;Inv: AddInventoryItemEntry
+    Inv--&gt;&gt;Saga: 已记条目
+    Saga-&gt;&gt;InOut: InternalComplete
+    InOut--&gt;&gt;Saga: 已完成
+    Note over InOut: 失败时补偿 InternalVoid</pre>
+
+<p>工具生成命令通道、命令处理器、Saga 框架配置；开发人员手写 Saga 步骤、补偿和少量实体方法。原书也指出，手写 Saga 直接依赖 Eventuate Tram 不够理想，值得定义自己的 Saga 抽象，并把 Saga 定义逐步移入 DDDML。</p>
+<h2 id="八、RESTful-API-与-Admin-UI"><a href="#八、RESTful-API-与-Admin-UI" class="headerlink" title="八、RESTful API 与 Admin UI"></a>八、RESTful API 与 Admin UI</h2><h3 id="8-1-API-设计约定"><a href="#8-1-API-设计约定" class="headerlink" title="8.1 API 设计约定"></a>8.1 API 设计约定</h3><table>
+<thead>
+<tr>
+<th>HTTP 方法</th>
+<th>语义</th>
+<th>工具中的用法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td>安全获取</td>
+<td>列表、单实例、数量、分页、派生集合</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>全量替换，应幂等</td>
+<td>创建&#x2F;更新聚合、实体命令</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>部分更新</td>
+<td>MergePatch</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>删除，应幂等</td>
+<td>删除资源</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>触发状态变化</td>
+<td>领域服务调用</td>
+</tr>
+</tbody></table>
+<p>作者不建议重新发明 HTTP 封包。应使用标准状态码：领域错误返回 4xx，未知的服务端错误返回 5xx；客户端对 4xx 不重试，对 5xx 可重试。命令 URL 示例：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">&#123;BASE_URL&#125;/Orders/&#123;orderId&#125;/_commands/Close</span><br><span class="line">&#123;BASE_URL&#125;/TransferService/Transfer</span><br></pre></td></tr></table></figure>
+
+<p>查询参数支持 <code>sort</code>、<code>fields</code>、<code>filter</code>、<code>firstResult</code>、<code>maxResults</code>，也支持 <code>like(Yang%)</code>、<code>gt(18)</code>、<code>notEq(...)</code>、多次同名参数形成 <code>in</code> 查询等约定。分页封包在 <code>/_page</code> 下提供，但作者个人更偏好直接返回列表。</p>
+<h3 id="8-2-两条-UI-路线"><a href="#8-2-两条-UI-路线" class="headerlink" title="8.2 两条 UI 路线"></a>8.2 两条 UI 路线</h3><table>
+<thead>
+<tr>
+<th>路线</th>
+<th>优点</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前端“知道”领域模型</td>
+<td>能利用实体、派生属性、引用过滤自动生成更好的 UI</td>
+<td>前端需要理解领域元数据</td>
+</tr>
+<tr>
+<td>前端“只知道”RESTful API</td>
+<td>通用，不要求前端懂业务</td>
+<td>会丢失不少模型语义，只能从 URL 模板猜测</td>
+</tr>
+</tbody></table>
+<p>基于领域模型元数据，Admin UI 能自动生成：</p>
+<table>
+<thead>
+<tr>
+<th>DDDML 信息</th>
+<th>UI 效果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>枚举集合属性</td>
+<td>多选框</td>
+</tr>
+<tr>
+<td>树定义</td>
+<td>树形组件</td>
+</tr>
+<tr>
+<td>实体命令方法</td>
+<td>详情页命令按钮与参数录入</td>
+</tr>
+<tr>
+<td><code>referenceType</code></td>
+<td>弹出被引用实体选择列表</td>
+</tr>
+<tr>
+<td><code>referenceFilter</code></td>
+<td>只列出符合条件的引用实例</td>
+</tr>
+<tr>
+<td>派生实体集合属性</td>
+<td>单独 Tab</td>
+</tr>
+<tr>
+<td>属性约束</td>
+<td>前端即时校验</td>
+</tr>
+<tr>
+<td>UI 层元数据</td>
+<td>选择标签组件、指定显示顺序与展示文本</td>
+</tr>
+</tbody></table>
+<p>原书也记录了一个未完成方向：命令成功后不返回最新状态，客户端需要再 GET；理想做法是返回最新状态，或 202 Accepted 后通过服务端推送更新界面。</p>
+<h2 id="九、建模漫谈里的判断"><a href="#九、建模漫谈里的判断" class="headerlink" title="九、建模漫谈里的判断"></a>九、建模漫谈里的判断</h2><h3 id="9-1-重构不是万能灵药"><a href="#9-1-重构不是万能灵药" class="headerlink" title="9.1 重构不是万能灵药"></a>9.1 重构不是万能灵药</h3><p>作者对“代码即文档”“KISS 先上”提出明确批评：第一次设计做不到足够好，后续变化中可能连挽救价值都没有。对已经运行的系统，补测试再小步重构是现实路径；但对新系统，不能把重构当作逃避分析和领域建模的借口。</p>
+<h3 id="9-2-订单装运与支付模型"><a href="#9-2-订单装运与支付模型" class="headerlink" title="9.2 订单装运与支付模型"></a>9.2 订单装运与支付模型</h3><p>原书用一个电商外包故事说明“看似简单的订单”会膨胀：一个订单可多次发货，一个装运单可合并多个订单，支付也可能部分支付、多账单、组合支付。</p>
+<pre class="mermaid">flowchart TD
+    Order["Order"] --&gt;|1..*| OrderShipGroup["OrderShipGroup"]
+    OrderShipGroup --&gt;|*..*| Shipment["Shipment"]
+    OrderItem["OrderItem"] --&gt; OrderShipGroup
+    OrderShipGroup --&gt; ItemIssuance["ItemIssuance：实际发货详情"]
+    ItemIssuance --&gt; Shipment
+    Order --&gt; OrderItemBilling["OrderItemBilling"]
+    OrderItemBilling --&gt; Invoice["Invoice：付款请求"]
+    Invoice --&gt; PaymentApplication["PaymentApplication"]
+    Payment["Payment"] --&gt; PaymentApplication</pre>
+
+<p>订单本身没有“发货状态”和“支付状态”。这些状态是从 Shipment、Invoice、Payment 等实体派生出来的，因此订单可以同时“部分已发货、部分未发货”或“部分已支付”。</p>
+<h3 id="9-3-实例化需求与-BDD"><a href="#9-3-实例化需求与-BDD" class="headerlink" title="9.3 实例化需求与 BDD"></a>9.3 实例化需求与 BDD</h3><table>
+<thead>
+<tr>
+<th>观点</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实例化需求</td>
+<td>用具体例子把需求固定下来，并作为可执行测试</td>
+</tr>
+<tr>
+<td>BDD 工具</td>
+<td>Cucumber&#x2F;Gherkin 之类，自然语言描述业务</td>
+</tr>
+<tr>
+<td>与 DDD 配合</td>
+<td>基于领域模型而非 UI&#x2F;UE 构建测试</td>
+</tr>
+<tr>
+<td>不要用固件数据</td>
+<td>验收测试的“制造数据”要由工具生成</td>
+</tr>
+</tbody></table>
+<h3 id="9-4-让-User-消失，认识-Party"><a href="#9-4-让-User-消失，认识-Party" class="headerlink" title="9.4 让 User 消失，认识 Party"></a>9.4 让 User 消失，认识 Party</h3><p>核心模型不应从“我”的视角设计。<code>User</code> 往往只是登录账号，业务参与者应抽象为 <code>Party</code>，再派生 Person、Organization、LegalOrganization、Company、Family 等。这样合同、组织、客户、员工都能在统一模型下表达。</p>
+<h2 id="十、SaaS-与团队分工"><a href="#十、SaaS-与团队分工" class="headerlink" title="十、SaaS 与团队分工"></a>十、SaaS 与团队分工</h2><h3 id="10-1-SaaS-需要-DDD"><a href="#10-1-SaaS-需要-DDD" class="headerlink" title="10.1 SaaS 需要 DDD"></a>10.1 SaaS 需要 DDD</h3><p>多租户的成本不只是加一个 <code>tenant_id</code>，难在租户隔离、定制化、传统软件公司转型。DDD 的价值在于把租户相关概念明确建模，而不是让租户逻辑散落在每条 SQL 和每个按钮里。</p>
+<h3 id="10-2-DDDML-Builder-展示的分工"><a href="#10-2-DDDML-Builder-展示的分工" class="headerlink" title="10.2 DDDML Builder 展示的分工"></a>10.2 DDDML Builder 展示的分工</h3><pre class="mermaid">flowchart TD
+    P["初级开发人员"] --&gt; A["参与 DDDML 模型设计"]
+    P --&gt; B["实现实体方法逻辑"]
+    S["高级开发人员"] --&gt; C["封装领域基础类型类库"]
+    S --&gt; D["实现跨聚合领域服务"]
+    S --&gt; E["开发工具链与基础设施"]</pre>
+
+<p>原书主张把跨领域重复的解决方案下沉到 DDDML 规范、工具链和技术基础设施里，让初级人员少接触 IOC、AOP、ORM 等框架细节，高级人员集中处理最难的一致性与抽象问题。</p>
+<h2 id="十一、可直接带回项目的判断清单"><a href="#十一、可直接带回项目的判断清单" class="headerlink" title="十一、可直接带回项目的判断清单"></a>十一、可直接带回项目的判断清单</h2><table>
+<thead>
+<tr>
+<th>序号</th>
+<th>检查项</th>
+<th>原书依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>是否在写代码前明确每个聚合的一致性边界？</td>
+<td>聚合是数据修改单元</td>
+</tr>
+<tr>
+<td>2</td>
+<td>实体 ID 是否能在业务中查询、展示和追踪？</td>
+<td>实体 ID 应可见</td>
+</tr>
+<tr>
+<td>3</td>
+<td>表是否只有代理键而没有备用自然键？</td>
+<td>代理键是优化技巧</td>
+</tr>
+<tr>
+<td>4</td>
+<td>值对象是否优先使用 Email、Money 等领域类型？</td>
+<td>不预设基本类型</td>
+</tr>
+<tr>
+<td>5</td>
+<td>状态集合是否只使用 Set，命令参数集合是否使用 List？</td>
+<td>DDDML 集合语义</td>
+</tr>
+<tr>
+<td>6</td>
+<td>跨聚合操作是否先选择一致性模型，再决定事务还是 Saga？</td>
+<td>第 12 章</td>
+</tr>
+<tr>
+<td>7</td>
+<td>实体命令是否带 CommandId 幂等和聚合版本乐观锁？</td>
+<td>命令 ID 与请求者 ID</td>
+</tr>
+<tr>
+<td>8</td>
+<td>状态机状态是否只能通过属性命令改变？</td>
+<td>属性命令 + 状态机</td>
+</tr>
+<tr>
+<td>9</td>
+<td>重要数量是否通过 Entry 追加并保持账目平衡？</td>
+<td>账务模式</td>
+</tr>
+<tr>
+<td>10</td>
+<td>API 是否用标准 HTTP 状态码而不是统一 200&#x2F;500 封包？</td>
+<td>REST 最佳实践</td>
+</tr>
+<tr>
+<td>11</td>
+<td>查询是否通过 filter&#x2F;fields&#x2F;sort 等参数表达，而不是无限新增接口？</td>
+<td>聚合 REST API</td>
+</tr>
+<tr>
+<td>12</td>
+<td>UI 是否从领域模型元数据生成，而不是完全手写 CRUD 页面？</td>
+<td>Admin UI</td>
+</tr>
+<tr>
+<td>13</td>
+<td>核心模型是否避免让 User 成为所有关系的中心？</td>
+<td>Party 抽象</td>
+</tr>
+<tr>
+<td>14</td>
+<td>是否把订单状态与支付状态从实际单据派生，而不是放在订单上？</td>
+<td>装运与支付模型</td>
+</tr>
+<tr>
+<td>15</td>
+<td>工具生成代码后，是否仍保留了人工扩展点和可读边界？</td>
+<td>DDDML 工具链</td>
+</tr>
+</tbody></table>
+<h2 id="十二、章节速查"><a href="#十二、章节速查" class="headerlink" title="十二、章节速查"></a>十二、章节速查</h2><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>章</th>
+<th>一句话索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>概念</td>
+<td>1</td>
+<td>DDD 的关键概念、聚合、上下文、ID、命令事件状态</td>
+</tr>
+<tr>
+<td>概念</td>
+<td>2</td>
+<td>领域 ID、Local ID、Global ID、自然键与代理键</td>
+</tr>
+<tr>
+<td>概念</td>
+<td>3</td>
+<td>CQRS、事件溯源、From-Thru、与流处理的区别</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>4</td>
+<td>为什么 DDD 需要 DSL，DDDML 的 DOM 与命名</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>5</td>
+<td>限界上下文配置、根结点、名称空间、模块</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>6</td>
+<td>领域基础类型、数据值对象、枚举对象</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>7</td>
+<td>聚合&#x2F;实体关系、Global ID、继承、引用、约束</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>8</td>
+<td>方法、属性命令、业务逻辑关键字、领域服务</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>9</td>
+<td>账务模式、状态机模式、树结构模式</td>
+</tr>
+<tr>
+<td>实践</td>
+<td>10</td>
+<td>项目文件、值对象压平持久化、URL 序列化</td>
+</tr>
+<tr>
+<td>实践</td>
+<td>11</td>
+<td>聚合代码生成、事件存储、继承映射、模式代码</td>
+</tr>
+<tr>
+<td>实践</td>
+<td>12</td>
+<td>本地事务、Saga、领域事件发布与消费</td>
+</tr>
+<tr>
+<td>实践</td>
+<td>13</td>
+<td>RESTful API 约定、聚合 API、Client SDK</td>
+</tr>
+<tr>
+<td>实践</td>
+<td>14</td>
+<td>前端知道模型与只知道 API，Admin UI 生成</td>
+</tr>
+<tr>
+<td>漫谈</td>
+<td>15</td>
+<td>重构边界、订单装运支付、BDD、Party</td>
+</tr>
+<tr>
+<td>漫谈</td>
+<td>16</td>
+<td>SaaS 与多租户为何需要 DDD</td>
+</tr>
+<tr>
+<td>漫谈</td>
+<td>17</td>
+<td>DDDML Builder、建模起点与团队分工</td>
+</tr>
+</tbody></table>
+<h2 id="十三、DDDML-关键路径速查"><a href="#十三、DDDML-关键路径速查" class="headerlink" title="十三、DDDML 关键路径速查"></a>十三、DDDML 关键路径速查</h2><table>
+<thead>
+<tr>
+<th>模型元素</th>
+<th>DDDML 路径或关键字</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聚合</td>
+<td><code>/aggregates/&#123;AggregateName&#125;</code></td>
+</tr>
+<tr>
+<td>聚合根 ID</td>
+<td><code>/aggregates/&#123;AggregateName&#125;/id</code></td>
+</tr>
+<tr>
+<td>聚合根属性</td>
+<td><code>/aggregates/&#123;AggregateName&#125;/properties</code></td>
+</tr>
+<tr>
+<td>聚合内部实体</td>
+<td><code>/aggregates/&#123;AggregateName&#125;/entities</code></td>
+</tr>
+<tr>
+<td>公共值对象</td>
+<td><code>/valueObjects/&#123;ValueObjectName&#125;</code></td>
+</tr>
+<tr>
+<td>领域基础类型</td>
+<td><code>/typeDefinitions/&#123;TypeName&#125;</code></td>
+</tr>
+<tr>
+<td>公共枚举</td>
+<td><code>/enumObjects/&#123;EnumName&#125;</code></td>
+</tr>
+<tr>
+<td>领域服务</td>
+<td><code>/services/&#123;ServiceName&#125;/methods/&#123;MethodName&#125;</code></td>
+</tr>
+<tr>
+<td>上下文配置</td>
+<td><code>/configuration</code></td>
+</tr>
+<tr>
+<td>方法参数特殊标记</td>
+<td><code>isAggregateId</code>、<code>isAggregateVersion</code>、<code>isCommandId</code>、<code>isRequesterId</code></td>
+</tr>
+<tr>
+<td>派生属性</td>
+<td><code>isDerived</code>、<code>filter</code>、<code>inverseOf</code>、<code>itemPropertyMap</code></td>
+</tr>
+<tr>
+<td>引用</td>
+<td><code>referenceType</code>、<code>referenceName</code>、<code>referenceFilter</code></td>
+</tr>
+<tr>
+<td>状态机</td>
+<td><code>stateMachine/transitions</code>，含 <code>sourceState</code>、<code>trigger</code>、<code>targetState</code>、<code>guard</code></td>
+</tr>
+<tr>
+<td>账务模式</td>
+<td><code>accounts/&#123;AccountName&#125;/entryEntityName</code> 等</td>
+</tr>
+<tr>
+<td>树</td>
+<td><code>/trees/&#123;TreeName&#125;</code>，含 <code>nodeContentType</code>、<code>parentId</code>、<code>childId</code></td>
+</tr>
+</tbody></table>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/'>
+                            软件架构
+                        </a>
+                    
+                        <a href='/tags/DeepSeek%E7%89%88/'>
+                            DeepSeek版
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E5%BB%BA%E6%A8%A1/'>
+                            领域建模
+                        </a>
+                    
+                        <a href='/tags/DDD/'>
+                            DDD
+                        </a>
+                    
+                        <a href='/tags/CQRS/'>
+                            CQRS
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%8B%E4%BB%B6%E6%BA%AF%E6%BA%90/'>
+                            事件溯源
+                        </a>
+                    
+                        <a href='/tags/DSL/'>
+                            DSL
+                        </a>
+                    
+                        <a href='/tags/DDDML/'>
+                            DDDML
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/effective-requirements-analysis-deepseek/'>《有效需求分析》读书笔记（DeepSeek版）：一套业务驱动的需求分析作战地图</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/collaborative-software-design-deepseek/">《Collaborative Software Design》读书笔记（DeepSeek版）：把协作建模变成可管理的决策系统</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

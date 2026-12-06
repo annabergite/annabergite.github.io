@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）：从业务边界到可演进的系统" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）：从业务边界到可演进的系统
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：7.5k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：26分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E4%B8%AD%E5%8F%B0%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%AE%9E%E7%8E%B0%EF%BC%9A%E5%9F%BA%E4%BA%8EDDD%E5%92%8C%E5%BE%AE%E6%9C%8D%E5%8A%A1%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E5%85%A8%E4%B9%A6%E5%9D%90%E6%A0%87"><span class="post-toc-text">一、先建立全书坐标</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E5%85%AD%E9%83%A8%E5%88%86%E5%86%85%E5%AE%B9%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">1.1 六部分内容地图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-DDD%E3%80%81%E4%B8%AD%E5%8F%B0%E3%80%81%E5%BE%AE%E6%9C%8D%E5%8A%A1%E7%9A%84%E9%93%81%E4%B8%89%E8%A7%92"><span class="post-toc-text">1.2 DDD、中台、微服务的铁三角</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-3-%E5%85%A8%E4%B9%A6%E5%8F%8D%E5%A4%8D%E5%87%BA%E7%8E%B0%E7%9A%84%E4%B8%80%E6%9D%A1%E9%93%BE%E8%B7%AF"><span class="post-toc-text">1.3 全书反复出现的一条链路</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E4%B8%AD%E5%8F%B0%E4%B8%8D%E6%98%AF%E4%B8%80%E5%BC%A0%E7%B3%BB%E7%BB%9F%E5%91%BD%E5%90%8D%E8%A1%A8"><span class="post-toc-text">二、中台不是一张系统命名表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E5%B9%B3%E5%8F%B0%E5%92%8C%E4%B8%AD%E5%8F%B0%E7%9A%84%E5%88%86%E7%95%8C"><span class="post-toc-text">2.1 平台和中台的分界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%AD%E5%8F%B0%E7%9A%84%E5%9B%9B%E4%B8%AA%E5%85%B3%E9%94%AE%E8%AF%8D"><span class="post-toc-text">2.2 中台的四个关键词</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E4%BC%A0%E7%BB%9F%E4%BC%81%E4%B8%9A%E6%95%B0%E5%AD%97%E5%8C%96%E5%BB%BA%E8%AE%BE%E5%9B%9B%E9%98%B6%E6%AE%B5"><span class="post-toc-text">2.3 传统企业数字化建设四阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-4-%E6%95%B0%E5%AD%97%E5%8C%96%E8%BD%AC%E5%9E%8B%E8%A6%81%E6%8F%90%E5%8D%87%E7%9A%84%E4%BA%94%E7%A7%8D%E8%83%BD%E5%8A%9B"><span class="post-toc-text">2.4 数字化转型要提升的五种能力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-5-AKF-%E5%8F%AF%E6%89%A9%E5%B1%95%E8%83%BD%E5%8A%9B%E7%AB%8B%E6%96%B9%E4%BD%93"><span class="post-toc-text">2.5 AKF 可扩展能力立方体</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-6-%E5%89%8D%E4%B8%AD%E5%90%8E%E5%8F%B0%E7%9A%84%E8%81%8C%E8%B4%A3"><span class="post-toc-text">2.6 前中后台的职责</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-7-%E4%B8%AD%E5%8F%B0%E8%83%BD%E5%8A%9B%E6%A1%86%E6%9E%B6"><span class="post-toc-text">2.7 中台能力框架</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81DDD-%E5%9F%BA%E6%9C%AC%E7%9B%98"><span class="post-toc-text">三、DDD 基本盘</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E9%A2%86%E5%9F%9F%E5%92%8C%E5%AD%90%E5%9F%9F"><span class="post-toc-text">3.1 领域和子域</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E9%80%9A%E7%94%A8%E8%AF%AD%E8%A8%80%E5%92%8C%E9%99%90%E7%95%8C%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">3.2 通用语言和限界上下文</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%AE%9E%E4%BD%93%E5%92%8C%E5%80%BC%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">3.3 实体和值对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-%E8%81%9A%E5%90%88%E5%92%8C%E8%81%9A%E5%90%88%E6%A0%B9"><span class="post-toc-text">3.4 聚合和聚合根</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-5-%E9%A2%86%E5%9F%9F%E4%BA%8B%E4%BB%B6"><span class="post-toc-text">3.5 领域事件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-6-DDD-%E5%88%86%E5%B1%82%E6%9E%B6%E6%9E%84%E4%B8%8E%E4%B8%89%E7%A7%8D%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">3.6 DDD 分层架构与三种模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-7-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%A0%87%E5%87%86%E4%BB%A3%E7%A0%81%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">3.7 微服务标准代码模型</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E9%A2%86%E5%9F%9F%E5%BB%BA%E6%A8%A1%E4%B8%8E%E5%BE%AE%E6%9C%8D%E5%8A%A1%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%B3%95"><span class="post-toc-text">四、领域建模与微服务设计方法</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%BA%8B%E4%BB%B6%E9%A3%8E%E6%9A%B4%E7%9A%84%E5%9B%9B%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">4.1 事件风暴的四个阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E5%92%8C%E8%87%AA%E5%BA%95%E5%90%91%E4%B8%8A"><span class="post-toc-text">4.2 自顶向下和自底向上</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E9%A2%86%E5%9F%9F%E5%AF%B9%E8%B1%A1%E5%88%B0%E4%BB%A3%E7%A0%81%E5%AF%B9%E8%B1%A1%E7%9A%84%E6%98%A0%E5%B0%84"><span class="post-toc-text">4.3 领域对象到代码对象的映射</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E4%B8%89%E7%A7%8D%E8%BE%B9%E7%95%8C"><span class="post-toc-text">4.4 三种边界</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%8B%86%E5%88%86%E8%BF%98%E8%A6%81%E7%9C%8B%E9%9D%9E%E4%B8%9A%E5%8A%A1%E5%9B%A0%E7%B4%A0"><span class="post-toc-text">4.5 微服务拆分还要看非业务因素</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-6-%E6%9C%8D%E5%8A%A1%E8%A7%86%E5%9B%BE%E4%B8%8E%E6%95%B0%E6%8D%AE%E8%A7%86%E5%9B%BE"><span class="post-toc-text">4.6 服务视图与数据视图</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-7-%E8%AF%B7%E5%81%87%E8%80%83%E5%8B%A4%E7%A4%BA%E4%BE%8B%E7%9A%84%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">4.7 请假考勤示例的模型</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%BE%AE%E5%89%8D%E7%AB%AF%E4%B8%8E%E4%B8%9A%E5%8A%A1%E5%8D%95%E5%85%83"><span class="post-toc-text">五、微前端与业务单元</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E5%89%8D%E7%AB%AF%E5%8D%95%E4%BD%93%E4%B8%BA%E4%BB%80%E4%B9%88%E6%88%90%E4%B8%BA%E7%93%B6%E9%A2%88"><span class="post-toc-text">5.1 前端单体为什么成为瓶颈</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%BE%AE%E5%89%8D%E7%AB%AF%E4%B8%89%E7%A7%8D%E5%AE%9E%E7%8E%B0"><span class="post-toc-text">5.2 微前端三种实现</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E4%B8%9A%E5%8A%A1%E5%8D%95%E5%85%83"><span class="post-toc-text">5.3 业务单元</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E5%9B%A2%E9%98%9F%E8%BE%B9%E7%95%8C"><span class="post-toc-text">5.4 团队边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E4%BF%9D%E9%99%A9%E8%AE%A2%E5%8D%95%E5%8C%96%E6%A1%88%E4%BE%8B"><span class="post-toc-text">六、保险订单化案例</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E6%99%AE%E9%80%9A%E5%95%86%E5%93%81%E5%92%8C%E4%BF%9D%E9%99%A9%E5%95%86%E5%93%81%E7%9A%84%E5%B7%AE%E5%BC%82"><span class="post-toc-text">6.1 普通商品和保险商品的差异</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E4%B8%9A%E5%8A%A1%E9%A2%86%E5%9F%9F%E5%88%86%E8%A7%A3"><span class="post-toc-text">6.2 业务领域分解</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E5%9B%9B%E4%B8%AA%E9%80%9A%E7%94%A8%E8%83%BD%E5%8A%9B%E4%B8%AD%E5%8F%B0"><span class="post-toc-text">6.3 四个通用能力中台</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-4-%E8%AE%A2%E5%8D%95%E5%8C%96%E9%94%80%E5%94%AE%E6%B5%81%E7%A8%8B"><span class="post-toc-text">6.4 订单化销售流程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-5-%E4%BA%8B%E4%BB%B6%E9%93%BE%E8%A7%A3%E5%86%B3%E6%95%B0%E6%8D%AE%E5%88%86%E6%95%A3"><span class="post-toc-text">6.5 事件链解决数据分散</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-6-%E4%B8%AD%E5%8F%B0%E8%A7%A3%E8%80%A6%EF%BC%8C%E5%89%8D%E5%8F%B0%E8%9E%8D%E5%90%88"><span class="post-toc-text">6.6 中台解耦，前台融合</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E6%BC%94%E8%BF%9B%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E8%90%BD%E5%9C%B0"><span class="post-toc-text">七、演进与分布式落地</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%89%E7%A7%8D%E6%BC%94%E8%BF%9B%E7%AD%96%E7%95%A5"><span class="post-toc-text">7.1 三种演进策略</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-DDD-%E4%BD%BF%E7%94%A8%E8%AF%AF%E5%8C%BA"><span class="post-toc-text">7.2 DDD 使用误区</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99"><span class="post-toc-text">7.3 微服务设计原则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E6%96%B9%E6%A1%88"><span class="post-toc-text">7.4 分布式数据库方案</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-%E6%95%B0%E6%8D%AE%E4%B8%8E%E6%9F%A5%E8%AF%A2%E5%85%B3%E9%94%AE%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">7.5 数据与查询关键设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-6-%E5%88%86%E5%B8%83%E5%BC%8F%E4%BA%8B%E5%8A%A1%E4%B8%8E%E4%BA%8B%E4%BB%B6%E9%A9%B1%E5%8A%A8"><span class="post-toc-text">7.6 分布式事务与事件驱动</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-7-%E5%A4%9A%E4%B8%AD%E5%BF%83%E5%A4%9A%E6%B4%BB%E8%A6%81%E7%82%B9"><span class="post-toc-text">7.7 多中心多活要点</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E8%90%BD%E8%A2%8B%E4%B8%BA%E5%AE%89%EF%BC%9A%E4%B8%80%E5%BC%A0%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E6%89%A7%E8%A1%8C%E6%B8%85%E5%8D%95"><span class="post-toc-text">八、落袋为安：一张可复用的执行清单</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E4%B8%AD%E5%8F%B0%E5%BB%BA%E6%A8%A1%E4%BA%94%E6%AD%A5"><span class="post-toc-text">8.1 中台建模五步</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E5%BE%AE%E6%9C%8D%E5%8A%A1%E8%AE%BE%E8%AE%A1%E6%A3%80%E6%9F%A5%E7%82%B9"><span class="post-toc-text">8.2 微服务设计检查点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-24-%E7%AB%A0%E5%BF%AB%E9%80%9F%E7%B4%A2%E5%BC%95"><span class="post-toc-text">8.3 24 章快速索引</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E6%9C%80%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E7%94%A8%E7%9A%84%E5%8D%81%E6%9D%A1%E5%88%A4%E6%96%AD"><span class="post-toc-text">8.4 最值得反复用的十条判断</span></a></li></ol></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）"><a href="#《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）" class="headerlink" title="《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）"></a>《中台架构与实现：基于DDD和微服务》读书笔记（DeepSeek版）</h1><blockquote>
+<p><strong>这本书最值得带走的，是一条完整的设计链：先从业务领域切出清晰边界，再让领域模型同时向下映射为微服务、向上映射为微前端，最后用聚合和限界上下文保住演进能力，用领域事件把拆分后的能力重新连成企业级流程。</strong></p>
+</blockquote>
+<p>本文依据本地 EPUB《中台架构与实现：基于DDD和微服务》整理。文件元数据署名欧创新、邓頔，ISBN <code>978-7-111-66630-1</code>，电子版由北京华章图文信息有限公司制作发行。全书按阅读顺序覆盖前言、绪论、24 章和结束语，共 249 个 spine 内容文件。</p>
+<p>整理方式：核对目录和 24 章正文，按“中台定位、DDD 战略与战术设计、微服务代码与演进、微前端与业务单元、保险订单化案例、分布式落地”重组。文中表格和 Mermaid 是对原书关系的重新表达，不是原图复制。原书中的图片未逐张转述。已有普通版《中台架构与实现：基于DDD和微服务——读书笔记.md》保留不动；本篇作为独立“DeepSeek版”新建。“DeepSeek版”是文件名与版本标识。</p>
+<span id="more"></span>
+
+<h2 id="一、先建立全书坐标"><a href="#一、先建立全书坐标" class="headerlink" title="一、先建立全书坐标"></a>一、先建立全书坐标</h2><h3 id="1-1-六部分内容地图"><a href="#1-1-六部分内容地图" class="headerlink" title="1.1 六部分内容地图"></a>1.1 六部分内容地图</h3><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>章节</th>
+<th>解决的问题</th>
+<th>最值得带走的方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>认识中台</td>
+<td>绪论、1—4</td>
+<td>平台是不是中台，企业要补哪些能力</td>
+<td>平台解决复用，中台还要解决共享、联通、融合与创新</td>
+</tr>
+<tr>
+<td>DDD 基本原理</td>
+<td>5—11</td>
+<td>领域、边界、对象和分层如何定义</td>
+<td>领域、子域、限界上下文、实体、值对象、聚合、领域事件</td>
+</tr>
+<tr>
+<td>中台领域建模与微服务设计</td>
+<td>12—19</td>
+<td>从领域模型到可落地的微服务代码</td>
+<td>事件风暴、代码模型、对象映射、聚合拆分演进</td>
+</tr>
+<tr>
+<td>前端设计</td>
+<td>20—21</td>
+<td>后端拆了，前端怎么办</td>
+<td>微前端、业务单元、团队职责边界</td>
+</tr>
+<tr>
+<td>中台设计案例</td>
+<td>22</td>
+<td>怎样把全部方法串起来</td>
+<td>保险订单化：核心中台与通用中台协同</td>
+</tr>
+<tr>
+<td>总结</td>
+<td>23—24</td>
+<td>演进策略与分布式关键设计</td>
+<td>绞杀者、修缮者、CQRS、CDC、BFF、多中心多活</td>
+</tr>
+</tbody></table>
+<h3 id="1-2-DDD、中台、微服务的铁三角"><a href="#1-2-DDD、中台、微服务的铁三角" class="headerlink" title="1.2 DDD、中台、微服务的铁三角"></a>1.2 DDD、中台、微服务的铁三角</h3><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>本质</th>
+<th>主要动作</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DDD</td>
+<td>设计思想和方法</td>
+<td>分解领域、划定边界、构建模型</td>
+<td>领域模型、限界上下文、聚合</td>
+</tr>
+<tr>
+<td>中台</td>
+<td>企业级业务模型</td>
+<td>抽象公共能力，沉淀为组件化产品</td>
+<td>核心中台、通用中台</td>
+</tr>
+<tr>
+<td>微服务</td>
+<td>领域模型的系统落地方式</td>
+<td>按边界拆分、部署、运行</td>
+<td>可独立交付的服务单元</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A[企业业务领域] --&gt; B[DDD战略设计]
+    B --&gt; C[子域与限界上下文]
+    C --&gt; D[领域模型]
+    D --&gt; E[DDD战术设计]
+    E --&gt; F[微服务]
+    F --&gt; G[中台系统落地]
+    C --&gt; H[核心中台与通用中台]
+    H --&gt; D</pre>
+
+<h3 id="1-3-全书反复出现的一条链路"><a href="#1-3-全书反复出现的一条链路" class="headerlink" title="1.3 全书反复出现的一条链路"></a>1.3 全书反复出现的一条链路</h3><pre class="mermaid">flowchart TD
+    A[业务目标与问题] --&gt; B[分解领域和子域]
+    B --&gt; C[事件风暴建立通用语言]
+    C --&gt; D[划定限界上下文]
+    D --&gt; E[识别聚合、实体、值对象、领域事件]
+    E --&gt; F[映射为微服务代码模型]
+    F --&gt; G[按现实约束决定单体、模块或微服务]
+    G --&gt; H[微前端与业务单元完成前端融合]
+    H --&gt; I[组织、运营和分布式技术支撑演进]
+    I --&gt; B</pre>
+
+<h2 id="二、中台不是一张系统命名表"><a href="#二、中台不是一张系统命名表" class="headerlink" title="二、中台不是一张系统命名表"></a>二、中台不是一张系统命名表</h2><h3 id="2-1-平台和中台的分界"><a href="#2-1-平台和中台的分界" class="headerlink" title="2.1 平台和中台的分界"></a>2.1 平台和中台的分界</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>平台</th>
+<th>中台</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建设高度</td>
+<td>项目或部门级</td>
+<td>企业级</td>
+</tr>
+<tr>
+<td>主要能力</td>
+<td>API 或数据服务共享</td>
+<td>页面、流程、服务和数据贯通</td>
+</tr>
+<tr>
+<td>解决问题</td>
+<td>公共功能重复建设</td>
+<td>企业级能力复用、联通、融合、创新</td>
+</tr>
+<tr>
+<td>验收重点</td>
+<td>服务是否可用</td>
+<td>完整业务链路是否好用、新场景是否快</td>
+</tr>
+<tr>
+<td>常见结果</td>
+<td>各平台仍相对独立</td>
+<td>前台获得一体化体验</td>
+</tr>
+</tbody></table>
+<h3 id="2-2-中台的四个关键词"><a href="#2-2-中台的四个关键词" class="headerlink" title="2.2 中台的四个关键词"></a>2.2 中台的四个关键词</h3><table>
+<thead>
+<tr>
+<th>关键词</th>
+<th>含义</th>
+<th>判断问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>共享</td>
+<td>能力沉淀为公共资产</td>
+<td>多个渠道是否使用同一套规则和契约</td>
+</tr>
+<tr>
+<td>联通</td>
+<td>前后台与各业务板块连起来</td>
+<td>一笔业务能否跨系统走通</td>
+</tr>
+<tr>
+<td>融合</td>
+<td>页面、流程、数据合成企业级方案</td>
+<td>用户是否只需要一个前台</td>
+</tr>
+<tr>
+<td>创新</td>
+<td>用组合能力支持新商业模式</td>
+<td>新业务接入是否显著变快</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-传统企业数字化建设四阶段"><a href="#2-3-传统企业数字化建设四阶段" class="headerlink" title="2.3 传统企业数字化建设四阶段"></a>2.3 传统企业数字化建设四阶段</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>模式</th>
+<th>主要问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一阶段</td>
+<td>产品外购为主</td>
+<td>套件打包成单体，耦合高、扩展弱</td>
+</tr>
+<tr>
+<td>第二阶段</td>
+<td>自主研发为辅、外包为主</td>
+<td>IT 建设局部可控</td>
+</tr>
+<tr>
+<td>第三阶段</td>
+<td>自主研发为主、外包为辅</td>
+<td>核心能力自主可控，非核心可能外采</td>
+</tr>
+<tr>
+<td>第四阶段</td>
+<td>集团统一运营</td>
+<td>解决子公司重复建设和“后端双核心、前端两张皮”</td>
+</tr>
+</tbody></table>
+<h3 id="2-4-数字化转型要提升的五种能力"><a href="#2-4-数字化转型要提升的五种能力" class="headerlink" title="2.4 数字化转型要提升的五种能力"></a>2.4 数字化转型要提升的五种能力</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>转型方向</th>
+<th>对应 AKF 或中台</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>技术能力</td>
+<td>集中式向分布式</td>
+<td>X 轴容量扩展、技术中台</td>
+</tr>
+<tr>
+<td>应用复杂度</td>
+<td>单体向微服务</td>
+<td>Y 轴业务扩展</td>
+</tr>
+<tr>
+<td>业务复用</td>
+<td>IT 重复建设向中台战略</td>
+<td>Y 轴与业务中台</td>
+</tr>
+<tr>
+<td>移动运营</td>
+<td>PC 向移动线上化</td>
+<td>前台与移动中台</td>
+</tr>
+<tr>
+<td>组织能力</td>
+<td>部门墙向协同组织</td>
+<td>中台组织与运营体系</td>
+</tr>
+</tbody></table>
+<h3 id="2-5-AKF-可扩展能力立方体"><a href="#2-5-AKF-可扩展能力立方体" class="headerlink" title="2.5 AKF 可扩展能力立方体"></a>2.5 AKF 可扩展能力立方体</h3><table>
+<thead>
+<tr>
+<th>轴</th>
+<th>扩展什么</th>
+<th>典型实践</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>X 轴</td>
+<td>无差别复制服务和数据</td>
+<td>负载均衡、多实例、弹性伸缩、读写分离</td>
+</tr>
+<tr>
+<td>Y 轴</td>
+<td>按业务职责划分边界</td>
+<td>单体拆微服务、DDD 领域划分</td>
+</tr>
+<tr>
+<td>Z 轴</td>
+<td>按数据属性分片</td>
+<td>数据库水平切分、单元化架构</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    AKF[AKF扩展能力] --&gt; X[X轴容量扩展]
+    AKF --&gt; Y[Y轴业务扩展]
+    AKF --&gt; Z[Z轴数据扩展]
+    X --&gt; X1[应用和数据库多副本]
+    Y --&gt; Y1[领域边界与微服务]
+    Z --&gt; Z1[分库分片与业务单元]</pre>
+
+<h3 id="2-6-前中后台的职责"><a href="#2-6-前中后台的职责" class="headerlink" title="2.6 前中后台的职责"></a>2.6 前中后台的职责</h3><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>面向对象</th>
+<th>主要职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前台</td>
+<td>客户和一线销售</td>
+<td>营销、交易转化、多业务能力组合</td>
+</tr>
+<tr>
+<td>中台</td>
+<td>运营人员和前台</td>
+<td>业务能力复用、数据服务和运营支撑</td>
+</tr>
+<tr>
+<td>后台</td>
+<td>管理人员</td>
+<td>流程审核、内部管理、后勤支撑</td>
+</tr>
+</tbody></table>
+<h3 id="2-7-中台能力框架"><a href="#2-7-中台能力框架" class="headerlink" title="2.7 中台能力框架"></a>2.7 中台能力框架</h3><table>
+<thead>
+<tr>
+<th>能力层</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>业务中台</td>
+<td>核心中台、通用中台、业务模型演进</td>
+</tr>
+<tr>
+<td>数据中台</td>
+<td>数据采集、治理、建模、服务、资产和指标</td>
+</tr>
+<tr>
+<td>技术中台</td>
+<td>API 网关、开发框架、微服务治理、分布式数据库、数据处理组件</td>
+</tr>
+<tr>
+<td>研发运营</td>
+<td>DevOps、应用日志、链路调用、基础资源监控</td>
+</tr>
+<tr>
+<td>云平台</td>
+<td>IaaS 与 PaaS 云服务化、云运营、云运维</td>
+</tr>
+<tr>
+<td>能力聚合</td>
+<td>BFF 或聚合层完成跨中台服务组合与编排</td>
+</tr>
+<tr>
+<td>组织方法</td>
+<td>中台产品化团队、统一方法和通用语言</td>
+</tr>
+</tbody></table>
+<h2 id="三、DDD-基本盘"><a href="#三、DDD-基本盘" class="headerlink" title="三、DDD 基本盘"></a>三、DDD 基本盘</h2><h3 id="3-1-领域和子域"><a href="#3-1-领域和子域" class="headerlink" title="3.1 领域和子域"></a>3.1 领域和子域</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>划分依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域</td>
+<td>边界内要解决的业务问题域</td>
+<td>企业整体业务范围</td>
+</tr>
+<tr>
+<td>子域</td>
+<td>领域分解后的更小问题域</td>
+<td>业务流程节点或功能模块</td>
+</tr>
+<tr>
+<td>核心子域</td>
+<td>决定企业核心竞争力的子域</td>
+<td>结合企业战略和商业模式</td>
+</tr>
+<tr>
+<td>通用子域</td>
+<td>被多个子域复用的通用功能</td>
+<td>可复用性</td>
+</tr>
+<tr>
+<td>支撑子域</td>
+<td>必需但不决定竞争力、也非广泛复用</td>
+<td>企业运行必需</td>
+</tr>
+</tbody></table>
+<p>核心子域随企业战略变化。同一行业的不同企业，核心子域可能完全不同；资源投入应优先给核心子域，通用子域和支撑子域之间的区分度在投入策略上不高。</p>
+<h3 id="3-2-通用语言和限界上下文"><a href="#3-2-通用语言和限界上下文" class="headerlink" title="3.2 通用语言和限界上下文"></a>3.2 通用语言和限界上下文</h3><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>作用</th>
+<th>容易误解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>通用语言</td>
+<td>团队在事件风暴中形成的统一业务语言</td>
+<td>不是统一所有词语，而是在一个上下文中消除歧义</td>
+</tr>
+<tr>
+<td>限界上下文</td>
+<td>封装通用语言和领域对象的语义边界</td>
+<td>不是天然等于一个进程或一个微服务</td>
+</tr>
+<tr>
+<td>上下文服务地图</td>
+<td>描述上下文之间的依赖</td>
+<td>应形成有向无环网状依赖，避免循环调用</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A[业务专家] --&gt; C[事件风暴]
+    B[技术团队] --&gt; C
+    C --&gt; D[通用语言]
+    D --&gt; E[限界上下文]
+    E --&gt; F[领域模型]
+    F --&gt; G[代码模型与领域对象映射]</pre>
+
+<h3 id="3-3-实体和值对象"><a href="#3-3-实体和值对象" class="headerlink" title="3.3 实体和值对象"></a>3.3 实体和值对象</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>实体</th>
+<th>值对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>识别方式</td>
+<td>唯一标识</td>
+<td>属性值</td>
+</tr>
+<tr>
+<td>可变性</td>
+<td>状态可变</td>
+<td>不可变，整体替换</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>由聚合根管理</td>
+<td>无独立生命周期</td>
+</tr>
+<tr>
+<td>业务职责</td>
+<td>属性加行为</td>
+<td>描述和属性集合</td>
+</tr>
+<tr>
+<td>持久化形态</td>
+<td>DO、PO 多种映射</td>
+<td>属性嵌入或序列化大对象</td>
+</tr>
+<tr>
+<td>设计倾向</td>
+<td>有延续性时使用</td>
+<td>能设计为值对象就优先</td>
+</tr>
+</tbody></table>
+<p>值对象的重要用途是业务快照。订单聚合保存商品、收货地址值对象后，源端数据变化不会影响订单当时的业务事实，也降低跨微服务实时查询依赖。</p>
+<pre class="mermaid">flowchart TD
+    A[客户聚合] --&gt;|地址实体| B[订单聚合]
+    B --&gt;|地址值对象| C[订单实体]
+    A --&gt;|生命周期管理| A
+    C --&gt;|只读引用| C</pre>
+
+<h3 id="3-4-聚合和聚合根"><a href="#3-4-聚合和聚合根" class="headerlink" title="3.4 聚合和聚合根"></a>3.4 聚合和聚合根</h3><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聚合</td>
+<td>业务紧密关联的实体和值对象组成的最小业务逻辑边界</td>
+</tr>
+<tr>
+<td>聚合根</td>
+<td>聚合内唯一的管理者和对外接口，拥有全局 ID 和独立生命周期</td>
+</tr>
+<tr>
+<td>仓储</td>
+<td>一个聚合一个仓储，统一完成持久化</td>
+</tr>
+<tr>
+<td>工厂</td>
+<td>复杂聚合的对象创建和 DO&#x2F;PO 转换</td>
+</tr>
+</tbody></table>
+<p>聚合设计五条原则：</p>
+<ol>
+<li>在一致性边界内建模真正的不变条件。</li>
+<li>设计小聚合，避免过大导致并发冲突和重构困难。</li>
+<li>聚合之间通过唯一 ID 引用，不使用对象引用。</li>
+<li>聚合内强一致，边界外最终一致。</li>
+<li>跨聚合调用上升到应用层完成组合和编排。</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    A[场景分析] --&gt; B[提取实体和值对象]
+    B --&gt; C[找聚合根]
+    C --&gt; D[按内聚关系组聚合]
+    D --&gt; E[按语义边界划分限界上下文]
+    E --&gt; F[领域模型]</pre>
+
+<h3 id="3-5-领域事件"><a href="#3-5-领域事件" class="headerlink" title="3.5 领域事件"></a>3.5 领域事件</h3><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>设计要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>识别</td>
+<td>关注“发生……则……”“做完……通知……”等前后动作</td>
+</tr>
+<tr>
+<td>事件实体</td>
+<td>至少含全局唯一事件 ID、发生时间、事件类型、事件源和业务数据</td>
+</tr>
+<tr>
+<td>微服务内</td>
+<td>用事件总线实现聚合间最终一致，或事务保证强一致</td>
+</tr>
+<tr>
+<td>微服务间</td>
+<td>优先消息中间件异步最终一致，减少同步调用</td>
+</tr>
+<tr>
+<td>持久化</td>
+<td>关键事件先落事件表，用于重发、对账和审计</td>
+</tr>
+<tr>
+<td>发布机制</td>
+<td>应用逻辑推送或 CDC 增量推送</td>
+</tr>
+<tr>
+<td>订阅处理</td>
+<td>应用层订阅，领域服务完成事件业务处理</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">sequenceDiagram
+    participant A as 投保微服务
+    participant M as 消息中间件
+    participant B as 收款微服务
+    A-&gt;&gt;A: 创建缴费通知单与事件
+    A-&gt;&gt;A: 本地持久化业务和事件
+    A-&gt;&gt;M: 发布缴费通知单事件
+    M-&gt;&gt;B: 订阅并接收
+    B-&gt;&gt;B: 持久化事件数据
+    B-&gt;&gt;B: 完成缴费</pre>
+
+<h3 id="3-6-DDD-分层架构与三种模型"><a href="#3-6-DDD-分层架构与三种模型" class="headerlink" title="3.6 DDD 分层架构与三种模型"></a>3.6 DDD 分层架构与三种模型</h3><table>
+<thead>
+<tr>
+<th>层</th>
+<th>职责</th>
+<th>代表对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户接口层</td>
+<td>接口适配和数据适配</td>
+<td>facade、DTO、Assembler</td>
+</tr>
+<tr>
+<td>应用层</td>
+<td>用例编排和服务组合</td>
+<td>应用服务、事件发布订阅</td>
+</tr>
+<tr>
+<td>领域层</td>
+<td>核心业务逻辑</td>
+<td>聚合根、实体、值对象、领域服务、领域事件</td>
+</tr>
+<tr>
+<td>基础层</td>
+<td>通用技术和资源服务</td>
+<td>仓储实现、配置、工具</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    UI[用户接口层] --&gt; APP[应用层]
+    APP --&gt; DOM[领域层]
+    DOM --&gt;|仓储接口| INF[基础层]
+    INF --&gt;|仓储实现| INF</pre>
+
+<table>
+<thead>
+<tr>
+<th>架构</th>
+<th>核心特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DDD 分层</td>
+<td>上下分层，严格分层下只依赖直接下层</td>
+</tr>
+<tr>
+<td>洋葱架构</td>
+<td>由外向内依赖，领域模型在中心</td>
+</tr>
+<tr>
+<td>六边形架构</td>
+<td>端口适配器，内六边形业务，外六边形适配</td>
+</tr>
+</tbody></table>
+<p>三种模型的共同点是隔离核心业务逻辑与外部应用、基础资源，把前端变化拦在应用层之外。</p>
+<h3 id="3-7-微服务标准代码模型"><a href="#3-7-微服务标准代码模型" class="headerlink" title="3.7 微服务标准代码模型"></a>3.7 微服务标准代码模型</h3><table>
+<thead>
+<tr>
+<th>目录</th>
+<th>二级结构</th>
+<th>存放内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>interfaces</td>
+<td>assembler、dto、facade</td>
+<td>接口封装、DTO 与 DO 转换</td>
+</tr>
+<tr>
+<td>application</td>
+<td>event、service</td>
+<td>应用服务、事件发布订阅</td>
+</tr>
+<tr>
+<td>domain</td>
+<td>聚合目录</td>
+<td>entity、event、service、repository</td>
+</tr>
+<tr>
+<td>infrastructure</td>
+<td>config、util</td>
+<td>配置、数据库、消息、缓存等</td>
+</tr>
+</tbody></table>
+<p>聚合代码整体放进一个目录，是为了以后按聚合边界做微服务拆分和重组。</p>
+<h2 id="四、领域建模与微服务设计方法"><a href="#四、领域建模与微服务设计方法" class="headerlink" title="四、领域建模与微服务设计方法"></a>四、领域建模与微服务设计方法</h2><h3 id="4-1-事件风暴的四个阶段"><a href="#4-1-事件风暴的四个阶段" class="headerlink" title="4.1 事件风暴的四个阶段"></a>4.1 事件风暴的四个阶段</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要动作</th>
+<th>产物</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>产品愿景分析</td>
+<td>统一目标用户、核心价值、差异点</td>
+<td>产品愿景墙</td>
+</tr>
+<tr>
+<td>场景分析</td>
+<td>从用户旅程找命令、事件、外部依赖</td>
+<td>场景贴纸墙</td>
+</tr>
+<tr>
+<td>领域建模</td>
+<td>提取实体，组聚合，划限界上下文</td>
+<td>领域模型、上下文服务地图</td>
+</tr>
+<tr>
+<td>微服务拆分与设计</td>
+<td>结合技术、团队等非业务因素</td>
+<td>微服务边界和设计</td>
+</tr>
+</tbody></table>
+<p>事件风暴是团队统一通用语言的过程。领域专家是核心角色；如果没有专职领域专家，可从业务人员、需求分析人员、产品经理或资深开发中按“懂业务且懂为什么”的标准选择。</p>
+<pre class="mermaid">flowchart LR
+    A[产品愿景分析] --&gt; B[场景分析]
+    B --&gt; C[提取领域对象]
+    C --&gt; D[构建聚合]
+    D --&gt; E[划分限界上下文]
+    E --&gt; F[微服务拆分与设计]</pre>
+
+<h3 id="4-2-自顶向下和自底向上"><a href="#4-2-自顶向下和自底向上" class="headerlink" title="4.2 自顶向下和自底向上"></a>4.2 自顶向下和自底向上</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>起点</th>
+<th>适用场景</th>
+<th>关键步骤</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自顶向下</td>
+<td>企业战略和业务目标</td>
+<td>全新系统、推倒重建</td>
+<td>分解子域，逐域建模，再拆微服务</td>
+</tr>
+<tr>
+<td>自底向上</td>
+<td>已有系统和重复建设</td>
+<td>遗留系统演进式重构</td>
+<td>分别建模，找基准域，抽象重组，归类中台</td>
+</tr>
+</tbody></table>
+<p>自底向上的口诀是“分域建模型，找准基准域，划分上下文，聚合重归类”。</p>
+<pre class="mermaid">flowchart TD
+    A[自顶向下] --&gt; B[领域逐级分解]
+    B --&gt; C[子域建模]
+    C --&gt; D[微服务拆分]
+    E[自底向上] --&gt; F[按现有应用分别建模]
+    F --&gt; G[找基准域并对比]
+    G --&gt; H[聚合重组与抽象]
+    H --&gt; I[中台归类和微服务设计]</pre>
+
+<h3 id="4-3-领域对象到代码对象的映射"><a href="#4-3-领域对象到代码对象的映射" class="headerlink" title="4.3 领域对象到代码对象的映射"></a>4.3 领域对象到代码对象的映射</h3><table>
+<thead>
+<tr>
+<th>层</th>
+<th>领域对象</th>
+<th>代码形态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户接口层</td>
+<td>用例接口、数据视图</td>
+<td>facade、DTO、Assembler</td>
+</tr>
+<tr>
+<td>应用层</td>
+<td>用例和流程</td>
+<td>AppService、事件订阅</td>
+</tr>
+<tr>
+<td>领域层</td>
+<td>聚合根、实体、值对象、领域服务、事件、仓储、工厂</td>
+<td>实体类、值对象类、DomainService、Event、Repository</td>
+</tr>
+<tr>
+<td>基础层</td>
+<td>持久化和资源访问</td>
+<td>PO、仓储实现、JPA&#x2F;DAO</td>
+</tr>
+</tbody></table>
+<p>服务从下到上依次为：实体方法、领域服务、应用服务、facade 接口。严格分层架构下要逐层封装，避免跨层调用导致边界失控。</p>
+<h3 id="4-4-三种边界"><a href="#4-4-三种边界" class="headerlink" title="4.4 三种边界"></a>4.4 三种边界</h3><table>
+<thead>
+<tr>
+<th>边界</th>
+<th>定义</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>逻辑边界</td>
+<td>微服务内聚合之间</td>
+<td>以聚合为单位重组领域模型</td>
+</tr>
+<tr>
+<td>物理边界</td>
+<td>微服务之间</td>
+<td>独立开发、部署、运行和故障隔离</td>
+</tr>
+<tr>
+<td>代码边界</td>
+<td>分层和聚合目录之间</td>
+<td>控制代码变更范围，方便拆分组合</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[限界上下文] --&gt; B[物理边界]
+    B --&gt; C[微服务]
+    C --&gt; D[逻辑边界]
+    D --&gt; E[聚合A]
+    D --&gt; F[聚合B]
+    E --&gt; G[聚合代码目录]
+    F --&gt; G</pre>
+
+<p>聚合是最小拆分单元，但不建议过度拆分。逻辑边界可以先不变成物理边界，等具备服务治理和运维能力后再拆。</p>
+<h3 id="4-5-微服务拆分还要看非业务因素"><a href="#4-5-微服务拆分还要看非业务因素" class="headerlink" title="4.5 微服务拆分还要看非业务因素"></a>4.5 微服务拆分还要看非业务因素</h3><table>
+<thead>
+<tr>
+<th>因素</th>
+<th>拆分依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>领域模型</td>
+<td>按限界上下文和职责单一性</td>
+</tr>
+<tr>
+<td>需求变化频率</td>
+<td>敏态与稳态分离</td>
+</tr>
+<tr>
+<td>性能要求</td>
+<td>高压力业务独立，避免拖累其他业务</td>
+</tr>
+<tr>
+<td>组织与团队</td>
+<td>团队约 10—12 人，沟通边界留在小团队内</td>
+</tr>
+<tr>
+<td>安全边界</td>
+<td>特殊安全要求独立</td>
+</tr>
+<tr>
+<td>技术异构</td>
+<td>不同语言、大数据技术栈按边界拆</td>
+</tr>
+</tbody></table>
+<h3 id="4-6-服务视图与数据视图"><a href="#4-6-服务视图与数据视图" class="headerlink" title="4.6 服务视图与数据视图"></a>4.6 服务视图与数据视图</h3><table>
+<thead>
+<tr>
+<th>服务</th>
+<th>所在层</th>
+<th>职能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>facade</td>
+<td>用户接口层</td>
+<td>RESTful 请求解析、DTO 组装</td>
+</tr>
+<tr>
+<td>应用服务</td>
+<td>应用层</td>
+<td>编排领域服务和外部应用服务</td>
+</tr>
+<tr>
+<td>领域服务</td>
+<td>领域层</td>
+<td>组合多实体完成核心业务逻辑</td>
+</tr>
+<tr>
+<td>仓储服务</td>
+<td>基础层</td>
+<td>持久化和数据初始化</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>数据对象</th>
+<th>位置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PO</td>
+<td>基础层</td>
+<td>与数据库结构映射</td>
+</tr>
+<tr>
+<td>DO</td>
+<td>领域层</td>
+<td>运行时核心业务载体</td>
+</tr>
+<tr>
+<td>DTO</td>
+<td>用户接口层、应用层</td>
+<td>前端与微服务间数据传输</td>
+</tr>
+<tr>
+<td>VO</td>
+<td>前端</td>
+<td>页面或组件展示数据</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    VO[前端VO] --&gt;|DTO| UI[facade接口]
+    UI --&gt;|DTO转DO| APP[应用服务]
+    APP --&gt;|DO| DOM[领域服务与实体]
+    DOM --&gt;|DO转PO| REPO[仓储]
+    REPO --&gt; DB[数据库]</pre>
+
+<h3 id="4-7-请假考勤示例的模型"><a href="#4-7-请假考勤示例的模型" class="headerlink" title="4.7 请假考勤示例的模型"></a>4.7 请假考勤示例的模型</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>场景分析</td>
+<td>请假、审批、考勤三类场景</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>请假聚合、人员组织关系聚合、考勤聚合</td>
+</tr>
+<tr>
+<td>限界上下文</td>
+<td>请假、考勤统计</td>
+</tr>
+<tr>
+<td>微服务</td>
+<td>请假微服务、考勤微服务</td>
+</tr>
+<tr>
+<td>聚合根</td>
+<td>请假单、人员</td>
+</tr>
+</tbody></table>
+<p>考勤聚合没有聚合根，属于贫领域模型，但可沿用聚合、分层、仓储等方法。</p>
+<h2 id="五、微前端与业务单元"><a href="#五、微前端与业务单元" class="headerlink" title="五、微前端与业务单元"></a>五、微前端与业务单元</h2><h3 id="5-1-前端单体为什么成为瓶颈"><a href="#5-1-前端单体为什么成为瓶颈" class="headerlink" title="5.1 前端单体为什么成为瓶颈"></a>5.1 前端单体为什么成为瓶颈</h3><p>后端微服务化后，前端仍是一个大单体。需求拆分时后端任务分散到多个团队，前端任务却始终指向一个团队；单一模块无法独立发布、测试、扩缩容，前端逐渐成为交付瓶颈。</p>
+<h3 id="5-2-微前端三种实现"><a href="#5-2-微前端三种实现" class="headerlink" title="5.2 微前端三种实现"></a>5.2 微前端三种实现</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>原理</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>iframe</td>
+<td>页面内嵌独立应用</td>
+<td>隔离强、实现简单</td>
+</tr>
+<tr>
+<td>页面布局服务</td>
+<td>服务端按路由组装片段</td>
+<td>Tailor、BigPipe 式流式渲染</td>
+</tr>
+<tr>
+<td>微前端框架</td>
+<td>注册、激活、挂载、卸载子应用</td>
+<td>Single-SPA 等技术栈无关</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A[企业级主应用] --&gt; B[微前端模块加载器]
+    B --&gt; C[商品微前端]
+    B --&gt; D[投保录单微前端]
+    B --&gt; E[购物车微前端]
+    B --&gt; F[订单微前端]
+    C --&gt; G[商品微服务]
+    D --&gt; H[投保微服务]
+    E --&gt; I[购物车微服务]
+    F --&gt; J[订单微服务]</pre>
+
+<h3 id="5-3-业务单元"><a href="#5-3-业务单元" class="headerlink" title="5.3 业务单元"></a>5.3 业务单元</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>组成</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单一业务单元</td>
+<td>一个微前端加一个微服务</td>
+<td>领域模型前后端都自包含</td>
+</tr>
+<tr>
+<td>组合业务单元</td>
+<td>一个微前端加多个微服务</td>
+<td>中台需要保持前端完整流程</td>
+</tr>
+<tr>
+<td>通用业务单元</td>
+<td>可复用微前端加通用微服务</td>
+<td>订单、支付等页面级复用</td>
+</tr>
+</tbody></table>
+<p>业务单元以领域模型为基准，向上做微前端，向下做微服务，组合成页面级和 API 级都能复用的组件。</p>
+<pre class="mermaid">flowchart TD
+    A[领域模型] --&gt; B[微前端]
+    A --&gt; C[微服务]
+    B --&gt; D[业务单元]
+    C --&gt; D
+    D --&gt; E[企业级App集成]
+    D --&gt; F[微前端应用快速发布]
+    D --&gt; G[第三方容器集成]</pre>
+
+<h3 id="5-4-团队边界"><a href="#5-4-团队边界" class="headerlink" title="5.4 团队边界"></a>5.4 团队边界</h3><table>
+<thead>
+<tr>
+<th>团队</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中台项目团队</td>
+<td>按领域模型组建，交付完整业务单元</td>
+</tr>
+<tr>
+<td>企业级前端团队</td>
+<td>主页面与微前端集成、统一风格、微前端基础设施</td>
+</tr>
+<tr>
+<td>各业务单元</td>
+<td>独立开发、测试、部署、运维和运营</td>
+</tr>
+</tbody></table>
+<p>这样把 API 集成交给业务单元内部完成，企业级前端只做微前端集成，降低技术敏感性和沟通成本。</p>
+<h2 id="六、保险订单化案例"><a href="#六、保险订单化案例" class="headerlink" title="六、保险订单化案例"></a>六、保险订单化案例</h2><h3 id="6-1-普通商品和保险商品的差异"><a href="#6-1-普通商品和保险商品的差异" class="headerlink" title="6.1 普通商品和保险商品的差异"></a>6.1 普通商品和保险商品的差异</h3><table>
+<thead>
+<tr>
+<th>流程</th>
+<th>普通商品</th>
+<th>保险商品</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>选品</td>
+<td>加入购物车</td>
+<td>录单、报价</td>
+</tr>
+<tr>
+<td>生成交易凭证</td>
+<td>订单</td>
+<td>投保单，核保通过后转保单</td>
+</tr>
+<tr>
+<td>价格</td>
+<td>固定单价</td>
+<td>按保费因子计算</td>
+</tr>
+<tr>
+<td>履约</td>
+<td>发货、收货</td>
+<td>电子保单、后台结算</td>
+</tr>
+<tr>
+<td>售后</td>
+<td>退换货</td>
+<td>批改、理赔等保险流程</td>
+</tr>
+</tbody></table>
+<p>保险引入订单，是为了把不同产品领域的差异屏蔽在订单之外，让商品、购物车、订单和支付通用能力承载统一销售界面。</p>
+<h3 id="6-2-业务领域分解"><a href="#6-2-业务领域分解" class="headerlink" title="6.2 业务领域分解"></a>6.2 业务领域分解</h3><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>子域</th>
+<th>领域模型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心能力中台</td>
+<td>按产品集合聚类的承保业务</td>
+<td>投保、保单管理</td>
+</tr>
+<tr>
+<td>通用能力中台</td>
+<td>商品、购物车、订单、支付、用户、客户</td>
+<td>各自领域模型</td>
+</tr>
+<tr>
+<td>后台</td>
+<td>佣金、再保、财务等</td>
+<td>由领域事件异步衔接</td>
+</tr>
+</tbody></table>
+<p>多产品建模采用聚类分析。把领域模型相似的产品集合为单位建模，避免为每个产品建模，也避免把上千种产品硬塞进一个领域模型。</p>
+<h3 id="6-3-四个通用能力中台"><a href="#6-3-四个通用能力中台" class="headerlink" title="6.3 四个通用能力中台"></a>6.3 四个通用能力中台</h3><table>
+<thead>
+<tr>
+<th>中台</th>
+<th>保险场景下的差异</th>
+<th>关键领域对象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>商品中心</td>
+<td>无库存和数量，商品清单化展示</td>
+<td>商品聚合：产品、条款、责任</td>
+</tr>
+<tr>
+<td>购物车</td>
+<td>投保单异步自动入车，不是手动加购</td>
+<td>购物车聚合、购物结算聚合</td>
+</tr>
+<tr>
+<td>订单中心</td>
+<td>无发货、收货、退换货和拆单</td>
+<td>订单聚合、保单清单、缴费凭证</td>
+</tr>
+<tr>
+<td>支付中心</td>
+<td>收款记录贯穿应收、实收、缴费通知</td>
+<td>收款记录聚合</td>
+</tr>
+</tbody></table>
+<h3 id="6-4-订单化销售流程"><a href="#6-4-订单化销售流程" class="headerlink" title="6.4 订单化销售流程"></a>6.4 订单化销售流程</h3><pre class="mermaid">flowchart TD
+    A[选择商品] --&gt; B[录单与报价]
+    B --&gt; C[生成投保单]
+    C --&gt;|领域事件| D[购物车]
+    D --&gt; E[生成购物结算单]
+    E --&gt;|领域事件| F[订单中心]
+    F --&gt; G[生成缴费通知单]
+    G --&gt;|领域事件| H[支付中心]
+    H --&gt; I[完成缴费]
+    I --&gt;|缴费凭证事件| F
+    F --&gt;|缴费完成事件| C
+    C --&gt; J[投保单转保单]
+    J --&gt; K[保单管理]
+    K --&gt; L[再保、佣金、财务]</pre>
+
+<h3 id="6-5-事件链解决数据分散"><a href="#6-5-事件链解决数据分散" class="headerlink" title="6.5 事件链解决数据分散"></a>6.5 事件链解决数据分散</h3><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>发布方</th>
+<th>订阅方</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>投保单已生成</td>
+<td>投保微服务</td>
+<td>购物车</td>
+<td>汇总未结算投保单</td>
+</tr>
+<tr>
+<td>核保已通过</td>
+<td>核保微服务</td>
+<td>投保微服务</td>
+<td>更新核保状态</td>
+</tr>
+<tr>
+<td>购物结算单已生成</td>
+<td>购物车</td>
+<td>订单中心</td>
+<td>生成订单</td>
+</tr>
+<tr>
+<td>缴费通知单已生成</td>
+<td>订单中心</td>
+<td>支付中心</td>
+<td>发起收款</td>
+</tr>
+<tr>
+<td>缴费已完成</td>
+<td>支付中心</td>
+<td>订单中心</td>
+<td>回写缴费凭证</td>
+</tr>
+<tr>
+<td>缴费已完成通知</td>
+<td>订单中心</td>
+<td>各投保微服务</td>
+<td>触发转保单</td>
+</tr>
+</tbody></table>
+<h3 id="6-6-中台解耦，前台融合"><a href="#6-6-中台解耦，前台融合" class="headerlink" title="6.6 中台解耦，前台融合"></a>6.6 中台解耦，前台融合</h3><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>实现方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>后端分</td>
+<td>DDD 领域边界、微服务、聚合</td>
+</tr>
+<tr>
+<td>前端分</td>
+<td>微前端、业务单元</td>
+</tr>
+<tr>
+<td>前台合</td>
+<td>企业级 App 按路由动态加载微前端</td>
+</tr>
+<tr>
+<td>中台合</td>
+<td>领域事件异步串联业务</td>
+</tr>
+<tr>
+<td>数据合</td>
+<td>在线数据服务、视图服务、数据中台</td>
+</tr>
+<tr>
+<td>后台解耦</td>
+<td>领域事件异步送再保、佣金、财务</td>
+</tr>
+</tbody></table>
+<h2 id="七、演进与分布式落地"><a href="#七、演进与分布式落地" class="headerlink" title="七、演进与分布式落地"></a>七、演进与分布式落地</h2><h3 id="7-1-三种演进策略"><a href="#7-1-三种演进策略" class="headerlink" title="7.1 三种演进策略"></a>7.1 三种演进策略</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>做法</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>绞杀者策略</td>
+<td>外部新建微服务，逐步替代单体</td>
+<td>单体整体微服务化</td>
+</tr>
+<tr>
+<td>修缮者策略</td>
+<td>保留单体，剥离局部功能独立</td>
+<td>局部性能或质量问题</td>
+</tr>
+<tr>
+<td>另起炉灶</td>
+<td>推倒重做，新系统切换</td>
+<td>大型核心应用不推荐</td>
+</tr>
+</tbody></table>
+<h3 id="7-2-DDD-使用误区"><a href="#7-2-DDD-使用误区" class="headerlink" title="7.2 DDD 使用误区"></a>7.2 DDD 使用误区</h3><table>
+<thead>
+<tr>
+<th>误区</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>所有领域都用 DDD</td>
+<td>先聚焦核心子域，再逐步推广</td>
+</tr>
+<tr>
+<td>全部采用 DDD 战术设计</td>
+<td>复杂联表、统计等场景可保留传统方法</td>
+</tr>
+<tr>
+<td>重战术轻战略</td>
+<td>战略设计决定微服务边界和质量</td>
+</tr>
+<tr>
+<td>DDD 只适用于微服务</td>
+<td>边界清晰的单体也可先按 DDD 设计，日后再拆</td>
+</tr>
+</tbody></table>
+<h3 id="7-3-微服务设计原则"><a href="#7-3-微服务设计原则" class="headerlink" title="7.3 微服务设计原则"></a>7.3 微服务设计原则</h3><ol>
+<li>领域驱动设计优先于数据驱动和界面驱动。</li>
+<li>要边界清晰的微服务，不要分布式小单体。</li>
+<li>分层职能清晰，不让领域逻辑流失到应用层。</li>
+<li>做自己能掌控的微服务，不因过度拆分增加维护成本。</li>
+</ol>
+<h3 id="7-4-分布式数据库方案"><a href="#7-4-分布式数据库方案" class="headerlink" title="7.4 分布式数据库方案"></a>7.4 分布式数据库方案</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>特点</th>
+<th>成本与适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原生分布式数据库</td>
+<td>多副本、Paxos、高可用</td>
+<td>能力强，实施成本高</td>
+</tr>
+<tr>
+<td>集中式数据库加中间件</td>
+<td>中间件路由，数据库自身同步</td>
+<td>成本和能力适中</td>
+</tr>
+<tr>
+<td>集中式数据库加分库类库</td>
+<td>JAR 随应用部署，路由和归集</td>
+<td>适合简单读写场景</td>
+</tr>
+</tbody></table>
+<h3 id="7-5-数据与查询关键设计"><a href="#7-5-数据与查询关键设计" class="headerlink" title="7.5 数据与查询关键设计"></a>7.5 数据与查询关键设计</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分库主键</td>
+<td>与客户接触的业务优先用客户 ID，数据同单元</td>
+</tr>
+<tr>
+<td>数据同步复制</td>
+<td>CDC 增量日志捕获，替代 ETL 和定时提数</td>
+</tr>
+<tr>
+<td>跨主题查询</td>
+<td>汇集到主题数据库，提前做宽表或数据模型</td>
+</tr>
+<tr>
+<td>小表关联查询</td>
+<td>小表广播，主数据变化后异步刷新冗余表</td>
+</tr>
+<tr>
+<td>高频热点数据</td>
+<td>Redis 缓存，模糊查询用 ElasticSearch</td>
+</tr>
+<tr>
+<td>前后序数据</td>
+<td>用领域事件冗余前序数据为实体或值对象</td>
+</tr>
+</tbody></table>
+<h3 id="7-6-分布式事务与事件驱动"><a href="#7-6-分布式事务与事件驱动" class="headerlink" title="7.6 分布式事务与事件驱动"></a>7.6 分布式事务与事件驱动</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>分布式事务</th>
+<th>领域事件驱动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一致性</td>
+<td>强一致</td>
+<td>最终一致</td>
+</tr>
+<tr>
+<td>实时性</td>
+<td>高</td>
+<td>可放宽</td>
+</tr>
+<tr>
+<td>性能代价</td>
+<td>高</td>
+<td>较低</td>
+</tr>
+<tr>
+<td>耦合</td>
+<td>强</td>
+<td>弱</td>
+</tr>
+<tr>
+<td>适用</td>
+<td>实时性要求高的场景</td>
+<td>非实时场景优先</td>
+</tr>
+</tbody></table>
+<h3 id="7-7-多中心多活要点"><a href="#7-7-多中心多活要点" class="headerlink" title="7.7 多中心多活要点"></a>7.7 多中心多活要点</h3><table>
+<thead>
+<tr>
+<th>设计点</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分布式数据库</td>
+<td>支持多中心部署、多副本和同步复制</td>
+</tr>
+<tr>
+<td>单元化架构</td>
+<td>业务单元自包含，单元间隔离，避免跨单元调用</td>
+</tr>
+<tr>
+<td>访问路由</td>
+<td>接入层、应用层、数据层统一路由</td>
+</tr>
+<tr>
+<td>全局配置</td>
+<td>实时同步，灾难时一键切换</td>
+</tr>
+</tbody></table>
+<h2 id="八、落袋为安：一张可复用的执行清单"><a href="#八、落袋为安：一张可复用的执行清单" class="headerlink" title="八、落袋为安：一张可复用的执行清单"></a>八、落袋为安：一张可复用的执行清单</h2><h3 id="8-1-中台建模五步"><a href="#8-1-中台建模五步" class="headerlink" title="8.1 中台建模五步"></a>8.1 中台建模五步</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>按流程节点或功能集合把领域分解为子域，归类核心中台和通用中台</td>
+</tr>
+<tr>
+<td>2</td>
+<td>在每个子域用事件风暴找实体、聚合、限界上下文</td>
+</tr>
+<tr>
+<td>3</td>
+<td>选主领域模型，归并重复或游离的领域对象</td>
+</tr>
+<tr>
+<td>4</td>
+<td>逐一对其他领域模型做同样归并</td>
+</tr>
+<tr>
+<td>5</td>
+<td>把领域模型作为微服务设计输入，完成落地</td>
+</tr>
+</tbody></table>
+<h3 id="8-2-微服务设计检查点"><a href="#8-2-微服务设计检查点" class="headerlink" title="8.2 微服务设计检查点"></a>8.2 微服务设计检查点</h3><table>
+<thead>
+<tr>
+<th>检查点</th>
+<th>关键问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聚合边界</td>
+<td>每次事务是否最多改一个聚合</td>
+</tr>
+<tr>
+<td>对象引用</td>
+<td>聚合之间是否用 ID 而非对象引用</td>
+</tr>
+<tr>
+<td>分层</td>
+<td>应用层是否有核心领域逻辑</td>
+</tr>
+<tr>
+<td>数据对象</td>
+<td>DO、PO、DTO、VO 是否各司其职</td>
+</tr>
+<tr>
+<td>拆分依据</td>
+<td>是否考虑变化频率、性能、团队、安全、技术异构</td>
+</tr>
+<tr>
+<td>演进能力</td>
+<td>能否以聚合目录为单位拆分或重组</td>
+</tr>
+</tbody></table>
+<h3 id="8-3-24-章快速索引"><a href="#8-3-24-章快速索引" class="headerlink" title="8.3 24 章快速索引"></a>8.3 24 章快速索引</h3><table>
+<thead>
+<tr>
+<th>章节</th>
+<th>一句话索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>绪论</td>
+<td>大型企业需要数字化来降低协同和创新成本</td>
+</tr>
+<tr>
+<td>第1章</td>
+<td>中台是企业级能力复用平台，不只是共享平台</td>
+</tr>
+<tr>
+<td>第2章</td>
+<td>业务、数据、技术、组织四类能力共同构成中台</td>
+</tr>
+<tr>
+<td>第3章</td>
+<td>微服务拆分需要 DDD 提供业务边界</td>
+</tr>
+<tr>
+<td>第4章</td>
+<td>DDD 战略设计做建模，战术设计做落地</td>
+</tr>
+<tr>
+<td>第5章</td>
+<td>领域分而治之，核心子域决定资源投入</td>
+</tr>
+<tr>
+<td>第6章</td>
+<td>通用语言和限界上下文消除语义歧义</td>
+</tr>
+<tr>
+<td>第7章</td>
+<td>实体看身份，值对象看值和描述</td>
+</tr>
+<tr>
+<td>第8章</td>
+<td>聚合是数据修改和持久化的基本单元</td>
+</tr>
+<tr>
+<td>第9章</td>
+<td>领域事件以最终一致方式解耦微服务</td>
+</tr>
+<tr>
+<td>第10章</td>
+<td>用户接口、应用、领域、基础四层各司其职</td>
+</tr>
+<tr>
+<td>第11章</td>
+<td>洋葱和六边形都围绕领域模型隔离适配</td>
+</tr>
+<tr>
+<td>第12章</td>
+<td>事件风暴完成愿景、场景、建模和拆分</td>
+</tr>
+<tr>
+<td>第13章</td>
+<td>自顶向下或自底向上重构中台业务模型</td>
+</tr>
+<tr>
+<td>第14章</td>
+<td>用 DDD 分层定义微服务代码目录</td>
+</tr>
+<tr>
+<td>第15章</td>
+<td>建立领域对象与代码对象一一映射</td>
+</tr>
+<tr>
+<td>第16章</td>
+<td>逻辑、物理、代码边界支撑演进式架构</td>
+</tr>
+<tr>
+<td>第17章</td>
+<td>服务和数据在各层按职责组合与转换</td>
+</tr>
+<tr>
+<td>第18章</td>
+<td>请假案例走完战略设计和战术设计</td>
+</tr>
+<tr>
+<td>第19章</td>
+<td>代码示例解释聚合、事件、仓储、工厂和 facade</td>
+</tr>
+<tr>
+<td>第20章</td>
+<td>微前端用 Tailor 或 Single-SPA 解耦前端</td>
+</tr>
+<tr>
+<td>第21章</td>
+<td>业务单元让微前端和微服务成组交付</td>
+</tr>
+<tr>
+<td>第22章</td>
+<td>保险订单化实现“中台解耦，前台融合”</td>
+</tr>
+<tr>
+<td>第23章</td>
+<td>演进策略、误区、设计原则和拆分因素</td>
+</tr>
+<tr>
+<td>第24章</td>
+<td>分布式数据库、CDC、BFF、多中心多活</td>
+</tr>
+</tbody></table>
+<h3 id="8-4-最值得反复用的十条判断"><a href="#8-4-最值得反复用的十条判断" class="headerlink" title="8.4 最值得反复用的十条判断"></a>8.4 最值得反复用的十条判断</h3><ol>
+<li>微服务是手段，业务响应和可演进才是目标。</li>
+<li>子域分类首先服务资源配置，核心不等于公共。</li>
+<li>限界上下文决定语义边界，微服务还要叠加技术和组织约束。</li>
+<li>聚合的价值是守住业务不变量，而不是把对象随便装在一起。</li>
+<li>一次事务最多改一个聚合，聚合之间用最终一致。</li>
+<li>值对象快照既保留业务事实，也降低跨服务查询依赖。</li>
+<li>应用层编排，领域层表达规则，不能让领域逻辑上浮。</li>
+<li>清晰的聚合代码边界让微服务拆分和重组变得便宜。</li>
+<li>微前端解决解耦，业务单元解决“拆完还能合成完整业务”。</li>
+<li>组织能力最难建设，技术、数据、业务、组织的实施难度依次上升。</li>
+</ol>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/'>
+                            软件架构
+                        </a>
+                    
+                        <a href='/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/'>
+                            微服务
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
+                            分布式系统
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E5%BB%BA%E6%A8%A1/'>
+                            领域建模
+                        </a>
+                    
+                        <a href='/tags/%E4%B8%AD%E5%8F%B0%E6%9E%B6%E6%9E%84/'>
+                            中台架构
+                        </a>
+                    
+                        <a href='/tags/DDD/'>
+                            DDD
+                        </a>
+                    
+                        <a href='/tags/%E5%BE%AE%E5%89%8D%E7%AB%AF/'>
+                            微前端
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/engineering-executives-primer-deepseek/'>《The Engineering Executive’s Primer》读书笔记（DeepSeek版）：工程高管的操作系统</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/internet-age-four-books-deepseek/">《互联网时代要读的书（套装共四册）》读书笔记（DeepSeek版）</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Domain-Driven Design: The First 15 Years》读书笔记（DeepSeek版）：23篇文章里的建模决策手册" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Domain-Driven Design: The First 15 Years》读书笔记（DeepSeek版）：23篇文章里的建模决策手册
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：9.8k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：36分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8ADomain-Driven-Design-The-First-15-Years%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《Domain-Driven Design: The First 15 Years》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E5%86%B3%E7%AD%96%E9%93%BE"><span class="post-toc-text">一、全书决策链</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-23-%E7%AF%87%E6%AD%A3%E6%96%87%E9%80%9F%E8%A7%88"><span class="post-toc-text">1.1 23 篇正文速览</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E5%88%A4%E6%96%AD%E9%97%AE%E9%A2%98%EF%BC%9A%E5%A4%8D%E6%9D%82%E5%BA%A6%E3%80%81%E6%97%A0%E7%9F%A5%E5%92%8C%E5%81%8F%E8%A7%81"><span class="post-toc-text">二、先判断问题：复杂度、无知和偏见</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-Millett-%E7%9A%84%E4%BA%94%E6%9D%A1%E7%AC%AC%E4%B8%80%E6%80%A7%E5%8E%9F%E7%90%86"><span class="post-toc-text">2.1 Millett 的五条第一性原理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E9%97%AE%E9%A2%98%E7%A9%BA%E9%97%B4%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%E7%A9%BA%E9%97%B4"><span class="post-toc-text">2.2 问题空间与解决方案空间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-Cynefin-%E4%BA%94%E5%9F%9F%E4%B8%8E-DDD-%E9%80%82%E7%94%A8%E8%8C%83%E5%9B%B4"><span class="post-toc-text">2.3 Cynefin 五域与 DDD 适用范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-4-%E4%BA%94%E4%B8%AA%E6%97%A0%E7%9F%A5%E5%B1%82%E7%BA%A7"><span class="post-toc-text">2.4 五个无知层级</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-5-%E8%AE%A4%E8%AF%86%E8%AE%A4%E7%9F%A5%E5%81%8F%E5%B7%AE"><span class="post-toc-text">2.5 认识认知偏差</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-6-%E2%80%9C%E6%97%A0%E8%81%8A%E9%A2%86%E5%9F%9F%E2%80%9D%E7%9A%84%E5%88%A4%E5%AE%9A"><span class="post-toc-text">2.6 “无聊领域”的判定</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%8F%91%E7%8E%B0%E8%BE%B9%E7%95%8C%EF%BC%9A%E4%BB%8E%E4%BA%8B%E4%BB%B6%E5%92%8C%E8%A7%84%E5%88%99%E4%B8%AD%E6%89%BE%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">三、发现边界：从事件和规则中找上下文</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E8%BE%B9%E7%95%8C%E9%94%99%E8%AF%AF%E7%9A%84%E8%BF%9E%E9%94%81%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">3.1 边界错误的连锁代价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-Big-Picture-EventStorming-%E7%9A%84%E6%AD%A5%E9%AA%A4"><span class="post-toc-text">3.2 Big Picture EventStorming 的步骤</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%85%AD%E6%9D%A1%E8%BE%B9%E7%95%8C%E5%90%AF%E5%8F%91%E5%BC%8F"><span class="post-toc-text">3.3 六条边界启发式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-4-Verraes-%E7%9A%84-Money-%E7%B2%BE%E5%8C%96"><span class="post-toc-text">3.4 Verraes 的 Money 精化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-5-%E3%80%8A%E5%A4%9C%E5%B7%A1%E3%80%8B%E4%B8%8E%E4%BA%A7%E5%93%81%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">3.5 《夜巡》与产品模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-6-Fowler-%E7%9A%84%E5%A4%9A%E4%B8%AA%E8%A7%84%E8%8C%83%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">3.6 Fowler 的多个规范模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-7-%E8%BE%B9%E7%95%8C%E9%80%9F%E6%9F%A5"><span class="post-toc-text">3.7 边界速查</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%8A%8A%E8%A7%84%E5%88%99%E5%86%99%E8%BF%9B%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%B1%BB%E5%9E%8B"><span class="post-toc-text">四、把规则写进语言与类型</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E7%BB%9F%E4%B8%80%E8%AF%AD%E8%A8%80%E4%B8%8D%E5%8F%AA%E6%98%AF%E8%AF%8D%E6%B1%87"><span class="post-toc-text">4.1 统一语言不只是词汇</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E7%94%A8%E4%BB%A3%E6%95%B0%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B%E8%A1%A8%E8%BE%BE%E9%A2%86%E5%9F%9F"><span class="post-toc-text">4.2 用代数数据类型表达领域</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-Monoid%EF%BC%9A%E5%AE%89%E5%85%A8%E7%BB%84%E5%90%88%E7%9A%84%E4%B8%9A%E5%8A%A1%E7%AE%97%E6%9C%AF"><span class="post-toc-text">4.3 Monoid：安全组合的业务算术</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-%E8%AE%BE%E8%AE%A1%E5%90%AF%E5%8F%91%E5%BC%8F%E7%9A%84%E8%AE%B0%E5%BD%95%E4%B8%8E%E4%BF%AE%E8%A1%A5"><span class="post-toc-text">4.4 设计启发式的记录与修补</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-Coplien-%E7%9A%84%E6%89%B9%E8%AF%84"><span class="post-toc-text">4.5 Coplien 的批评</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E6%97%B6%E9%97%B4%E3%80%81%E5%8A%A8%E6%80%81%E5%AF%B9%E8%B1%A1%E4%B8%8E%E4%BB%A3%E7%A0%81%E5%8F%AF%E7%90%86%E8%A7%A3%E6%80%A7"><span class="post-toc-text">五、时间、动态对象与代码可理解性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E6%97%B6%E9%97%B4%E6%98%AF%E4%BA%8B%E4%BB%B6%E4%B9%8B%E9%97%B4%E7%9A%84%E5%9B%A0%E6%9E%9C"><span class="post-toc-text">5.1 时间是事件之间的因果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E5%8A%A8%E6%80%81%E5%A4%8D%E6%9D%82%E6%80%A7%E4%B8%8E-Agent"><span class="post-toc-text">5.2 动态复杂性与 Agent</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E4%BB%A3%E7%A0%81%E4%B9%9F%E6%98%AF%E7%BB%99%E7%A8%8B%E5%BA%8F%E5%91%98%E7%94%A8%E7%9A%84%E4%BA%A7%E5%93%81"><span class="post-toc-text">5.3 代码也是给程序员用的产品</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-Model-Exploration-Whirlpool-%E7%9A%84%E5%AE%9E%E6%93%8D"><span class="post-toc-text">5.4 Model Exploration Whirlpool 的实操</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%86%B3%E7%AD%96%E8%87%AA%E5%8A%A8%E5%8C%96%E3%80%81%E5%8D%8F%E4%BD%9C%E9%9A%9C%E7%A2%8D%E4%B8%8E%E7%A4%BE%E5%8C%BA%E5%BD%A2%E6%80%81"><span class="post-toc-text">六、决策自动化、协作障碍与社区形态</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E5%86%B3%E7%AD%96%E8%87%AA%E5%8A%A8%E5%8C%96%E9%98%B6%E6%A2%AF"><span class="post-toc-text">6.1 决策自动化阶梯</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%8D%8F%E4%BD%9C%E9%9A%9C%E7%A2%8D%E4%B8%8E%E5%8F%8C%E9%9D%A2%E5%8E%9F%E5%9E%8B"><span class="post-toc-text">6.2 协作障碍与双面原型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-DDD-%E6%98%AF%E4%B8%AD%E5%BF%83%E9%9B%86%E5%90%88"><span class="post-toc-text">6.3 DDD 是中心集合</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E9%95%BF%E6%9C%9F%E5%AE%9E%E8%B7%B5%EF%BC%9A%E4%BA%94%E4%B8%AA%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E-ERP"><span class="post-toc-text">七、长期实践：五个上下文与 ERP</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-Khononov-%E7%9A%84%E4%BA%94%E4%B8%AA%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">7.1 Khononov 的五个上下文</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E5%AD%90%E5%9F%9F%E7%B1%BB%E5%9E%8B%E4%BC%9A%E5%8F%98"><span class="post-toc-text">7.2 子域类型会变</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%9B%9B%E7%A7%8D%E4%B8%9A%E5%8A%A1%E9%80%BB%E8%BE%91%E5%AE%9E%E7%8E%B0%E7%AD%96%E7%95%A5"><span class="post-toc-text">7.3 四种业务逻辑实现策略</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E8%BE%B9%E7%95%8C%E8%B5%B7%E7%82%B9"><span class="post-toc-text">7.4 边界起点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-ERP-%E7%9A%84%E7%94%9F%E6%88%90%E5%99%A8%E4%B8%8E-bundle"><span class="post-toc-text">7.5 ERP 的生成器与 bundle</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-6-%E7%BB%93%E8%AF%AD%EF%BC%9A%E7%BB%86%E8%83%9E%E8%86%9C%E5%BC%8F%E8%BE%B9%E7%95%8C"><span class="post-toc-text">7.6 结语：细胞膜式边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%8F%AF%E6%89%A7%E8%A1%8C%E5%B7%A5%E5%85%B7%E5%8D%A1"><span class="post-toc-text">八、可执行工具卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-A%EF%BC%9A%E6%8E%A5%E9%9C%80%E6%B1%82%E5%85%88%E9%97%AE%E5%85%AD%E9%97%AE"><span class="post-toc-text">卡 A：接需求先问六问</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-B%EF%BC%9AEventStorming-%E8%BE%B9%E7%95%8C%E8%AF%81%E6%8D%AE"><span class="post-toc-text">卡 B：EventStorming 边界证据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-C%EF%BC%9A%E7%BB%9F%E4%B8%80%E8%AF%AD%E8%A8%80%E6%9C%80%E5%B0%8F%E6%A3%80%E6%9F%A5"><span class="post-toc-text">卡 C：统一语言最小检查</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-D%EF%BC%9A%E7%B1%BB%E5%9E%8B%E7%B2%BE%E5%8C%96%E5%80%99%E9%80%89"><span class="post-toc-text">卡 D：类型精化候选</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-E%EF%BC%9A%E8%87%AA%E5%8A%A8%E5%8C%96%E5%8D%87%E7%BA%A7%E9%97%A8%E6%A7%9B"><span class="post-toc-text">卡 E：自动化升级门槛</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1-F%EF%BC%9A%E9%95%BF%E6%9C%9F%E6%BC%94%E8%BF%9B%E6%A3%80%E6%9F%A5"><span class="post-toc-text">卡 F：长期演进检查</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E6%8C%89%E9%97%AE%E9%A2%98%E5%9B%9E%E6%9F%A5"><span class="post-toc-text">九、按问题回查</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">十、使用边界</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Domain-Driven-Design-The-First-15-Years》读书笔记（DeepSeek版）"><a href="#《Domain-Driven-Design-The-First-15-Years》读书笔记（DeepSeek版）" class="headerlink" title="《Domain-Driven Design: The First 15 Years》读书笔记（DeepSeek版）"></a>《Domain-Driven Design: The First 15 Years》读书笔记（DeepSeek版）</h1><blockquote>
+<p>完整书名：<em>Domain-Driven Design: The First 15 Years — Essays from the DDD Community</em>。<br>作者：DDD 社区多位作者，前言署名 Mathias Verraes；本书献给 Eric Evans，于 DDD Europe 2019 发布，当前 PDF 版本发布于 2020-02-15。<br>本笔记依据本地 295 页 PDF 整理，采用 PDF 阅读器从封面开始计数的物理页码。书中 23 篇正文与前言不是统一教材，而是不同作者对同一套原则的补充、实验和批评。</p>
+</blockquote>
+<p>这份 DeepSeek 版与已有普通版阅读笔记独立并存。普通版以逐篇思想地图为主线；本版改为按“建模决策链”重组：先判断问题属于哪类复杂度和无知的哪个层级，再发现边界，再通过语言、类型和代数结构把规则写进设计，然后处理时间、动态对象、代码可理解性，最后看决策自动化、协作障碍和真实长期实践。</p>
+<span id="more"></span>
+
+<h2 id="一、全书决策链"><a href="#一、全书决策链" class="headerlink" title="一、全书决策链"></a>一、全书决策链</h2><pre class="mermaid">flowchart TD
+    A["业务现象：慢、错、贵、互相等待"] --&gt; B["定义当前状态与目标状态"]
+    B --&gt; C["判断问题复杂度与无知层级"]
+    C --&gt; D["选择探索方式：CRUD / 知识萃取 / 实验"]
+    D --&gt; E["发现候选边界与统一语言"]
+    E --&gt; F["精化模型：概念、类型、组合规则"]
+    F --&gt; G["处理时间、动态对象与代码可理解性"]
+    G --&gt; H["决定人工决策、建议还是自动化"]
+    H --&gt; I["在真实系统中验证并继续重构"]
+    I --&gt; A</pre>
+
+<table>
+<thead>
+<tr>
+<th>决策环节</th>
+<th>核心问题</th>
+<th>对应文章</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题定义</td>
+<td>当前状态、目标状态、约束是什么</td>
+<td>Zimarev</td>
+</tr>
+<tr>
+<td>复杂度判断</td>
+<td>问题是 obvious、complicated、complex 还是 chaotic</td>
+<td>Zimarev</td>
+</tr>
+<tr>
+<td>无知层级</td>
+<td>我们知道什么，知道不知道什么</td>
+<td>Zimarev</td>
+</tr>
+<tr>
+<td>边界发现</td>
+<td>一个模型还是多个模型，边界依据是什么</td>
+<td>Brandolini、Fowler</td>
+</tr>
+<tr>
+<td>语言与类型</td>
+<td>规则能否由语言和类型直接表达</td>
+<td>Poupko、Wlaschin</td>
+</tr>
+<tr>
+<td>组合与演算</td>
+<td>哪些业务计算能安全组合</td>
+<td>Martraire</td>
+</tr>
+<tr>
+<td>时间与动态</td>
+<td>变化由什么事件引起，系统是否含主动对象</td>
+<td>Chassaing、Landre</td>
+</tr>
+<tr>
+<td>协作与自动化</td>
+<td>业务参与何时开始、何时停止，机器何时接管</td>
+<td>Conway、Claes</td>
+</tr>
+<tr>
+<td>长期演进</td>
+<td>子域类型会不会变，边界是否可拆</td>
+<td>Khononov、de Graaf&#x2F;Overeem</td>
+</tr>
+</tbody></table>
+<h3 id="1-1-23-篇正文速览"><a href="#1-1-23-篇正文速览" class="headerlink" title="1.1 23 篇正文速览"></a>1.1 23 篇正文速览</h3><table>
+<thead>
+<tr>
+<th>#</th>
+<th>文章</th>
+<th>作者</th>
+<th>PDF 页</th>
+<th>一句话核心</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Distilling DDD Into First Principles</td>
+<td>Scott Millett</td>
+<td>9–37</td>
+<td>五条第一性原理：先对齐问题、再协作、再保核心、再优化整体、再做积极影响</td>
+</tr>
+<tr>
+<td>2</td>
+<td>To DDD or not to DDD… What to do if your domain is boring?</td>
+<td>Weronika Łabaj</td>
+<td>38–42</td>
+<td>领域是否有趣取决于要解决的问题和建模者的投入，不取决于领域名头</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Discovering Bounded Contexts with EventStorming</td>
+<td>Alberto Brandolini</td>
+<td>43–63</td>
+<td>用 Big Picture EventStorming 收集边界线索，最后合并人、拆分软件</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Emergent Contexts through Refinement</td>
+<td>Mathias Verraes</td>
+<td>64–79</td>
+<td>从 Money 的精化自然长出不同上下文，先精化模型再谈边界</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The Captain of the Night Watch</td>
+<td>Indu Alagarsamy</td>
+<td>80–85</td>
+<td>同一个概念在不同规则、目标、约束下应成为不同模型</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Traces, Tracks, Trails, and Paths</td>
+<td>Rebecca Wirfs-Brock</td>
+<td>86–113</td>
+<td>设计启发式是会被使用、修补和抛弃的路径，需要记录条件</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Ubiquitous Language: More Than Just Shared Vocabulary</td>
+<td>Avraham Poupko</td>
+<td>114–118</td>
+<td>统一语言要覆盖词汇、句法、语义层次和持续讨论</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Domain Modeling with Algebraic Data Types</td>
+<td>Scott Wlaschin</td>
+<td>119–140</td>
+<td>用 AND、OR、函数类型和不可变性把非法状态挡在类型之外</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Domain Modeling with Monoids</td>
+<td>Cyrille Martraire</td>
+<td>141–177</td>
+<td>找到业务值的闭合、结合、单位元结构，可获得安全组合能力</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Enhancing DDD</td>
+<td>David West</td>
+<td>178–186</td>
+<td>DDD 的巨大贡献是让领域复活；下一步应补人、伦理和真实自然系统</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Are you building the right thing?</td>
+<td>Alexey Zimarev</td>
+<td>187–204</td>
+<td>先确认问题空间、无知层级、复杂度和认知偏差，再选解决方案</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Multiple Canonical Models</td>
+<td>Martin Fowler</td>
+<td>205–208</td>
+<td>企业集成允许多个规范模型重叠并存，边界可由语言和表示方式划定</td>
+</tr>
+<tr>
+<td>13</td>
+<td>From Human Decisions, to Suggestions to Automated Decisions</td>
+<td>Jef Claes</td>
+<td>209–215</td>
+<td>决策自动化应沿“人工→建议→自动”阶梯推进</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Time</td>
+<td>Jérémie Chassaing</td>
+<td>216–218</td>
+<td>时间应通过有意义事件和因果显式进入领域模型</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Agents aka Domain objects on steroids</td>
+<td>Einar Landre</td>
+<td>219–223</td>
+<td>动态复杂性需要把任务、Agent、Agent function 和事件纳入建模</td>
+</tr>
+<tr>
+<td>16</td>
+<td>DDD as Usability for Coders</td>
+<td>Anita Kvamme</td>
+<td>224–227</td>
+<td>好的 DDD 结构能缩小代码与程序员心智模型之间的差距</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Model Exploration Whirlpool</td>
+<td>Kenny Baas-Schwegler</td>
+<td>228–233</td>
+<td>用 EventStorming 和 Example Mapping 落地模型探索旋涡</td>
+</tr>
+<tr>
+<td>18</td>
+<td>DDD as a Centered Set</td>
+<td>Paul Rayner</td>
+<td>234–239</td>
+<td>DDD 社区以中心原则和移动方向定义，不以硬边界排除</td>
+</tr>
+<tr>
+<td>19</td>
+<td>DDD — The Misunderstood Mantra</td>
+<td>James O. Coplien</td>
+<td>240–251</td>
+<td>对 DDD 最深的误解是只谈设计不谈分析，只谈结构不谈人的心智模型</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Free the Collaboration Barrier</td>
+<td>Mel Conway</td>
+<td>252–264</td>
+<td>原型期让业务方充分参与，可把协作障碍推迟到编码之后</td>
+</tr>
+<tr>
+<td>21</td>
+<td>7 Years of DDD: Tackling Complexity in a Large-Scale Marketing System</td>
+<td>Vladik Khononov</td>
+<td>265–288</td>
+<td>五年上下文复盘得出：统一语言无处不在，先选实现策略再推子域类型</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Tackling Complexity in ERP Software</td>
+<td>Machiel de Graaf、Michiel Overeem</td>
+<td>289–294</td>
+<td>用模块和 bundle 把生成器与运行时都拆成多个限界上下文</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Calm Your Spirit with Bounded Contexts</td>
+<td>Julie Lerman</td>
+<td>295</td>
+<td>边界意识像细胞膜一样让大问题可被分成可解的小问题</td>
+</tr>
+</tbody></table>
+<h2 id="二、先判断问题：复杂度、无知和偏见"><a href="#二、先判断问题：复杂度、无知和偏见" class="headerlink" title="二、先判断问题：复杂度、无知和偏见"></a>二、先判断问题：复杂度、无知和偏见</h2><h3 id="2-1-Millett-的五条第一性原理"><a href="#2-1-Millett-的五条第一性原理" class="headerlink" title="2.1 Millett 的五条第一性原理"></a>2.1 Millett 的五条第一性原理</h3><p>Millett 把 DDD 中经常被忽略的非技术部分整理为五条第一性原理。他的判断是，技术熟练能影响实现质量，但理解、沟通和业务知识不足才是很多解决方案没有产出的原因。</p>
+<pre class="mermaid">flowchart TD
+    P1["对齐问题：动机、目标、约束"] --&gt; P2["协作得解：参与愿景而非只收集需求"]
+    P2 --&gt; P3["保证核心：结果优先于产出，不恋战早期方案"]
+    P3 --&gt; P4["优化整体：全局责任而非局部最优"]
+    P4 --&gt; P5["正面影响：尊重、耐心、谦逊、共情"]
+    P5 --&gt; P1</pre>
+
+<table>
+<thead>
+<tr>
+<th>原理</th>
+<th>书中给出的动作</th>
+<th>可观察结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对齐问题</td>
+<td>问为什么、看业务流程上游、使用 Impact Mapping</td>
+<td>需求指向真问题，而非局部优化</td>
+</tr>
+<tr>
+<td>协作得解</td>
+<td>围绕白板、场景、头脑风暴共同建模</td>
+<td>业务与开发共享一个愿景</td>
+</tr>
+<tr>
+<td>保证核心</td>
+<td>聚焦 core subdomain，结果优先于代码量</td>
+<td>不过度实现，不把战术模式当教条</td>
+</tr>
+<tr>
+<td>优化整体</td>
+<td>理解各上下文关系，处理政治与技术依赖</td>
+<td>避免大泥球，跨团队能协作</td>
+</tr>
+<tr>
+<td>正面影响</td>
+<td>主动倾听、理解人格和学习方式</td>
+<td>团队愿意持续暴露问题并调整模型</td>
+</tr>
+</tbody></table>
+<p>书中建议的探索工具包括：EventStorming、Impact Mapping、Wardley Mapping、Domain Storytelling 和 Model Exploration Whirlpool。Millett 特别强调，核心领域至少要产出多个模型再停下来，只在想法耗尽时停止，而不是在第一个好模型出现时停止。</p>
+<h3 id="2-2-问题空间与解决方案空间"><a href="#2-2-问题空间与解决方案空间" class="headerlink" title="2.2 问题空间与解决方案空间"></a>2.2 问题空间与解决方案空间</h3><p>Zimarev 指出，需求文档和很多用户故事描述的其实是解决方案。开发者的职责是沿问题空间向真问题上游追问。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>定义</th>
+<th>谁在其中工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题空间</td>
+<td>初始状态、目标状态、中间状态、约束和规则</td>
+<td>客户、用户、业务专家</td>
+</tr>
+<tr>
+<td>解决方案空间</td>
+<td>为从初始状态到达目标状态而设计的步骤和细节</td>
+<td>开发团队</td>
+</tr>
+<tr>
+<td>本质复杂度</td>
+<td>来自领域和问题本身，缩小范围才能减少</td>
+<td>业务</td>
+</tr>
+<tr>
+<td>意外复杂度</td>
+<td>由框架、数据库、优化、集成等方案本身引入</td>
+<td>技术</td>
+</tr>
+</tbody></table>
+<p>书中用“实时报表”案例说明：客户最终要的是把月报改成周报，而不是从交易库实时查询；重排数据库任务即可满足，复杂架构是意外复杂度。</p>
+<h3 id="2-3-Cynefin-五域与-DDD-适用范围"><a href="#2-3-Cynefin-五域与-DDD-适用范围" class="headerlink" title="2.3 Cynefin 五域与 DDD 适用范围"></a>2.3 Cynefin 五域与 DDD 适用范围</h3><pre class="mermaid">flowchart TD
+    Q["这是什么类型的问题？"] --&gt; A["obvious：已知的已知"]
+    Q --&gt; B["complicated：已知的未知"]
+    Q --&gt; C["complex：未知的未知"]
+    Q --&gt; D["chaotic：无时间分析的危机"]
+    Q --&gt; E["disorder：尚未判断的中间状态"]
+    A --&gt; A1["sense → categorise → respond"]
+    B --&gt; B1["sense → analyse → respond"]
+    C --&gt; C1["probe → sense → respond"]
+    D --&gt; D1["act → sense → respond"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>域</th>
+<th>关系</th>
+<th>行动顺序</th>
+<th>DDD 建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Obvious</td>
+<td>已知的已知</td>
+<td>sense–categorise–respond</td>
+<td>可购买、可 CRUD、可用既定规则</td>
+</tr>
+<tr>
+<td>Complicated</td>
+<td>已知的未知</td>
+<td>sense–analyse–respond</td>
+<td>适合战略与战术 DDD，减少知识萃取时间</td>
+</tr>
+<tr>
+<td>Complex</td>
+<td>未知的未知</td>
+<td>probe–sense–respond</td>
+<td>适合 EventStorming 与 event sourcing，小步高频反馈</td>
+</tr>
+<tr>
+<td>Chaotic</td>
+<td>没有分析时间</td>
+<td>act–sense–respond</td>
+<td>不适合需要充分设计预算的 DDD</td>
+</tr>
+<tr>
+<td>Disorder</td>
+<td>尚未归类</td>
+<td>先决定问题在哪一域</td>
+<td>低估复杂问题、超现实期限会把团队推入 disorder 与 chaos</td>
+</tr>
+</tbody></table>
+<h3 id="2-4-五个无知层级"><a href="#2-4-五个无知层级" class="headerlink" title="2.4 五个无知层级"></a>2.4 五个无知层级</h3><p>Zimarev 引用 Philip Armour 的“五个无知层级”，并强调越早决定得越多，锁进代码里的无知也越多。</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>状态</th>
+<th>处理方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>有知识，知道怎么做</td>
+<td>执行与验证</td>
+</tr>
+<tr>
+<td>1</td>
+<td>知道不知道，并能获得知识</td>
+<td>主动问、观察、领域叙事、EventStorming</td>
+</tr>
+<tr>
+<td>2</td>
+<td>不知道不知道</td>
+<td>从规格反向寻找问题，谨慎对待假装懂的状态</td>
+</tr>
+<tr>
+<td>3</td>
+<td>不知道怎样发现自己不知道</td>
+<td>可能需要先做系统以获取反馈</td>
+</tr>
+<tr>
+<td>4</td>
+<td>元无知：不知道存在这五个层级</td>
+<td>先建立“知识获取”意识</td>
+</tr>
+</tbody></table>
+<p>书中引用的缓解方法是 deliberate discovery：项目一定会有不可预测的坏事发生，需要持续识别无知造成最大阻碍的敏感区域，并优先提升这些区域的知识。</p>
+<h3 id="2-5-认识认知偏差"><a href="#2-5-认识认知偏差" class="headerlink" title="2.5 认识认知偏差"></a>2.5 认识认知偏差</h3><table>
+<thead>
+<tr>
+<th>偏差</th>
+<th>对建模与选型的影响</th>
+<th>书中建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Choice-supportive bias</td>
+<td>固守第一个模型或已选技术</td>
+<td>明确记录替代模型，定期挑战</td>
+</tr>
+<tr>
+<td>Confirmation bias</td>
+<td>只听支持当前选择的论据</td>
+<td>主动找反例和异常场景</td>
+</tr>
+<tr>
+<td>Band-wagon effect</td>
+<td>多数人同意就自动加分</td>
+<td>保留少数派意见，追问理由</td>
+</tr>
+<tr>
+<td>Overconfidence</td>
+<td>低估工期与风险</td>
+<td>用证据修正估计，不做无根据承诺</td>
+</tr>
+<tr>
+<td>Availability heuristic</td>
+<td>只用手头信息下结论</td>
+<td>去现场、问不同角色、找缺失数据</td>
+</tr>
+</tbody></table>
+<h3 id="2-6-“无聊领域”的判定"><a href="#2-6-“无聊领域”的判定" class="headerlink" title="2.6 “无聊领域”的判定"></a>2.6 “无聊领域”的判定</h3><p>Łabaj 认为领域本身没有内在有趣与否。关键是正在解决的问题、模型是否已经不够用、以及团队是否真正投入。</p>
+<table>
+<thead>
+<tr>
+<th>判定项</th>
+<th>书中的信号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问题是否有趣</td>
+<td>是否存在隐藏概念、异常、反例和会出错的计算</td>
+</tr>
+<tr>
+<td>模型是否够用</td>
+<td>是否频繁出现“需要设置哪个标记”的混乱</td>
+</tr>
+<tr>
+<td>是否值得深入建模</td>
+<td>CRUD 够用时继续用 CRUD；规则开始纠缠时再精化</td>
+</tr>
+<tr>
+<td>谁在判断</td>
+<td>领域专家使用的语言、痛点和边界线索</td>
+</tr>
+</tbody></table>
+<p>个人财务应用的例子把“追踪”与“分析”分成两个主要部分，并逐步显式化 <code>income cost</code>、<code>reimbursable transaction</code> 和 <code>loan</code> 等概念，代码因此减少错误。</p>
+<h2 id="三、发现边界：从事件和规则中找上下文"><a href="#三、发现边界：从事件和规则中找上下文" class="headerlink" title="三、发现边界：从事件和规则中找上下文"></a>三、发现边界：从事件和规则中找上下文</h2><h3 id="3-1-边界错误的连锁代价"><a href="#3-1-边界错误的连锁代价" class="headerlink" title="3.1 边界错误的连锁代价"></a>3.1 边界错误的连锁代价</h3><p>Brandolini 给出一个共享概念被错误共享后的演化链。这个链条说明边界的代价会沿社会技术栈逐层扩散。</p>
+<pre class="mermaid">flowchart LR
+    A["一个概念被多处共享"] --&gt; B["可靠性、可用性要求逼近 CAP 极限"]
+    B --&gt; C["权限与访问控制变复杂"]
+    C --&gt; D["改共享资源要更多协调会议"]
+    D --&gt; E["变更风险升高，重构被推迟"]
+    E --&gt; F["业务绕过核心系统自行找替代"]
+    F --&gt; G["开发者流失、机会错过、文化受损"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>失败信号</th>
+<th>书中解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重构总进不了排期</td>
+<td>共享核心没有立即可见的业务价值，技术债解释失效</td>
+</tr>
+<tr>
+<td>核心变更周期越来越长</td>
+<td>每个改动都牵动大量相关方</td>
+</tr>
+<tr>
+<td>业务自建 workaround</td>
+<td>正式系统已无法满足及时变更</td>
+</tr>
+<tr>
+<td>好开发离开</td>
+<td>重复的协调与低反馈让工作失去吸引力</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-Big-Picture-EventStorming-的步骤"><a href="#3-2-Big-Picture-EventStorming-的步骤" class="headerlink" title="3.2 Big Picture EventStorming 的步骤"></a>3.2 Big Picture EventStorming 的步骤</h3><pre class="mermaid">flowchart LR
+    A["1 混乱探索：贴橙色领域事件"] --&gt; B["2 强制时间线：排序、热点"]
+    B --&gt; C["3 加人与系统"]
+    C --&gt; D["4 显式走查：讲完整故事"]
+    D --&gt; E["5 可选：价值、问题、替代流、投票"]
+    E --&gt; F["会后再画上下文图"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>目的</th>
+<th>边界线索</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>混乱探索</td>
+<td>每个人独立倾倒自己知道的过去事件</td>
+<td>不同措辞常指向不同含义</td>
+</tr>
+<tr>
+<td>强制时间线</td>
+<td>让全局故事一致</td>
+<td>分歧处标 Hot Spot</td>
+</tr>
+<tr>
+<td>人与系统</td>
+<td>找出角色、外部系统和约束</td>
+<td>外部系统要求集成策略</td>
+</tr>
+<tr>
+<td>显式走查</td>
+<td>用一个叙述者讲完整流程</td>
+<td>发现路径、缺口和例外</td>
+</tr>
+<tr>
+<td>会后再画图</td>
+<td>把线索解码成候选上下文</td>
+<td>汇总阶段、泳道、人和语言</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-六条边界启发式"><a href="#3-3-六条边界启发式" class="headerlink" title="3.3 六条边界启发式"></a>3.3 六条边界启发式</h3><table>
+<thead>
+<tr>
+<th>启发式</th>
+<th>观察什么</th>
+<th>书中例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>看业务阶段</td>
+<td>pivotal events 前后的业务阶段</td>
+<td>售票前后设计会议与运行会议的工具不同</td>
+</tr>
+<tr>
+<td>看泳道</td>
+<td>独立流程是否在独立时间线</td>
+<td>Speaker、Sales、Sponsor 管理流</td>
+</tr>
+<tr>
+<td>看纸上的人</td>
+<td>不同 persona 的同名流程</td>
+<td>邀请演讲者和 CFP 投稿者上游不同</td>
+</tr>
+<tr>
+<td>看房间里的人</td>
+<td>专家站在哪里、关心哪里</td>
+<td>专家总在熟悉区域纠错</td>
+</tr>
+<tr>
+<td>看肢体语言</td>
+<td>不同层级对同一问题的隐藏分歧</td>
+<td>摇头、翻白眼是未表达冲突</td>
+</tr>
+<tr>
+<td>听动词</td>
+<td>同名词汇在不同动词下的真实差异</td>
+<td>Talk 被 submit、schedule、rate、record、publish</td>
+</tr>
+</tbody></table>
+<p>Brandolini 的关键提醒是：名词容易误导，动词才更稳定地暴露模型目的。两个上下文交互时，通常会涉及三种模型或语言：两方各自内部模型，加一个通信模型。</p>
+<h3 id="3-4-Verraes-的-Money-精化"><a href="#3-4-Verraes-的-Money-精化" class="headerlink" title="3.4 Verraes 的 Money 精化"></a>3.4 Verraes 的 Money 精化</h3><p>Verraes 从一个看似简单的货币计算需求出发，逐步精化类型并让上下文自然出现。</p>
+<table>
+<thead>
+<tr>
+<th>精化阶段</th>
+<th>新增概念</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Value Object</td>
+<td><code>Money</code>、<code>Currency</code></td>
+<td>金额与币种绑定，统一 8 位精度</td>
+</tr>
+<tr>
+<td>类型显式化</td>
+<td><code>PreciseMoney</code>、<code>RoundedMoney</code></td>
+<td>区分高精度金额与已按币种舍入金额</td>
+</tr>
+<tr>
+<td>单向转换</td>
+<td><code>round()</code> 只允许精确到舍入</td>
+<td>防止从已舍入金额假装恢复精度</td>
+</tr>
+<tr>
+<td>汇率</td>
+<td><code>ConversionRate</code>、<code>ForeignExchange</code></td>
+<td>把转换规则从服务中分离，保留汇率快照</td>
+</tr>
+<tr>
+<td>上下文聚类</td>
+<td>Sales、Reporting、Compliance 各自 Money</td>
+<td>各上下文只保留自己需要的类型</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A["PreciseMoney"] --&gt;|round| B["RoundedMoney"]
+    C["ForeignExchange"] --&gt; D["ConversionRate"]
+    D --&gt;|convert| A
+    A --&gt;|Sales 上下文| E["Money 高精度"]
+    B --&gt;|Reporting 上下文| F["Money 已舍入 EUR"]</pre>
+
+<p>Verraes 的判断是，领域模型不是分类学，应以有用性而不是层级合理性来评判。<code>PreciseMoney</code> 与 <code>RoundedMoney</code> 之间不需要一个人造的 <code>Money</code> 基类，因为基类会抹掉类型保证。</p>
+<h3 id="3-5-《夜巡》与产品模型"><a href="#3-5-《夜巡》与产品模型" class="headerlink" title="3.5 《夜巡》与产品模型"></a>3.5 《夜巡》与产品模型</h3><p>Alagarsamy 用伦勃朗《夜巡》的绘画与青铜雕塑解释边界。正面与背面只是同一雕塑的不同视角；绘画与雕塑因材料、目标、约束和细节规则不同，才对应不同上下文。</p>
+<table>
+<thead>
+<tr>
+<th>比较项</th>
+<th>绘画</th>
+<th>雕塑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>媒介</td>
+<td>2D 画布</td>
+<td>3D 青铜</td>
+</tr>
+<tr>
+<td>关注面</td>
+<td>正面</td>
+<td>正面与背面</td>
+</tr>
+<tr>
+<td>细节规则</td>
+<td>主角精细、次要角色模糊</td>
+<td>所有人物同样完整</td>
+</tr>
+<tr>
+<td>光线约束</td>
+<td>可用光线突出权威</td>
+<td>广场自然光下无特殊打光</td>
+</tr>
+<tr>
+<td>目标</td>
+<td>呈现一个画面</td>
+<td>在空间中被不同角度观看</td>
+</tr>
+</tbody></table>
+<p>对应到软件：Sales 中的 Product 关心收入和报价规则，Inventory 中的 Product 关心数量，Shipping 中的 Product 关心重量与运输约束。判断依据是规则，不是名词。</p>
+<h3 id="3-6-Fowler-的多个规范模型"><a href="#3-6-Fowler-的多个规范模型" class="headerlink" title="3.6 Fowler 的多个规范模型"></a>3.6 Fowler 的多个规范模型</h3><p>Fowler 认为企业集成可以采用多个 canonical models，它们可以重叠，重叠部分只需有翻译，不必统一结构。模型只需覆盖需要通信的部分，并可通过 harvesting 逐步建立。</p>
+<table>
+<thead>
+<tr>
+<th>单一企业模型</th>
+<th>多个规范模型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>难以建好、难以理解</td>
+<td>每个模型更小、更贴近局部语言</td>
+</tr>
+<tr>
+<td>常伴随共享数据库</td>
+<td>更适合消息集成</td>
+</tr>
+<tr>
+<td>要求全企业统一</td>
+<td>允许重叠和翻译</td>
+</tr>
+<tr>
+<td>计划式一次建成</td>
+<td>可从成对通信中逐步收获</td>
+</tr>
+</tbody></table>
+<h3 id="3-7-边界速查"><a href="#3-7-边界速查" class="headerlink" title="3.7 边界速查"></a>3.7 边界速查</h3><table>
+<thead>
+<tr>
+<th>现场说法</th>
+<th>更准确的判断</th>
+<th>先读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大家说的都是同一个 Order</td>
+<td>Order 在哪些动词下含义不同</td>
+<td>Brandolini</td>
+</tr>
+<tr>
+<td>先做一个企业级统一模型</td>
+<td>哪些概念真正需要通信</td>
+<td>Fowler</td>
+</tr>
+<tr>
+<td>用名词划分上下文</td>
+<td>用规则、目标、节奏和责任划分</td>
+<td>Alagarsamy</td>
+</tr>
+<tr>
+<td>一开始就拆到最细</td>
+<td>先给一个可工作的边界，再按知识拆</td>
+<td>Khononov</td>
+</tr>
+<tr>
+<td>边界定了就不能改</td>
+<td>精化模型，边界会逐渐涌现</td>
+<td>Verraes</td>
+</tr>
+</tbody></table>
+<h2 id="四、把规则写进语言与类型"><a href="#四、把规则写进语言与类型" class="headerlink" title="四、把规则写进语言与类型"></a>四、把规则写进语言与类型</h2><h3 id="4-1-统一语言不只是词汇"><a href="#4-1-统一语言不只是词汇" class="headerlink" title="4.1 统一语言不只是词汇"></a>4.1 统一语言不只是词汇</h3><p>Poupko 从语言理论出发，强调统一语言应覆盖句法、语义层次和持续讨论。儿童能用有限词汇造出无限新句，靠的是句法；建模团队也需要用共同句法讨论模型。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>内容</th>
+<th>对建模的意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Denotation</td>
+<td>字典义</td>
+<td>提供共同起点</td>
+</tr>
+<tr>
+<td>Connotation</td>
+<td>文化、情绪义</td>
+<td>暴露业务习惯和隐含规则</td>
+</tr>
+<tr>
+<td>Association</td>
+<td>个人经验义</td>
+<td>团队内部形成共同上下文</td>
+</tr>
+<tr>
+<td>Syntax</td>
+<td>组词成句的规则</td>
+<td>让复杂想法可交换、可检验</td>
+</tr>
+</tbody></table>
+<p>“Invoice”可以指应收凭证、纸面文档、已发送邮件、已创建未发送记录、已结清记录。字典不能解决这种差异，只有在真实讨论中不断校准含义。</p>
+<h3 id="4-2-用代数数据类型表达领域"><a href="#4-2-用代数数据类型表达领域" class="headerlink" title="4.2 用代数数据类型表达领域"></a>4.2 用代数数据类型表达领域</h3><p>Wlaschin 把领域描述归纳为五类结构：primitive values、AND groups、OR choices、workflows、states&#x2F;lifecycles。</p>
+<table>
+<thead>
+<tr>
+<th>领域描述</th>
+<th>代数建模</th>
+<th>典型例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原始值</td>
+<td>封装类型</td>
+<td><code>OrderId</code>、<code>EmailAddress</code>、<code>OrderQuantity</code></td>
+</tr>
+<tr>
+<td>一组值一起出现</td>
+<td>record &#x2F; product type</td>
+<td><code>OrderLine = OrderId AND ProductId AND OrderQty</code></td>
+</tr>
+<tr>
+<td>若干情况之一</td>
+<td>choice &#x2F; sum type</td>
+<td><code>ContactMethod = Email OR Phone</code></td>
+</tr>
+<tr>
+<td>事件触发的工作流</td>
+<td>function type</td>
+<td><code>ApplyPaymentToInvoice: UnpaidInvoice -&gt; Payment -&gt; PaidInvoice</code></td>
+</tr>
+<tr>
+<td>状态与生命周期</td>
+<td>choice type + 状态转换函数</td>
+<td><code>Invoice = UnpaidInvoice OR PaidInvoice</code></td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A["UnpaidInvoice"] --&gt;|"ApplyPaymentToInvoice"| B["PaidInvoice"]
+    C["UnvalidatedEmail"] --&gt;|"ValidateEmail"| D["ValidatedEmail"]
+    E["GuestPurchaser"] --&gt;|"Register"| F["RegisteredPurchaser"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>类型表达</th>
+<th>被阻止的错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>密码重置只发给已验证邮箱</td>
+<td>函数接受 <code>ValidatedEmail</code></td>
+<td>给未验证邮箱发重置链接</td>
+</tr>
+<tr>
+<td>折扣只给注册客户</td>
+<td>函数接受 <code>RegisteredPurchaser</code></td>
+<td>给 Guest 发折扣</td>
+</tr>
+<tr>
+<td>客户必须有邮箱或地址之一</td>
+<td><code>ContactInfo = EmailOnly OR AddrOnly OR EmailAndAddr</code></td>
+<td>两者都缺失</td>
+</tr>
+<tr>
+<td>金额必须为正</td>
+<td>smart constructor</td>
+<td>创建负数金额</td>
+</tr>
+</tbody></table>
+<p>Wlaschin 强调 <code>Option</code>、私有构造器和 <code>Result</code> 返回类型能把合法性变成结构约束，减少防御代码和单元测试。不可变性还帮助判断聚合边界：修改 <code>OrderLine</code> 必须通过 <code>Order</code> 完成，说明 <code>Order</code> 是聚合根；<code>Order</code> 只保存 <code>CustomerId</code>，说明 Customer 与 Order 是不同聚合。</p>
+<h3 id="4-3-Monoid：安全组合的业务算术"><a href="#4-3-Monoid：安全组合的业务算术" class="headerlink" title="4.3 Monoid：安全组合的业务算术"></a>4.3 Monoid：安全组合的业务算术</h3><p>Martraire 把 monoid 拆成五个可理解属性，并说明它对应编程中的 0、1、MANY：元素处理 singular，combine 处理 plural，单位元处理 absence。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>含义</th>
+<th>验证问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>集合</td>
+<td>能判断元素是否属于集合</td>
+<td>哪些值合法</td>
+</tr>
+<tr>
+<td>闭合</td>
+<td>两个元素组合后仍在集合内</td>
+<td><code>T + T = T</code> 是否成立</td>
+</tr>
+<tr>
+<td>结合律</td>
+<td>分组顺序不影响结果</td>
+<td><code>(a + b) + c = a + (b + c)</code></td>
+</tr>
+<tr>
+<td>单位元</td>
+<td>存在一个不改变结果的中性元素</td>
+<td><code>a + e = a</code></td>
+</tr>
+<tr>
+<td>交换律</td>
+<td>顺序不影响结果，但更少见</td>
+<td><code>a + b = b + a</code></td>
+</tr>
+</tbody></table>
+<p>书中给出的业务 monoid 示例：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>操作</th>
+<th>单位元</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Length</code></td>
+<td>add</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Money</code></td>
+<td>add，币种相同</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Cashflow</code></td>
+<td>同日期、同币种相加</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Range</code></td>
+<td>compact union</td>
+<td><code>EMPTY</code></td>
+</tr>
+<tr>
+<td><code>Predicate</code></td>
+<td>AND</td>
+<td><code>ALWAYS_TRUE</code></td>
+</tr>
+<tr>
+<td><code>Predicate</code></td>
+<td>OR</td>
+<td><code>ALWAYS_FALSE</code></td>
+</tr>
+<tr>
+<td><code>Grant</code></td>
+<td>最安全优先 merge</td>
+<td>安全度最高的权限</td>
+</tr>
+<tr>
+<td>嵌套配置 Map</td>
+<td>各值按各自规则 merge</td>
+<td>空 Map 或各值单位元</td>
+</tr>
+</tbody></table>
+<p>对于不能直接组合的平均值，书中采用“回到中间计算”的技巧：<code>(sum, count)</code> 可组合，最后再算 <code>sum / count</code>；标准差则扩展为 <code>(sum2, sum, count)</code>。这个思路也用于供应链环境影响聚合。</p>
+<table>
+<thead>
+<tr>
+<th>常见非组合结构</th>
+<th>组合办法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平均值</td>
+<td>用 <code>(sum, count)</code> 组合</td>
+</tr>
+<tr>
+<td>标准差</td>
+<td>用 <code>(sum2, sum, count)</code> 组合</td>
+</tr>
+<tr>
+<td>加权比例</td>
+<td>用 <code>(total score, total weight)</code> 组合</td>
+</tr>
+<tr>
+<td>异桶直方图</td>
+<td>固定桶逐桶相加，或近似曲线组合</td>
+</tr>
+</tbody></table>
+<p>Martraire 还建议把错误处理封装进值：引入 <code>NaN</code>、<code>ERROR</code>、<code>NotARange</code> 等吸收元素，使组合操作成为 total function，继续满足闭合性。测试则适合用 property-based testing 检查结合律、单位元和吸收元素。</p>
+<h3 id="4-4-设计启发式的记录与修补"><a href="#4-4-设计启发式的记录与修补" class="headerlink" title="4.4 设计启发式的记录与修补"></a>4.4 设计启发式的记录与修补</h3><p>Wirfs-Brock 用“trace、track、trail、path”区分设计建议的确定性：模式集像被整理过的路径，模式语言更像可以跟随的 trail，但软件设计者可以随时离径。启发式是“plausible aid”，可能有效也可能失效。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>行为</th>
+<th>对 DDD 社区的意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Trailblazer</td>
+<td>标记路径、写模式</td>
+<td>让后来的设计者有迹可循</td>
+</tr>
+<tr>
+<td>Follower</td>
+<td>使用、磨平、修补路径</td>
+<td>发现模式边界和变体</td>
+</tr>
+<tr>
+<td>Steward</td>
+<td>持续维护、刷新模式</td>
+<td>让旧模式随语境更新</td>
+</tr>
+</tbody></table>
+<p>她与 Verraes 对话中提炼的事件设计启发式：</p>
+<table>
+<thead>
+<tr>
+<th>启发式</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>上下文内部细节保密</td>
+<td>内部 10 位精度，外部只发布 2 位</td>
+</tr>
+<tr>
+<td>事件是已发生事实</td>
+<td>“reservation made”而不是“rent a car”</td>
+</tr>
+<tr>
+<td>事件不为特定订阅者设计</td>
+<td>基于预期业务用途设计标准格式</td>
+</tr>
+<tr>
+<td>不丢失信息或精度</td>
+<td>额外精度可能需要留在原上下文</td>
+</tr>
+<tr>
+<td>不同执行者产生不同事件</td>
+<td>客户、员工、车辆遥测报告事故是不同事件</td>
+</tr>
+<tr>
+<td>同一过程可有多个下游事件</td>
+<td>按不同下游行为生成不同事件</td>
+</tr>
+<tr>
+<td>在事件流中找模式</td>
+<td>逾期通知前先查最近是否付款</td>
+</tr>
+<tr>
+<td>考虑时间尺度</td>
+<td>同一事件模式在不同时间尺度触发不同过程</td>
+</tr>
+</tbody></table>
+<p>记录启发式可以用 QHE 卡：Question、Heuristic、Example。更深的技巧包括听、让对话游走但聚焦、提前准备、追问 what-if、用真实例子、事后立即写 field notes、拍下草图。</p>
+<h3 id="4-5-Coplien-的批评"><a href="#4-5-Coplien-的批评" class="headerlink" title="4.5 Coplien 的批评"></a>4.5 Coplien 的批评</h3><p>Coplien 对 DDD 的批评集中在一个方向上：DDD 强调设计与实现，但容易把业务分析排除在外。</p>
+<table>
+<thead>
+<tr>
+<th>批评</th>
+<th>书中给出的理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DDD 常被做成“nerd heaven”</td>
+<td>讨论里全是 Entity、Component、Association，没人说业务</td>
+</tr>
+<tr>
+<td>统一语言被降级为低层标识符</td>
+<td>应关注业务词汇和领域分析传统</td>
+</tr>
+<tr>
+<td>DDD 缺少分析空间</td>
+<td>从需求直接进入设计，重复迭代仍可能留下技术债</td>
+</tr>
+<tr>
+<td>DDD 缺少人的心智模型</td>
+<td>系统结构、界面与最终用户心智模型应一起对齐</td>
+</tr>
+<tr>
+<td>DDD 以层级为主</td>
+<td>复杂设计是图，需要表达多个对称维度</td>
+</tr>
+</tbody></table>
+<p>他建议把源代码纳入实现模型与共同语言，引用 COBOL 和 Smalltalk 时代业务专家参与代码评审的例子，并指出 DCI 从对象交互网络角度补充 DDD。</p>
+<h2 id="五、时间、动态对象与代码可理解性"><a href="#五、时间、动态对象与代码可理解性" class="headerlink" title="五、时间、动态对象与代码可理解性"></a>五、时间、动态对象与代码可理解性</h2><h3 id="5-1-时间是事件之间的因果"><a href="#5-1-时间是事件之间的因果" class="headerlink" title="5.1 时间是事件之间的因果"></a>5.1 时间是事件之间的因果</h3><p>Chassaing 的判断是：系统永远有原因才变化，这个原因就是有意义的事件。时间应通过 <code>Before &gt;&gt; Event &gt;&gt; After</code> 的因果进入领域模型。</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>显式建模</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每天 16:00 要做某些事</td>
+<td>市场收盘钟响，而非“恰好 16:00”</td>
+</tr>
+<tr>
+<td>系统在午夜变化</td>
+<td><code>DayChanged</code> 是一个领域事件</td>
+</tr>
+<tr>
+<td>客户搬家</td>
+<td><code>CustomerMovedToNewLocation</code> 触发欢迎礼包</td>
+</tr>
+<tr>
+<td>房间超订</td>
+<td><code>RoomOverbooked</code> 触发重新安置</td>
+</tr>
+</tbody></table>
+<p>把领域事件显式化后，时间成为统一语言的一部分，实现也可以围绕事件处理，而不埋在定时器、线程和同步代码里。</p>
+<h3 id="5-2-动态复杂性与-Agent"><a href="#5-2-动态复杂性与-Agent" class="headerlink" title="5.2 动态复杂性与 Agent"></a>5.2 动态复杂性与 Agent</h3><p>Landre 区分两类复杂性：结构复杂性来自嵌套组件和稳定连接，动态复杂性来自自主对象之间任意、异步、竞争和协作的连接。DDD 的 Entity、Value Object、Aggregate 主要解决结构复杂性。</p>
+<table>
+<thead>
+<tr>
+<th>能力层</th>
+<th>行为</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Memoryless function</td>
+<td>根据测量直接返回</td>
+<td>读传感器</td>
+</tr>
+<tr>
+<td>State-driven</td>
+<td>有限状态机</td>
+<td>订单状态转换</td>
+</tr>
+<tr>
+<td>Continuous</td>
+<td>数字滤波器、模糊逻辑、神经网络</td>
+<td>控制回路</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td>BDI、Soar 等认知架构</td>
+<td>自主规划与协作</td>
+</tr>
+</tbody></table>
+<p>动态领域建模需要把四个概念作为一等公民：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>要回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Task</td>
+<td>要执行哪些工作，期望结果是什么</td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>谁感知环境并执行任务</td>
+</tr>
+<tr>
+<td>Agent function</td>
+<td>感知如何映射为行动</td>
+</tr>
+<tr>
+<td>Event</td>
+<td>什么事件触发任务，任务产生什么事件</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A["Event 触发"] --&gt; B["Agent 感知环境"]
+    B --&gt; C["Agent function 选择动作"]
+    C --&gt; D["执行 Task"]
+    D --&gt; E["产生新 Event"]
+    E --&gt; B</pre>
+
+<p>书中建议，如果问题适合认知架构，应优先采用现有框架，不要自行重造。</p>
+<h3 id="5-3-代码也是给程序员用的产品"><a href="#5-3-代码也是给程序员用的产品" class="headerlink" title="5.3 代码也是给程序员用的产品"></a>5.3 代码也是给程序员用的产品</h3><p>Kvamme 把可用性设计的三层关系迁移到代码库：设计者模型、用户心智模型、系统实际行为。</p>
+<table>
+<thead>
+<tr>
+<th>代码库特征</th>
+<th>对程序员心智模型的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>统一语言出现在代码里</td>
+<td>理解业务的程序员能更快建立正确模型</td>
+</tr>
+<tr>
+<td>上下文边界清晰</td>
+<td>可预测某段功能属于哪个上下文</td>
+</tr>
+<tr>
+<td>架构模式一致</td>
+<td>可预测 repository、application service、domain 代码的位置</td>
+</tr>
+<tr>
+<td>语言变化未反映到代码</td>
+<td>心智模型会误导导航和修改</td>
+</tr>
+<tr>
+<td>领域逻辑泄漏到 repository</td>
+<td>心智模型与实际行为不一致</td>
+</tr>
+</tbody></table>
+<p>她认为 DDD 的价值之一是 usability for coders：缩小“程序员脑中的代码库模型”与“真实代码”的差距。</p>
+<h3 id="5-4-Model-Exploration-Whirlpool-的实操"><a href="#5-4-Model-Exploration-Whirlpool-的实操" class="headerlink" title="5.4 Model Exploration Whirlpool 的实操"></a>5.4 Model Exploration Whirlpool 的实操</h3><p>Baas-Schwegler 用 EventStorming 与 Example Mapping 把 Eric Evans 的模型探索旋涡落成具体步骤。</p>
+<pre class="mermaid">flowchart TD
+    A["Harvest and document 当前状态"] --&gt; B["Tell a story 强制时间线"]
+    B --&gt; C["Make the implicit explicit 加命令、系统、策略、信息"]
+    C --&gt; D["Example Mapping 用实例挑战偏差"]
+    D --&gt; E["Scenario: 对 to-be 再探索"]
+    E --&gt; F["Model 至少三个模型"]
+    F --&gt; G["Slice and formalise 示例"]
+    G --&gt; H["Code probe 用 TDD 快速试代码"]
+    H --&gt; A</pre>
+
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+<th>关键规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Process EventStorming</td>
+<td>收集 as-is 领域事件</td>
+<td>事件用过去式，按时间排序</td>
+</tr>
+<tr>
+<td>Hot Spot</td>
+<td>标记分歧和未知</td>
+<td>不急于解决，先让分歧可见</td>
+</tr>
+<tr>
+<td>命令&#x2F;系统&#x2F;策略&#x2F;信息</td>
+<td>让隐式知识显式化</td>
+<td>每个规则一张贴纸</td>
+</tr>
+<tr>
+<td>Example Mapping</td>
+<td>用具体例子逼出边界</td>
+<td>一条业务规则对应一列例子</td>
+</tr>
+<tr>
+<td>至少三个模型</td>
+<td>避免过早固化</td>
+<td>快速迭代后选可工作的模型</td>
+</tr>
+<tr>
+<td>Code probe</td>
+<td>用 TDD 验证模型</td>
+<td>用正式化示例直接驱动原型</td>
+</tr>
+</tbody></table>
+<p>工作坊参与者应以领域专家为主，营造安全空间；有毒行为可能破坏工作坊，可提前单独访谈或尝试改变行为。对 as-is 与 to-be 分别探索，避免把现状和未来混在一起。</p>
+<h2 id="六、决策自动化、协作障碍与社区形态"><a href="#六、决策自动化、协作障碍与社区形态" class="headerlink" title="六、决策自动化、协作障碍与社区形态"></a>六、决策自动化、协作障碍与社区形态</h2><h3 id="6-1-决策自动化阶梯"><a href="#6-1-决策自动化阶梯" class="headerlink" title="6.1 决策自动化阶梯"></a>6.1 决策自动化阶梯</h3><p>Claes 以家庭魔法店退货处理为例，把自动化拆成三个可观察阶段。</p>
+<pre class="mermaid">flowchart LR
+    A["人工决策：Snapshot -&gt; Decision"] --&gt; B["机器建议：Snapshot -&gt; Suggestions"]
+    B --&gt; C["自动决策：Suggestions -&gt; Command"]
+    C --&gt;|置信度不足| D["DeferDecision 交还人工"]
+    D --&gt; B</pre>
+
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>数据</th>
+<th>机器职责</th>
+<th>风险控制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>人工决策</td>
+<td>用例特定 ReadModel</td>
+<td>只展示决策所需快照</td>
+<td>所有隐性规则仍在人脑</td>
+</tr>
+<tr>
+<td>建议</td>
+<td>Snapshot + Suggestions</td>
+<td>给命令和置信度</td>
+<td>保留人工选择</td>
+</tr>
+<tr>
+<td>自动决策</td>
+<td>Suggestions + 阈值</td>
+<td>选最高置信度命令</td>
+<td>低于阈值 defer</td>
+</tr>
+</tbody></table>
+<p>进入建议阶段前，先把不同人的启发式、不同词汇和偏见暴露出来。示例中的祖父因对荷兰邻居的旧印象而偏好给比利时客户退款，显示人工规则可能混杂偏见。</p>
+<table>
+<thead>
+<tr>
+<th>设计要素</th>
+<th>书中做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ReadModel</td>
+<td>只包含决策所需字段</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>保存决策时看到的世界快照</td>
+</tr>
+<tr>
+<td>Decision</td>
+<td>保存 <code>BasedOnSnapshotId</code>、命令、决策者</td>
+</tr>
+<tr>
+<td>Suggestion</td>
+<td>命令加置信度</td>
+</tr>
+<tr>
+<td>阈值</td>
+<td>最低置信度以下 <code>DeferDecision</code></td>
+</tr>
+<tr>
+<td>回放</td>
+<td>用历史决策回放来发现回归</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-协作障碍与双面原型"><a href="#6-2-协作障碍与双面原型" class="headerlink" title="6.2 协作障碍与双面原型"></a>6.2 协作障碍与双面原型</h3><p>Conway 把 collaboration barrier 定义为业务参与对最终结果的主要贡献开始让位于开发者的时点。编码开始后，领域模型变更成本通常单调上升。</p>
+<pre class="mermaid">flowchart LR
+    A["业务教育技术"] --&gt; B["共同语言形成"]
+    B --&gt; C["协作障碍"]
+    C --&gt; D["编码与实现主导"]
+    D --&gt;|"后期要改模型"| E["质量与排期二选一"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>让业务方参与原型构建</td>
+<td>把协作障碍右移</td>
+</tr>
+<tr>
+<td>双面原型模型</td>
+<td>开发负责领域对象，业务负责用例</td>
+</tr>
+<tr>
+<td>Code-free Use Cases</td>
+<td>业务无需编码即可拼装交互</td>
+</tr>
+<tr>
+<td>Visual API</td>
+<td>用对话框参数化领域对象消息</td>
+</tr>
+<tr>
+<td>DIY App Builder</td>
+<td>让非程序员配置中小型业务应用</td>
+</tr>
+</tbody></table>
+<p>Conway 引用 Brooks 的判断：原型总会做，问题只是有意识地做一次性原型，还是把一次性原型交付给客户。让业务参与原型，是为减少后期推翻重做。</p>
+<h3 id="6-3-DDD-是中心集合"><a href="#6-3-DDD-是中心集合" class="headerlink" title="6.3 DDD 是中心集合"></a>6.3 DDD 是中心集合</h3><p>Rayner 用 Hiebert 的 bounded set 与 centered set 解释社区形态。</p>
+<table>
+<thead>
+<tr>
+<th>特征</th>
+<th>Bounded set</th>
+<th>Centered set</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定义</td>
+<td>靠边界和内聚特征</td>
+<td>靠中心与朝向中心的方向</td>
+</tr>
+<tr>
+<td>成员</td>
+<td>内部同质</td>
+<td>有离中心远近差异</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>静态</td>
+<td>动态，可改变方向</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>需要持续维护</td>
+<td>中心清晰时边界自然出现</td>
+</tr>
+<tr>
+<td>社区行为</td>
+<td>排除与资格审查</td>
+<td>包容、指向中心、鼓励建设性分歧</td>
+</tr>
+</tbody></table>
+<p>DDD 的中心是原则、价值和目标。刚入门但朝中心移动的人仍算 DDD 实践者；熟读理论但远离中心的人则不算。社区需要持续挑战现状，甚至中心原则也可以被检验，但要避免把“最佳实践”变成不可质疑的食谱。</p>
+<h2 id="七、长期实践：五个上下文与-ERP"><a href="#七、长期实践：五个上下文与-ERP" class="headerlink" title="七、长期实践：五个上下文与 ERP"></a>七、长期实践：五个上下文与 ERP</h2><h3 id="7-1-Khononov-的五个上下文"><a href="#7-1-Khononov-的五个上下文" class="headerlink" title="7.1 Khononov 的五个上下文"></a>7.1 Khononov 的五个上下文</h3><p>Khononov 以 Internovus 七年的营销系统为样本，复盘五个限界上下文的教训。</p>
+<table>
+<thead>
+<tr>
+<th>上下文</th>
+<th>初始做法</th>
+<th>结果</th>
+<th>修正</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Marketing</td>
+<td>Aggregates Everywhere 的单体</td>
+<td>业务成功，架构贫血</td>
+<td>保留统一语言，后拆 Campaigns、Publishers、Creative Catalog、Events</td>
+</tr>
+<tr>
+<td>CRM</td>
+<td>同样每个名词都成聚合</td>
+<td>语言冲突、Bug、数据损坏</td>
+<td>按语言边界拆 Marketing 与 CRM，重写 Lead</td>
+</tr>
+<tr>
+<td>Event Crunchers</td>
+<td>当 supporting 的 ETL</td>
+<td>业务复杂度长出来后变泥球</td>
+<td>重写为 event-sourced domain model</td>
+</tr>
+<tr>
+<td>Bonuses</td>
+<td>Active Record 加 service layer</td>
+<td>规则复杂后维护变贵</td>
+<td>重写为 event-sourced domain model</td>
+</tr>
+<tr>
+<td>Marketing Hub</td>
+<td>Event Sourcing + CQRS + 微服务</td>
+<td>分布式单体、过度设计</td>
+<td>简化实现，从大边界逐步拆</td>
+</tr>
+</tbody></table>
+<p>书中最重要的结论是：统一语言不可省略，无论在 core、supporting 还是 generic 子域。语言一旦在企业内长期使用，几乎无法事后修复。</p>
+<h3 id="7-2-子域类型会变"><a href="#7-2-子域类型会变" class="headerlink" title="7.2 子域类型会变"></a>7.2 子域类型会变</h3><table>
+<thead>
+<tr>
+<th>变化</th>
+<th>书中例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Supporting → Core</td>
+<td>Event Crunchers、Bonuses 找到盈利方式</td>
+</tr>
+<tr>
+<td>Supporting → Generic</td>
+<td>Creative Catalog 被开源产品替代</td>
+</tr>
+<tr>
+<td>Core → Generic</td>
+<td>最有价值线索算法被托管 ML 模型替代</td>
+</tr>
+<tr>
+<td>Core → Supporting</td>
+<td>Marketing Hub 的竞争力其实在关系而非算法</td>
+</tr>
+<tr>
+<td>Generic&#x2F;Supporting → Core</td>
+<td>行业中的 AWS 式转型</td>
+</tr>
+</tbody></table>
+<p>Khononov 的建议是反向决策：先按需求选择最简单可工作的实现策略，再从设计反推子域类型，并拿这个判断与业务对话。如果业务认为是 core 但你一天能写出来，值得质疑业务假设；如果业务认为是 supporting 却只能用高级建模，可能业务还没发现新盈利点。</p>
+<h3 id="7-3-四种业务逻辑实现策略"><a href="#7-3-四种业务逻辑实现策略" class="headerlink" title="7.3 四种业务逻辑实现策略"></a>7.3 四种业务逻辑实现策略</h3><pre class="mermaid">flowchart TD
+    A["这个子域的业务逻辑是什么？"] --&gt; B{"涉及钱、深度分析或审计日志？"}
+    B --&gt;|是| C["Event Sourced Domain Model"]
+    B --&gt;|否| D{"有复杂规则和不变量？"}
+    D --&gt;|是| E["Domain Model"]
+    D --&gt;|否| F{"数据结构复杂，如树和关系？"}
+    F --&gt;|是| G["Active Record"]
+    F --&gt;|否| H["Transaction Script"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>适用信号</th>
+<th>架构</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transaction Script</td>
+<td>规则只是输入校验和简单流程</td>
+<td>可不分层</td>
+</tr>
+<tr>
+<td>Active Record</td>
+<td>简单逻辑但对象关系复杂</td>
+<td>分层架构</td>
+</tr>
+<tr>
+<td>Domain Model</td>
+<td>有复杂业务规则和不变量</td>
+<td>Hexagonal</td>
+</tr>
+<tr>
+<td>Event Sourced Domain Model</td>
+<td>直接涉及钱、深度分析或审计日志</td>
+<td>CQRS</td>
+</tr>
+</tbody></table>
+<p>书中明确区分：Event Sourcing 是建模方式，CQRS 是架构模式。CQRS 可用于所有实现策略，包括状态型投影。</p>
+<h3 id="7-4-边界起点"><a href="#7-4-边界起点" class="headerlink" title="7.4 边界起点"></a>7.4 边界起点</h3><p>Khononov 的边界策略总结：</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>使用场景</th>
+<th>书中结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语言边界</td>
+<td>同一语言出现冲突</td>
+<td>Marketing 与 CRM 拆分成功</td>
+</tr>
+<tr>
+<td>子域边界</td>
+<td>子域独立实现</td>
+<td>Event Crunchers、Bonuses</td>
+</tr>
+<tr>
+<td>实体边界</td>
+<td>某实体可独立成上下文</td>
+<td>部分成功</td>
+</tr>
+<tr>
+<td>切割聚合的边界</td>
+<td>把同一个聚合拆到两个上下文</td>
+<td>失败，称为“自杀式边界”</td>
+</tr>
+</tbody></table>
+<p>书中建议：对领域知道得越少，初始边界应越宽。宁可先宽后拆，也不要一开始就切到服务过小；只有在功能或非功能需求真正要求时才拆。</p>
+<h3 id="7-5-ERP-的生成器与-bundle"><a href="#7-5-ERP-的生成器与-bundle" class="headerlink" title="7.5 ERP 的生成器与 bundle"></a>7.5 ERP 的生成器与 bundle</h3><p>de Graaf 与 Overeem 在 AFAS 的 ERP 重写中面对三个挑战：重复逻辑、高可配置性、领域知识与技术知识混合。他们用模型驱动开发把领域元模型从源码中拉出来，再用限界上下文拆开生成器和运行时。</p>
+<table>
+<thead>
+<tr>
+<th>挑战</th>
+<th>方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>大量相似维护逻辑</td>
+<td>从业务逻辑提炼 meta-model，统一生成</td>
+</tr>
+<tr>
+<td>高可配置性</td>
+<td>变化进入模型，模型驱动运行时</td>
+</tr>
+<tr>
+<td>领域与技术混合</td>
+<td>领域成为模型中的一等公民</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A["提取 pattern 到 meta-model"] --&gt; B["用 meta-model 建业务模型"]
+    B --&gt; C["生成可运行应用"]
+    C --&gt; D["评估应用"]
+    D --&gt; A</pre>
+
+<table>
+<thead>
+<tr>
+<th>拆分</th>
+<th>单体问题</th>
+<th>拆分后的单位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>生成器</td>
+<td>单条转换流水线无人能整体推理</td>
+<td>每类 pattern 一个 module</td>
+</tr>
+<tr>
+<td>运行时</td>
+<td>整个应用一起生成、部署</td>
+<td>可独立部署升级的 bundle</td>
+</tr>
+</tbody></table>
+<p>ERP 作者明确记录代价：复用机会减少、JSON 调试比 C# 难、多 bundle 升级更复杂、找边界本身很难、丢失编译期安全。补偿机制是 bundle 之间显式声明提供与依赖的 API，构成契约图用于一致性检查。</p>
+<h3 id="7-6-结语：细胞膜式边界"><a href="#7-6-结语：细胞膜式边界" class="headerlink" title="7.6 结语：细胞膜式边界"></a>7.6 结语：细胞膜式边界</h3><p>Lerman 把限界上下文比作细胞与细胞膜，DDD 本身也是一个生命体。把大问题分成可解的小问题，既帮助建模，也帮助长期保持清晰。Eric Evans 在 Explore DDD 上鼓励社区继续演化 DDD，包括新细胞生长和旧细胞死亡。</p>
+<h2 id="八、可执行工具卡"><a href="#八、可执行工具卡" class="headerlink" title="八、可执行工具卡"></a>八、可执行工具卡</h2><h3 id="卡-A：接需求先问六问"><a href="#卡-A：接需求先问六问" class="headerlink" title="卡 A：接需求先问六问"></a>卡 A：接需求先问六问</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前状态和目标状态是什么</td>
+<td>分离问题与方案</td>
+</tr>
+<tr>
+<td>这个需求处于 Cynefin 哪个域</td>
+<td>决定是否值得复杂实现</td>
+</tr>
+<tr>
+<td>谁在哪个角色下做这件事</td>
+<td>发现不同模型</td>
+</tr>
+<tr>
+<td>什么事件让这件事发生</td>
+<td>显式时间与触发条件</td>
+</tr>
+<tr>
+<td>不这样做会损失什么</td>
+<td>判断 core、supporting、generic</td>
+</tr>
+<tr>
+<td>三个月后这个判断还成立吗</td>
+<td>预判子域类型变化</td>
+</tr>
+</tbody></table>
+<h3 id="卡-B：EventStorming-边界证据"><a href="#卡-B：EventStorming-边界证据" class="headerlink" title="卡 B：EventStorming 边界证据"></a>卡 B：EventStorming 边界证据</h3><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>记录方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pivotal events</td>
+<td>标出业务阶段转折</td>
+</tr>
+<tr>
+<td>Swimlanes</td>
+<td>标出并行独立流程</td>
+</tr>
+<tr>
+<td>人所在位置</td>
+<td>观察专家聚集区</td>
+</tr>
+<tr>
+<td>肢体语言</td>
+<td>把摇头、翻白眼转化为待讨论冲突</td>
+</tr>
+<tr>
+<td>同词不同动词</td>
+<td>按动词分组同名事件</td>
+</tr>
+</tbody></table>
+<h3 id="卡-C：统一语言最小检查"><a href="#卡-C：统一语言最小检查" class="headerlink" title="卡 C：统一语言最小检查"></a>卡 C：统一语言最小检查</h3><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>通过标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是否包含完整句子</td>
+<td>不只列名词表</td>
+</tr>
+<tr>
+<td>是否讨论而不只是描述</td>
+<td>团队能围绕它提出新句子</td>
+</tr>
+<tr>
+<td>是否覆盖 denotation&#x2F;connotation&#x2F;association</td>
+<td>不只查字典义</td>
+</tr>
+<tr>
+<td>是否出现在代码里</td>
+<td>类名、函数签名能表达业务</td>
+</tr>
+<tr>
+<td>语言变化是否同步到代码</td>
+<td>重构后旧词不残留</td>
+</tr>
+</tbody></table>
+<h3 id="卡-D：类型精化候选"><a href="#卡-D：类型精化候选" class="headerlink" title="卡 D：类型精化候选"></a>卡 D：类型精化候选</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>类型动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个字段总是一起出现</td>
+<td>AND 成 record</td>
+</tr>
+<tr>
+<td>一个概念有若干互斥情况</td>
+<td>OR 成 choice</td>
+</tr>
+<tr>
+<td>某状态不应有某操作</td>
+<td>用状态类型限制函数输入</td>
+</tr>
+<tr>
+<td>可选字段不明确</td>
+<td>用 Option 显式表达</td>
+</tr>
+<tr>
+<td>非法值能直接构造</td>
+<td>private constructor + smart constructor</td>
+</tr>
+</tbody></table>
+<h3 id="卡-E：自动化升级门槛"><a href="#卡-E：自动化升级门槛" class="headerlink" title="卡 E：自动化升级门槛"></a>卡 E：自动化升级门槛</h3><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规则只存在于人脑</td>
+<td>先做 ReadModel 和 Snapshot</td>
+</tr>
+<tr>
+<td>已有稳定快照与规则</td>
+<td>做 Suggestion 与置信度</td>
+</tr>
+<tr>
+<td>建议与人工决策高度一致</td>
+<td>设阈值做自动决策</td>
+</tr>
+<tr>
+<td>机器不自信</td>
+<td>DeferDecision 交还人工</td>
+</tr>
+<tr>
+<td>决策历史可回放</td>
+<td>用回放发现回归</td>
+</tr>
+</tbody></table>
+<h3 id="卡-F：长期演进检查"><a href="#卡-F：长期演进检查" class="headerlink" title="卡 F：长期演进检查"></a>卡 F：长期演进检查</h3><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>行动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前实现是否开始让人痛苦</td>
+<td>子域类型可能已变化</td>
+</tr>
+<tr>
+<td>是否在支持子域上过度建模</td>
+<td>降级为简单策略</td>
+</tr>
+<tr>
+<td>是否在 core 子域上欠建模</td>
+<td>升级为 Domain Model 或 Event Sourcing</td>
+</tr>
+<tr>
+<td>边界是否一开始过细</td>
+<td>合并后重新按语言或子域拆</td>
+</tr>
+<tr>
+<td>CQRS 是否被当成 Event Sourcing</td>
+<td>区分建模方式与架构模式</td>
+</tr>
+</tbody></table>
+<h2 id="九、按问题回查"><a href="#九、按问题回查" class="headerlink" title="九、按问题回查"></a>九、按问题回查</h2><table>
+<thead>
+<tr>
+<th>你想解决什么</th>
+<th>优先读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不知道 DDD 该不该用</td>
+<td>2.3、2.5、2.6</td>
+</tr>
+<tr>
+<td>接需求时总被“方案”带跑</td>
+<td>2.2、2.4、卡 A</td>
+</tr>
+<tr>
+<td>不会找限界上下文</td>
+<td>3.1–3.3、卡 B</td>
+</tr>
+<tr>
+<td>不知道模型怎样精化</td>
+<td>3.4、3.5、四</td>
+</tr>
+<tr>
+<td>想让语言真正统一</td>
+<td>4.1、卡 C</td>
+</tr>
+<tr>
+<td>想让类型挡住错误</td>
+<td>4.2、4.3、卡 D</td>
+</tr>
+<tr>
+<td>要处理时间、物联网或自主行为</td>
+<td>5.1、5.2</td>
+</tr>
+<tr>
+<td>要维护复杂 ERP 或生成器</td>
+<td>7.5</td>
+</tr>
+<tr>
+<td>要把人工规则自动化</td>
+<td>6.1、卡 E</td>
+</tr>
+<tr>
+<td>要理解业务为何在编码后退出</td>
+<td>6.2、5.4</td>
+</tr>
+<tr>
+<td>要判断子域类型与实现策略</td>
+<td>7.2、7.3、7.4、卡 F</td>
+</tr>
+</tbody></table>
+<h2 id="十、使用边界"><a href="#十、使用边界" class="headerlink" title="十、使用边界"></a>十、使用边界</h2><p>本笔记依据 295 页 PDF 全文提取后选择性核读，不是逐页逐图精读，也没有运行书中代码。页码为 PDF 物理页；各文章标题和页范围已在上方速览表给出。书中历史统计数字、产品状态和技术选择只代表当时语境。普通版笔记 <code>Domain-Driven Design The First 15 Years——读书笔记.md</code> 继续保留，本文件为独立补充，不覆盖其内容。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1/'>
+                            软件设计
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E9%A9%B1%E5%8A%A8%E8%AE%BE%E8%AE%A1/'>
+                            领域驱动设计
+                        </a>
+                    
+                        <a href='/tags/DeepSeek%E7%89%88/'>
+                            DeepSeek版
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E5%BB%BA%E6%A8%A1/'>
+                            领域建模
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%8B%E4%BB%B6%E9%A3%8E%E6%9A%B4/'>
+                            事件风暴
+                        </a>
+                    
+                        <a href='/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E6%98%A0%E5%B0%84/'>
+                            上下文映射
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/the-staff-engineers-path-deepseek/'>《The Staff Engineer’s Path》读书笔记（DeepSeek版）：个人贡献者如何理解角色、推动项目并放大影响力</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/swebok-v3-deepseek/">《SWEBOK V3.0 软件工程知识体系指南》读书笔记（DeepSeek版）：用决策卡把知识体系变成可执行判断</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
