@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Essential GraphRAG》读书笔记：从语义相似到结构化证据与全局理解" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Essential GraphRAG》读书笔记：从语义相似到结构化证据与全局理解
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：15.7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：56分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AEssential-GraphRAG%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《Essential GraphRAG》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E7%89%88%E6%9C%AC%E3%80%81%E9%98%85%E8%AF%BB%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%9B%9E%E6%9F%A5%E6%96%B9%E6%B3%95"><span class="post-toc-text">一、版本、阅读范围与回查方法</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%85%A8%E4%B9%A6%E5%B9%B6%E4%B8%8D%E6%98%AF%E5%85%AB%E4%B8%AA%E4%BA%92%E4%B8%8D%E7%9B%B8%E5%B9%B2%E7%9A%84%E5%8A%9F%E8%83%BD"><span class="post-toc-text">全书并不是八个互不相干的功能</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E8%BE%A8%E6%B8%85%E4%B8%89%E4%B8%AA%E5%90%8D%E5%AD%97%EF%BC%9ARAG%E3%80%81GraphRAG%E3%80%81%E5%BE%AE%E8%BD%AF%E7%9A%84-GraphRAG"><span class="post-toc-text">二、先辨清三个名字：RAG、GraphRAG、微软的 GraphRAG</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%A8%A1%E5%9E%8B%E7%BC%BA%E7%9F%A5%E8%AF%86%EF%BC%8C%E4%B8%8E%E6%A8%A1%E5%9E%8B%E4%B8%8D%E4%BC%9A%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1%EF%BC%8C%E6%98%AF%E4%B8%A4%E7%B1%BB%E9%97%AE%E9%A2%98"><span class="post-toc-text">模型缺知识，与模型不会执行任务，是两类问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%8A%8A%E2%80%9C%E7%94%A8%E6%88%B7%E9%97%AE%E9%A2%98%E2%80%9D%E7%BF%BB%E8%AF%91%E6%88%90%E2%80%9C%E4%BF%A1%E6%81%AF%E8%BF%90%E7%AE%97%E2%80%9D"><span class="post-toc-text">三、把“用户问题”翻译成“信息运算”</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC2%E7%AB%A0%EF%BC%9A%E6%9C%80%E5%B0%8FRAG%E4%B8%AD%EF%BC%8C%E5%93%AA%E4%BA%9B%E7%BA%A6%E5%AE%9A%E4%BC%9A%E5%BD%B1%E5%93%8D%E6%95%B4%E4%B8%AA%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">四、第2章：最小RAG中，哪些约定会影响整个系统</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E7%A6%BB%E7%BA%BF%E5%BB%BA%E7%B4%A2%E5%BC%95%E4%B8%8E%E5%9C%A8%E7%BA%BF%E5%9B%9E%E7%AD%94%E5%BF%85%E9%A1%BB%E5%88%86%E5%88%AB%E8%80%83%E8%99%91"><span class="post-toc-text">4.1 离线建索引与在线回答必须分别考虑</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2%EF%BC%9A%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E6%AF%94%E8%BE%83%E4%B8%A4%E5%A5%97%E5%88%86%E6%95%B0"><span class="post-toc-text">4.2 混合检索：不能直接比较两套分数</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC3%E7%AB%A0%EF%BC%9A%E7%B4%A2%E5%BC%95%E7%94%A8%E6%9D%A5%E2%80%9C%E5%91%BD%E4%B8%AD%E2%80%9D%EF%BC%8C%E4%B8%8A%E4%B8%8B%E6%96%87%E7%94%A8%E6%9D%A5%E2%80%9C%E7%90%86%E8%A7%A3%E2%80%9D"><span class="post-toc-text">五、第3章：索引用来“命中”，上下文用来“理解”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-Step-back-prompting%EF%BC%9A%E9%80%80%E4%B8%80%E6%AD%A5%E5%AF%BB%E6%89%BE%E6%9D%90%E6%96%99%EF%BC%8C%E4%B8%8D%E6%98%AF%E9%80%80%E4%B8%80%E6%AD%A5%E5%9B%9E%E7%AD%94%E9%97%AE%E9%A2%98"><span class="post-toc-text">5.1 Step-back prompting：退一步寻找材料，不是退一步回答问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E4%B8%89%E7%A7%8D%E5%AE%B9%E6%98%93%E6%B7%B7%E6%B7%86%E7%9A%84%E5%A2%9E%E5%BC%BA%E6%96%B9%E6%B3%95"><span class="post-toc-text">5.2 三种容易混淆的增强方法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E7%88%B6%E5%AD%90%E6%96%87%E6%A1%A3%EF%BC%9A%E8%BE%83%E5%B0%8F%E7%9A%84%E6%A3%80%E7%B4%A2%E9%A2%97%E7%B2%92%EF%BC%8C%E8%BE%83%E5%A4%A7%E7%9A%84%E8%A7%A3%E9%87%8A%E8%8C%83%E5%9B%B4"><span class="post-toc-text">5.3 父子文档：较小的检索颗粒，较大的解释范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-4-%E6%94%B9%E5%96%84%E6%A3%80%E7%B4%A2%E7%9A%84%E6%88%90%E6%9C%AC%E4%B8%8D%E9%83%BD%E5%8F%91%E7%94%9F%E5%9C%A8%E5%9C%A8%E7%BA%BF%E9%98%B6%E6%AE%B5"><span class="post-toc-text">5.4 改善检索的成本不都发生在在线阶段</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AC%AC4%E7%AB%A0%EF%BC%9AText2Cypher%E7%9A%84%E6%A0%B8%E5%BF%83%E6%98%AF%E8%AF%AD%E4%B9%89%E5%AF%B9%E9%BD%90%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E8%AF%AD%E6%B3%95%E7%94%9F%E6%88%90"><span class="post-toc-text">六、第4章：Text2Cypher的核心是语义对齐，不只是语法生成</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E6%8F%90%E7%A4%BA%E4%B8%AD%E5%9B%9B%E7%B1%BB%E4%BF%A1%E6%81%AF%E5%88%86%E5%88%AB%E6%89%BF%E6%8B%85%E4%BB%80%E4%B9%88%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">6.1 提示中四类信息分别承担什么责任</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E5%8A%A8%E6%80%81%E6%9F%A5%E8%AF%A2%E6%98%AF%E8%A1%A5%E5%85%85%E8%83%BD%E5%8A%9B%EF%BC%8C%E4%B9%9F%E9%80%82%E5%90%88%E5%81%9A%E5%85%9C%E5%BA%95"><span class="post-toc-text">6.2 动态查询是补充能力，也适合做兜底</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%AC%AC5%E7%AB%A0%EF%BC%9AAgentic-RAG%E5%8F%AF%E4%BB%A5%E4%BB%8E%E6%9C%89%E9%99%90%E7%9A%84%E6%A3%80%E7%B4%A2%E8%B0%83%E5%BA%A6%E5%BC%80%E5%A7%8B"><span class="post-toc-text">七、第5章：Agentic RAG可以从有限的检索调度开始</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E2%80%9C%E5%B7%A5%E5%85%B7%E6%8F%8F%E8%BF%B0%E2%80%9D%E5%85%B6%E5%AE%9E%E5%B0%B1%E6%98%AF%E6%A8%A1%E5%9E%8B%E7%9C%8B%E5%88%B0%E7%9A%84%E6%8E%A5%E5%8F%A3"><span class="post-toc-text">7.1 “工具描述”其实就是模型看到的接口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E8%BF%9E%E7%BB%AD%E6%9B%B4%E6%96%B0%E9%97%AE%E9%A2%98%EF%BC%8C%E6%98%AF%E8%A7%A3%E5%86%B3%E5%A4%9A%E6%AD%A5%E4%BE%9D%E8%B5%96%E7%9A%84%E5%85%B3%E9%94%AE"><span class="post-toc-text">7.2 连续更新问题，是解决多步依赖的关键</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%AE%A1%E6%9F%A5%E5%99%A8%E6%98%AF%E5%9C%A8%E5%AF%BB%E6%89%BE%E7%BC%BA%E5%8F%A3%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%9C%80%E7%BB%88%E4%BA%8B%E5%AE%9E%E8%A3%81%E5%88%A4"><span class="post-toc-text">7.3 审查器是在寻找缺口，不是最终事实裁判</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%AC%AC6%E7%AB%A0%EF%BC%9A%E4%BB%8E%E5%90%88%E5%90%8C%E6%A1%88%E4%BE%8B%E7%90%86%E8%A7%A3%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E7%BB%93%E6%9E%84%E5%8C%96%E7%9F%A5%E8%AF%86"><span class="post-toc-text">八、第6章：从合同案例理解，为什么需要结构化知识</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E4%B8%A4%E4%B8%AA%E9%97%AE%E9%A2%98%E6%9A%B4%E9%9C%B2%E4%BA%86%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2%E7%9A%84%E4%B8%A4%E7%B1%BB%E7%BC%BA%E9%99%B7"><span class="post-toc-text">8.1 两个问题暴露了向量检索的两类缺陷</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E5%85%88%E8%AE%BE%E8%AE%A1%E9%A2%86%E5%9F%9F%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%86%8D%E8%A6%81%E6%B1%82%E6%A8%A1%E5%9E%8B%E6%8A%BD%E5%8F%96"><span class="post-toc-text">8.2 先设计领域模型，再要求模型抽取</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-CUAD%E7%A4%BA%E4%BE%8B%E4%B8%AD%EF%BC%8C%E7%A9%BA%E5%80%BC%E6%9C%AC%E8%BA%AB%E5%B0%B1%E6%98%AF%E7%9F%A5%E8%AF%86"><span class="post-toc-text">8.3 CUAD示例中，空值本身就是知识</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%AC%AC6%E7%AB%A0%E5%90%8E%E5%8D%8A%EF%BC%9A%E5%BB%BA%E5%9B%BE%E5%90%8E%E7%9A%84%E6%95%B0%E6%8D%AE%E6%B2%BB%E7%90%86%EF%BC%8C%E5%86%B3%E5%AE%9A%E5%9B%BE%E8%83%BD%E4%B8%8D%E8%83%BD%E7%9B%B8%E4%BF%A1"><span class="post-toc-text">九、第6章后半：建图后的数据治理，决定图能不能相信</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E5%9B%BE%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%AF%BC%E5%85%A5%E4%BB%A3%E7%A0%81%E8%A6%81%E4%B8%80%E8%B5%B7%E8%AF%BB"><span class="post-toc-text">9.1 图模型与导入代码要一起读</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E5%94%AF%E4%B8%80%E7%BA%A6%E6%9D%9F%E4%B8%8D%E8%83%BD%E6%9B%BF%E4%BB%A3%E7%A8%B3%E5%AE%9A%E7%9A%84%E8%BA%AB%E4%BB%BD%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">9.2 唯一约束不能替代稳定的身份设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-Entity-resolution%E6%98%AF%E4%B8%9A%E5%8A%A1%E9%97%AE%E9%A2%98%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%AD%97%E7%AC%A6%E4%B8%B2%E6%B8%85%E6%B4%97%E7%9A%84%E5%90%8C%E4%B9%89%E8%AF%8D"><span class="post-toc-text">9.3 Entity resolution是业务问题，不是字符串清洗的同义词</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-%E4%B8%8D%E8%A6%81%E6%8A%BD%E5%AE%8C%E7%BB%93%E6%9E%84%E5%B0%B1%E4%B8%A2%E5%BC%83%E5%8E%9F%E6%96%87"><span class="post-toc-text">9.4 不要抽完结构就丢弃原文</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%AC%AC7%E7%AB%A0%EF%BC%9A%E5%BE%AE%E8%BD%AF%E8%B7%AF%E7%BA%BF%E6%8A%8A%E2%80%9C%E6%91%98%E8%A6%81%E2%80%9D%E5%81%9A%E6%88%90%E5%8F%AF%E6%A3%80%E7%B4%A2%E7%9A%84%E4%B8%AD%E9%97%B4%E7%9F%A5%E8%AF%86"><span class="post-toc-text">十、第7章：微软路线把“摘要”做成可检索的中间知识</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E7%B4%A2%E5%BC%95%E9%98%B6%E6%AE%B5%E6%9C%89%E4%B8%A4%E5%B1%82%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%8A%BD%E5%AE%9E%E4%BD%93"><span class="post-toc-text">10.1 索引阶段有两层，不只是抽实体</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E3%80%8A%E5%A5%A5%E5%BE%B7%E8%B5%9B%E3%80%8B%E6%A1%88%E4%BE%8B%E7%9C%9F%E6%AD%A3%E5%A4%84%E7%90%86%E4%BA%86%E5%A4%9A%E5%A4%A7%E8%8C%83%E5%9B%B4"><span class="post-toc-text">10.2 《奥德赛》案例真正处理了多大范围</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-%E5%AE%9E%E4%BD%93%E7%B1%BB%E5%9E%8B%E7%9A%84%E9%80%89%E6%8B%A9%EF%BC%8C%E4%BC%9A%E6%94%B9%E5%8F%98%E5%90%8E%E9%9D%A2%E6%89%80%E6%9C%89%E9%98%B6%E6%AE%B5"><span class="post-toc-text">10.3 实体类型的选择，会改变后面所有阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-4-%E5%B0%8F%E5%9D%97%E4%B8%8E%E5%A4%9A%E8%BD%AE%E6%8A%BD%E5%8F%96%EF%BC%9A%E5%A2%9E%E5%8A%A0%E7%9A%84%E6%98%AF%E5%8F%91%E7%8E%B0%E9%87%8F%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%B4%A8%E9%87%8F%E4%BF%9D%E8%AF%81"><span class="post-toc-text">10.4 小块与多轮抽取：增加的是发现量，不是质量保证</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-5-%E6%8F%8F%E8%BF%B0%E5%90%88%E5%B9%B6%E7%9A%84%E6%94%B6%E7%9B%8A%E4%B8%8E%E9%A3%8E%E9%99%A9"><span class="post-toc-text">10.5 描述合并的收益与风险</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-6-%E7%A4%BE%E5%8C%BA%E6%A3%80%E6%B5%8B%E4%B8%8E%E7%A4%BE%E5%8C%BA%E6%8A%A5%E5%91%8A%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%BA%BA%E5%B7%A5%E4%B8%BB%E9%A2%98%E5%88%86%E7%B1%BB"><span class="post-toc-text">10.6 社区检测与社区报告，不是人工主题分类</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%AC%AC7%E7%AB%A0%E5%90%8E%E5%8D%8A%EF%BC%9ALocal%E4%B8%8EGlobal%EF%BC%8C%E5%9B%9E%E7%AD%94%E7%9A%84%E6%98%AF%E4%B8%8D%E5%90%8C%E5%B0%BA%E5%BA%A6%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">十一、第7章后半：Local与Global，回答的是不同尺度的问题</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-Global-search%EF%BC%9A%E5%85%88%E5%88%86%E7%A4%BE%E5%8C%BA%E7%90%86%E8%A7%A3%EF%BC%8C%E5%86%8D%E7%BB%BC%E5%90%88%E5%9B%9E%E7%AD%94"><span class="post-toc-text">11.1 Global search：先分社区理解，再综合回答</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-Local-search%EF%BC%9A%E5%90%91%E9%87%8F%E5%AE%9A%E4%BD%8D%E5%85%A5%E5%8F%A3%EF%BC%8C%E5%9B%BE%E6%8F%90%E4%BE%9B%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">11.2 Local search：向量定位入口，图提供上下文</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-3-%E6%A3%80%E7%B4%A2%E8%B7%AF%E5%BE%84%E7%9A%84%E9%80%89%E6%8B%A9%E8%A1%A8"><span class="post-toc-text">11.3 检索路径的选择表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-4-%E5%BC%95%E7%94%A8ID%E5%BF%85%E9%A1%BB%E9%9A%8F%E8%AF%81%E6%8D%AE%E4%B8%80%E8%B7%AF%E4%BC%A0%E9%80%92"><span class="post-toc-text">11.4 引用ID必须随证据一路传递</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AC%AC8%E7%AB%A0%EF%BC%9A%E8%AF%84%E4%BC%B0%E8%A6%81%E8%83%BD%E5%91%8A%E8%AF%89%E4%BD%A0%EF%BC%8C%E4%B8%8B%E4%B8%80%E5%88%80%E6%94%B9%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="post-toc-text">十二、第8章：评估要能告诉你，下一刀改在哪里</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E4%B8%8D%E5%8F%AA%E8%AF%84%E6%9C%80%E7%BB%88%E7%AD%94%E6%A1%88%EF%BC%8C%E4%B9%9F%E8%AF%84%E4%B8%AD%E9%97%B4%E9%98%B6%E6%AE%B5"><span class="post-toc-text">12.1 不只评最终答案，也评中间阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E7%94%A8%E6%9F%A5%E8%AF%A2%E5%AE%9A%E4%B9%89%E6%A0%87%E5%87%86%E7%AD%94%E6%A1%88%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%86%99%E6%AD%BB%E4%B8%80%E4%B8%AA%E5%AD%97%E7%AC%A6%E4%B8%B2"><span class="post-toc-text">12.2 用查询定义标准答案，而不是写死一个字符串</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E4%B8%89%E9%A1%B9%E6%8C%87%E6%A0%87%E8%A7%A3%E5%86%B3%E4%B8%89%E7%A7%8D%E4%B8%8D%E5%90%8C%E7%96%91%E9%97%AE"><span class="post-toc-text">12.3 三项指标解决三种不同疑问</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-4-%E5%8E%9F%E4%B9%A6%E7%9A%84%E5%AE%9E%E9%AA%8C%E7%BB%93%E6%9E%9C%E5%BA%94%E6%80%8E%E6%A0%B7%E8%AF%BB"><span class="post-toc-text">12.4 原书的实验结果应怎样读</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E4%B8%B2%E6%88%90%E4%B8%80%E4%B8%AA%E5%90%88%E5%90%8C%E9%97%AE%E7%AD%94%E7%B3%BB%E7%BB%9F%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%BA%94%E7%94%A8%E6%8E%A8%E6%BC%94"><span class="post-toc-text">十三、把全书串成一个合同问答系统：一次应用推演</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E5%BC%A0%E5%8F%AF%E4%BD%BF%E7%94%A8%E7%9A%84%E2%80%9C%E6%A3%80%E7%B4%A2%E5%99%A8%E5%A5%91%E7%BA%A6%E2%80%9D%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">一张可使用的“检索器契约”工作卡</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%94%A8%E5%A4%B1%E8%B4%A5%E9%A9%B1%E5%8A%A8%E4%B8%8B%E4%B8%80%E6%AD%A5%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%8C%89%E6%8A%80%E6%9C%AF%E5%90%8D%E8%AF%8D%E5%A0%86%E5%8A%9F%E8%83%BD"><span class="post-toc-text">用失败驱动下一步，而不是按技术名词堆功能</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E9%98%85%E8%AF%BB%E4%BB%A3%E7%A0%81%E6%97%B6%E5%BF%85%E9%A1%BB%E4%BF%9D%E7%95%99%E7%9A%84%E7%B2%BE%E5%BA%A6%E4%B8%8E%E9%80%82%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="post-toc-text">十四、阅读代码时必须保留的精度与适用边界</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8E%9F%E4%B9%A6%E9%99%84%E5%BD%95%E5%91%8A%E8%AF%89%E6%88%91%E4%BB%AC%E7%9A%84%E7%8E%AF%E5%A2%83%E4%BA%8B%E5%AE%9E"><span class="post-toc-text">原书附录告诉我们的环境事实</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%9C%80%E5%80%BC%E5%BE%97%E5%B8%A6%E8%B5%B0%E7%9A%84%E5%87%A0%E6%9D%A1%E5%88%A4%E6%96%AD"><span class="post-toc-text">十五、最值得带走的几条判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">回查索引</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《Essential-GraphRAG》读书笔记"><a href="#《Essential-GraphRAG》读书笔记" class="headerlink" title="《Essential GraphRAG》读书笔记"></a>《Essential GraphRAG》读书笔记</h1><blockquote>
+<p>本书最有价值的启发是：检索不是只有“找出最相似的几段文字”这一种操作。问题有不同的信息需求，系统也应当提供不同的取证方式，再把证据交给语言模型组织成回答。</p>
+<p>这是本文的综合提炼，不是原书引文。</p>
+</blockquote>
+<h2 id="一、版本、阅读范围与回查方法"><a href="#一、版本、阅读范围与回查方法" class="headerlink" title="一、版本、阅读范围与回查方法"></a>一、版本、阅读范围与回查方法</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>核对结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书</td>
+<td><em>Essential GraphRAG: Knowledge Graph–Enhanced RAG</em></td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Tomaž Bratanič、Oskar Hane；序言作者 Paco Nathan</td>
+</tr>
+<tr>
+<td>出版信息</td>
+<td>Manning Publications；版权页为 ©2025；ISBN 9781633436268</td>
+</tr>
+<tr>
+<td>版本依据</td>
+<td>本地英文 PDF 的正式扉页、版权页和目录；未见“第二版”等版次标注，本文按这份2025年文本整理</td>
+</tr>
+<tr>
+<td>文件规模</td>
+<td>178 个 PDF 文件页；正文八章，另有 Neo4j 环境附录、参考文献与索引</td>
+</tr>
+<tr>
+<td>实际阅读</td>
+<td>提取并核读第1—8章的论述与主要代码；附录重点核对环境、插件、电影数据集及可视化设置，批量电影导入数据不逐条摘录</td>
+</tr>
+<tr>
+<td>页码规则</td>
+<td>下文“p.”指书内阿拉伯数字页码；正文及附录对应的 <strong>PDF 文件页序 &#x3D; p. + 20</strong>，例如 p.88 对应 PDF 第108页</td>
+</tr>
+<tr>
+<td>内容归属</td>
+<td>“书中”是对原书内容的转述；“本文辨析”“实践推演”“工作卡”是笔记的分析和延伸</td>
+</tr>
+</tbody></table>
+<p>写作前以英文书名、完整副标题及文件名检查 <code>source/_posts</code> 与 <code>source/_drafts</code>，未发现同书专篇。同类 GraphRAG、RAG 文章不视为本书笔记。</p>
+<p>本文保留原书的工具与实验语境，不把2025年的模型、API、云产品限制当作2026年的实时产品结论。没有实际调用书中的付费模型、导入 Neo4j 或复跑基准，下面的实验数字均明确来自原书。</p>
+<h3 id="全书并不是八个互不相干的功能"><a href="#全书并不是八个互不相干的功能" class="headerlink" title="全书并不是八个互不相干的功能"></a>全书并不是八个互不相干的功能</h3><table>
+<thead>
+<tr>
+<th>章节与页码</th>
+<th>主要问题</th>
+<th>对系统设计的贡献</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 Improving LLM accuracy，p.1—16</td>
+<td>为什么模型会缺知识、用旧知识或编造？</td>
+<td>把事实供应从模型参数中分离出来</td>
+</tr>
+<tr>
+<td>2 Vector similarity search and hybrid search，p.17—29</td>
+<td>怎样构建最小的语义检索链路？</td>
+<td>向量检索、全文检索、结果合并</td>
+</tr>
+<tr>
+<td>3 Advanced vector retrieval strategies，p.30—44</td>
+<td>查得到相似段落，为何仍缺上下文？</td>
+<td>查询改写、索引与返回内容分离、父子文档</td>
+</tr>
+<tr>
+<td>4 Generating Cypher queries from natural language questions，p.45—55</td>
+<td>如何回答过滤、排序、聚合问题？</td>
+<td>以图查询承载数据库运算</td>
+</tr>
+<tr>
+<td>5 Agentic RAG，p.56—69</td>
+<td>检索方式很多，谁来选择和补查？</td>
+<td>工具路由、问题更新、回答审查</td>
+</tr>
+<tr>
+<td>6 Constructing knowledge graphs with LLMs，p.70—87</td>
+<td>原始材料都是文本，结构从哪里来？</td>
+<td>领域数据模型、结构化抽取、导入与实体消歧</td>
+</tr>
+<tr>
+<td>7 Microsoft’s GraphRAG implementation，p.88—115</td>
+<td>如何整合跨段落的人物与主题？</td>
+<td>实体&#x2F;关系摘要、社区报告、local&#x2F;global search</td>
+</tr>
+<tr>
+<td>8 RAG application evaluation，p.116—126</td>
+<td>更复杂以后，到底改善在哪里？</td>
+<td>分阶段诊断、动态标准答案、RAGAS评估</td>
+</tr>
+<tr>
+<td>附录 The Neo4j environment，p.127—150</td>
+<td>示例依赖哪些基础设施？</td>
+<td>Cypher、APOC、GDS与电影图数据集</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[模型的事实能力有边界] --&gt; B[运行时提供外部证据]
+    B --&gt; C[文本相似性检索]
+    C --&gt; D[全文检索与父子文档补强]
+    B --&gt; E[结构化查询与聚合]
+    D --&gt; F[路由到合适的检索工具]
+    E --&gt; F
+    G[文本抽取为实体和关系] --&gt; E
+    G --&gt; H[实体摘要与社区报告]
+    H --&gt; I[局部检索与全局综合]
+    I --&gt; F
+    F --&gt; J[生成回答与检查缺口]
+    J --&gt; K[分阶段评估并改进]
+    K --&gt; C
+    K --&gt; G</pre>
+
+<h2 id="二、先辨清三个名字：RAG、GraphRAG、微软的-GraphRAG"><a href="#二、先辨清三个名字：RAG、GraphRAG、微软的-GraphRAG" class="headerlink" title="二、先辨清三个名字：RAG、GraphRAG、微软的 GraphRAG"></a>二、先辨清三个名字：RAG、GraphRAG、微软的 GraphRAG</h2><p><strong>依据：第1章§1.3—1.4；第7章开篇。</strong></p>
+<p>RAG是一种工作流：先找外部信息，再把信息和问题放进提示中生成答案。它并不规定检索器一定使用向量数据库，也不要求数据必须是段落。</p>
+<p>本书使用的 GraphRAG 是更宽泛的知识图谱增强检索：知识图谱把实体、属性、关系及原始文本组织到一起，使系统既能语义查找，也能沿关系查找、过滤和聚合。第7章的微软实现是其中一条具体路线，以实体和关系的自然语言描述、社区检测与预生成摘要为突出特征。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>真正规定了什么</th>
+<th>不应自动推导出的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RAG</td>
+<td>通过检索得到的上下文增强生成</td>
+<td>RAG必然等于向量Top-k</td>
+</tr>
+<tr>
+<td>本书广义的GraphRAG</td>
+<td>图结构参与知识组织或检索</td>
+<td>每个问题都必须做社区检测</td>
+</tr>
+<tr>
+<td>微软GraphRAG路线</td>
+<td>抽取、摘要、社区组织，以及相应检索策略</td>
+<td>它是所有GraphRAG系统唯一正确的架构</td>
+</tr>
+<tr>
+<td>Neo4j中的向量检索</td>
+<td>在图数据库里做相似性检索</td>
+<td>仅把独立Chunk节点存进图库，就已经利用了实体关系</td>
+</tr>
+<tr>
+<td>知识图谱</td>
+<td>对实体、属性和关系的显式表达</td>
+<td>图中的每个事实都已经被验证为真</td>
+</tr>
+</tbody></table>
+<p><strong>本文辨析</strong>：区分“存储在哪里”和“用了什么检索语义”非常重要。第2章的数据模型只有Chunk及其文本、向量、序号，是有意从简单情况起步。第3章增加父子结构，第4章使用业务关系，第7章再增加社区。图结构的价值是逐步被使用出来的。</p>
+<h3 id="模型缺知识，与模型不会执行任务，是两类问题"><a href="#模型缺知识，与模型不会执行任务，是两类问题" class="headerlink" title="模型缺知识，与模型不会执行任务，是两类问题"></a>模型缺知识，与模型不会执行任务，是两类问题</h3><p>第1章区分了四种事实风险：训练信息有截止点、曾经正确的信息已经过时、凭空生成貌似可信的内容、训练时没有接触企业私有信息。它们不能统统用“再训练一次”解释。</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>本书的处理方向</th>
+<th>应保留的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>希望输出遵循特定格式或任务模式</td>
+<td>监督微调或提示设计</td>
+<td>不能由此推定已可靠写入所有新事实</td>
+</tr>
+<tr>
+<td>需要最新或私有事实</td>
+<td>运行时检索外部知识</td>
+<td>数据源自己必须及时更新且可访问</td>
+</tr>
+<tr>
+<td>已检索到事实但回答仍不正确</td>
+<td>检查生成阶段使用上下文的能力</td>
+<td>单纯扩大检索数量不一定有效</td>
+</tr>
+<tr>
+<td>文本里散落着数量、关系和约束</td>
+<td>建立结构并进行查询</td>
+<td>抽取本身也会出错</td>
+</tr>
+</tbody></table>
+<p>原书同时提到，微调能否有效注入新事实存在不同研究结果。因此应读成一项工程取舍：对于频繁变化、要求可回查的知识，显式检索通常比持续把事实写进参数更方便维护；不能读成“微调永远不能学事实”。</p>
+<p>RAG降低的是对参数记忆的依赖，不是把幻觉概率降为零。错误的数据、漏掉的上下文和错误的综合仍会进入最终回答。</p>
+<h2 id="三、把“用户问题”翻译成“信息运算”"><a href="#三、把“用户问题”翻译成“信息运算”" class="headerlink" title="三、把“用户问题”翻译成“信息运算”"></a>三、把“用户问题”翻译成“信息运算”</h2><p><strong>依据：第2、4、5、6、7章的案例；下表为本文综合。</strong></p>
+<p>在挑数据库之前，先问一句：这道题到底要求系统做什么运算？这是理解整本书的捷径。</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>所需运算</th>
+<th>更适合的入口</th>
+<th>主要错误风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>“哪些段落谈到实验工作的兴趣？”</td>
+<td>语义相近的文本匹配</td>
+<td>向量检索</td>
+<td>段落虽相似却缺少时间或对象</td>
+</tr>
+<tr>
+<td>“找这个罕见专利名”</td>
+<td>精确词项匹配</td>
+<td>全文检索或混合检索</td>
+<td>向量把罕见名称与近义内容混在一起</td>
+</tr>
+<tr>
+<td>“这个条款的完整含义是什么？”</td>
+<td>局部匹配后恢复上文</td>
+<td>父子文档、语义完整的条款块</td>
+<td>子块命中了，但关键限定在相邻内容里</td>
+</tr>
+<tr>
+<td>“与某公司有多少份有效合同？”</td>
+<td>实体绑定、状态过滤、计数</td>
+<td>结构化查询</td>
+<td>对Top-k结果计数，误当作全量数量</td>
+</tr>
+<tr>
+<td>“两位演员共同出演最多的是谁？”</td>
+<td>图模式匹配和分组聚合</td>
+<td>Text2Cypher或专用查询</td>
+<td>关系方向、去重、分组口径错误</td>
+</tr>
+<tr>
+<td>“这个人是谁，与谁有关系？”</td>
+<td>实体定位、关系扩展、证据补充</td>
+<td>Local search</td>
+<td>同名实体错配、邻域噪声过多</td>
+</tr>
+<tr>
+<td>“整份材料的共同冲突和主题是什么？”</td>
+<td>跨群体综合、压缩与归纳</td>
+<td>社区报告与Global search</td>
+<td>只检索局部相似段落，看不到全局</td>
+</tr>
+<tr>
+<td>“谁最多，然后他还在世吗？”</td>
+<td>多步依赖查询</td>
+<td>顺序更新问题的Agentic RAG</td>
+<td>第二问里的“他”未绑定第一步结果</td>
+</tr>
+</tbody></table>
+<p><strong>关键结论</strong>：相似性负责找到候选材料，数据库运算负责确定集合和计算结果，摘要负责压缩与综合。这三种能力相互补充，不能相互替代。</p>
+<p>原书第4章用“列出Steven Spielberg执导影片中评分最高的三部及平均分”说明：这需要导演关系、评论集合、平均分、排序和限制数量。仅做Top-k语义匹配，无法保证拿到所有相关评论，也无法保证完成正确的全量聚合。即使某篇文章恰好写有答案，也不能据此把向量检索当作通用聚合器。</p>
+<h2 id="四、第2章：最小RAG中，哪些约定会影响整个系统"><a href="#四、第2章：最小RAG中，哪些约定会影响整个系统" class="headerlink" title="四、第2章：最小RAG中，哪些约定会影响整个系统"></a>四、第2章：最小RAG中，哪些约定会影响整个系统</h2><h3 id="4-1-离线建索引与在线回答必须分别考虑"><a href="#4-1-离线建索引与在线回答必须分别考虑" class="headerlink" title="4.1 离线建索引与在线回答必须分别考虑"></a>4.1 离线建索引与在线回答必须分别考虑</h3><p><strong>依据：§2.1—2.2，p.18—26。</strong></p>
+<p>书中使用论文 <em>Einstein’s Patents and Inventions</em> 作为文本材料。基本流程分两部分：离线把文档切块、计算向量、存储并建索引；在线将问题编码到相同空间中，检索文本，再给生成模型。</p>
+<pre class="mermaid">flowchart LR
+    subgraph Offline[离线数据准备]
+        A[原始文档] --&gt; B[切块并保留来源]
+        B --&gt; C[计算文本向量]
+        C --&gt; D[保存Chunk与向量索引]
+        B --&gt; D
+    end
+    subgraph Online[在线回答]
+        E[用户问题] --&gt; F[同一向量模型编码]
+        F --&gt; G[相似性检索]
+        D --&gt; G
+        G --&gt; H[相关文本与原始问题]
+        H --&gt; I[生成模型组织答案]
+    end</pre>
+
+<p>这里最值得记住的不是某个API名称，而是几个长期有效的约定：</p>
+<table>
+<thead>
+<tr>
+<th>约定</th>
+<th>原因</th>
+<th>破坏约定的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文档和问题使用相容的向量模型</td>
+<td>相似度必须在同一表示空间解释</td>
+<td>维度相同也可能完全不可比</td>
+</tr>
+<tr>
+<td>替换模型后重新生成既有文档向量</td>
+<td>新旧坐标系不能简单混用</td>
+<td>索引看似可查询，结果却不可靠</td>
+</tr>
+<tr>
+<td>把模型维度与索引要求配套管理</td>
+<td>索引要能接收实际向量</td>
+<td>模型升级可能导致索引不兼容</td>
+</tr>
+<tr>
+<td>切块大小需要实验</td>
+<td>小块更聚焦，大块包含更多上下文</td>
+<td>太小丢限定，太大稀释主题</td>
+</tr>
+<tr>
+<td>查询和生成分别诊断</td>
+<td>“找不到”与“看不懂”不是同一种失败</td>
+<td>错把所有问题都归因于模型不够大</td>
+</tr>
+</tbody></table>
+<p>书中示例采用 <code>text-embedding-3-small</code>，输出1536维向量，基本切块以500字符和40字符重叠为参数，并尝试在空格处切开。它们是该示例的设置，不是通用最优值；“按空格避免断词”尤其不能原封不动迁移成中文分段方案。</p>
+<p>向量索引还涉及速度与准确度之间的取舍。原书用近似最近邻解释常见索引方式：追求快速定位接近的候选，不保证始终得到穷举比较意义上的精确最近邻。因此“数据库执行成功”并不能证明检索召回完整。</p>
+<h3 id="4-2-混合检索：不能直接比较两套分数"><a href="#4-2-混合检索：不能直接比较两套分数" class="headerlink" title="4.2 混合检索：不能直接比较两套分数"></a>4.2 混合检索：不能直接比较两套分数</h3><p><strong>依据：§2.3，p.27—29，代码清单2.12—2.15。</strong></p>
+<p>全文检索保留词项信号，向量检索保留语义信号。原书的合并方法是：分别检索，把每一路的分数除以该路最高分，再对相同节点去重，保留较高的归一化分，最后排序截取Top-k。</p>
+<p>以符号重述书中算法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">对每一路检索 r：normalized_r(d) = score_r(d) / max_score_r</span><br><span class="line">对每个候选 d：merged(d) = max(各路中 d 的 normalized_r(d))</span><br><span class="line">按 merged(d) 降序选择候选</span><br></pre></td></tr></table></figure>
+
+<p>注意书中使用的是 <strong>最大值合并</strong>，不是把两路得分相加，更不是“被两路同时命中就一定额外加分”。</p>
+<p><strong>本文辨析</strong>：这种归一化解决的是量纲可比较的问题，没有把分数变成“回答正确的概率”。两路首位都可能得到1，即使其中一路结果其实很差。该方法还依赖结果集最大分可用于除法；实际实现要处理空集或异常分值。可以把它作为透明、易解释的基线，再用评估判断是否需要其他融合方法，而不是预设复杂融合必然更好。</p>
+<p>混合检索改善候选发现，却仍然不能恢复所有引用关系、限定合同边界或执行业务聚合。这正是后续章节继续增加结构的原因。</p>
+<h2 id="五、第3章：索引用来“命中”，上下文用来“理解”"><a href="#五、第3章：索引用来“命中”，上下文用来“理解”" class="headerlink" title="五、第3章：索引用来“命中”，上下文用来“理解”"></a>五、第3章：索引用来“命中”，上下文用来“理解”</h2><h3 id="5-1-Step-back-prompting：退一步寻找材料，不是退一步回答问题"><a href="#5-1-Step-back-prompting：退一步寻找材料，不是退一步回答问题" class="headerlink" title="5.1 Step-back prompting：退一步寻找材料，不是退一步回答问题"></a>5.1 Step-back prompting：退一步寻找材料，不是退一步回答问题</h3><p><strong>依据：§3.1及§3.3，p.34—36、43—44。</strong></p>
+<p>当用户提问带有很具体的时间、事件或表述时，其向量未必与包含答案的文档接近。Step-back prompting让模型把问题改写成更宽泛的检索问题。</p>
+<p>书中把“Thierry Audel在2007—2008年效力哪支球队？”改写成关于其职业经历的问题。检索可能因此找到完整履历，但最后必须把材料与<strong>原始问题</strong>一起交给生成器，仍然回答那一个时间范围。</p>
+<pre class="mermaid">flowchart TD
+    A[原始具体问题] --&gt; B[改写为较宽泛的检索问题]
+    B --&gt; C[检索材料]
+    C --&gt; D[恢复完整上下文]
+    A --&gt; E[保留原问题的条件]
+    D --&gt; F[按原问题生成回答]
+    E --&gt; F</pre>
+
+<p><strong>实践推演</strong>：改写可能扩大召回，也可能把关键业务条件抹掉。涉及合同版本、主体或日期的硬约束时，应另外保留这些约束，不能只把改写后的文本当作全部查询语义。书末练习还明确建议去掉Step-back步骤作比较，这说明它是一项待验证的检索策略，而不是固定要加的仪式。</p>
+<h3 id="5-2-三种容易混淆的增强方法"><a href="#5-2-三种容易混淆的增强方法" class="headerlink" title="5.2 三种容易混淆的增强方法"></a>5.2 三种容易混淆的增强方法</h3><p><strong>依据：第3章开篇，p.31—34。</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>改变的对象</th>
+<th>用什么做向量匹配</th>
+<th>最终使用什么作证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查询改写</td>
+<td>用户问题的检索表达</td>
+<td>改写后的问题与文档表示</td>
+<td>检索回来的原始材料</td>
+</tr>
+<tr>
+<td>假想问题索引</td>
+<td>文档的索引表示</td>
+<td>为文档生成“它能回答的问题”</td>
+<td>对应文档，而非合成问题自身</td>
+</tr>
+<tr>
+<td>父子文档检索</td>
+<td>匹配单位与返回单位的关系</td>
+<td>小的子块</td>
+<td>子块所在的较大父块</td>
+</tr>
+</tbody></table>
+<p>原书也提及 hypothetical document retriever 这类查询侧策略。不要把“生成假想答案来检索”与“预先为文档生成假想问题来建索引”混成同一种做法。前者改变查询侧表示，后者改变文档侧表示。</p>
+<p>共同原则是：<strong>适合向量匹配的文本，不一定适合直接交给生成模型，也不一定是事实来源。</strong></p>
+<h3 id="5-3-父子文档：较小的检索颗粒，较大的解释范围"><a href="#5-3-父子文档：较小的检索颗粒，较大的解释范围" class="headerlink" title="5.3 父子文档：较小的检索颗粒，较大的解释范围"></a>5.3 父子文档：较小的检索颗粒，较大的解释范围</h3><p><strong>依据：§3.2，p.36—42，代码清单3.4—3.12。</strong></p>
+<p>书中先按论文标题分节，再将较大的内容拆成父块；父块继续拆成子块，只对子块建向量索引。结构为 <code>PDF → Parent → Child</code>。在线命中Child后，沿 <code>HAS_CHILD</code> 回到Parent，返回父块文本。</p>
+<pre class="mermaid">flowchart LR
+    P[PDF文档] --&gt;|HAS_PARENT| A[父块A：完整局部上下文]
+    P --&gt;|HAS_PARENT| B[父块B：完整局部上下文]
+    A --&gt;|HAS_CHILD| A1[子块A1：向量]
+    A --&gt;|HAS_CHILD| A2[子块A2：向量]
+    B --&gt;|HAS_CHILD| B1[子块B1：向量]
+    Q[问题向量] -.-&gt;|匹配| A1
+    Q -.-&gt;|匹配| A2
+    A1 -.-&gt; R[按父块去重]
+    A2 -.-&gt; R
+    R --&gt; S[返回父块A一次]</pre>
+
+<p>原书父块使用2000字符参数，重叠40；子块使用500字符参数，重叠20。这里的parent不是必然等于整本PDF，而是为生成上下文准备的较大局部片段。</p>
+<p>检索时书中先取 <code>4*k</code> 个子块，按父块分组，采用该父块下命中子块的最高分，返回至多k个父块。这解决了多个子块指向同一父块的重复问题。</p>
+<p><strong>本文技术辨析</strong>：<code>4*k</code>只是扩大候选池的经验设置，不能数学保证最终获得k个不同父块。极端情况下，所有候选都属于同一个父块。对数量有要求时，要检查去重后数量，并考虑继续扩大候选池；“最多k个”和“恰好k个”要分清。</p>
+<h3 id="5-4-改善检索的成本不都发生在在线阶段"><a href="#5-4-改善检索的成本不都发生在在线阶段" class="headerlink" title="5.4 改善检索的成本不都发生在在线阶段"></a>5.4 改善检索的成本不都发生在在线阶段</h3><p>第3章还提及重排、领域向量模型微调、元数据过滤。这些内容并未在本书中展开为完整实现。</p>
+<table>
+<thead>
+<tr>
+<th>改善方向</th>
+<th>有望解决的问题</th>
+<th>成本或副作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查询改写</td>
+<td>用户措辞与文档措辞错位</td>
+<td>增加在线模型调用，可能漂移问题</td>
+</tr>
+<tr>
+<td>假想问题索引</td>
+<td>直接文档向量不易匹配问句</td>
+<td>需要离线生成，增加表示数量</td>
+</tr>
+<tr>
+<td>父子文档</td>
+<td>小块缺上下文</td>
+<td>返回文本更多，可能混入无关内容</td>
+</tr>
+<tr>
+<td>重排</td>
+<td>初始候选顺序不好</td>
+<td>增加一轮排序计算</td>
+</tr>
+<tr>
+<td>领域向量微调</td>
+<td>领域术语表示不准确</td>
+<td>训练成本，以及重算全部文档向量的成本</td>
+</tr>
+<tr>
+<td>元数据过滤</td>
+<td>错文档、错时期或错类别</td>
+<td>依赖准确元数据，过滤过早也可能漏检</td>
+</tr>
+</tbody></table>
+<h2 id="六、第4章：Text2Cypher的核心是语义对齐，不只是语法生成"><a href="#六、第4章：Text2Cypher的核心是语义对齐，不只是语法生成" class="headerlink" title="六、第4章：Text2Cypher的核心是语义对齐，不只是语法生成"></a>六、第4章：Text2Cypher的核心是语义对齐，不只是语法生成</h2><p><strong>依据：第4章，p.45—55。</strong></p>
+<p>Text2Cypher把自然语言问题转换成可执行的图查询。它尤其适合相似性搜索不擅长的筛选、排序、计数、聚合和关系模式匹配。</p>
+<p>问题不是“模型知不知道MATCH怎么写”，而是它能否正确理解这份数据库的世界：导演是一个标签，还是具有 <code>DIRECTED</code> 关系的Person？国家是Movie的属性，还是独立Country节点？评分是Movie属性，还是来自Review关系？</p>
+<h3 id="6-1-提示中四类信息分别承担什么责任"><a href="#6-1-提示中四类信息分别承担什么责任" class="headerlink" title="6.1 提示中四类信息分别承担什么责任"></a>6.1 提示中四类信息分别承担什么责任</h3><table>
+<thead>
+<tr>
+<th>信息</th>
+<th>书中用法</th>
+<th>解决的错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Schema</td>
+<td>节点标签、属性与类型、关系及其起终点</td>
+<td>防止凭想象发明属性或关系</td>
+</tr>
+<tr>
+<td>Few-shot示例</td>
+<td>为当前图谱准备问题和正确查询</td>
+<td>把反复出现的结构误解改成正确模式</td>
+</tr>
+<tr>
+<td>术语映射</td>
+<td>将“演员、导演”等业务说法映射到Person及相关关系</td>
+<td>防止自然语言职业称谓被错当节点标签</td>
+</tr>
+<tr>
+<td>输出格式要求</td>
+<td>只返回Cypher，不带解释或代码围栏</td>
+<td>让下游能够解析和执行</td>
+</tr>
+</tbody></table>
+<p>书中有一个很好的纠错例子：模型尝试返回 <code>m.country</code>，但实际国家通过 <code>PRODUCED_IN</code> 连接到Country节点。加入一个“电影→产地国家”的正确示例，价值在于教会模型<strong>属性访问与关系遍历的区别</strong>，不只是修好某一部电影的问题。</p>
+<p>Schema可以人工维护，也可以通过APOC抽取。原书提醒，大图全量推断Schema可能昂贵，通常会抽样。<strong>本文辨析</strong>：抽样结果也可能漏掉少见标签、关系或属性，不能把“没有在推断结果里出现”直接解释成数据库中绝不存在。</p>
+<h3 id="6-2-动态查询是补充能力，也适合做兜底"><a href="#6-2-动态查询是补充能力，也适合做兜底" class="headerlink" title="6.2 动态查询是补充能力，也适合做兜底"></a>6.2 动态查询是补充能力，也适合做兜底</h3><p>第4、5章的共同路线是：先用确定的、窄范围的检索器处理常见需求；对复杂或长尾问题使用Text2Cypher。某类问题一再失败，可以先补Few-shot，也可以把它固化为专用查询工具。</p>
+<p><strong>实践推演：执行边界要由程序保证。</strong> 输出格式约束并不等于数据库权限。若部署自然语言生成查询，应在执行层落实只读身份、允许的操作范围、查询时间和返回规模限制；对高价值问题审查实际查询及结果。这样做是本文的工程延伸，本书没有给出完整的查询执行安全框架。</p>
+<p>另一个边界是：Cypher执行成功只能说明语法及运行条件允许，不能证明业务问题被正确解释。例如，把“参与演出的电影数”写成包含重复路径的记录数，结果仍可能是一个看起来很合理的整数。</p>
+<h2 id="七、第5章：Agentic-RAG可以从有限的检索调度开始"><a href="#七、第5章：Agentic-RAG可以从有限的检索调度开始" class="headerlink" title="七、第5章：Agentic RAG可以从有限的检索调度开始"></a>七、第5章：Agentic RAG可以从有限的检索调度开始</h2><p><strong>依据：第5章，p.56—69。</strong></p>
+<p>书中没有一上来要求Agent自主规划所有动作。基础版本只有三种职责：检索工具负责取数据，路由器选择工具，回答审查器检查原始问题是否已得到足够信息。</p>
+<pre class="mermaid">flowchart TD
+    A[用户原始问题] --&gt; B[根据已有结果补全当前问题]
+    B --&gt; C[检索路由器]
+    C --&gt; D[按片名查询的模板]
+    C --&gt; E[按演员查询的模板]
+    C --&gt; F[Text2Cypher兜底]
+    C --&gt; G[从已有上下文提取答案]
+    D --&gt; H[程序执行并累计结果]
+    E --&gt; H
+    F --&gt; H
+    G --&gt; H
+    H --&gt; I[审查原始问题的信息缺口]
+    I --&gt;|已有足够信息| J[生成最终答案]
+    I --&gt;|允许补查| K[生成具体的补充问题]
+    K --&gt; B
+    I --&gt;|达到退出条件| L[回答已知内容并说明缺失]</pre>
+
+<h3 id="7-1-“工具描述”其实就是模型看到的接口"><a href="#7-1-“工具描述”其实就是模型看到的接口" class="headerlink" title="7.1 “工具描述”其实就是模型看到的接口"></a>7.1 “工具描述”其实就是模型看到的接口</h3><p>原书的电影案例提供按片名、按演员、Text2Cypher三个主要工具，还补充一个 <code>answer_given</code> 工具：当答案已经在对话里时，直接提取，不必再次查数据库。</p>
+<p>需要明确描述工具的用途和参数。模型返回的是工具名称与参数，<strong>真正调用工具的是应用程序</strong>。这一点把“模型决定”与“系统执行”分开了，也让工具成为可以独立测试和改进的模块。</p>
+<p><strong>本文辨析</strong>：<code>answer_given</code>适合“Dave Smith姓什么”这类文本内可回答的问题，但用户在对话中声称某合同已终止，并不自动等于权威合同记录已终止。可从对话提取，不等于已经过事实验证。</p>
+<h3 id="7-2-连续更新问题，是解决多步依赖的关键"><a href="#7-2-连续更新问题，是解决多步依赖的关键" class="headerlink" title="7.2 连续更新问题，是解决多步依赖的关键"></a>7.2 连续更新问题，是解决多步依赖的关键</h3><p>原书的例子是“谁赢得的奥斯卡最多，这个人还活着吗？”第二问不能只是“这个人还活着吗”；应先将第一步结果补进第二问，把指代变为明确实体。</p>
+<p>书中要求更新器只补齐问题，不增加原问题没有要求的信息。这个限制很重要：否则系统会从查漏变成不断扩展任务，带来额外成本和不稳定性。</p>
+<h3 id="7-3-审查器是在寻找缺口，不是最终事实裁判"><a href="#7-3-审查器是在寻找缺口，不是最终事实裁判" class="headerlink" title="7.3 审查器是在寻找缺口，不是最终事实裁判"></a>7.3 审查器是在寻找缺口，不是最终事实裁判</h3><p>审查器对照<strong>原始问题</strong>检查已取回的信息。如果不完整，返回一组完整、原子、具体的新问题；如果足够，返回空列表。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>直接收益</th>
+<th>仍需防范的错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>专用模板检索器</td>
+<td>高频问题查询更稳定、减少生成查询的调用</td>
+<td>模板语义本身可能写错</td>
+</tr>
+<tr>
+<td>通用Text2Cypher</td>
+<td>承接长尾关系与聚合需求</td>
+<td>业务语义映射失败</td>
+</tr>
+<tr>
+<td>问题更新</td>
+<td>补齐指代和前一步结果</td>
+<td>继承前一步的错误实体</td>
+</tr>
+<tr>
+<td>Answer critic</td>
+<td>发现漏答部分，推动补查</td>
+<td>同一个模型也可能错判证据充分性</td>
+</tr>
+<tr>
+<td>退出条件</td>
+<td>防止反复补查无答案的问题</td>
+<td>退出后需要清楚说明缺失</td>
+</tr>
+</tbody></table>
+<p><strong>原书实现范围必须说准确</strong>：概念上介绍的是可循环的检索—审查流程，但清单5.13中的主函数只审查一次，若有缺口再补查一次；随后生成回答，不再重复审查。不能把这段示例描述成已经实现了无限多步规划或完备的迭代纠错系统。</p>
+<p><strong>实践推演</strong>：生产实现可记录每轮问题、路由结果、工具参数、耗时、证据和退出原因；设置调用次数、总延迟或成本预算。只有这些信息留存下来，才能诊断“模型绕了很久仍答错”到底错在哪里。</p>
+<h2 id="八、第6章：从合同案例理解，为什么需要结构化知识"><a href="#八、第6章：从合同案例理解，为什么需要结构化知识" class="headerlink" title="八、第6章：从合同案例理解，为什么需要结构化知识"></a>八、第6章：从合同案例理解，为什么需要结构化知识</h2><h3 id="8-1-两个问题暴露了向量检索的两类缺陷"><a href="#8-1-两个问题暴露了向量检索的两类缺陷" class="headerlink" title="8.1 两个问题暴露了向量检索的两类缺陷"></a>8.1 两个问题暴露了向量检索的两类缺陷</h3><p><strong>依据：§6.1，p.71—73。</strong></p>
+<p>原书提出的合同案例非常适合建立直觉：</p>
+<ol>
+<li>“ACME某份许可合同的支付条款是什么？”——其他合同的支付条款可能也很相似，Top-k可能混入错误合同。</li>
+<li>“当前与ACME有多少份有效合同？”——需要识别公司、判断状态、筛选全部合同并计数。</li>
+</ol>
+<p>前者首先是<strong>身份与文档范围约束</strong>，后者是<strong>集合与业务运算</strong>。不能仅通过“换更好的语义模型”期待二者自动解决。</p>
+<p><strong>本文辨析</strong>：第一类问题未必一上来就需要完整图谱；准确的文档元数据和检索范围过滤也可能奏效。图的额外价值在于把合同、签约组织、地点、条款和跨文档实体连接起来。第二类问题则需要某种可靠结构及计算规则，结构可以来自已有业务系统，也可以来自抽取。</p>
+<h3 id="8-2-先设计领域模型，再要求模型抽取"><a href="#8-2-先设计领域模型，再要求模型抽取" class="headerlink" title="8.2 先设计领域模型，再要求模型抽取"></a>8.2 先设计领域模型，再要求模型抽取</h3><p><strong>依据：§6.1.1—6.1.3，p.73—81。</strong></p>
+<p>书中建议先与领域专家及最终用户确认要回答哪些问题，再定义Contract模型。不能让一个缺乏法律背景的开发者单凭直觉决定所有字段。</p>
+<table>
+<thead>
+<tr>
+<th>字段或对象</th>
+<th>书中设计</th>
+<th>设计理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>contract_type</code></td>
+<td>用枚举限定合同类型</td>
+<td>分类口径要一致</td>
+</tr>
+<tr>
+<td><code>parties</code></td>
+<td>多个Organization对象</td>
+<td>一个合同可能有多个主体</td>
+</tr>
+<tr>
+<td><code>effective_date</code></td>
+<td>字符串，并描述年月日格式</td>
+<td>类型为字符串本身不能表达日期格式语义</td>
+</tr>
+<tr>
+<td><code>term</code></td>
+<td>文本描述期限、续期或终止条件</td>
+<td>实际期限可能无法简化为单一日期</td>
+</tr>
+<tr>
+<td><code>contract_scope</code></td>
+<td>描述权利、义务与限制</td>
+<td>保留无法压成简单字段的内容</td>
+</tr>
+<tr>
+<td><code>end_date</code>、<code>total_amount</code></td>
+<td>允许为空</td>
+<td>原文可能未明确日期或根本没有总金额</td>
+</tr>
+<tr>
+<td><code>governing_law</code></td>
+<td>Location对象</td>
+<td>将适用法域结构化</td>
+</tr>
+<tr>
+<td>Organization</td>
+<td>名称、位置、在合同中的角色</td>
+<td>主体信息需要超出一个名称字符串</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>地址、城市、州、省或地区、国家</td>
+<td>允许部分地址缺失，并统一国家编码</td>
+</tr>
+</tbody></table>
+<p>原书用Pydantic描述预期输出，并让支持结构化输出的模型按Schema返回。类名、字段名、说明和枚举都是提示的一部分，不只是应用端的数据类型声明。</p>
+<p>特别值得保留的是“允许缺失”原则：若一个字段在真实材料中可能没有，却强制要求有值，模型可能为了填满结构而编造。示例的 <code>Optional</code> 配合必填Field表达“字段应出现，但值可为null”；不要把“可空”与“响应中可以任意省略字段”混为一谈。</p>
+<p><strong>本文技术辨析</strong>：结构化输出约束格式和类型，不能证明抽取出的名称、金额、角色和日期正确。日期描述也不替代真实的日历有效性和业务校验；枚举覆盖不全时还可能迫使模型选择一个不准确类别。书中使用的模型与API写法属于其写作时环境，本文不把它当作当前API教程。</p>
+<h3 id="8-3-CUAD示例中，空值本身就是知识"><a href="#8-3-CUAD示例中，空值本身就是知识" class="headerlink" title="8.3 CUAD示例中，空值本身就是知识"></a>8.3 CUAD示例中，空值本身就是知识</h3><p>书中从CUAD合同数据集选一份许可合同，抽出Mortgage Logic.com, Inc.与TrueLink, Inc.两个主体，以及生效日期、合同范围、地址和角色。示例包含一年期限、自动续期及提前通知的条件，同时 <code>end_date</code> 和 <code>total_amount</code> 返回空值。</p>
+<p>这说明“材料没有给出一个固定终止日期”与“合同永远有效”完全不同。“没有总额”也不等于金额为零。把null直接填成0或无限期，会把信息缺失改写为错误事实。</p>
+<p><strong>实践推演</strong>：如果业务真要回答“当前有效合同数”，仅有生效日期与可空结束日期仍不够。还要考虑自动续期、终止通知、修订协议和状态权威来源。模型可以抽取条款，但“有效”的运算口径需要领域规则，不宜让每次查询都即兴解释。</p>
+<h2 id="九、第6章后半：建图后的数据治理，决定图能不能相信"><a href="#九、第6章后半：建图后的数据治理，决定图能不能相信" class="headerlink" title="九、第6章后半：建图后的数据治理，决定图能不能相信"></a>九、第6章后半：建图后的数据治理，决定图能不能相信</h2><h3 id="9-1-图模型与导入代码要一起读"><a href="#9-1-图模型与导入代码要一起读" class="headerlink" title="9.1 图模型与导入代码要一起读"></a>9.1 图模型与导入代码要一起读</h3><p><strong>依据：§6.2，p.81—87，尤其清单6.12—6.14。</strong></p>
+<p>书中将合同、组织、地点建为节点，用关系表达签约参与与位置，并建议为合同ID、组织名、地址定义唯一约束。实际导入清单把合同中的角色写到 <code>HAS_PARTY</code> 关系上，这比把角色永久写在Organization节点上更贴合语义：同一组织可以在不同合同里扮演不同角色。</p>
+<p>下面依照<strong>导入清单</strong>重画，而不是把概念图和代码里不一致的命名混成一套：</p>
+<pre class="mermaid">flowchart LR
+    O[Organization：名称] --&gt;|HAS_PARTY：role| C[Contract：类型、生效日、范围、期限]
+    O --&gt;|LOCATED_AT| L[Location：地址与国家]
+    C -.-&gt;|扩展模型中的HAS_CHUNK| T[原始合同条款或文本块]
+    T -.-&gt; S[回查原始文档]</pre>
+
+<p>原书概念图使用 <code>HAS_LOCATION</code>，导入代码使用 <code>LOCATED_AT</code>；参与关系的方向也应以实际Schema为准。这些差异不影响理解设计意图，但复制代码或编写Text2Cypher提示时，关系名和方向必须统一。</p>
+<h3 id="9-2-唯一约束不能替代稳定的身份设计"><a href="#9-2-唯一约束不能替代稳定的身份设计" class="headerlink" title="9.2 唯一约束不能替代稳定的身份设计"></a>9.2 唯一约束不能替代稳定的身份设计</h3><p>书中明确指出：以 <code>randomUUID()</code> 产生Contract ID的示例导入<strong>不是幂等的</strong>。每执行一次就会新增一个合同，即使用了MERGE和唯一约束也不会避免业务重复，因为用于匹配的ID每次都变。</p>
+<table>
+<thead>
+<tr>
+<th>层面</th>
+<th>要解决的问题</th>
+<th>不能混淆成什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据库唯一约束</td>
+<td>同一个键不能对应多个节点</td>
+<td>“这些节点一定不是同一份业务合同”</td>
+</tr>
+<tr>
+<td>导入幂等性</td>
+<td>相同输入重试不重复产生业务对象</td>
+<td>“使用MERGE关键字就天然幂等”</td>
+</tr>
+<tr>
+<td>实体消歧</td>
+<td>多种名称可能指向同一真实主体</td>
+<td>“名字不同必然是不同公司”</td>
+</tr>
+<tr>
+<td>业务区分</td>
+<td>名称相同也可能是不同主体</td>
+<td>“名称相同即可自动合并”</td>
+</tr>
+</tbody></table>
+<p><strong>实践推演</strong>：合同身份应来自可追踪的来源键或业务主键；另行保存内容版本或摘要。文件内容改变可以是同一合同的新版本，不一定是新合同。用内容哈希去重与用业务ID识别对象也不是同一个需求。</p>
+<p>书中用组织名和拼接地址作为键，是教学简化。实际部署还要考虑同名组织、缺失地址字段、地址格式变化等问题，否则“看起来合并成功”的图可能把不同对象合在一起，或者让同一对象分裂。</p>
+<h3 id="9-3-Entity-resolution是业务问题，不是字符串清洗的同义词"><a href="#9-3-Entity-resolution是业务问题，不是字符串清洗的同义词" class="headerlink" title="9.3 Entity resolution是业务问题，不是字符串清洗的同义词"></a>9.3 Entity resolution是业务问题，不是字符串清洗的同义词</h3><p><strong>依据：§6.2.2，p.84—85。</strong></p>
+<p>书中用UTI Asset Management Company、带Limited和Ltd的变体说明：不同字符串可能指向同一真实组织。可用字符串匹配、聚类、上下文或机器学习协助，但不存在一套跨领域通吃的阈值。</p>
+<p><strong>本文综合</strong>：消歧至少有两个方向的错误：漏合并使证据分散、关系和计数重复；错合并则把原本无关的主体连在一起。后者尤其会污染后续的关系推断和社区主题，所以“多合并一些，让图更连通”不能当作质量目标。</p>
+<p>可回查的实体消歧应保留原名称、来源、候选匹配依据和合并记录。领域专家的规则与反馈循环，比只比较名称相似度更重要。这与原书强调的领域本体、专家确认和迭代清理是一致的。</p>
+<h3 id="9-4-不要抽完结构就丢弃原文"><a href="#9-4-不要抽完结构就丢弃原文" class="headerlink" title="9.4 不要抽完结构就丢弃原文"></a>9.4 不要抽完结构就丢弃原文</h3><p><strong>依据：§6.2.3，p.85—87。</strong></p>
+<p>结构化字段方便查找和计算，原文保留细节、限定与例外。书中扩展模型把合同与Chunk连起来，并建议法律材料尽可能按条款切分，而不只是机械按token数量切开。</p>
+<p>这形成两层证据：结构负责迅速找到相关对象，原文负责解释对象究竟意味着什么。合同义务、例外和续约条件通常不应被一个简短字段替代。</p>
+<h2 id="十、第7章：微软路线把“摘要”做成可检索的中间知识"><a href="#十、第7章：微软路线把“摘要”做成可检索的中间知识" class="headerlink" title="十、第7章：微软路线把“摘要”做成可检索的中间知识"></a>十、第7章：微软路线把“摘要”做成可检索的中间知识</h2><h3 id="10-1-索引阶段有两层，不只是抽实体"><a href="#10-1-索引阶段有两层，不只是抽实体" class="headerlink" title="10.1 索引阶段有两层，不只是抽实体"></a>10.1 索引阶段有两层，不只是抽实体</h3><p><strong>依据：§7.1—7.2，p.89—103。</strong></p>
+<p>第一层：从文本块提取实体及关系，为它们生成描述，再把跨块的重复描述合成为统一摘要。第二层：在图上检测紧密相连的社区，并对社区的实体与关系生成报告。</p>
+<pre class="mermaid">flowchart TD
+    A[原始文本] --&gt; B[语义分段与进一步切块]
+    B --&gt; C[抽取预定义类型的实体]
+    B --&gt; D[抽取实体间关系与描述]
+    C --&gt; E[合并同一实体的多段描述]
+    D --&gt; F[合并同一实体对的多段关系描述]
+    E --&gt; G[实体与关系摘要组成的图]
+    F --&gt; G
+    G --&gt; H[社区检测]
+    H --&gt; I[社区报告]
+    G --&gt; J[实体向量与局部检索]
+    I --&gt; K[全局Map与Reduce]</pre>
+
+<p>这条路线的重要贡献是把原先只有“原文块”的语料，变成多个粒度的表示：原文块、实体、实体关系、社区报告。每个层级覆盖不同范围，可以服务不同问题。</p>
+<h3 id="10-2-《奥德赛》案例真正处理了多大范围"><a href="#10-2-《奥德赛》案例真正处理了多大范围" class="headerlink" title="10.2 《奥德赛》案例真正处理了多大范围"></a>10.2 《奥德赛》案例真正处理了多大范围</h3><p>书中选择 <em>The Odyssey</em>，因为人物、神祇、地点和事件会跨文本块反复出现，适合观察跨块信息合并。它先把全书按24卷拆分，并报告各卷token数差别较大，再继续切块。</p>
+<p>但后面的演示清单7.6设定 <strong><code>number_of_books = 1</code></strong>，只处理第一卷。书中展示的66个实体、182条关系、9个社区来自这次小规模示例，不是对整部《奥德赛》的完整统计，也不是本文重新运行得到的结果。原书还提醒抽取和社区结果可能随执行变化。</p>
+<p>这也是阅读技术书时需要警惕的边界：代码载入了整个文本，不等于后续计算覆盖整个文本。例子中的“故事主题”回答应理解为被实际索引内容的主题，不能据此宣称系统完整理解了24卷叙事。</p>
+<h3 id="10-3-实体类型的选择，会改变后面所有阶段"><a href="#10-3-实体类型的选择，会改变后面所有阶段" class="headerlink" title="10.3 实体类型的选择，会改变后面所有阶段"></a>10.3 实体类型的选择，会改变后面所有阶段</h3><p>书中选用PERSON、ORGANIZATION、LOCATION、GOD、EVENT、CREATURE、WEAPON_OR_TOOL。EVENT的粒度可能从一个动作到整场战争，LOCATION也可能从国家到具体地点；类型名称存在，不代表分类边界已经清楚。</p>
+<table>
+<thead>
+<tr>
+<th>前期选择</th>
+<th>会怎样传导到后续</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只抽人物、不抽事件</td>
+<td>更容易形成社交关系图，较难表达事件间脉络</td>
+</tr>
+<tr>
+<td>将事件定义得过宽或过细</td>
+<td>节点数量、关系密度和社区结构改变</td>
+</tr>
+<tr>
+<td>漏掉跨块反复出现的实体</td>
+<td>证据不能聚合，社区连接变弱</td>
+</tr>
+<tr>
+<td>同一主体被拆成不同名称</td>
+<td>摘要分散，局部检索遗漏部分经历</td>
+</tr>
+<tr>
+<td>把不同主体误合并</td>
+<td>关系被错误连接，社区报告也可能产生虚假主题</td>
+</tr>
+</tbody></table>
+<p>因此，实体类型必须来自材料和目标问题，而不是照抄一组通用名词。这同第6章“先与用户和专家确定字段”是同一条设计原则。</p>
+<h3 id="10-4-小块与多轮抽取：增加的是发现量，不是质量保证"><a href="#10-4-小块与多轮抽取：增加的是发现量，不是质量保证" class="headerlink" title="10.4 小块与多轮抽取：增加的是发现量，不是质量保证"></a>10.4 小块与多轮抽取：增加的是发现量，不是质量保证</h3><p>原书转述研究图表：600-token块比1200或2400-token块检测到更多实体引用；增加自我反思式抽取轮次也能发现更多实体。书中自己的实现则采用1000<strong>词</strong>、40词重叠的切分参数。</p>
+<p>必须区分三个单位：第2、3章主要用字符；研究图表用token；本章实现用按空白切分的词。不能把它们统一写成“推荐1000token”。</p>
+<p><strong>本文辨析</strong>：实体引用更多可能改善召回，也可能带来重复、噪声和成本。较小的块还可能削弱跨句关系的上下文。实际应评估正确抽取、错误抽取和漏抽，而不是仅把节点数量增长当作改进。</p>
+<h3 id="10-5-描述合并的收益与风险"><a href="#10-5-描述合并的收益与风险" class="headerlink" title="10.5 描述合并的收益与风险"></a>10.5 描述合并的收益与风险</h3><p>同一人物在多处出现，原始描述可能重复、互补，甚至矛盾。书中以Orestes为例，将多段“为父复仇”等描述整合为统一人物摘要；再把Telemachus与Minerva之间不同场景的关系描述合为较连贯的关系说明。</p>
+<p>它的收益包括减少重复、把跨块事实聚到同一对象、为实体向量提供更完整文本。但摘要提示还要求模型“处理矛盾并形成一致描述”。</p>
+<p><strong>本文的保留意见</strong>：现实材料的矛盾可能是版本变迁、不同当事人的说法、未经证实的指控，不能总让模型消除成一个确定事实。高价值场景应保留来源与时间，必要时显式呈现冲突。语言上的连贯不是事实一致性的证据。</p>
+<p>超级节点也是这里出现的实际问题：一个实体在大量文档中出现，全部描述可能超出提示窗口。原书建议过滤或排序；这意味着“摘要涵盖全部知识”受上下文预算约束，系统必须知道哪些证据未被纳入。</p>
+<h3 id="10-6-社区检测与社区报告，不是人工主题分类"><a href="#10-6-社区检测与社区报告，不是人工主题分类" class="headerlink" title="10.6 社区检测与社区报告，不是人工主题分类"></a>10.6 社区检测与社区报告，不是人工主题分类</h3><p>社区是内部连接相对密集的一组实体。书中小规模实现用 <strong>Louvain</strong>；同一节说明原始研究实现使用 <strong>Leiden</strong>。本书演示只处理单层社区，没有完整复现层级社区树。</p>
+<p>社区报告包含标题、概览、影响评分、评分解释和详细发现。它能从人物、事件、关系的聚合中提炼高层主题，例如人物引导、家族忠诚和家庭秩序等。</p>
+<p><strong>本文辨析</strong>：图连接密集不自动等于某个业务主题正确、社区划分也不自动等于领域本体。抽取偏差、实体消歧错误和边的选择会影响社区。报告中的影响分是模型生成的判断，不是客观事实置信度，更不是对每一个用户问题的相关性分。</p>
+<p>原书保留了来自原始方法的报告提示，其中含法律合规、声誉、影响等措辞。迁移到文学、工程故障或企业知识库时，应检查这些报告字段是否仍适合领域。</p>
+<h2 id="十一、第7章后半：Local与Global，回答的是不同尺度的问题"><a href="#十一、第7章后半：Local与Global，回答的是不同尺度的问题" class="headerlink" title="十一、第7章后半：Local与Global，回答的是不同尺度的问题"></a>十一、第7章后半：Local与Global，回答的是不同尺度的问题</h2><h3 id="11-1-Global-search：先分社区理解，再综合回答"><a href="#11-1-Global-search：先分社区理解，再综合回答" class="headerlink" title="11.1 Global search：先分社区理解，再综合回答"></a>11.1 Global search：先分社区理解，再综合回答</h3><p><strong>依据：§7.3.1，p.104—109。</strong></p>
+<p>全局搜索使用社区报告作为预先压缩的材料，而不是针对问题只找几个相似原文块。书中解释的Map—Reduce流程是：</p>
+<ol>
+<li>选定层级的社区报告，分配给模型处理。</li>
+<li>Map针对用户问题生成要点，并给每条要点0—100的重要性分；不知道的响应应为0。</li>
+<li>汇总和筛选重要要点，交给Reduce合成最终回答，保留数据引用与原有模态语义。</li>
+</ol>
+<pre class="mermaid">flowchart LR
+    Q[广泛主题问题] --&gt; M1[Map：社区报告A]
+    Q --&gt; M2[Map：社区报告B]
+    Q --&gt; M3[Map：社区报告C]
+    M1 --&gt; P[问题相关要点与分数]
+    M2 --&gt; P
+    M3 --&gt; P
+    P --&gt; R[Reduce：综合与保留引用]
+    R --&gt; A[覆盖多个群体的主题回答]</pre>
+
+<p><strong>需要同时读清代码的简化</strong>：清单7.17先按社区的 <code>rating</code> 阈值过滤，逐社区调用Map，再把中间响应交给Reduce。代码没有把完整的“解析所有要点—按要点分排序—按token预算截断”过程全部显式实现出来。</p>
+<p>这里有两个不同分数：社区报告的0—10影响评分，与Map针对当前问题生成的0—100要点重要性评分。它们不能混为一谈。用社区影响分过滤也可能排除“整体影响不高，但恰好对当前问题很关键”的社区，不能把这种静态过滤说成已经完成问题相关性检索。</p>
+<p>社区层级越细，一般细节越多、模型调用和处理量也越大；层级越高，压缩更多，可能丢失小范围事实。全局搜索提供的是跨社区综合能力，不是对原始语料每个细节的穷尽证明。</p>
+<h3 id="11-2-Local-search：向量定位入口，图提供上下文"><a href="#11-2-Local-search：向量定位入口，图提供上下文" class="headerlink" title="11.2 Local search：向量定位入口，图提供上下文"></a>11.2 Local search：向量定位入口，图提供上下文</h3><p><strong>依据：§7.3.2，p.109—115，代码清单7.19—7.21。</strong></p>
+<p>局部搜索先给实体摘要计算向量，以问题向量找到相关实体。随后把这些实体作为入口，取得文本块、社区报告、关系摘要和实体摘要，再形成回答。</p>
+<pre class="mermaid">flowchart TD
+    Q[实体导向问题] --&gt; V[实体摘要向量检索]
+    V --&gt; E[相关实体集合]
+    E --&gt; T[关联原文块]
+    E --&gt; C[所属社区报告]
+    E --&gt; R[关系摘要]
+    E --&gt; S[实体摘要]
+    T --&gt; B[排序与数量限制]
+    C --&gt; B
+    R --&gt; B
+    S --&gt; B
+    B --&gt; G[组合上下文并生成回答]</pre>
+
+<p>书中清单7.20的具体排序方式也值得记：原文块按关联多少个检索实体排序，社区报告及关系按rank、weight等字段排序并限制数量，实体摘要则随已检索的实体集合带回。</p>
+<p><strong>实现范围辨析</strong>：概念图包括更广泛的邻接信息，但书中这份查询的关系部分使用 <code>WHERE m IN nodes</code>，主要选择初始命中实体集合内部的关系。不要把它描述成“自动把所有一跳邻居都扩展开了”，更不能据此声称实现了任意多跳推理。</p>
+<p>另外，按记录数限制上下文不等于精确控制token预算：某一条关系摘要可能很长。真正控制提示长度时，还要考虑文本长度和各类证据的预算分配，这是本文的实现延伸。</p>
+<h3 id="11-3-检索路径的选择表"><a href="#11-3-检索路径的选择表" class="headerlink" title="11.3 检索路径的选择表"></a>11.3 检索路径的选择表</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Local search</th>
+<th>Global search</th>
+<th>结构化查询</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>常见问题</td>
+<td>谁是什么、与谁有何关系</td>
+<td>这批材料整体有哪些主题和冲突</td>
+<td>有多少、哪些满足条件、排名如何</td>
+</tr>
+<tr>
+<td>首要入口</td>
+<td>与问题相似的实体</td>
+<td>社区报告集合</td>
+<td>图模式与业务条件</td>
+</tr>
+<tr>
+<td>主要证据</td>
+<td>实体、关系、社区与原文</td>
+<td>社区报告及中间要点</td>
+<td>查询返回的记录和聚合</td>
+</tr>
+<tr>
+<td>强项</td>
+<td>围绕明确对象补充上下文</td>
+<td>跨群体综合</td>
+<td>精确过滤、计数、排序</td>
+</tr>
+<tr>
+<td>典型盲点</td>
+<td>入口实体没命中就难覆盖</td>
+<td>摘要遗漏细节，评分过滤可能漏社区</td>
+<td>抽取或查询口径错误时得到精确的错误</td>
+</tr>
+</tbody></table>
+<p><strong>本文综合</strong>：局部与全局不是“差一点”和“好一点”的版本关系，而是不同问题尺度。把它们同第5章的模板与Text2Cypher放进一个路由体系，才能构成更完整的检索工具箱。</p>
+<h3 id="11-4-引用ID必须随证据一路传递"><a href="#11-4-引用ID必须随证据一路传递" class="headerlink" title="11.4 引用ID必须随证据一路传递"></a>11.4 引用ID必须随证据一路传递</h3><p>第7章的提示要求回答保留报告、实体、来源和关系的记录ID，并保持“可能”“应当”等模态含义。这个要求揭示：RAG不仅要返回文本，还要返回证据身份。</p>
+<p><strong>本文技术辨析</strong>：书中简化查询有些地方只返回summary或text，而提示仍要求输出记录ID。如果输入里没有实际ID，模型不能凭提示凭空补出可信引用。要实现可回查回答，必须让检索记录携带可解析ID，并验证回答引用确实存在、对应内容确实支持断言。</p>
+<p>可回查的层次应当是：最终结论 → 使用的摘要或报告 → 支撑它的关系&#x2F;实体描述 → 原始文档位置。只有报告ID，至多说明引用了某份报告；尚未证明底层原文支持最终结论。</p>
+<h2 id="十二、第8章：评估要能告诉你，下一刀改在哪里"><a href="#十二、第8章：评估要能告诉你，下一刀改在哪里" class="headerlink" title="十二、第8章：评估要能告诉你，下一刀改在哪里"></a>十二、第8章：评估要能告诉你，下一刀改在哪里</h2><h3 id="12-1-不只评最终答案，也评中间阶段"><a href="#12-1-不只评最终答案，也评中间阶段" class="headerlink" title="12.1 不只评最终答案，也评中间阶段"></a>12.1 不只评最终答案，也评中间阶段</h3><p><strong>依据：第8章开篇，p.116—118。</strong></p>
+<p>作者把系统拆为工具选择、上下文检索、答案生成和整体效果四个评估层次。一个尤其有价值的测试是：<strong>当提供正确上下文时，生成模型能否正确回答？</strong> 这可以把生成能力同检索质量分开。</p>
+<pre class="mermaid">flowchart TD
+    A[最终回答不好] --&gt; B{路由正确吗}
+    B --&gt;|否| C[检查工具描述和参数映射]
+    B --&gt;|是| D{检索证据足够吗}
+    D --&gt;|否| E[检查实体绑定、切块与查询]
+    D --&gt;|是| F{答案忠实于证据吗}
+    F --&gt;|否| G[检查生成约束与证据使用]
+    F --&gt;|是| H[检查证据真值、答案完整性和评判口径]</pre>
+
+<p>如果没有阶段信息，只知道“整体得分下降”，就可能对着错误组件优化。例如，主体映射错了，增加社区摘要长度不会解决问题。</p>
+<h3 id="12-2-用查询定义标准答案，而不是写死一个字符串"><a href="#12-2-用查询定义标准答案，而不是写死一个字符串" class="headerlink" title="12.2 用查询定义标准答案，而不是写死一个字符串"></a>12.2 用查询定义标准答案，而不是写死一个字符串</h3><p><strong>依据：§8.1，p.118—121。</strong></p>
+<p>原书用人工确定的Cypher生成ground truth。例如“Tom Hanks出演多少部电影”，标准答案来自相应计数查询。数据库变化后，预期答案会跟着变化，不必逐条改静态答案。</p>
+<table>
+<thead>
+<tr>
+<th>测试类目</th>
+<th>书中示例方向</th>
+<th>要验证的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>问候、能力说明、无关问题</td>
+<td>Hello、能做什么、询问天气</td>
+<td>范围表达与交互行为</td>
+</tr>
+<tr>
+<td>工具使用与值映射</td>
+<td>Top Gun与top gun、演员名大小写</td>
+<td>工具选择、用户输入到数据库值的绑定</td>
+</tr>
+<tr>
+<td>计数、过滤和关系</td>
+<td>出演最多、某年前出生、某年出生且执导过电影</td>
+<td>Text2Cypher及聚合语义</td>
+</tr>
+<tr>
+<td>多步依赖</td>
+<td>前次结果作为后次问题输入</td>
+<td>指代更新与检索衔接</td>
+</tr>
+<tr>
+<td>领域内但缺数据</td>
+<td>电影图没有奥斯卡统计</td>
+<td>区分不知道与编造</td>
+</tr>
+<tr>
+<td>模糊和长尾实体</td>
+<td>私有或不知名对象</td>
+<td>防止仅靠预训练记忆猜实体</td>
+</tr>
+</tbody></table>
+<p><strong>本文保留条件</strong>：动态标准答案依赖人工查询本身正确。若用同一个有缺陷的生成器同时产生被测查询和标准查询，就可能形成循环自证。比较不同系统版本时，还需固定数据库快照或记录版本，否则数据变化会同代码变化混在一起。</p>
+<p>书中17条基准主要评估第5章的电影Agent，并不是对第7章Local&#x2F;Global search的全面比较。不要把它的得分当作“微软GraphRAG对普通RAG提升了多少”的实验结果。</p>
+<h3 id="12-3-三项指标解决三种不同疑问"><a href="#12-3-三项指标解决三种不同疑问" class="headerlink" title="12.3 三项指标解决三种不同疑问"></a>12.3 三项指标解决三种不同疑问</h3><p><strong>依据：§8.2.1—8.2.3，p.121—123。</strong></p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>核心比较对象</th>
+<th>可帮助定位什么</th>
+<th>不能证明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Context recall</td>
+<td>标准答案所需信息与检索上下文</td>
+<td>证据是否覆盖回答所需内容</td>
+<td>不是“所有相关文档都被检索到”的穷举召回证明</td>
+</tr>
+<tr>
+<td>Faithfulness</td>
+<td>生成答案的原子断言与检索上下文</td>
+<td>是否出现证据不支持的断言</td>
+<td>上下文本身正确、答案完整或确实答到点上</td>
+</tr>
+<tr>
+<td>Answer correctness</td>
+<td>回答断言与标准答案</td>
+<td>正确、错误和遗漏信息</td>
+<td>评判模型不出错或评分可直接解释成成功率</td>
+</tr>
+</tbody></table>
+<p>原书把faithfulness分成两步：先将回答拆成无代词、可独立理解的原子陈述，再逐条判断能否从上下文推出。Correctness则以TP、FP、FN区分正确支持的回答内容、错误添加的内容和漏掉的标准内容。</p>
+<p><strong>口径澄清</strong>：书中context recall附近的自然语言说明有时把“答案”写得较泛，容易与faithfulness混淆。理解时要抓住它要衡量的是“回答所需信息是否被检索覆盖”；faithfulness衡量“最终生成的内容是否由上下文支持”。二者方向不同。</p>
+<p>一个自拟例子可以说明这种区别：标准答案包含A、B、C，检索只取到A，模型只回答A。它可能非常忠实，却召回不足、回答不完整；继续强调“禁止幻觉”不如设法把B、C找回来。</p>
+<h3 id="12-4-原书的实验结果应怎样读"><a href="#12-4-原书的实验结果应怎样读" class="headerlink" title="12.4 原书的实验结果应怎样读"></a>12.4 原书的实验结果应怎样读</h3><p><strong>依据：§8.2.4—8.2.6，p.123—125。以下均为原书记录。</strong></p>
+<table>
+<thead>
+<tr>
+<th>实验项目</th>
+<th>原书结果或观察</th>
+<th>恰当解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基准规模</td>
+<td>17条示例</td>
+<td>教学和诊断起点，不能代表所有真实用户请求</td>
+</tr>
+<tr>
+<td>Answer correctness</td>
+<td>0.7774</td>
+<td>本次评价口径下的得分，不应直接当成77.74%的问题完全答对</td>
+</tr>
+<tr>
+<td>Context recall</td>
+<td>0.7941</td>
+<td>仍有证据覆盖缺口</td>
+</tr>
+<tr>
+<td>Faithfulness</td>
+<td>0.9657</td>
+<td>与取得的上下文高度一致，不代表上下文绝对真实</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td>不用Text2Cypher的请求通常更低</td>
+<td>少一次生成查询的模型调用可能更快</td>
+</tr>
+<tr>
+<td>失败题</td>
+<td>“所有演员中谁的名字最长？”</td>
+<td>应增补示例或专用工具，再验证是否改善</td>
+</tr>
+<tr>
+<td>评判一致性</td>
+<td>问候等示例出现不够一致的评分</td>
+<td>LLM-as-judge也需要人工抽查</td>
+</tr>
+</tbody></table>
+<p>作者据此倾向继续改善检索覆盖、问题改写和实体映射，而不是只盯住生成器。高faithfulness与较低correctness并不矛盾，它可能意味着系统忠实地使用了不完整材料。</p>
+<p>书中还记录每题耗时、回答和检索上下文，再运行RAGAS。实践中这些中间产物比单个平均分更有诊断价值。平均分之外，应按路由、问题类型、实体难度、缺失数据和多步任务分别看失败。</p>
+<h2 id="十三、把全书串成一个合同问答系统：一次应用推演"><a href="#十三、把全书串成一个合同问答系统：一次应用推演" class="headerlink" title="十三、把全书串成一个合同问答系统：一次应用推演"></a>十三、把全书串成一个合同问答系统：一次应用推演</h2><p><strong>本节是本文综合设计，不是原书已实现的完整产品。</strong></p>
+<p>设想用户问：“截至某日，我们与ACME有哪些有效许可合同？支付安排分别是什么？共同风险有哪些？”这其实包含三个不同层次，不能把整句话丢给一次向量检索。</p>
+<table>
+<thead>
+<tr>
+<th>子任务</th>
+<th>检索与计算路径</th>
+<th>必须保留的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>确定ACME是谁</td>
+<td>组织标识、别名映射、必要时确认</td>
+<td>法律主体ID、原始名称及映射依据</td>
+</tr>
+<tr>
+<td>确定哪些合同有效</td>
+<td>固定日期、状态规则、版本及修订关系</td>
+<td>查询口径、合同ID、状态来源</td>
+</tr>
+<tr>
+<td>识别许可合同</td>
+<td>枚举类型或已审核分类</td>
+<td>合同类型及抽取来源</td>
+</tr>
+<tr>
+<td>回答支付安排</td>
+<td>先限定合同，再检索条款或父块</td>
+<td>条款原文、文档版本、位置</td>
+</tr>
+<tr>
+<td>比较共同风险</td>
+<td>在已限定的合同集合中综合</td>
+<td>每个风险对应的条款或事实，不只给主题摘要</td>
+</tr>
+<tr>
+<td>数据不足时处理</td>
+<td>返回缺失项，不把null解释为没有风险</td>
+<td>例如缺终止通知、缺某个附件</td>
+</tr>
+</tbody></table>
+<p>这里可以组合书中的方法，但次序很重要：先确定身份和范围，再找条款，最后综合。若第一步找错了公司，后面即使摘要再流畅、引用再漂亮，也只是在回答另一家公司的问题。</p>
+<h3 id="一张可使用的“检索器契约”工作卡"><a href="#一张可使用的“检索器契约”工作卡" class="headerlink" title="一张可使用的“检索器契约”工作卡"></a>一张可使用的“检索器契约”工作卡</h3><p>每增加一个工具，至少明确以下内容。这是本文从第4、5、8章提炼的工作模板。</p>
+<table>
+<thead>
+<tr>
+<th>契约项</th>
+<th>应填写什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>解决的问题</td>
+<td>支持哪些问题模式，业务含义是什么</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>主体ID、文档ID、日期或用户问题；哪些参数已消歧</td>
+</tr>
+<tr>
+<td>前置条件</td>
+<td>数据完整性、Schema版本、权限与状态口径</td>
+</tr>
+<tr>
+<td>返回值</td>
+<td>业务结果、证据ID、文档版本、必要原文</td>
+</tr>
+<tr>
+<td>空结果含义</td>
+<td>真正不存在、没找到、无权限、数据尚未覆盖要区分</td>
+</tr>
+<tr>
+<td>失败处理</td>
+<td>参数不明确、查询失败、超时、部分结果分别如何处理</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>模型调用次数、检索量、延迟和上下文长度</td>
+</tr>
+<tr>
+<td>验证题</td>
+<td>正常题、大小写或别名、边界题、缺数据题、多步题</td>
+</tr>
+</tbody></table>
+<h3 id="用失败驱动下一步，而不是按技术名词堆功能"><a href="#用失败驱动下一步，而不是按技术名词堆功能" class="headerlink" title="用失败驱动下一步，而不是按技术名词堆功能"></a>用失败驱动下一步，而不是按技术名词堆功能</h3><table>
+<thead>
+<tr>
+<th>观察到的失败</th>
+<th>优先检查</th>
+<th>再考虑什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>经常找到不相关合同</td>
+<td>文档边界、主体映射、元数据过滤</td>
+<td>增加结构和领域实体规则</td>
+</tr>
+<tr>
+<td>命中正确段落却缺限定</td>
+<td>切分是否破坏语义</td>
+<td>父子文档或条款级切分</td>
+</tr>
+<tr>
+<td>模糊描述能查，准确专名查不到</td>
+<td>全文词项与分词</td>
+<td>混合检索</td>
+</tr>
+<tr>
+<td>数量和排名经常错</td>
+<td>是否在Top-k上误做全量统计</td>
+<td>模板查询或Text2Cypher</td>
+</tr>
+<tr>
+<td>常见查询每次生成都不稳定</td>
+<td>是否有明确固定语义</td>
+<td>专用工具，保留通用工具承接长尾</td>
+</tr>
+<tr>
+<td>对全局主题只能答局部</td>
+<td>证据覆盖尺度</td>
+<td>社区摘要与Global search</td>
+</tr>
+<tr>
+<td>回答很忠实但漏答</td>
+<td>上下文是否完整</td>
+<td>补查、改写、提高检索覆盖</td>
+</tr>
+<tr>
+<td>引用看起来丰富但无法打开</td>
+<td>检索结果是否携带真实ID</td>
+<td>完整来源链与引用校验</td>
+</tr>
+</tbody></table>
+<h2 id="十四、阅读代码时必须保留的精度与适用边界"><a href="#十四、阅读代码时必须保留的精度与适用边界" class="headerlink" title="十四、阅读代码时必须保留的精度与适用边界"></a>十四、阅读代码时必须保留的精度与适用边界</h2><p>这本书是紧凑的实践入门，有些解释和示例明显做了简化。下面把影响理解或直接复制运行的地方集中记录，区分书中设计意图与可以严格保证的行为。</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>原书表达或代码现象</th>
+<th>本文应如何使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>§2.1，p.18—19</td>
+<td>把余弦相似度描述为0—1</td>
+<td>数学上的一般余弦相似度范围是−1—1；检索产品可能返回变换后的分数，接口分数与数学定义不能混用</td>
+</tr>
+<tr>
+<td>§2.2—2.3，p.24、27—28</td>
+<td>全文索引创建名称是<code>PdfChunkFulltext</code>，查询清单却使用<code>ftPdfChunk</code></td>
+<td>复现时要统一索引名称；这是文本清单差异，本文未实际执行验证其运行报错</td>
+</tr>
+<tr>
+<td>§3.2，p.42</td>
+<td>将<code>4*k</code>候选描述为保证得到k个独立父块</td>
+<td>它只提供余量，去重后仍可能不足</td>
+</tr>
+<tr>
+<td>§5.3，p.68—69</td>
+<td>概念流程可循环，主函数只审查与补查一次</td>
+<td>不能据此宣传实现了任意复杂的Agent推理循环</td>
+</tr>
+<tr>
+<td>§6.1，p.74—79</td>
+<td>强调结构化输出的格式可靠性</td>
+<td>语法、类型与事实正确性要分别验证</td>
+</tr>
+<tr>
+<td>§6.2，p.82—83</td>
+<td><code>MERGE</code>配合随机Contract ID</td>
+<td>仍非幂等；原书对此有明确提醒</td>
+</tr>
+<tr>
+<td>§6.2，p.81—86</td>
+<td>概念图与导入清单中的位置关系名、方向及角色归属有差异</td>
+<td>以选定实现Schema为准，生成查询提示必须对应实际数据</td>
+</tr>
+<tr>
+<td>§7.2，p.98</td>
+<td>关系摘要累积在<code>rel_summaries</code>，随后导入调用传入实体摘要变量<code>summaries</code></td>
+<td>复制时核对传参；不能只看解释说“导入关系摘要”就认为变量使用正确</td>
+</tr>
+<tr>
+<td>§7.2，p.100—101</td>
+<td>本书实现为Louvain，同时说明原始实现为Leiden；另讨论层级结构</td>
+<td>明确单层教学实现与原始层级方法的区别，不能将所有描述混称为同一算法</td>
+</tr>
+<tr>
+<td>§7.3，p.107—108</td>
+<td>概念描述有要点筛选，简化代码主要逐社区Map后直接Reduce</td>
+<td>真实预算与排序策略仍需实现和检验</td>
+</tr>
+<tr>
+<td>§7.3，p.111—113</td>
+<td>提示要求引用ID，简化上下文返回值未处处携带ID</td>
+<td>引用可回查性须在数据接口层落实</td>
+</tr>
+<tr>
+<td>§8.2，p.124—125</td>
+<td>指标平均得分被用来概括正确程度</td>
+<td>连续得分不是逐题成功率；17题结果不是通用性能承诺</td>
+</tr>
+</tbody></table>
+<p>这里的数学辨析、代码静态核对和工程建议不意味着已完成原书仓库的运行测试。本文以手头PDF为依据，未核对远端配套代码是否已修订相关清单。</p>
+<h3 id="原书附录告诉我们的环境事实"><a href="#原书附录告诉我们的环境事实" class="headerlink" title="原书附录告诉我们的环境事实"></a>原书附录告诉我们的环境事实</h3><p>附录介绍了Neo4j Desktop、Docker和Aura等环境，分别说明APOC用于元数据与数据处理、GDS用于图算法。Docker清单固定写出 <code>neo4j:5.26.0</code>，并加载APOC和Graph Data Science插件；这比只说“安装Neo4j”更接近可复现实验的依赖条件。</p>
+<p>其中Desktop示例提到5.9.0及以上，不能据此推定每一章的全部语法在所有此后版本中都完全兼容。应按实际代码与环境逐项核对。附录对Aura免费环境缺少GDS的说明是写作时的产品状态，本文只把它记作“第7章需要社区检测能力”的依赖提醒，不当作现在的云产品功能说明。</p>
+<p>另一个容易被忽略的细节：Neo4j Browser的“Connect Result Nodes”可把结果节点之间未显式返回的关系也画出来。书中建议关闭它以避免误读。<strong>看见图上连线，不代表当前查询真的返回了这些关系</strong>；调试检索时应检查实际返回字段。</p>
+<p>本书对图建模、实体消歧和安全治理给出方向，但不提供完整的生产方案；对中文分词、增量重建、权限传播和事实冲突管理也没有系统展开。选择这本书的价值，是建立机制与取舍的地图，而非获得一个可不加审查直接上线的模板。</p>
+<h2 id="十五、最值得带走的几条判断"><a href="#十五、最值得带走的几条判断" class="headerlink" title="十五、最值得带走的几条判断"></a>十五、最值得带走的几条判断</h2><ol>
+<li><strong>先确定问题要做什么运算，再选检索器。</strong> 找相似段落、数全量对象和归纳全局主题需要不同证据与算法。</li>
+<li><strong>索引内容、返回内容、事实来源可以不同。</strong> 子块或假想问题用于命中，父块或原文用于理解与核实。</li>
+<li><strong>身份和范围往往比相似度更重要。</strong> 正确合同的普通条款，比错误合同的高度相似条款更有价值。</li>
+<li><strong>结构让计算成为可能，也让错误更像真的。</strong> 错误抽取加上正确Cypher，可以得到精确但错误的数字。</li>
+<li><strong>摘要是压缩视图。</strong> 它可提升跨块综合能力，也可能删掉限定、来源和冲突，不能替代原文。</li>
+<li><strong>Agent的价值可以来自有限调度。</strong> 高频专用工具、长尾通用工具、一次有效补查，可能比无限规划更可控。</li>
+<li><strong>忠实不等于正确，正确也不等于完整。</strong> 需要分别检查证据覆盖、生成支持关系和标准答案一致性。</li>
+<li><strong>从失败记录长出系统能力。</strong> 先建立基准，再决定补Few-shot、改切块、增加工具，还是构建社区报告。</li>
+</ol>
+<h2 id="回查索引"><a href="#回查索引" class="headerlink" title="回查索引"></a>回查索引</h2><table>
+<thead>
+<tr>
+<th>想重新确认的内容</th>
+<th>原书定位</th>
+<th>PDF文件页序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>四种事实风险、微调与RAG的取舍</td>
+<td>第1章§1.2—1.3，p.5—13</td>
+<td>25—33</td>
+</tr>
+<tr>
+<td>图如何连接结构化与非结构化数据</td>
+<td>第1章§1.4，p.14—16</td>
+<td>34—36</td>
+</tr>
+<tr>
+<td>向量空间、模型一致性、切块及基线</td>
+<td>第2章§2.1—2.2，p.18—26</td>
+<td>38—46</td>
+</tr>
+<tr>
+<td>混合检索的分数归一化与去重</td>
+<td>第2章§2.3，p.27—29</td>
+<td>47—49</td>
+</tr>
+<tr>
+<td>查询改写、假想问题、父子文档的区别</td>
+<td>第3章开篇，p.31—34</td>
+<td>51—54</td>
+</tr>
+<tr>
+<td>Step-back与保留原始问题</td>
+<td>第3章§3.1、§3.3，p.34—36、43—44</td>
+<td>54—56、63—64</td>
+</tr>
+<tr>
+<td>父子结构、扩候选及父块去重</td>
+<td>第3章§3.2，p.36—42</td>
+<td>56—62</td>
+</tr>
+<tr>
+<td>Text2Cypher的Schema、示例、术语和格式</td>
+<td>第4章§4.1—4.4，p.46—54</td>
+<td>66—74</td>
+</tr>
+<tr>
+<td>模板工具、路由、问题更新和审查</td>
+<td>第5章§5.3，p.59—69</td>
+<td>79—89</td>
+</tr>
+<tr>
+<td>Contract模型、可空字段与CUAD</td>
+<td>第6章§6.1，p.71—81</td>
+<td>91—101</td>
+</tr>
+<tr>
+<td>非幂等导入、消歧与保留原文</td>
+<td>第6章§6.2，p.81—87</td>
+<td>101—107</td>
+</tr>
+<tr>
+<td>数据集范围、分块单位及实体类型</td>
+<td>第7章§7.1—7.2.2，p.89—95</td>
+<td>109—115</td>
+</tr>
+<tr>
+<td>实体、关系及社区摘要</td>
+<td>第7章§7.2.3—7.2.4，p.96—103</td>
+<td>116—123</td>
+</tr>
+<tr>
+<td>Global search及Map—Reduce</td>
+<td>第7章§7.3.1，p.104—109</td>
+<td>124—129</td>
+</tr>
+<tr>
+<td>Local search及实际图查询</td>
+<td>第7章§7.3.2，p.109—115</td>
+<td>129—135</td>
+</tr>
+<tr>
+<td>动态标准答案和测试类型</td>
+<td>第8章§8.1，p.118—121</td>
+<td>138—141</td>
+</tr>
+<tr>
+<td>三种指标、17题结果与失败分析</td>
+<td>第8章§8.2，p.121—125</td>
+<td>141—145</td>
+</tr>
+<tr>
+<td>环境、插件、可视化与电影数据</td>
+<td>附录，p.127—150</td>
+<td>147—170</td>
+</tr>
+</tbody></table>
+<p><strong>来源说明</strong>：全部书籍内容依据用户提供的本地PDF，未以网络书评或通用GraphRAG教程替代原书。表格和流程图为中文重组，避免复制长段原文；技术辨析及合同系统推演已单独标明。配套工具和实验仍应按实际版本复核。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/RAG/'>
+                            RAG
+                        </a>
+                    
+                        <a href='/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/'>
+                            大语言模型
+                        </a>
+                    
+                        <a href='/tags/GraphRAG/'>
+                            GraphRAG
+                        </a>
+                    
+                        <a href='/tags/%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1/'>
+                            知识图谱
+                        </a>
+                    
+                        <a href='/tags/Neo4j/'>
+                            Neo4j
+                        </a>
+                    
+                        <a href='/tags/%E4%BF%A1%E6%81%AF%E6%A3%80%E7%B4%A2/'>
+                            信息检索
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/nature-of-software-development-deepseek/'>《软件开发本质论》读书笔记（DeepSeek版）：价值、功能特性与自然之路</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading-notes/managerial-dilemmas-political-economy-hierarchy/">《管理困境：科层的政治经济学》读书笔记：激励为何失灵，合作如何成为可能</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

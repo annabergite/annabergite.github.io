@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《深入理解计算机系统》：从位模式到并发服务器，建立程序执行的因果模型" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《深入理解计算机系统》：从位模式到并发服务器，建立程序执行的因果模型
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-05</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：18.9k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：67分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%B7%B1%E5%85%A5%E7%90%86%E8%A7%A3%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《深入理解计算机系统》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E9%98%85%E8%AF%BB%E4%BE%9D%E6%8D%AE%E3%80%81%E7%89%88%E6%9C%AC%E4%B8%8E%E5%9B%9E%E6%9F%A5%E7%BA%A6%E5%AE%9A"><span class="post-toc-text">一、阅读依据、版本与回查约定</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%85%A8%E4%B9%A6%E5%9B%9E%E6%9F%A5%E5%9C%B0%E5%9B%BE"><span class="post-toc-text">全书回查地图</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E5%85%A8%E4%B9%A6%E7%9A%84%E5%9B%A0%E6%9E%9C%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">二、先建立全书的因果模型</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%AC%AC2%E7%AB%A0%EF%BC%9A%E4%BF%A1%E6%81%AF%E8%A1%A8%E7%A4%BA%E6%98%AF%E7%A8%8B%E5%BA%8F%E6%AD%A3%E7%A1%AE%E6%80%A7%E7%9A%84%E7%AC%AC%E4%B8%80%E9%81%93%E8%BE%B9%E7%95%8C"><span class="post-toc-text">三、第2章：信息表示是程序正确性的第一道边界</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BD%8D%E6%A8%A1%E5%BC%8F%E6%B2%A1%E6%9C%89%E8%87%AA%E5%B8%A6%E7%9A%84%E7%B1%BB%E5%9E%8B"><span class="post-toc-text">1. 位模式没有自带的类型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%B7%B7%E5%90%88%E7%B1%BB%E5%9E%8B%E4%BC%9A%E5%9C%A8%E6%AF%94%E8%BE%83%E4%B9%8B%E5%89%8D%E6%94%B9%E5%8F%98%E9%97%AE%E9%A2%98"><span class="post-toc-text">2. 混合类型会在比较之前改变问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%88%86%E6%B8%85%E6%95%B0%E5%AD%A6%E6%95%B4%E6%95%B0%E3%80%81%E5%9B%BA%E5%AE%9A%E4%BD%8D%E5%AE%BD%E6%9C%BA%E5%99%A8%E8%BF%90%E7%AE%97%E4%B8%8E-C-%E8%A1%A8%E8%BE%BE%E5%BC%8F"><span class="post-toc-text">3. 分清数学整数、固定位宽机器运算与 C 表达式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%B5%AE%E7%82%B9%E6%95%B0%E6%98%AF%E7%A6%BB%E6%95%A3%E7%BC%96%E7%A0%81%EF%BC%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E5%B0%8F%E6%95%B0%E7%89%88%E6%95%B4%E6%95%B0%E2%80%9D"><span class="post-toc-text">4. 浮点数是离散编码，不是“小数版整数”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC3%E7%AB%A0%EF%BC%9A%E4%BB%8E%E6%BA%90%E7%A0%81%E7%BB%93%E6%9E%84%E8%BD%AC%E5%90%91%E6%9C%BA%E5%99%A8%E7%8A%B6%E6%80%81"><span class="post-toc-text">四、第3章：从源码结构转向机器状态</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%B1%87%E7%BC%96%E9%98%85%E8%AF%BB%E7%9A%84%E9%87%8D%E7%82%B9%E6%98%AF%E6%95%B0%E6%8D%AE%E6%B5%81"><span class="post-toc-text">1. 汇编阅读的重点是数据流</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E8%BF%87%E7%A8%8B%E8%B0%83%E7%94%A8%E8%A6%81%E5%B1%A5%E8%A1%8C%E4%B8%89%E9%A1%B9%E5%A5%91%E7%BA%A6"><span class="post-toc-text">2. 过程调用要履行三项契约</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%AF%B9%E8%B1%A1%E5%B8%83%E5%B1%80%E6%98%AF%E7%B1%BB%E5%9E%8B%E5%9C%A8%E5%86%85%E5%AD%98%E9%87%8C%E7%9A%84%E7%BA%A6%E5%AE%9A"><span class="post-toc-text">3. 对象布局是类型在内存里的约定</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC4%E7%AB%A0%EF%BC%9A%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%B8%BA%E4%BD%95%E8%83%BD%E5%BF%AB%EF%BC%8C%E4%B9%9F%E4%B8%BA%E4%BD%95%E5%BF%85%E9%A1%BB%E7%AD%89%E5%BE%85"><span class="post-toc-text">五、第4章：流水线为何能快，也为何必须等待</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%8C%BA%E5%88%86-ISA-%E5%92%8C%E5%AE%83%E7%9A%84%E4%B8%80%E7%A7%8D%E5%AE%9E%E7%8E%B0"><span class="post-toc-text">1. 区分 ISA 和它的一种实现</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%8F%90%E5%8D%87%E5%90%9E%E5%90%90%E9%87%8F%E4%B8%8E%E9%99%8D%E4%BD%8E%E5%8D%95%E6%AC%A1%E5%BB%B6%E8%BF%9F%E6%98%AF%E4%B8%A4%E5%9B%9E%E4%BA%8B"><span class="post-toc-text">2. 提升吞吐量与降低单次延迟是两回事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%B5%81%E6%B0%B4%E7%BA%BF%E7%9A%84%E6%A0%B8%E5%BF%83%E9%9A%BE%E9%A2%98%E6%98%AF%E4%BE%9D%E8%B5%96%E4%B8%8E%E9%94%99%E8%AF%AF%E8%B7%AF%E5%BE%84"><span class="post-toc-text">3. 流水线的核心难题是依赖与错误路径</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AC%AC5%E7%AB%A0%EF%BC%9A%E4%BC%98%E5%8C%96%E8%A6%81%E6%94%B9%E5%8F%98%E7%93%B6%E9%A2%88%EF%BC%8C%E4%B8%8D%E5%8F%AA%E6%98%AF%E5%87%8F%E5%B0%91%E6%BA%90%E7%A0%81"><span class="post-toc-text">六、第5章：优化要改变瓶颈，不只是减少源码</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E7%BC%96%E8%AF%91%E5%99%A8%E7%9A%84%E4%BF%9D%E5%AE%88%E5%B8%B8%E5%B8%B8%E6%9C%89%E5%85%85%E5%88%86%E7%90%86%E7%94%B1"><span class="post-toc-text">1. 编译器的保守常常有充分理由</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%94%A8-CPE-%E5%8C%BA%E5%88%86%E5%9B%BA%E5%AE%9A%E5%BC%80%E9%94%80%E4%B8%8E%E5%BE%AA%E7%8E%AF%E6%88%90%E6%9C%AC"><span class="post-toc-text">2. 用 CPE 区分固定开销与循环成本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84%E5%86%B3%E5%AE%9A%E7%8B%AC%E7%AB%8B%E7%A1%AC%E4%BB%B6%E8%83%BD%E5%90%A6%E6%B4%BE%E4%B8%8A%E7%94%A8%E5%9C%BA"><span class="post-toc-text">3. 关键路径决定独立硬件能否派上用场</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%AC%AC6%E7%AB%A0%EF%BC%9A%E5%B1%80%E9%83%A8%E6%80%A7%E6%8A%8A%E5%AD%98%E5%82%A8%E5%B1%82%E6%AC%A1%E5%8F%98%E6%88%90%E7%A8%8B%E5%BA%8F%E8%A1%8C%E4%B8%BA"><span class="post-toc-text">七、第6章：局部性把存储层次变成程序行为</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E8%AE%BF%E9%97%AE%E7%9A%84%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B1%82%E6%AC%A1%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9D%97%E5%9D%87%E5%8C%80%E7%9A%84%E5%86%85%E5%AD%98"><span class="post-toc-text">1. 访问的是一个层次，不是一块均匀的内存</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%8A%8A%E4%B8%80%E6%AC%A1%E7%BC%93%E5%AD%98%E8%AE%BF%E9%97%AE%E6%8B%86%E6%88%90%E5%8F%AF%E8%AE%A1%E7%AE%97%E7%9A%84%E6%AD%A5%E9%AA%A4"><span class="post-toc-text">2. 把一次缓存访问拆成可计算的步骤</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%A1%8C%E9%81%8D%E5%8E%86%E3%80%81%E7%9F%A9%E9%98%B5%E4%B9%98%E6%B3%95%E5%92%8C%E5%AD%98%E5%82%A8%E5%99%A8%E5%B1%B1%E8%AF%B4%E6%98%8E%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">3. 行遍历、矩阵乘法和存储器山说明了什么</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%AC%AC7%E7%AB%A0%EF%BC%9A%E9%93%BE%E6%8E%A5%E6%8A%8A%E5%90%8D%E5%AD%97%E5%8F%98%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E5%9C%B0%E5%9D%80%E5%85%B3%E7%B3%BB"><span class="post-toc-text">八、第7章：链接把名字变成可执行的地址关系</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%93%BE%E6%8E%A5%E4%B8%BB%E8%A6%81%E5%81%9A%E7%AC%A6%E5%8F%B7%E8%A7%A3%E6%9E%90%E5%92%8C%E9%87%8D%E5%AE%9A%E4%BD%8D"><span class="post-toc-text">1. 链接主要做符号解析和重定位</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%9D%99%E6%80%81%E5%BA%93%E4%B8%BA%E4%BD%95%E4%B8%8E%E5%91%BD%E4%BB%A4%E8%A1%8C%E9%A1%BA%E5%BA%8F%E6%9C%89%E5%85%B3"><span class="post-toc-text">2. 静态库为何与命令行顺序有关</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%8A%A8%E6%80%81%E9%93%BE%E6%8E%A5%E4%B8%8E-PIC-%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E4%B8%8D%E5%90%8C%E9%83%A8%E5%88%86%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">3. 动态链接与 PIC 解决的是不同部分的问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%AC%AC8%E7%AB%A0%EF%BC%9A%E5%BC%82%E5%B8%B8%E6%8E%A7%E5%88%B6%E6%B5%81%E6%98%AF%E7%B3%BB%E7%BB%9F%E8%BF%90%E8%A1%8C%E7%9A%84%E6%AD%A3%E5%B8%B8%E7%BB%84%E6%88%90%E9%83%A8%E5%88%86"><span class="post-toc-text">九、第8章：异常控制流是系统运行的正常组成部分</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%BC%82%E5%B8%B8%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%A8%8B%E5%BA%8F%E9%94%99%E8%AF%AF"><span class="post-toc-text">1. 异常不等于程序错误</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E8%BF%9B%E7%A8%8B%E6%8F%90%E4%BE%9B%E4%B8%A4%E7%A7%8D%E6%A0%B8%E5%BF%83%E9%94%99%E8%A7%89"><span class="post-toc-text">2. 进程提供两种核心错觉</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%BF%A1%E5%8F%B7%E6%98%AF%E9%80%9A%E7%9F%A5%EF%BC%8C%E4%B8%8D%E6%98%AF%E6%97%A0%E6%8D%9F%E4%BA%8B%E4%BB%B6%E9%98%9F%E5%88%97"><span class="post-toc-text">3. 信号是通知，不是无损事件队列</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%AC%AC9%E7%AB%A0%EF%BC%9A%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E7%BB%9F%E4%B8%80%E4%BA%86%E7%BC%93%E5%AD%98%E3%80%81%E7%AE%A1%E7%90%86%E4%B8%8E%E4%BF%9D%E6%8A%A4"><span class="post-toc-text">十、第9章：虚拟内存统一了缓存、管理与保护</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%89%E7%A7%8D%E4%BD%9C%E7%94%A8%E6%AF%94%E2%80%9C%E6%8A%8A%E7%A3%81%E7%9B%98%E5%BD%93%E5%86%85%E5%AD%98%E2%80%9D%E6%9B%B4%E5%AE%8C%E6%95%B4"><span class="post-toc-text">1. 三种作用比“把磁盘当内存”更完整</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-TLB-%E4%B8%8D%E5%91%BD%E4%B8%AD%E3%80%81%E7%BC%93%E5%AD%98%E4%B8%8D%E5%91%BD%E4%B8%AD%E3%80%81%E7%BC%BA%E9%A1%B5%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80"><span class="post-toc-text">2. TLB 不命中、缓存不命中、缺页必须分开</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-fork%E3%80%81execve%E3%80%81%E5%85%B1%E4%BA%AB%E5%BA%93%E5%9C%A8%E8%BF%99%E9%87%8C%E8%BF%9E%E6%88%90%E4%B8%80%E4%BD%93"><span class="post-toc-text">3. fork、execve、共享库在这里连成一体</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-malloc-%E6%98%AF%E5%88%86%E9%85%8D%E5%99%A8%E5%8D%8F%E8%AE%AE%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%9B%B4%E6%8E%A5%E5%88%86%E9%85%8D%E7%89%A9%E7%90%86%E5%86%85%E5%AD%98%E7%9A%84%E6%8C%87%E4%BB%A4"><span class="post-toc-text">4. malloc 是分配器协议，不是直接分配物理内存的指令</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E5%9E%83%E5%9C%BE%E6%94%B6%E9%9B%86%E4%B8%8E%E6%89%8B%E5%B7%A5%E9%87%8A%E6%94%BE%EF%BC%9A%E5%90%8C%E4%B8%80%E4%B8%AA%E5%8F%AF%E8%BE%BE%E6%80%A7%E9%97%AE%E9%A2%98%E7%9A%84%E4%B8%A4%E7%A7%8D%E8%B4%A3%E4%BB%BB%E5%88%86%E9%85%8D"><span class="post-toc-text">5. 垃圾收集与手工释放：同一个可达性问题的两种责任分配</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%AC%AC10%E7%AB%A0%EF%BC%9AI-O-%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7%E8%97%8F%E5%9C%A8%E8%BF%94%E5%9B%9E%E5%80%BC%E5%92%8C%E5%85%B1%E4%BA%AB%E7%8A%B6%E6%80%81%E9%87%8C"><span class="post-toc-text">十一、第10章：I&#x2F;O 的正确性藏在返回值和共享状态里</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E8%AF%B7%E6%B1%82-n-%E5%AD%97%E8%8A%82%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%AE%8C%E6%88%90-n-%E5%AD%97%E8%8A%82"><span class="post-toc-text">1. 请求 n 字节，不等于完成 n 字节</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%96%87%E4%BB%B6%E5%90%8D%E3%80%81%E6%8F%8F%E8%BF%B0%E7%AC%A6%E4%B8%8E%E6%89%93%E5%BC%80%E6%96%87%E4%BB%B6%E7%8A%B6%E6%80%81%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">2. 文件名、描述符与打开文件状态不是一个对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%A0%87%E5%87%86-I-O-%E7%9A%84%E7%BC%93%E5%86%B2%E6%98%AF%E9%A2%9D%E5%A4%96%E4%B8%80%E5%B1%82%E7%8A%B6%E6%80%81"><span class="post-toc-text">3. 标准 I&#x2F;O 的缓冲是额外一层状态</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AC%AC11%E7%AB%A0%EF%BC%9A%E7%BD%91%E7%BB%9C%E7%A8%8B%E5%BA%8F%E8%A6%81%E6%8A%8A%E5%AD%97%E8%8A%82%E6%B5%81%E5%8F%98%E6%88%90%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">十二、第11章：网络程序要把字节流变成协议</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%9C%B0%E5%9D%80%E3%80%81%E7%AB%AF%E5%8F%A3%E3%80%81%E8%BF%9E%E6%8E%A5%E4%B8%8E%E8%BF%9B%E7%A8%8B%E5%90%84%E6%9C%89%E8%A7%92%E8%89%B2"><span class="post-toc-text">1. 地址、端口、连接与进程各有角色</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%9B%91%E5%90%AC%E6%8F%8F%E8%BF%B0%E7%AC%A6%E4%B8%8D%E6%89%BF%E8%BD%BD%E6%AF%8F%E4%B8%AA%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%E4%B8%9A%E5%8A%A1%E6%95%B0%E6%8D%AE"><span class="post-toc-text">2. 监听描述符不承载每个客户端的业务数据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-TINY-%E7%9A%84%E4%BB%B7%E5%80%BC%E6%98%AF%E6%8A%8A%E5%A4%9A%E4%B8%AA%E7%AB%A0%E8%8A%82%E5%8E%8B%E7%BC%A9%E6%88%90%E4%B8%80%E4%B8%AA%E5%B7%A5%E4%BD%9C%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">3. TINY 的价值是把多个章节压缩成一个工作系统</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%AC%AC12%E7%AB%A0%EF%BC%9A%E5%B9%B6%E5%8F%91%E8%AE%BE%E8%AE%A1%E5%85%88%E5%86%B3%E5%AE%9A%E5%85%B1%E4%BA%AB%E4%BB%80%E4%B9%88%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E6%80%8E%E6%A0%B7%E5%90%8C%E6%AD%A5"><span class="post-toc-text">十三、第12章：并发设计先决定共享什么，再决定怎样同步</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%89%E7%A7%8D%E6%A8%A1%E5%9E%8B%E6%98%AF%E5%9C%A8%E5%88%86%E9%85%8D%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="post-toc-text">1. 三种模型是在分配复杂度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E2%80%9C%E5%B1%80%E9%83%A8%E5%8F%98%E9%87%8F%E2%80%9D%E4%B8%8D%E7%AD%89%E4%BA%8E%E2%80%9C%E7%BA%BF%E7%A8%8B%E7%A7%81%E6%9C%89%E6%95%B0%E6%8D%AE%E2%80%9D"><span class="post-toc-text">2. “局部变量”不等于“线程私有数据”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%AB%9E%E6%80%81%E4%B8%8D%E6%98%AF%E2%80%9C%E6%81%B0%E5%A5%BD%E4%B8%A4%E6%AC%A1%E5%86%99%E5%9C%A8%E5%90%8C%E4%B8%80%E7%BA%B3%E7%A7%92%E5%8F%91%E7%94%9F%E2%80%9D"><span class="post-toc-text">3. 竞态不是“恰好两次写在同一纳秒发生”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%BA%92%E6%96%A5%E5%92%8C%E8%B5%84%E6%BA%90%E8%B0%83%E5%BA%A6%E6%98%AF%E4%B8%A4%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">4. 互斥和资源调度是两件事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E6%AD%A3%E7%A1%AE%E7%9A%84%E5%B9%B6%E5%8F%91%E7%A8%8B%E5%BA%8F%E4%B9%9F%E5%8F%AF%E8%83%BD%E8%B6%8A%E6%9D%A5%E8%B6%8A%E6%85%A2"><span class="post-toc-text">5. 正确的并发程序也可能越来越慢</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E3%80%81%E5%8F%AF%E9%87%8D%E5%85%A5%E3%80%81%E6%97%A0%E6%AD%BB%E9%94%81%E5%88%86%E5%88%AB%E5%9B%9E%E7%AD%94%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">6. 线程安全、可重入、无死锁分别回答不同问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E9%99%84%E5%BD%95A%EF%BC%9A%E9%94%99%E8%AF%AF%E8%BF%94%E5%9B%9E%E6%9C%AC%E8%BA%AB%E4%B9%9F%E6%98%AF%E6%8E%A5%E5%8F%A3%E8%AF%AD%E4%B9%89"><span class="post-toc-text">十四、附录A：错误返回本身也是接口语义</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E8%BF%9E%E8%B5%B7%E6%9D%A5%EF%BC%9A%E4%BA%94%E7%BB%84%E6%9C%80%E6%9C%89%E7%94%A8%E7%9A%84%E8%B7%A8%E7%AB%A0%E6%8E%A8%E7%90%86"><span class="post-toc-text">十五、把全书连起来：五组最有用的跨章推理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%95%BF%E5%BA%A6%E6%BC%8F%E6%B4%9E%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E5%AD%A4%E7%AB%8B%E7%9A%84%E2%80%9C%E8%BE%B9%E7%95%8C%E6%A3%80%E6%9F%A5%E9%97%AE%E9%A2%98%E2%80%9D"><span class="post-toc-text">1. 长度漏洞不是一个孤立的“边界检查问题”</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%80%A7%E8%83%BD%E9%97%AE%E9%A2%98%E8%87%B3%E5%B0%91%E8%A6%81%E5%88%86%E6%88%90%E4%BE%9D%E8%B5%96%E3%80%81%E7%A7%BB%E5%8A%A8%E4%B8%8E%E7%AD%89%E5%BE%85"><span class="post-toc-text">2. 性能问题至少要分成依赖、移动与等待</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%85%B1%E4%BA%AB%E7%BB%8F%E5%B8%B8%E6%98%AF%E5%88%86%E5%B1%82%E7%9A%84"><span class="post-toc-text">3. 共享经常是分层的</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%AD%A3%E7%A1%AE%E6%80%A7%E6%9D%A5%E8%87%AA%E8%A6%86%E7%9B%96%E5%AE%8C%E6%95%B4%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">4. 正确性来自覆盖完整协议</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E6%8C%89%E9%9C%80%E5%B7%A5%E4%BD%9C%E6%98%AF%E5%85%A8%E4%B9%A6%E5%8F%8D%E5%A4%8D%E5%87%BA%E7%8E%B0%E7%9A%84%E6%80%9D%E6%83%B3"><span class="post-toc-text">5. 按需工作是全书反复出现的思想</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E6%8A%8A%E9%98%85%E8%AF%BB%E5%8F%98%E6%88%90%E5%8F%AF%E6%A3%80%E9%AA%8C%E7%9A%84%E7%90%86%E8%A7%A3"><span class="post-toc-text">十六、把阅读变成可检验的理解</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E9%87%8D%E8%AF%BB%E6%97%B6%E4%BF%9D%E7%95%99%E8%BF%99%E5%BC%A0%E8%BE%B9%E7%95%8C%E8%A1%A8"><span class="post-toc-text">十七、重读时保留这张边界表</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《深入理解计算机系统》读书笔记"><a href="#《深入理解计算机系统》读书笔记" class="headerlink" title="《深入理解计算机系统》读书笔记"></a>《深入理解计算机系统》读书笔记</h1><p>这本书最有价值的地方，是让程序员能够解释：**一段源码为什么得到这个结果，为什么花这么多时间，以及为什么换了输入、优化选项或执行顺序就出错。**答案往往不在当前这一层，而在它与其他层之间的约定中。</p>
+<p>例如，负长度进入 <code>memcpy</code>，牵涉整数转换与内存安全；循环变慢，可能来自数据依赖，也可能来自缓存；<code>fork</code> 后输出异常，需要同时理解用户态缓冲、内核文件状态和进程调度。把这些联系起来，比背诵硬件名词更有用。</p>
+<span id="more"></span>
+
+<h2 id="一、阅读依据、版本与回查约定"><a href="#一、阅读依据、版本与回查约定" class="headerlink" title="一、阅读依据、版本与回查约定"></a>一、阅读依据、版本与回查约定</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本次核对结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中文书名</td>
+<td>《深入理解计算机系统（原书第3版）》</td>
+</tr>
+<tr>
+<td>英文书名</td>
+<td><em>Computer Systems: A Programmer’s Perspective, Third Edition</em>，简称 CS:APP</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>Randal E. Bryant、David R. O’Hallaron</td>
+</tr>
+<tr>
+<td>译者</td>
+<td>龚奕利、贺莲</td>
+</tr>
+<tr>
+<td>出版</td>
+<td>机械工业出版社；版权页标示 <strong>2016年11月第1版第1次印刷</strong>，CIP 编目中另有 2016.7，不将二者混作同一个日期</td>
+</tr>
+<tr>
+<td>ISBN</td>
+<td>978-7-111-54493-7</td>
+</tr>
+<tr>
+<td>本地材料</td>
+<td>用户指定的同名 PDF，共 <strong>776 个文件页</strong>；核看书名页、版权页、译者序、前言与目录</td>
+</tr>
+<tr>
+<td>架构与环境</td>
+<td>本版以 <strong>x86-64、Linux、C</strong> 为主要教学环境；第4章的 <strong>Y86-64</strong> 是教学指令集，不是 x86-64 的别名</td>
+</tr>
+<tr>
+<td>页码</td>
+<td>下文 <code>p.</code> 指书内阿拉伯数字印刷页。正文中 <strong>PDF 文件页 &#x3D; 印刷页 + 36</strong>，例如正文 p.1 在 PDF 第37页，p.729 在 PDF 第765页</td>
+</tr>
+<tr>
+<td>阅读范围</td>
+<td>提取了全本可用文字层，并逐章核读主要机制、关键案例、图表说明及小结；重点涉及第1—12章和附录A。属于跨章重点阅读，<strong>没有逐页精读全部正文、逐图校勘或逐题完成习题</strong></td>
+</tr>
+<tr>
+<td>提取限制</td>
+<td>PDF 带识别文字层，个别公式、代码、表格存在 OCR 错字或顺序混乱；公式按正文含义重述，不把识别出来的代码直接当作可运行源码</td>
+</tr>
+<tr>
+<td>表达约定</td>
+<td>不加标记的机制说明是对原书的转述与重组；“笔记推演”“自拟示例”“语义边界”是整理者的解释，不冒充作者原话</td>
+</tr>
+<tr>
+<td>查重</td>
+<td>写前按中文书名、英文名及 CS:APP 等变体检查 posts&#x2F;drafts，未发现同书独立笔记；其他文章中的提及不视为同书专篇</td>
+</tr>
+</tbody></table>
+<p>这不是一份适用于所有处理器、操作系统与语言版本的规格书。书中的 Core i7 参数、GCC 行为、Linux 地址空间布局和库实现，都应当连同实验背景理解；笔记保留其解释方法，不把某次测量固化为硬件常数。</p>
+<h3 id="全书回查地图"><a href="#全书回查地图" class="headerlink" title="全书回查地图"></a>全书回查地图</h3><table>
+<thead>
+<tr>
+<th>章</th>
+<th>起始印刷页／PDF页</th>
+<th>本笔记重点回查位置</th>
+<th>要解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 计算机系统漫游</td>
+<td>1／37</td>
+<td>§1.1—1.9，特别是 p.16—19</td>
+<td>一个程序经过哪些层，局部加速如何影响整体</td>
+</tr>
+<tr>
+<td>2 信息的表示和处理</td>
+<td>22／58</td>
+<td>§2.2—2.4，p.41—86</td>
+<td>位如何获得数值含义，算术何时不再服从普通整数或实数直觉</td>
+</tr>
+<tr>
+<td>3 程序的机器级表示</td>
+<td>109／145</td>
+<td>§3.4—3.11，尤其 §3.7、§3.10</td>
+<td>数据、分支、调用、对象布局如何变成机器状态</td>
+</tr>
+<tr>
+<td>4 处理器体系结构</td>
+<td>243／279</td>
+<td>§4.1—4.5，p.283—315</td>
+<td>同一个 ISA 可以怎样实现，流水线为什么需要控制逻辑</td>
+</tr>
+<tr>
+<td>5 优化程序性能</td>
+<td>341／377</td>
+<td>§5.1—5.2、§5.6—5.14</td>
+<td>编译器为什么不优化，依赖链如何限制速度</td>
+</tr>
+<tr>
+<td>6 存储器层次结构</td>
+<td>399／435</td>
+<td>§6.2—6.6，p.418—450</td>
+<td>局部性如何变成命中率与实际带宽</td>
+</tr>
+<tr>
+<td>7 链接</td>
+<td>464／500</td>
+<td>§7.5—7.13，p.468—496</td>
+<td>分离编译的模块如何成为可执行程序</td>
+</tr>
+<tr>
+<td>8 异常控制流</td>
+<td>501／537</td>
+<td>§8.1—8.6，p.502—550</td>
+<td>进程、异常、信号怎样改变控制流</td>
+</tr>
+<tr>
+<td>9 虚拟内存</td>
+<td>559／595</td>
+<td>§9.3—9.11，p.561—612</td>
+<td>地址如何翻译、隔离、共享、分配和回收</td>
+</tr>
+<tr>
+<td>10 系统级I&#x2F;O</td>
+<td>622／658</td>
+<td>§10.4—10.11，p.625—640</td>
+<td>短计数、缓冲与文件状态怎样影响读写</td>
+</tr>
+<tr>
+<td>11 网络编程</td>
+<td>642／678</td>
+<td>§11.3—11.6，p.646—678</td>
+<td>字节流如何组织成网络服务</td>
+</tr>
+<tr>
+<td>12 并发编程</td>
+<td>681／717</td>
+<td>§12.1—12.7，p.682—722</td>
+<td>如何管理交错、共享状态、同步与并行开销</td>
+</tr>
+<tr>
+<td>附录A 错误处理</td>
+<td>729／765</td>
+<td>A.1—A.2</td>
+<td>如何让系统接口错误检查既正确又可读</td>
+</tr>
+</tbody></table>
+<h2 id="二、先建立全书的因果模型"><a href="#二、先建立全书的因果模型" class="headerlink" title="二、先建立全书的因果模型"></a>二、先建立全书的因果模型</h2><p>原书从 <code>hello</code> 开始，并不是因为打印字符串简单，而是因为它恰好贯穿整个系统：源码被翻译，目标模块被链接，可执行文件被加载，CPU 取指，数据经存储层次移动，操作系统管理设备与进程，输出最终到达终端。</p>
+<pre class="mermaid">flowchart TD
+    A["C源码：类型、表达式与控制结构"] --&gt; B["预处理、编译、汇编"]
+    B --&gt; C["目标文件：符号、节与重定位信息"]
+    C --&gt; D["链接：形成可执行映像"]
+    D --&gt; E["加载与虚拟内存映射"]
+    E --&gt; F["处理器执行：寄存器、指令与流水线"]
+    F &lt;--&gt; G["存储层次：缓存、DRAM与文件后备"]
+    F --&gt; H["系统调用、异常与进程调度"]
+    H --&gt; I["文件、终端、套接字"]
+    I --&gt; J["其他进程与网络对端"]
+    J --&gt; K["并发交错、资源共享与同步"]
+    K --&gt; H</pre>
+
+<p><strong>笔记归纳：每次跨层都要问三件事。</strong></p>
+<ol>
+<li>**含义由谁规定？**同一串位是整数、地址还是指令，取决于解释上下文。</li>
+<li>**状态归谁拥有？**寄存器属于当前执行上下文；内核打开文件状态可能被多个描述符共享。</li>
+<li>**成本发生在哪里？**源码里一行表达式，可以变成寄存器运算、长依赖链、缺页或阻塞式网络读。</li>
+</ol>
+<p>第1章的 Amdahl 定律给整本书加了一条约束。若原执行时间中比例为 <code>α</code> 的部分加速 <code>k</code> 倍，其他部分不变：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">S = T_old / T_new = 1 / ((1 - α) + α / k)</span><br><span class="line">当 k 趋于无穷，S 的上限为 1 / (1 - α)</span><br></pre></td></tr></table></figure>
+
+<p>书中 <code>α = 0.6、k = 3</code> 的例子只有约 <strong>1.67 倍</strong>整体加速，即使把这一部分耗时降为零，上限也只有 <strong>2.5 倍</strong>。这不是要求每处都优化，而是要求先找出真正占时间的部分。成立前提是工作量和其余成本没有因改动发生变化；实际并行化会增加同步、调度等开销，不能直接把线程数代入 <code>k</code>。</p>
+<h2 id="三、第2章：信息表示是程序正确性的第一道边界"><a href="#三、第2章：信息表示是程序正确性的第一道边界" class="headerlink" title="三、第2章：信息表示是程序正确性的第一道边界"></a>三、第2章：信息表示是程序正确性的第一道边界</h2><h3 id="1-位模式没有自带的类型"><a href="#1-位模式没有自带的类型" class="headerlink" title="1. 位模式没有自带的类型"></a>1. 位模式没有自带的类型</h3><p>回查：§2.1—2.2，尤其 p.41—59。</p>
+<p>对宽度为 <code>w</code> 的位向量，设各位为 <code>x_i</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">无符号值 U = Σ x_i × 2^i，i 从 0 到 w-1</span><br><span class="line">补码值   T = -x_(w-1) × 2^(w-1) + Σ x_i × 2^i，i 从 0 到 w-2</span><br><span class="line"></span><br><span class="line">U 的范围：[0, 2^w - 1]</span><br><span class="line">T 的范围：[-2^(w-1), 2^(w-1) - 1]</span><br></pre></td></tr></table></figure>
+
+<p>补码最高位的权重是负的，因此负数比正数多一个。最小补码值的相反数无法用同宽有符号类型表示，这能解释 <code>abs(INT_MIN)</code> 一类边界问题；它不是偶然的实现瑕疵。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>位层面</th>
+<th>数值层面要注意什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同宽补码与无符号解释切换</td>
+<td>本书目标机器上保留位模式</td>
+<td>负数按无符号解释时增加 <code>2^w</code>；最高位为1的无符号数按补码解释时减去 <code>2^w</code></td>
+</tr>
+<tr>
+<td>无符号数拓宽</td>
+<td>在高位补0</td>
+<td>保留原无符号值</td>
+</tr>
+<tr>
+<td>补码数拓宽</td>
+<td>复制符号位</td>
+<td>保留原有符号值</td>
+</tr>
+<tr>
+<td>截断到 k 位</td>
+<td>丢弃高位</td>
+<td>先保留模 <code>2^k</code> 的低位，再按目标类型解释</td>
+</tr>
+<tr>
+<td>大端与小端</td>
+<td>决定多字节对象的字节排列</td>
+<td>不改变数值的抽象含义，但影响字节级查看、协议和文件格式</td>
+</tr>
+</tbody></table>
+<p>**不要把类型转换理解为“自动修复数值”。**位相同不保证数值相同；拓宽不保证纠正此前已发生的溢出；先转换再拓宽，与先拓宽再转换，也可能得到不同的位模式。</p>
+<p>书中 <code>short</code> 的 <code>-12345</code> 与 <code>unsigned short</code> 的 <code>53191</code> 可以有相同16位表示，但提升到32位时，一个做符号扩展，另一个做零扩展，结果不再相同。这是“先确定解释，再确定扩展方式”的具体例子（§2.2.6，p.54）。</p>
+<h3 id="2-混合类型会在比较之前改变问题"><a href="#2-混合类型会在比较之前改变问题" class="headerlink" title="2. 混合类型会在比较之前改变问题"></a>2. 混合类型会在比较之前改变问题</h3><p>回查：§2.2.5、§2.2.8，p.52—59。</p>
+<p>自拟示例：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="number">-1</span> &lt; <span class="number">1U</span></span><br></pre></td></tr></table></figure>
+
+<p>在书中的常见 <code>int</code>／<code>unsigned int</code> 同宽情形下，比较前会把 <code>-1</code> 转为 <code>unsigned int</code>，得到该类型最大值，整个表达式为假。<strong>不是比较器不会处理负数，而是它实际比较的已经不是原来的两个数学整数。</strong></p>
+<p>这条经验必须有边界：不能泛化成“任何有符号数遇到任何无符号数，都会转成无符号”。还要看整数提升、类型等级以及较大有符号类型能否表示另一类型的全部取值。</p>
+<p>书中 FreeBSD <code>getpeername</code> 漏洞的简化案例更值得记住（p.59）：接口接收有符号 <code>maxlen</code>，先取缓冲区大小和 <code>maxlen</code> 的较小值，再把结果传给接受 <code>size_t</code> 的 <code>memcpy</code>。如果传入负数，取最小值这一步没有阻止它；随后转换为无符号长度，负数就可能变成巨大字节数。</p>
+<p><strong>笔记推演：长度检查要沿数据流进行。</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">外部输入 → 解析为有符号整数 → 拒绝负数 → 检查上限</span><br><span class="line">        → 检查计数与元素大小的乘法 → 转换为实际API要求的类型</span><br></pre></td></tr></table></figure>
+
+<p>只检查最终指针是否为空，补不上前面长度计算的漏洞。</p>
+<h3 id="3-分清数学整数、固定位宽机器运算与-C-表达式"><a href="#3-分清数学整数、固定位宽机器运算与-C-表达式" class="headerlink" title="3. 分清数学整数、固定位宽机器运算与 C 表达式"></a>3. 分清数学整数、固定位宽机器运算与 C 表达式</h3><p>回查：§2.3，尤其 p.60—75。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>能作出的判断</th>
+<th>不能顺手推出的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数学整数</td>
+<td>加法、乘法没有位宽上限</td>
+<td>机器一定保存完整结果</td>
+</tr>
+<tr>
+<td>w 位无符号运算</td>
+<td>加法与乘法结果按模 <code>2^w</code> 解释</td>
+<td>结果仍满足普通整数的单调大小关系</td>
+</tr>
+<tr>
+<td>w 位补码截断模型</td>
+<td>与同宽无符号加法、乘法具有相同低位结果</td>
+<td>C 有符号溢出被语言保证回绕</td>
+</tr>
+<tr>
+<td>C 语言表达式</td>
+<td>要先应用提升和转换，再按语言语义分析</td>
+<td>某次反汇编或机器实验可以替代语言规范</td>
+</tr>
+</tbody></table>
+<p>**语义边界：有符号整数溢出不能当成可移植 C 的回绕功能。**本书用补码截断模型解释硬件位级结果；在传统 C 语义中，有符号加法或乘法溢出是未定义行为。不能先计算 <code>int sum = left + right</code>，再靠观察 <code>sum</code> 的符号，声称已经写出可靠的 C 溢出检测。语言允许编译器基于“不发生有符号溢出”进行优化。</p>
+<p>对无符号运算，求和回绕检测有清晰的模运算依据，例如在相同无符号类型中，<code>sum &lt; left</code> 可以检测加法是否产生进位。对有符号运算，可先按边界比较，或者在确认更宽类型能容纳完整结果的前提下计算。</p>
+<p>自拟的分配尺寸预检：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (element_size != <span class="number">0</span> &amp;&amp; count &gt; SIZE_MAX / element_size) &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">NULL</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里假设二者已经是合法的非负 <code>size_t</code> 值；这只检查尺寸乘法，不保证随后分配一定成功，也不替代对外部有符号输入的验证。</p>
+<p>移位也要分层看：书中位级模型用左移描述乘以2的幂，但不能据此允许任意有符号左移。移位次数必须在合法范围；对有符号负数的右移，本书目标机器采用算术右移，而 C 中的可移植性不能仅凭这项机器事实判断。负整数除以2的幂向零截断，与算术右移朝负无穷取整也可能不同。</p>
+<h3 id="4-浮点数是离散编码，不是“小数版整数”"><a href="#4-浮点数是离散编码，不是“小数版整数”" class="headerlink" title="4. 浮点数是离散编码，不是“小数版整数”"></a>4. 浮点数是离散编码，不是“小数版整数”</h3><p>回查：§2.4，p.75—86。</p>
+<p>IEEE 二进制浮点用 <code>(-1)^s × M × 2^E</code> 表示值，关键不是死记三字段，而是理解不同编码区间采用不同规则。</p>
+<table>
+<thead>
+<tr>
+<th>阶码字段</th>
+<th>小数字段</th>
+<th>含义</th>
+<th>为什么这样设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>既非全0，也非全1</td>
+<td>任意</td>
+<td>规格化数，<code>M = 1 + f</code></td>
+<td>隐含最高位1，多获得一位有效精度</td>
+</tr>
+<tr>
+<td>全0</td>
+<td>非0</td>
+<td>非规格化数，<code>M = f</code>，指数按 <code>1 - Bias</code> 解释</td>
+<td>让最小规格化值附近平滑过渡，实现逐渐下溢</td>
+</tr>
+<tr>
+<td>全0</td>
+<td>全0</td>
+<td>正零或负零</td>
+<td>保留符号信息；二者在通常数值比较中相等</td>
+</tr>
+<tr>
+<td>全1</td>
+<td>全0</td>
+<td>正无穷或负无穷</td>
+<td>表达范围溢出等结果</td>
+</tr>
+<tr>
+<td>全1</td>
+<td>非0</td>
+<td>NaN</td>
+<td>表达不能得到通常实数结果的运算</td>
+</tr>
+</tbody></table>
+<p>有效位数量控制精度，阶码位数量控制范围；数值越大，相邻可表示数之间通常越远。<strong>范围够大，不等于单位差异仍可辨认。</strong></p>
+<p>书中单精度例子表明：<code>(3.14 + 1e10) - 1e10</code> 会因舍入丢掉小量，而 <code>3.14 + (1e10 - 1e10)</code> 保留约 <code>3.14</code>。这里说的是书中指定的单精度计算情形，不把这串写法直接等同于 C 默认 <code>double</code> 字面量表达式。</p>
+<p>向最近值舍入中的“中间值向偶数”是对恰好位于中点的情况进行取舍，不能简化为所有值都“逢五成双”。浮点转整数通常向零截断，但只有结果可表示时才能据此推理；不要依赖某台机器将越界浮点转换成某个特殊整数的现象。</p>
+<p>**笔记推演：数值优化前先确定可接受的误差与特殊值。**并行归约、多个累积器、重新结合乘法，都可能改变舍入顺序与中间上溢、下溢。因此“数学等价”“位级结果相等”“在误差约束内可接受”应是三种分别说明的承诺。</p>
+<h2 id="四、第3章：从源码结构转向机器状态"><a href="#四、第3章：从源码结构转向机器状态" class="headerlink" title="四、第3章：从源码结构转向机器状态"></a>四、第3章：从源码结构转向机器状态</h2><h3 id="1-汇编阅读的重点是数据流"><a href="#1-汇编阅读的重点是数据流" class="headerlink" title="1. 汇编阅读的重点是数据流"></a>1. 汇编阅读的重点是数据流</h3><p>回查：§3.2—3.6，p.113—163。</p>
+<p>x86-64 的机器状态主要包括程序计数器、寄存器、条件码和内存。源码的变量名、循环与对象类型通常不以原样保存。想读懂反汇编，应先追踪“这个值来自哪里，又被谁使用”，再反推源码结构。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>原书中的理解方法</th>
+<th>常见误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AT&amp;T 操作数</td>
+<td>一般写作源、目的；立即数带 <code>$</code>，寄存器带 <code>%</code></td>
+<td>把目的与源的方向读反</td>
+</tr>
+<tr>
+<td>地址表达式</td>
+<td><code>D(Rb,Ri,S)</code> 表示 <code>D + Rb + Ri × S</code></td>
+<td>以为括号内只是两个数相加</td>
+</tr>
+<tr>
+<td><code>mov</code></td>
+<td>在寄存器与内存等位置之间传值；普通 MOV 不支持任意内存到内存直接搬运</td>
+<td>忽略访问宽度和扩展规则</td>
+</tr>
+<tr>
+<td><code>leaq</code></td>
+<td>计算地址形式的算术结果，不读取该地址内容</td>
+<td>看到括号就认定发生内存加载</td>
+</tr>
+<tr>
+<td><code>cmp</code>／<code>test</code></td>
+<td>设置条件码，不把计算结果写回通常的数据目的位置</td>
+<td>误以为比较会修改被比较变量</td>
+</tr>
+<tr>
+<td>条件跳转</td>
+<td>无符号关系和有符号关系使用不同条件组合</td>
+<td>只看同一位模式，忽略其数值解释</td>
+</tr>
+<tr>
+<td>对32位寄存器写入</td>
+<td>x86-64 对应64位寄存器高32位被清零</td>
+<td>把它与写8位、16位子寄存器混为一谈</td>
+</tr>
+</tbody></table>
+<p>**条件移动不是无条件的性能优化。**分支预测差时，它能避免错误预测的代价；但数据依赖仍存在，而且不能把原本受条件保护的非法内存访问提前执行。例如源码检查 <code>p</code> 非空后才解引用，重写成提前读取 <code>*p</code> 再选择结果会改变正确性。回查 §3.6.6。</p>
+<h3 id="2-过程调用要履行三项契约"><a href="#2-过程调用要履行三项契约" class="headerlink" title="2. 过程调用要履行三项契约"></a>2. 过程调用要履行三项契约</h3><p>回查：§3.7，p.164—176。</p>
+<p>书中把调用过程拆成：传递控制、传递数据、分配与释放局部存储。<code>call</code> 保存返回地址再转移控制，<code>ret</code> 恢复返回位置；寄存器分工和栈规则保证调用者、被调用者能够分别编译后仍正确协作。</p>
+<pre class="mermaid">sequenceDiagram
+    participant P as 调用者P
+    participant S as 寄存器与运行时栈
+    participant Q as 被调用者Q
+    P-&gt;&gt;S: 设置参数并保存仍要使用的调用者保存寄存器
+    P-&gt;&gt;Q: call：压入返回地址并跳转
+    Q-&gt;&gt;S: 按需保存被调用者保存寄存器、分配栈空间
+    Q-&gt;&gt;Q: 执行计算，也可以继续调用其他过程
+    Q-&gt;&gt;S: 设置返回值、恢复保存状态并释放局部空间
+    Q--&gt;&gt;P: ret：取出返回地址并继续执行</pre>
+
+<p>在本书所用 Linux x86-64 调用约定的通常整数／指针参数情形中，前六个参数依次使用 <code>%rdi、%rsi、%rdx、%rcx、%r8、%r9</code>，通常整数返回值使用 <code>%rax</code>。浮点参数有其寄存器规则，聚合对象还可能分解或通过内存传递，不能把这张整数速记表套给所有函数。</p>
+<p>运行时栈向低地址增长；栈帧可以保存返回地址、寄存器、局部对象及栈上传递的参数。**一个 C 局部变量不必占一个栈槽，一个函数也不必具有教科书式完整栈帧。**优化器可以把值放进寄存器、内联函数或消除中间值。</p>
+<p>递归无需另造一套硬件规则：每次调用有自己的保存状态，返回时按后进先出恢复即可。由此也能理解两个错误：返回局部数组地址，得到的是生命周期已结束对象的地址；递归过深，则可能耗尽可用栈空间。</p>
+<h3 id="3-对象布局是类型在内存里的约定"><a href="#3-对象布局是类型在内存里的约定" class="headerlink" title="3. 对象布局是类型在内存里的约定"></a>3. 对象布局是类型在内存里的约定</h3><p>回查：§3.8—3.10，尤其结构对齐与缓冲区溢出部分。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>机器级本质</th>
+<th>对开发的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数组</td>
+<td>等大小元素连续排列</td>
+<td>地址可由基址、下标和元素大小计算</td>
+</tr>
+<tr>
+<td>多维数组</td>
+<td>C 中按行连续存储</td>
+<td>内层遍历方向会影响空间局部性</td>
+</tr>
+<tr>
+<td>指针数组</td>
+<td>数组里存放各个指针值</td>
+<td>需要先读指针再访问对象；不等于连续二维数组</td>
+</tr>
+<tr>
+<td>结构体</td>
+<td>固定偏移字段，加必要填充</td>
+<td><code>sizeof</code> 可能大于字段大小之和；数组元素步长包含尾部填充</td>
+</tr>
+<tr>
+<td>联合体</td>
+<td>多种解释共用一块空间</td>
+<td>不能把每个成员当成独立存储</td>
+</tr>
+</tbody></table>
+<p>指针运算以指向类型的大小为单位，不一定按字节移动。结构体的原始内存也不应直接视为稳定的网络协议：填充、字节序、字段宽度与 ABI 都可能影响它。</p>
+<p>书中用越界输入说明，数据写入能够破坏栈中的返回状态，进而改变控制流（§3.10.3）。后续介绍的 ASLR、栈金丝雀和限制可执行区域，各自阻断不同环节：随机化降低地址可预测性；金丝雀尝试在返回前检测栈破坏；不可执行页面限制把数据当代码执行。<strong>它们都不等于修复无边界写入。</strong></p>
+<h2 id="五、第4章：流水线为何能快，也为何必须等待"><a href="#五、第4章：流水线为何能快，也为何必须等待" class="headerlink" title="五、第4章：流水线为何能快，也为何必须等待"></a>五、第4章：流水线为何能快，也为何必须等待</h2><h3 id="1-区分-ISA-和它的一种实现"><a href="#1-区分-ISA-和它的一种实现" class="headerlink" title="1. 区分 ISA 和它的一种实现"></a>1. 区分 ISA 和它的一种实现</h3><p>回查：§4.1—4.3，p.245—281。</p>
+<p>ISA 定义指令对程序员可见状态的效果；微体系结构决定怎样用电路完成这些效果。只要外部行为满足 ISA，同一指令集可以有顺序实现、流水线实现及更复杂实现。</p>
+<p>Y86-64 保留寄存器、条件码、内存、PC 和状态码等核心概念，用更简单的指令、编码和寻址方式，降低观察数据通路的难度。HCL 用于表达组合控制逻辑；组合逻辑根据输入产生输出，时钟控制的状态单元才保存跨周期信息。<strong>HCL 的表达式不是在 CPU 上顺序执行的一段 C 程序。</strong></p>
+<h3 id="2-提升吞吐量与降低单次延迟是两回事"><a href="#2-提升吞吐量与降低单次延迟是两回事" class="headerlink" title="2. 提升吞吐量与降低单次延迟是两回事"></a>2. 提升吞吐量与降低单次延迟是两回事</h3><p>回查：§4.4，尤其 p.283—286。</p>
+<p>书中的非流水线示例：组合逻辑300ps，加寄存器开销20ps，每320ps完成一个操作。分成三个各100ps的阶段后，每阶段加20ps寄存器开销，流水线每120ps可接受一个新操作，但单个操作通过三段需要360ps。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>非流水线</th>
+<th>三阶段流水线</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个操作的延迟</td>
+<td>320ps</td>
+<td>360ps</td>
+</tr>
+<tr>
+<td>稳态下相邻完成的间隔</td>
+<td>320ps</td>
+<td>120ps</td>
+</tr>
+<tr>
+<td>理想吞吐量</td>
+<td>约3.12 GIPS</td>
+<td>约8.33 GIPS</td>
+</tr>
+<tr>
+<td>提升的来源</td>
+<td>单个操作独占电路</td>
+<td>不同操作在不同阶段重叠执行</td>
+</tr>
+</tbody></table>
+<p>**笔记推演：流水线主要改善一批工作的完成速率，不保证第一次响应更早。**寄存器开销、阶段不均衡以及控制事件，都会限制继续切分的收益。</p>
+<h3 id="3-流水线的核心难题是依赖与错误路径"><a href="#3-流水线的核心难题是依赖与错误路径" class="headerlink" title="3. 流水线的核心难题是依赖与错误路径"></a>3. 流水线的核心难题是依赖与错误路径</h3><p>回查：§4.5，特别是 p.298—315。</p>
+<pre class="mermaid">flowchart LR
+    F["F 取指"] --&gt; D["D 译码与取操作数"]
+    D --&gt; E["E 执行与地址计算"]
+    E --&gt; M["M 访问数据内存"]
+    M --&gt; W["W 写回"]
+    E -. "可用结果转发" .-&gt; D
+    M -. "加载值转发" .-&gt; D
+    W -. "写回值转发" .-&gt; D
+    C["控制：暂停、插入气泡、取消错误路径"] -.-&gt; F
+    C -.-&gt; D
+    C -.-&gt; E</pre>
+
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>为什么出问题</th>
+<th>本书 PIPE 的处理思路</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>后一条指令需要前一条结果</td>
+<td>结果尚未写回寄存器</td>
+<td>从较后阶段转发结果，避免等到正式写回</td>
+</tr>
+<tr>
+<td>加载后马上使用</td>
+<td>加载值在访存阶段才产生</td>
+<td>暂停消费者并插入气泡，随后转发</td>
+</tr>
+<tr>
+<td>条件跳转预测错误</td>
+<td>已取入了错误路径上的指令</td>
+<td>取消相关指令，改从正确地址取指</td>
+</tr>
+<tr>
+<td><code>ret</code></td>
+<td>返回地址尚未从内存得到</td>
+<td>按设计暂停取指，等目标地址可用</td>
+</tr>
+<tr>
+<td>异常与后续指令重叠</td>
+<td>年轻指令可能提前修改状态</td>
+<td>让异常状态随指令传播，并阻止后续状态更新</td>
+</tr>
+</tbody></table>
+<p>转发不能把尚未产生的值送回过去，因此不能消除所有等待。这里的暂停周期与预测策略是 Y86-64 PIPE 的具体设计，不是对所有真实 CPU 的性能承诺。</p>
+<p>异常处理还有一个容易忽略的条件：如果某条无效指令来自稍后被取消的错误预测路径，它不应成为程序真正观察到的异常；若多条指令同时出错，应优先体现按程序顺序较早的那条。流水线在内部重叠执行，仍要维护可理解的顺序语义。</p>
+<h2 id="六、第5章：优化要改变瓶颈，不只是减少源码"><a href="#六、第5章：优化要改变瓶颈，不只是减少源码" class="headerlink" title="六、第5章：优化要改变瓶颈，不只是减少源码"></a>六、第5章：优化要改变瓶颈，不只是减少源码</h2><h3 id="1-编译器的保守常常有充分理由"><a href="#1-编译器的保守常常有充分理由" class="headerlink" title="1. 编译器的保守常常有充分理由"></a>1. 编译器的保守常常有充分理由</h3><p>回查：§5.1、§5.6，p.342—344、354—356。</p>
+<p>书中 <code>twiddle1</code> 连续两次执行 <code>*xp += *yp</code>，<code>twiddle2</code> 改成一次 <code>*xp += 2 * *yp</code>。两指针不同且值在可表示范围时，看似可合并；但若二者指向同一对象，前者使原值变4倍，后者变3倍。内存别名使两个程序并不等价。</p>
+<p>函数调用也可能有副作用。<code>f() + f() + f() + f()</code> 不能一般地改写为 <code>4 * f()</code>，因为 <code>f</code> 可能更新全局计数、进行 I&#x2F;O 或依赖调用次数。是否能内联、分析及跨模块优化，是工具链能力问题；语义约束则始终需要满足。</p>
+<p>书中合并向量的示例也说明：把结果累计到局部变量，再在末尾写回，能减少重复内存访问；但如果输出位置与输入元素重叠，它可能改变结果。因此“提取局部变量”也需要不别名的前提。</p>
+<h3 id="2-用-CPE-区分固定开销与循环成本"><a href="#2-用-CPE-区分固定开销与循环成本" class="headerlink" title="2. 用 CPE 区分固定开销与循环成本"></a>2. 用 CPE 区分固定开销与循环成本</h3><p>回查：§5.2，p.345 起。</p>
+<p>对长度为 <code>n</code> 的输入，可以用近似线性关系：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">总周期数 ≈ 固定开销 + CPE × n</span><br><span class="line">CPE：每元素周期数</span><br></pre></td></tr></table></figure>
+
+<p>CPE 的意义在于用斜率刻画规模增大后的单位处理成本，而不是简单把一次很小输入的总时间除以元素数。它也不等于指令数：处理器可能每周期完成多个操作，也可能在少量指令上等待多个周期。</p>
+<h3 id="3-关键路径决定独立硬件能否派上用场"><a href="#3-关键路径决定独立硬件能否派上用场" class="headerlink" title="3. 关键路径决定独立硬件能否派上用场"></a>3. 关键路径决定独立硬件能否派上用场</h3><p>回查：§5.7—5.11，尤其 p.363—377。</p>
+<pre class="mermaid">flowchart TD
+    A["单累积器"] --&gt; B["acc1 = acc0 OP x0"]
+    B --&gt; C["acc2 = acc1 OP x1"]
+    C --&gt; D["acc3 = acc2 OP x2"]
+    E["多个独立累积器"] --&gt; F["even = even OP x0、x2、x4"]
+    E --&gt; G["odd = odd OP x1、x3、x5"]
+    F --&gt; H["最后合并"]
+    G --&gt; H</pre>
+
+<p>单个累积器形成循环携带依赖：下一次运算必须等待上一次结果。只展开循环、继续更新同一个累积器，减少了循环控制开销，却没有缩短运算依赖链。多个累积器把一条长链拆成几条较短链，才可能利用流水化运算单元的吞吐能力。</p>
+<p>书中的两个下界值得保留：</p>
+<ul>
+<li><strong>延迟界限</strong>：有数据依赖时，产生下一结果必须等多久。</li>
+<li><strong>吞吐量界限</strong>：独立操作足够多时，硬件每周期最多接纳多少工作。</li>
+</ul>
+<p>若某运算延迟为 <code>L</code> 周期、硬件每周期最多开始 <code>r</code> 次独立运算，那么作为笔记推演，要接近该吞吐量，通常需约 <code>L × r</code> 条独立工作链来隐藏延迟。这只是估算，还受加载带宽、寄存器、指令发射等约束。</p>
+<table>
+<thead>
+<tr>
+<th>优化动作</th>
+<th>主要消除什么</th>
+<th>必须确认什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>循环不变量外提</td>
+<td>重复的同值计算</td>
+<td>值是否真不变，调用是否有副作用</td>
+</tr>
+<tr>
+<td>减少过程调用／直接访问数据</td>
+<td>重复检查、调用和地址获取</td>
+<td>抽象接口原来提供哪些保证</td>
+</tr>
+<tr>
+<td>局部累积</td>
+<td>循环中的重复读写</td>
+<td>输出与输入是否重叠</td>
+</tr>
+<tr>
+<td>循环展开</td>
+<td>分支和索引开销，也为并行创造空间</td>
+<td>余数处理、代码规模与寄存器压力</td>
+</tr>
+<tr>
+<td>多个累积器／重新结合</td>
+<td>串行依赖链</td>
+<td>浮点结果、整数溢出语义是否仍满足要求</td>
+</tr>
+<tr>
+<td>条件移动</td>
+<td>难预测分支的误预测成本</td>
+<td>是否增加不必要计算或非法访问</td>
+</tr>
+</tbody></table>
+<p>最终要回到 §5.14 的剖析方法：在代表性数据上定位热点，再验证改动有没有降低真实运行时间。<strong>局部循环的漂亮 CPE，不自动等于应用更快。</strong></p>
+<h2 id="七、第6章：局部性把存储层次变成程序行为"><a href="#七、第6章：局部性把存储层次变成程序行为" class="headerlink" title="七、第6章：局部性把存储层次变成程序行为"></a>七、第6章：局部性把存储层次变成程序行为</h2><h3 id="1-访问的是一个层次，不是一块均匀的内存"><a href="#1-访问的是一个层次，不是一块均匀的内存" class="headerlink" title="1. 访问的是一个层次，不是一块均匀的内存"></a>1. 访问的是一个层次，不是一块均匀的内存</h3><p>回查：§6.1—6.3，p.399—424。</p>
+<p>SRAM 快而贵，适合较小缓存；DRAM 提供较大主存；磁盘与闪存提供更大持久容量。不同设备的成本、容量、延迟与传输单位不同，组成由小而快到大而慢的层次。高层保存低层数据的一个子集。</p>
+<table>
+<thead>
+<tr>
+<th>局部性</th>
+<th>程序行为</th>
+<th>对缓存的作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>时间局部性</td>
+<td>不久后再次使用同一对象</td>
+<td>希望对象仍留在较快层</td>
+</tr>
+<tr>
+<td>空间局部性</td>
+<td>使用一个位置后，很快使用相邻位置</td>
+<td>一次搬来的块包含后续有用数据</td>
+</tr>
+</tbody></table>
+<p>以块为单位搬运，既是优势也是限制。只需要一个字节也可能把整条缓存行搬来；如果其他字节从不使用，这部分传输就没有带来收益。增大块可以利用空间局部性，但在总容量不变时会减少可容纳的块数，也可能增加不命中代价。</p>
+<h3 id="2-把一次缓存访问拆成可计算的步骤"><a href="#2-把一次缓存访问拆成可计算的步骤" class="headerlink" title="2. 把一次缓存访问拆成可计算的步骤"></a>2. 把一次缓存访问拆成可计算的步骤</h3><p>回查：§6.4，p.425—440。</p>
+<p>设地址宽度 <code>m</code>，缓存有 <code>S = 2^s</code> 组，每组 <code>E</code> 行，每行数据 <code>B = 2^b</code> 字节：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">地址：[标记 t 位 | 组索引 s 位 | 块内偏移 b 位]</span><br><span class="line">t = m - s - b</span><br><span class="line">缓存数据容量 C = S × E × B</span><br></pre></td></tr></table></figure>
+
+<p><code>C</code> 不含有效位、标记、替换状态等元数据。查找时先选组，再在组中比对有效行的标记，命中后按偏移取出数据。</p>
+<pre class="mermaid">flowchart TD
+    A["地址"] --&gt; B["按组索引选中一组"]
+    B --&gt; C{"有效行中有匹配标记？"}
+    C --&gt;|有| D["命中：按块内偏移取值"]
+    C --&gt;|没有| E["从下一层取入整个块"]
+    E --&gt; F{"组内有空行？"}
+    F --&gt;|有| G["填充空行"]
+    F --&gt;|没有| H["按替换策略驱逐一行"]
+    H --&gt; I["若采用写回且旧行已脏，需写回"]
+    I --&gt; G
+    G --&gt; D</pre>
+
+<table>
+<thead>
+<tr>
+<th>不命中类型</th>
+<th>原因</th>
+<th>可能的改进方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>冷不命中</td>
+<td>首次访问，块尚未进入缓存</td>
+<td>单纯增加相联度不能消除首次需要数据的事实</td>
+</tr>
+<tr>
+<td>容量不命中</td>
+<td>活跃工作集超过缓存容量</td>
+<td>缩小工作集、提高复用、分块处理</td>
+</tr>
+<tr>
+<td>冲突不命中</td>
+<td>多个活跃块竞争同一组的有限位置</td>
+<td>调整布局或步长，提高相联度等</td>
+</tr>
+</tbody></table>
+<p>缓存总容量够大，仍可能因映射冲突不断驱逐数据。反过来，不命中率更低也不必然更快：更大的缓存或更高相联度可能增加命中时间。一个简化的成本模型是 <code>平均访问时间 ≈ 命中时间 + 不命中率 × 额外不命中代价</code>；它适合辨析趋势，不能完整替代现代处理器的重叠执行模型。</p>
+<p>写命中时，直写把更新继续传到下一层；写回先改缓存并标脏，驱逐时再写。写不命中时，又有写分配与非写分配的选择。**缓存写回不是文件持久化承诺。**这是不同层的状态与保证。</p>
+<h3 id="3-行遍历、矩阵乘法和存储器山说明了什么"><a href="#3-行遍历、矩阵乘法和存储器山说明了什么" class="headerlink" title="3. 行遍历、矩阵乘法和存储器山说明了什么"></a>3. 行遍历、矩阵乘法和存储器山说明了什么</h3><p>回查：§6.2.1、§6.6，p.419、444—450。</p>
+<p>C 的二维数组按行存储。按行遍历时内层访问相邻元素，通常能利用一条缓存行里的多个元素；按列遍历时步长变大，每次可能只使用搬来数据的一小部分。两段循环做相同次数的加法，性能仍可能不同。</p>
+<p>书中对矩阵乘法六种循环顺序进行比较：不仅统计内层加载、存储次数，还统计访问方式带来的不命中。某版本即使内存引用更多，也可能由于不命中更少而更快。<strong>操作次数、访存次数和实际内存成本必须分开。</strong></p>
+<p>“存储器山”把读带宽看作工作集大小与访问步长的函数：小工作集体现较高层缓存，步长变化体现空间局部性。每台机器有自己的形状，它比“内存访问需要多少纳秒”这个单值问题更接近现实。</p>
+<p>分块把一个大任务改为反复复用可容纳的小数据片，提高时间局部性。但本书也明确讨论其适用边界：在书中带有较好预取能力的 Core i7 实验情形下，分块未改善所讨论矩阵乘法的性能。不能把“分块一定快”写成普遍结论；应连同数据规模、访问模式、缓存与预取一起测量。</p>
+<h2 id="八、第7章：链接把名字变成可执行的地址关系"><a href="#八、第7章：链接把名字变成可执行的地址关系" class="headerlink" title="八、第7章：链接把名字变成可执行的地址关系"></a>八、第7章：链接把名字变成可执行的地址关系</h2><h3 id="1-链接主要做符号解析和重定位"><a href="#1-链接主要做符号解析和重定位" class="headerlink" title="1. 链接主要做符号解析和重定位"></a>1. 链接主要做符号解析和重定位</h3><p>回查：§7.1—7.8，p.464—483。</p>
+<p>符号解析回答“引用的名字由哪个定义满足”；重定位回答“合并后的对象在哪里，以及引用要怎样修改”。二者不能混为一谈：找到了函数定义，不等于调用指令里的地址已经正确。</p>
+<pre class="mermaid">flowchart LR
+    A["main.o：定义main、引用addvec"] --&gt; L["链接器"]
+    B["库：成员addvec.o、multvec.o"] --&gt; L
+    L --&gt; S["符号解析：为引用找到定义"]
+    S --&gt; R["节布局与重定位：计算位置并修正引用"]
+    R --&gt; X["可执行文件"]
+    X --&gt; D["加载器与动态链接器"]
+    Y["共享库及运行时符号信息"] --&gt; D
+    D --&gt; P["进程地址空间"]</pre>
+
+<table>
+<thead>
+<tr>
+<th>名词</th>
+<th>应如何理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可重定位目标文件</td>
+<td>编译、汇编后的模块，仍需与其他模块组合；含符号和重定位信息</td>
+</tr>
+<tr>
+<td>可执行目标文件</td>
+<td>具有可供加载的程序布局与入口等信息；仍可能依赖共享库</td>
+</tr>
+<tr>
+<td>共享目标文件</td>
+<td>可在加载或运行期间与程序动态链接的模块</td>
+</tr>
+<tr>
+<td><code>.text</code></td>
+<td>机器指令等代码</td>
+</tr>
+<tr>
+<td><code>.data</code></td>
+<td>已初始化的静态存储期数据的一类存放区域</td>
+</tr>
+<tr>
+<td><code>.bss</code></td>
+<td>零初始化等静态数据的空间描述；不必在目标文件中逐字节存放大量零</td>
+</tr>
+<tr>
+<td>链接器局部符号</td>
+<td>模块内部的符号；不是“函数里的所有局部变量”</td>
+</tr>
+</tbody></table>
+<p>普通自动局部变量通常不作为链接器符号参与解析；函数内部的 <code>static</code> 变量却具有静态存储期，需要对应存储和模块局部符号。<strong>可见性、作用域、生命周期和运行时存储位置，是不同维度。</strong></p>
+<h3 id="2-静态库为何与命令行顺序有关"><a href="#2-静态库为何与命令行顺序有关" class="headerlink" title="2. 静态库为何与命令行顺序有关"></a>2. 静态库为何与命令行顺序有关</h3><p>回查：§7.6.2—7.6.3，p.475—478。</p>
+<p>书中链接器扫描模型维护三个集合：已经纳入的模块、尚未解析的引用、已经获得的定义。普通目标文件进入链接；对静态存档，只取出能满足当前未解析引用的成员，直到该存档内部不再产生新的需求。</p>
+<p>因此在这一模型下，<strong>使用者应出现在提供定义的库之前</strong>。扫描某库时尚无相关未解析引用，库成员就可能不被取入；后面再出现需求，链接器不会无条件回头重扫所有先前存档。这比背诵“把 <code>-lxxx</code> 放后面”更能解释交叉依赖。</p>
+<p>关于强弱符号，原书按其示例工具链说明：函数与已初始化全局变量作为强定义处理，未初始化全局变量通过所述规则参与合并。<strong>不要把该教学规则当作所有编译选项下的保证</strong>，尤其要区分暂定定义、COMMON 处理与显式 weak 绑定；最可靠的工程做法仍是共享声明、唯一明确的定义，避免靠重复定义的偶然合并工作。</p>
+<h3 id="3-动态链接与-PIC-解决的是不同部分的问题"><a href="#3-动态链接与-PIC-解决的是不同部分的问题" class="headerlink" title="3. 动态链接与 PIC 解决的是不同部分的问题"></a>3. 动态链接与 PIC 解决的是不同部分的问题</h3><p>回查：§7.9—7.13，p.484—496。</p>
+<p>动态链接让程序在加载或运行时解析共享库中的内容；位置无关代码让代码在不同加载位置仍可工作，便于多个进程共享只读代码页。PC 相对寻址、GOT 和 PLT 等机制，减少对共享代码本身进行逐进程修改的需要。</p>
+<p>共享代码不意味着可写全局数据也在进程间共同变化。动态加载、共享映射、进程私有数据是不同概念；第9章的页映射才给出物理实现。</p>
+<p>库打桩展示了三个介入点：编译时用宏替换，链接时使用包装机制，运行时借助动态链接机制。它们适合观察分配、调用等行为，也提示诊断时要确认“实际调用的是哪个实现”，不能只看源文件中写的函数名。</p>
+<h2 id="九、第8章：异常控制流是系统运行的正常组成部分"><a href="#九、第8章：异常控制流是系统运行的正常组成部分" class="headerlink" title="九、第8章：异常控制流是系统运行的正常组成部分"></a>九、第8章：异常控制流是系统运行的正常组成部分</h2><h3 id="1-异常不等于程序错误"><a href="#1-异常不等于程序错误" class="headerlink" title="1. 异常不等于程序错误"></a>1. 异常不等于程序错误</h3><p>回查：§8.1—8.2，p.502—511。</p>
+<p>普通控制流由顺序、分支和调用组成；异常控制流回应来自硬件、内核或其他执行流的事件。系统调用、定时器中断、缺页、信号，都需要改变原先的执行路径。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>产生方式</th>
+<th>通常如何返回</th>
+<th>书中典型意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>中断 interrupt</td>
+<td>相对于当前指令异步，由外部事件引起</td>
+<td>返回后继续执行</td>
+<td>I&#x2F;O设备或定时事件</td>
+</tr>
+<tr>
+<td>陷阱 trap</td>
+<td>当前程序主动触发的同步事件</td>
+<td>返回下一条指令</td>
+<td>系统调用</td>
+</tr>
+<tr>
+<td>故障 fault</td>
+<td>执行当前指令时遇到可修正或不可修正条件</td>
+<td>修正后可重执行当前指令，否则终止</td>
+<td>缺页是可修正案例</td>
+</tr>
+<tr>
+<td>终止 abort</td>
+<td>不可恢复的严重错误</td>
+<td>不回到原执行流继续</td>
+<td>严重硬件错误等</td>
+</tr>
+</tbody></table>
+<p>普通函数调用在用户态完成；系统调用通过受控入口进入内核。进入内核执行不等于必然切换到另一个进程：特权级切换、异常处理和调度上下文切换是相关但不同的事件。</p>
+<h3 id="2-进程提供两种核心错觉"><a href="#2-进程提供两种核心错觉" class="headerlink" title="2. 进程提供两种核心错觉"></a>2. 进程提供两种核心错觉</h3><p>回查：§8.2—8.4。</p>
+<ul>
+<li><strong>私有控制流</strong>：进程看起来独占处理器，实际由调度交错运行。</li>
+<li><strong>私有地址空间</strong>：进程看起来独占自己的代码和数据，实际由虚拟内存映射支撑。</li>
+</ul>
+<p><code>fork</code> 创建新进程，在父进程返回子PID，在子进程返回0；从概念语义看，子进程获得当时地址空间内容的副本。之后私有变量各自变化，文件描述符却可指向相同内核打开文件状态。<code>execve</code> 则在当前进程中换成另一个程序，成功后不返回原调用点。它不负责“再创建一个进程”。</p>
+<pre class="mermaid">flowchart TD
+    A["父进程调用fork"] --&gt; P["父进程继续：返回子PID"]
+    A --&gt; C["子进程继续：返回0"]
+    C --&gt; E["可选择execve：替换当前程序映像"]
+    E --&gt; X["子进程运行并终止"]
+    C --&gt; X
+    X --&gt; Z["保留待回收的终止状态"]
+    P --&gt; W["wait或waitpid"]
+    Z --&gt; W
+    W --&gt; R["回收子进程资源并获取状态"]</pre>
+
+<p>僵尸进程已经停止执行，但终止状态尚待父进程回收，不能简单理解为“还在后台占CPU的进程”。父子谁先输出也没有隐含保证；原书的进程图用偏序边表达必须先发生的关系，合法输出顺序对应满足这些约束的排列。</p>
+<h3 id="3-信号是通知，不是无损事件队列"><a href="#3-信号是通知，不是无损事件队列" class="headerlink" title="3. 信号是通知，不是无损事件队列"></a>3. 信号是通知，不是无损事件队列</h3><p>回查：§8.5，特别是 p.534—546。</p>
+<p>本章讨论的普通信号以待处理集合记录，多个同类型通知可能合并。收到一次 <code>SIGCHLD</code> 不等于只退出了一个子进程；处理逻辑应按合适的 <code>waitpid</code> 选项反复检查可回收对象，而不是仅回收一个。这里不将普通信号的规则泛化为所有实时信号机制。</p>
+<table>
+<thead>
+<tr>
+<th>误用</th>
+<th>错在哪里</th>
+<th>本书给出的方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>在处理程序随意 <code>printf</code>、<code>malloc</code></td>
+<td>可能打断同一库内部操作并破坏状态</td>
+<td>仅用异步信号安全操作，处理程序尽量短</td>
+</tr>
+<tr>
+<td>忽略 <code>errno</code></td>
+<td>处理程序可能覆盖主流程要检查的错误状态</td>
+<td>必要时保存并恢复</td>
+</tr>
+<tr>
+<td>以为 <code>volatile</code> 是锁</td>
+<td>它不能把复合操作变成原子操作</td>
+<td>对共享结构用阻塞信号等协议保护</td>
+</tr>
+<tr>
+<td>以为 <code>sig_atomic_t</code> 使 <code>flag++</code> 安全</td>
+<td>单次读写保证不等于读改写保证</td>
+<td>标志采用简单赋值，并分析交错</td>
+</tr>
+<tr>
+<td><code>fork</code> 后才阻塞 <code>SIGCHLD</code></td>
+<td>子进程可能已经退出并被处理程序回收</td>
+<td>在创建前阻塞，登记后再恢复</td>
+</tr>
+<tr>
+<td>检查标志后直接 <code>pause</code></td>
+<td>信号可在检查后、休眠前到达，之后无人唤醒</td>
+<td>用 <code>sigsuspend</code> 等实现原子地解除阻塞并等待</td>
+</tr>
+</tbody></table>
+<p>书中作业表案例尤为典型：若子进程先退出，处理程序先 <code>deletejob</code>，父进程随后才 <code>addjob</code>，最终留下错误状态。修复要保护整个“创建—登记”协议，而不是只给 <code>addjob</code> 单独加一小段保护。子进程还继承阻塞集合，<code>execve</code> 前需按协议恢复。</p>
+<p>**语义边界：<code>volatile sig_atomic_t</code> 是这里主流程与信号处理程序之间简单标志通信的工具，不是多线程同步的通用方案。**线程之间还需要其同步模型规定的锁、原子等机制。</p>
+<p><code>setjmp</code>／<code>longjmp</code> 提供跨越普通调用返回的非本地控制转移（§8.6），但它不是普通 <code>return</code> 的便捷替代：跳出多层调用意味着要重新检查局部状态与资源清理责任，不能跳回生命周期已经结束的调用环境。</p>
+<h2 id="十、第9章：虚拟内存统一了缓存、管理与保护"><a href="#十、第9章：虚拟内存统一了缓存、管理与保护" class="headerlink" title="十、第9章：虚拟内存统一了缓存、管理与保护"></a>十、第9章：虚拟内存统一了缓存、管理与保护</h2><h3 id="1-三种作用比“把磁盘当内存”更完整"><a href="#1-三种作用比“把磁盘当内存”更完整" class="headerlink" title="1. 三种作用比“把磁盘当内存”更完整"></a>1. 三种作用比“把磁盘当内存”更完整</h3><p>回查：§9.1—9.5，p.559—567。</p>
+<table>
+<thead>
+<tr>
+<th>作用</th>
+<th>机制</th>
+<th>带来的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缓存工具</td>
+<td>虚拟页按需驻留在物理页中</td>
+<td>大地址空间的活跃部分可以只占有限主存</td>
+</tr>
+<tr>
+<td>内存管理工具</td>
+<td>每个进程维护自己的虚实映射</td>
+<td>连续虚拟空间可对应离散物理页；可共享代码与对象</td>
+</tr>
+<tr>
+<td>保护工具</td>
+<td>页表记录访问权限等状态</td>
+<td>隔离进程，限制读写和执行等访问</td>
+</tr>
+</tbody></table>
+<p>虚拟地址不是直接的内存条坐标，也不必为每个已声明地址立即分配物理页或磁盘槽。书中的“DRAM作为磁盘地址空间缓存”有助于入门，但后续匿名映射、按需置零和写时复制说明，具体页面的来源与实现更加丰富。</p>
+<h3 id="2-TLB-不命中、缓存不命中、缺页必须分开"><a href="#2-TLB-不命中、缓存不命中、缺页必须分开" class="headerlink" title="2. TLB 不命中、缓存不命中、缺页必须分开"></a>2. TLB 不命中、缓存不命中、缺页必须分开</h3><p>回查：§9.6—9.7，p.567—581。</p>
+<pre class="mermaid">flowchart TD
+    A["CPU产生虚拟地址：VPN与页内偏移"] --&gt; B{"TLB命中？"}
+    B --&gt;|是| C["取得页映射并检查权限"]
+    B --&gt;|否| D["按页表层次查找PTE"]
+    D --&gt; E{"映射存在且页面驻留？"}
+    E --&gt;|是| F["可更新TLB"]
+    F --&gt; C
+    E --&gt;|否| G["进入内核检查区域与故障原因"]
+    G --&gt;|可修复| H["调页、按需置零或处理写时复制"]
+    H --&gt; I["更新映射并重试原指令"]
+    I --&gt; A
+    G --&gt;|非法或无法修复| J["报告错误或终止相关执行"]
+    C --&gt;|权限允许| K["组合PPN与原页内偏移得到物理地址"]
+    C --&gt;|权限不允许| G
+    K --&gt; L["访问数据缓存或下一层存储"]</pre>
+
+<p>图是原书机制的综合示意，不表示真实处理器必须把所有检查严格串行执行。</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>缺少的东西</th>
+<th>是否必然发生磁盘I&#x2F;O</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TLB不命中</td>
+<td>快速地址翻译缓存中的映射</td>
+<td>否，页表查找可以得到已有驻留页的映射</td>
+</tr>
+<tr>
+<td>数据缓存不命中</td>
+<td>当前缓存层里的数据块</td>
+<td>否，可以命中更低层缓存或DRAM</td>
+</tr>
+<tr>
+<td>缺页／页面相关故障</td>
+<td>当前访问不能由现有有效映射直接完成</td>
+<td>否，按需置零、写时复制等可在内存中解决</td>
+</tr>
+<tr>
+<td>保护错误</td>
+<td>访问超出合法区域或权限</td>
+<td>不能简单靠“再分配一页”解决</td>
+</tr>
+</tbody></table>
+<p>页大小为 <code>2^p</code> 时，页内偏移有 <code>p</code> 位，地址翻译保持这部分不变，用物理页号替换虚拟页号。若页大小4KiB，偏移是12位；这不意味着本书涉及的所有机器或所有页面都必须使用4KiB。</p>
+<p>多级页表通过不给大段未使用地址范围建立底层页表来节省空间。TLB 进一步缓存常用映射，降低翻译成本。局部性在这里再出现一次：工作集不仅影响数据缓存，也影响页驻留与翻译缓存。</p>
+<h3 id="3-fork、execve、共享库在这里连成一体"><a href="#3-fork、execve、共享库在这里连成一体" class="headerlink" title="3. fork、execve、共享库在这里连成一体"></a>3. fork、execve、共享库在这里连成一体</h3><p>回查：§9.8，p.582—586。</p>
+<p>私有写时复制映射可以让多个进程暂时共享物理页；相关写访问触发故障后，内核为写入者建立副本、更新映射并重试。**语义上的私有副本，不要求创建时立即复制所有物理字节。**这补全了第8章对 <code>fork</code> 的抽象说明。</p>
+<p><code>execve</code> 删除原用户区域，建立新程序需要的区域与映射，并设置新入口；文件提供代码和数据，匿名区域可以按需置零。加载程序不等于在执行前把整个文件完整读进DRAM。</p>
+<p>共享映射和私有映射的区别在于修改如何传播，不是文件名是否相同。<code>mmap</code> 把访问方式换成内存地址访问，仍要面对缺页、边界、权限和生命周期；它本身不意味着所有数据立即驻留，也不意味着零成本传输。</p>
+<h3 id="4-malloc-是分配器协议，不是直接分配物理内存的指令"><a href="#4-malloc-是分配器协议，不是直接分配物理内存的指令" class="headerlink" title="4. malloc 是分配器协议，不是直接分配物理内存的指令"></a>4. malloc 是分配器协议，不是直接分配物理内存的指令</h3><p>回查：§9.9，p.587—605。</p>
+<p>动态分配器管理堆中的已分配块和空闲块，负责对齐、寻找合适块、分割、合并以及必要时扩展可用空间。<code>malloc</code> 的一次调用可以只操作已有堆状态，不必每次系统调用；<code>free</code> 把块归还分配器，也不保证立即归还操作系统或减少进程驻留集。</p>
+<table>
+<thead>
+<tr>
+<th>设计</th>
+<th>优点</th>
+<th>代价或限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>隐式空闲链表</td>
+<td>利用块头大小走过整个堆，结构简单</td>
+<td>找空闲块可能扫描大量已分配块</td>
+</tr>
+<tr>
+<td>显式空闲链表</td>
+<td>只遍历空闲块</td>
+<td>空闲块要容纳链表指针，最小块可能增大</td>
+</tr>
+<tr>
+<td>分离空闲链表</td>
+<td>按大小类缩小查找范围</td>
+<td>大小类、分割和合并策略更复杂</td>
+</tr>
+<tr>
+<td>首次适配</td>
+<td>较快找到可用块</td>
+<td>布局可能产生不利碎片</td>
+</tr>
+<tr>
+<td>最佳适配</td>
+<td>试图减少一次分配的剩余空间</td>
+<td>查找可能更贵，也可能留下小碎片</td>
+</tr>
+<tr>
+<td>立即合并</td>
+<td>释放后立刻恢复较大的空闲块</td>
+<td>可能反复合并、再分割</td>
+</tr>
+<tr>
+<td>延迟合并</td>
+<td>减少每次释放开销与部分重复工作</td>
+<td>分配时可能需要集中处理</td>
+</tr>
+</tbody></table>
+<p>内部碎片是已分配块中超过有效载荷的部分，例如对齐和元数据；外部碎片是空闲总量足够，但没有一个连续空闲块满足请求。边界标记让相邻空闲块合并可以在常数时间识别前后块，但需要元数据；书中进一步通过记录前块分配状态，减少已分配块脚部的开销（p.595—596）。</p>
+<p>原书同时优化两个目标：吞吐率和内存利用率。其峰值利用率指标在堆大小单调不减的模型下，用“截至当前的有效载荷峰值／当前堆大小”衡量。不能偷换成“当前有效载荷／历史最大堆大小”，这会变成另一个指标。</p>
+<h3 id="5-垃圾收集与手工释放：同一个可达性问题的两种责任分配"><a href="#5-垃圾收集与手工释放：同一个可达性问题的两种责任分配" class="headerlink" title="5. 垃圾收集与手工释放：同一个可达性问题的两种责任分配"></a>5. 垃圾收集与手工释放：同一个可达性问题的两种责任分配</h3><p>回查：§9.10—9.11，p.605—612。</p>
+<p>Mark &amp; Sweep 从根集合追踪可达块，再回收不可达的已分配块。对 C 做保守收集时，缺少精确类型信息，某些看起来像地址的位模式只能保守地视为指针，可能保留实际上不可再用的对象。由此能区分“不可达垃圾”和“程序仍持有引用但业务上无用的数据”。后者未必能由收集器自动判断。</p>
+<table>
+<thead>
+<tr>
+<th>内存错误</th>
+<th>为什么难查</th>
+<th>应保留的推理习惯</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>少分配了指针数组空间</td>
+<td>误把 <code>sizeof(pointer)</code> 当成元素大小，或反之</td>
+<td>为实际存储的对象计算尺寸</td>
+</tr>
+<tr>
+<td>循环多一次</td>
+<td>破坏邻接对象或分配器元数据</td>
+<td>逐个检查边界与终止条件</td>
+</tr>
+<tr>
+<td><code>*size--</code></td>
+<td>实际递减指针，而非所指整数</td>
+<td>用 <code>(*size)--</code> 明确所操作的对象</td>
+</tr>
+<tr>
+<td>指针算术尺度错误</td>
+<td>加一移动一个元素而非一个字节</td>
+<td>先确认指针类型，再计算地址跨度</td>
+</tr>
+<tr>
+<td>返回局部对象地址</td>
+<td>地址还在，对象生命周期已经结束</td>
+<td>追踪所有权与生命周期，而非只看非空</td>
+</tr>
+<tr>
+<td>重复释放、释放非块首地址</td>
+<td>违反分配器的输入协议</td>
+<td>明确谁拥有块、何时转移与结束所有权</td>
+</tr>
+<tr>
+<td>越界写与释放后使用</td>
+<td>出错位置和崩溃位置可能相隔很远</td>
+<td>崩溃栈可能只是损坏的受害者</td>
+</tr>
+</tbody></table>
+<p>书中“在远处起作用”的描述尤其重要：越界写破坏边界标记，可能直到很久之后的 <code>free</code> 合并才爆发。排查时要追溯第一次非法写，而不是只修崩溃现场。</p>
+<h2 id="十一、第10章：I-O-的正确性藏在返回值和共享状态里"><a href="#十一、第10章：I-O-的正确性藏在返回值和共享状态里" class="headerlink" title="十一、第10章：I&#x2F;O 的正确性藏在返回值和共享状态里"></a>十一、第10章：I&#x2F;O 的正确性藏在返回值和共享状态里</h2><h3 id="1-请求-n-字节，不等于完成-n-字节"><a href="#1-请求-n-字节，不等于完成-n-字节" class="headerlink" title="1. 请求 n 字节，不等于完成 n 字节"></a>1. 请求 n 字节，不等于完成 n 字节</h3><p>回查：§10.1—10.5，p.622—632。</p>
+<p>Unix I&#x2F;O 以文件描述符统一访问普通文件、终端、套接字等对象，但统一接口不表示所有对象行为相同。</p>
+<table>
+<thead>
+<tr>
+<th><code>read</code> 的返回值</th>
+<th>含义</th>
+<th>下一步如何判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正数</td>
+<td>实际读到的字节数，可以少于请求值</td>
+<td>按协议决定继续读，不能直接算失败</td>
+</tr>
+<tr>
+<td>0</td>
+<td>在通常正长度读取场景中表示EOF</td>
+<td>区分正常结束和协议数据未读完整</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>发生错误</td>
+<td>检查错误原因，按情况重试或返回</td>
+</tr>
+</tbody></table>
+<p>这里特意限定正长度读取；零长度读的返回0不应被误判为对端关闭。书中用带符号的 <code>ssize_t</code> 保存返回值，正是因为还要表示 <code>-1</code>，不能先转成 <code>size_t</code> 再判断错误。</p>
+<p>RIO 包把不足值与被信号中断等重复处理集中起来：维护剩余字节数与当前缓冲位置，不断调用底层读写，直到完成、EOF或真正错误。读文本行的带缓冲版本避免每读一个字节就执行一次系统调用。</p>
+<p>**边界：读满 n 字节必须以协议知道 n 为前提。**若对端按另一种方式定义消息结束，而本端坚持等待不存在的剩余字节，健壮读函数也会一直等待。书中 RIO 主要面向所展示的阻塞 I&#x2F;O 情景，不能不加修改地视作完整非阻塞事件循环实现。</p>
+<h3 id="2-文件名、描述符与打开文件状态不是一个对象"><a href="#2-文件名、描述符与打开文件状态不是一个对象" class="headerlink" title="2. 文件名、描述符与打开文件状态不是一个对象"></a>2. 文件名、描述符与打开文件状态不是一个对象</h3><p>回查：§10.8—10.9，p.634—637。</p>
+<pre class="mermaid">flowchart LR
+    P["父进程描述符fd3"] --&gt; O["打开文件状态A：当前位置、引用计数"]
+    C["fork后子进程fd3"] --&gt; O
+    D["父进程dup得到fd4"] --&gt; O
+    O --&gt; V["文件的v-node等元数据"]
+    N["再次open同一路径得到fd5"] --&gt; O2["打开文件状态B：独立当前位置"]
+    O2 --&gt; V</pre>
+
+<p>图把书中的描述符表、打开文件表与 v-node 表重新画在一起。<code>fork</code> 复制描述符表，但相关表项指向相同打开文件状态，因此共享文件位置；<code>dup</code>／<code>dup2</code> 也可创建指向同一状态的描述符。两次 <code>open</code> 同一路径，则可以共享底层文件，却有独立打开位置。</p>
+<p>这解释了为什么父进程关闭一个描述符后，子进程可能仍能使用对应连接：真正资源的生命期由仍然存在的引用决定，不是由某一个整数变量决定。重定向也不是移动屏幕或复制文件内容，而是改变标准描述符指向的对象。</p>
+<h3 id="3-标准-I-O-的缓冲是额外一层状态"><a href="#3-标准-I-O-的缓冲是额外一层状态" class="headerlink" title="3. 标准 I&#x2F;O 的缓冲是额外一层状态"></a>3. 标准 I&#x2F;O 的缓冲是额外一层状态</h3><p>回查：§10.10—10.11，p.638—640。</p>
+<p>标准 I&#x2F;O 在 Unix I&#x2F;O 之上提供缓冲与格式化，对普通文件和终端很有价值；网络全双工通信则要留意输入输出流切换与刷新规则。本书建议其网络案例使用 RIO。</p>
+<p>**笔记推演：<code>fork</code> 前尚未刷出的用户态输出缓冲，会随着进程地址空间一起复制；父子后续分别刷新，就可能看到重复文本。**与此同时，二者底层描述符可能共享打开文件位置。这是用户态副本与内核态共享叠加的结果，不能只用“fork复制了文件”解释。</p>
+<p>也不要随意混用同一输入上的多个缓冲层：某一层预读的数据已经离开内核缓冲，另一层不一定还能看到。诊断“读丢了”之前，先画出数据当前位于哪一层。</p>
+<h2 id="十二、第11章：网络程序要把字节流变成协议"><a href="#十二、第11章：网络程序要把字节流变成协议" class="headerlink" title="十二、第11章：网络程序要把字节流变成协议"></a>十二、第11章：网络程序要把字节流变成协议</h2><h3 id="1-地址、端口、连接与进程各有角色"><a href="#1-地址、端口、连接与进程各有角色" class="headerlink" title="1. 地址、端口、连接与进程各有角色"></a>1. 地址、端口、连接与进程各有角色</h3><p>回查：§11.1—11.4，p.642—664。</p>
+<p>服务器进程提供服务，客户端进程发起请求；主机间可建立很多不同应用的通信。IP 地址帮助定位网络接口，端口号参与区分通信端点。书中用客户端、服务器的IP与端口组合描述连接，不能只靠服务器IP区分同时存在的连接。</p>
+<p>网络字节序采用大端；主机字节序可能不同。<code>htons</code>、<code>htonl</code> 等负责相应宽度的转换，不能因开发机器恰好与某种排列一致，就把内存里的整数直接作为跨机器协议。</p>
+<p><code>getaddrinfo</code> 把主机和服务表示转为可用的地址候选列表。书中的辅助函数遍历候选项，尝试创建、连接或绑定套接字；这一结构比把“某次解析返回的第一个地址必然成功”写死更稳妥。其错误返回还遵循 GAI 风格，不能一律读 <code>errno</code>。</p>
+<h3 id="2-监听描述符不承载每个客户端的业务数据"><a href="#2-监听描述符不承载每个客户端的业务数据" class="headerlink" title="2. 监听描述符不承载每个客户端的业务数据"></a>2. 监听描述符不承载每个客户端的业务数据</h3><pre class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant L as 服务器监听端点
+    participant S as 某次连接端点
+    L-&gt;&gt;L: socket、bind、listen
+    C-&gt;&gt;C: socket
+    C-&gt;&gt;L: connect请求
+    L-&gt;&gt;S: accept返回新的已连接描述符
+    C-&gt;&gt;S: 写请求字节
+    S-&gt;&gt;C: 写响应字节
+    S-&gt;&gt;S: 关闭该连接的描述符
+    L-&gt;&gt;L: 继续接受其他连接</pre>
+
+<p>回查：§11.4.6，p.655—656。客户端的 <code>connect</code> 以其套接字参与建立连接；服务器的 <code>accept</code> 产生新的已连接描述符，原监听描述符继续接收其他请求。这种分离是并发服务器的基础。</p>
+<p>TCP 提供有序字节流，不能据此推断应用每次 <code>write</code> 都对应对端一次完整 <code>read</code>。<strong>笔记推演：协议必须自行说明消息边界</strong>，可以是已知长度、长度字段、分隔符或按约定关闭连接。分隔符协议还要处理分隔符可能出现在正文中的情况；不完整输入也要有明确处理方式。</p>
+<h3 id="3-TINY-的价值是把多个章节压缩成一个工作系统"><a href="#3-TINY-的价值是把多个章节压缩成一个工作系统" class="headerlink" title="3. TINY 的价值是把多个章节压缩成一个工作系统"></a>3. TINY 的价值是把多个章节压缩成一个工作系统</h3><p>回查：§11.5—11.6，尤其 p.672—678。</p>
+<p>TINY 是简化的迭代式 HTTP&#x2F;1.0 服务器，主要处理 GET。主循环接受连接，读取请求，区分静态与动态内容，发送响应，再关闭连接。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>书中关键动作</th>
+<th>关联章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求解析</td>
+<td>读请求行、读报头，以空行结束报头</td>
+<td>字节流、RIO、协议边界</td>
+</tr>
+<tr>
+<td>静态内容</td>
+<td>检查文件、生成响应头、映射文件并写到连接</td>
+<td>文件I&#x2F;O、虚拟内存、资源释放</td>
+</tr>
+<tr>
+<td>动态内容</td>
+<td><code>fork</code>，设置CGI环境变量，<code>dup2</code>重定向标准输出，<code>execve</code>程序</td>
+<td>进程、环境、描述符共享与重定向</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>父进程等待／回收，关闭描述符，解除映射</td>
+<td>异常控制流、内存与内核资源</td>
+</tr>
+</tbody></table>
+<p>这段程序最适合用于回答“HTTP响应如何通过操作系统机制产生”，而不是直接复制上线。原书也明确提醒真正长期运行的健壮服务器难得多，甚至指出动态路径先发成功状态、再执行CGI的处理不够健壮。</p>
+<p><strong>应用推演的边界</strong>：真实使用还要重新设计输入长度、路径约束、错误响应、超时、并发与资源限制；这些是从示例局限得到的工程待办，不是声称本笔记已经审计或修复了TINY。书中基于文本行介绍的 HTTP 机制也有明确协议版本背景，不扩展成所有 HTTP 版本的线格式。</p>
+<h2 id="十三、第12章：并发设计先决定共享什么，再决定怎样同步"><a href="#十三、第12章：并发设计先决定共享什么，再决定怎样同步" class="headerlink" title="十三、第12章：并发设计先决定共享什么，再决定怎样同步"></a>十三、第12章：并发设计先决定共享什么，再决定怎样同步</h2><h3 id="1-三种模型是在分配复杂度"><a href="#1-三种模型是在分配复杂度" class="headerlink" title="1. 三种模型是在分配复杂度"></a>1. 三种模型是在分配复杂度</h3><p>回查：§12.1—12.3，p.682—695。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>共享与隔离</th>
+<th>优点</th>
+<th>需要付出的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多进程</td>
+<td>通常私有地址空间；可显式共享，描述符可继承</td>
+<td>隔离清晰，顺序处理逻辑容易理解</td>
+<td>创建、调度、通信及回收成本</td>
+</tr>
+<tr>
+<td>I&#x2F;O多路复用</td>
+<td>一个事件循环维护多个连接状态</td>
+<td>等待I&#x2F;O时无需每连接一个执行线程</td>
+<td>必须显式管理部分输入、状态转换与非阻塞推进</td>
+</tr>
+<tr>
+<td>多线程</td>
+<td>同一地址空间与打开文件等资源</td>
+<td>共享数据方便，可使用多核</td>
+<td>数据竞争、同步、死锁与对象生命期</td>
+</tr>
+</tbody></table>
+<p><code>select</code> 修改传入集合，使之表示就绪子集，所以下次调用前需重新准备集合。**就绪通常只保证当前至少一次相应小操作可推进，不保证一条应用消息完整到达。**某连接已有一个字节可读，直接调用等待整行的阻塞函数，仍可能卡住整个事件循环。</p>
+<p>这里应把并发与并行分开：多个逻辑流在时间上重叠就可以是并发，即使只有一个核；并行则涉及同时在多个执行资源上推进。单线程事件循环可以并发处理连接，但不会自动让CPU密集计算同时在多个核上执行。</p>
+<h3 id="2-“局部变量”不等于“线程私有数据”"><a href="#2-“局部变量”不等于“线程私有数据”" class="headerlink" title="2. “局部变量”不等于“线程私有数据”"></a>2. “局部变量”不等于“线程私有数据”</h3><p>回查：§12.4，p.696—698。</p>
+<p>线程有自己的寄存器上下文和栈，但同进程的其他线程仍可能通过有效指针访问某线程栈中的对象。自动局部变量通常每次调用各有实例；只要地址传出，就要分析跨线程访问与生命期。函数内 <code>static</code> 变量只有一个共享实例，也不会因每个线程都进入该函数而自动复制。</p>
+<p>书中的经典竞争是把循环变量 <code>i</code> 的地址传给新线程。主线程继续改 <code>i</code>，工作线程稍后才解引用，读到哪个值取决于执行时序。可行做法是为每项任务提供独立、稳定且寿命足够长的参数；若用堆对象转交参数，必须明确由谁释放，且不能在线程尚未读取时提前释放。</p>
+<p>**笔记归纳：线程参数传递要同时证明值稳定、对象仍存活、所有权清楚。**仅给 <code>pthread_create</code> 加锁，未必覆盖工作线程真正读参数的时间。</p>
+<h3 id="3-竞态不是“恰好两次写在同一纳秒发生”"><a href="#3-竞态不是“恰好两次写在同一纳秒发生”" class="headerlink" title="3. 竞态不是“恰好两次写在同一纳秒发生”"></a>3. 竞态不是“恰好两次写在同一纳秒发生”</h3><p>回查：§12.5.1，p.698—702。</p>
+<p>书中用共享计数器 <code>cnt++</code> 的加载、加一、存回三步，说明单核交错也能丢失更新。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 线程A
+    participant M as 共享计数器
+    participant B as 线程B
+    A-&gt;&gt;M: 读到0
+    B-&gt;&gt;M: 也读到0
+    A-&gt;&gt;A: 局部计算得到1
+    B-&gt;&gt;B: 局部计算也得到1
+    A-&gt;&gt;M: 写回1
+    B-&gt;&gt;M: 再写回1
+    Note over A,B: 两次增量最终只留下1</pre>
+
+<p>这是原书机器指令交错解释的重绘。**语义边界：对没有同步的普通 C 对象发生冲突线程访问，在 C 的并发语义中属于数据竞争，不能只允许自己推演的几种交错结果。**这里的图说明为什么直觉错误，不是给未定义行为列出完整结果集合。</p>
+<p><code>volatile</code> 不能把读改写变成原子操作，也不建立通用线程间同步关系。处理器缓存一致性同样不等于复合操作原子性，更不自动证明源语言的访问合法。要让更新正确，应采用覆盖整个操作的同步机制。</p>
+<h3 id="4-互斥和资源调度是两件事"><a href="#4-互斥和资源调度是两件事" class="headerlink" title="4. 互斥和资源调度是两件事"></a>4. 互斥和资源调度是两件事</h3><p>回查：§12.5.2—12.5.5，p.702—710。</p>
+<p>信号量的 <code>P</code> 等待并取得一个许可，<code>V</code> 释放一个许可。其关键是内部测试和更新不可分割，不是“用普通整数计数，再加一个 while 循环”。初始化为1可用于互斥；计数信号量还可以约束可用槽位或待消费项目数。</p>
+<p>对容量为 <code>N</code> 的有界缓冲区，书中的 SBUF 使用：<code>mutex = 1</code>，<code>slots = N</code>，<code>items = 0</code>。</p>
+<pre class="mermaid">flowchart LR
+    P["生产者"] --&gt; S["P slots：等待并预留空槽"]
+    S --&gt; M1["P mutex"]
+    M1 --&gt; I["插入项目"]
+    I --&gt; U1["V mutex"]
+    U1 --&gt; V1["V items：发布可消费项目"]
+    C["消费者"] --&gt; T["P items：等待并预留项目"]
+    T --&gt; M2["P mutex"]
+    M2 --&gt; R["取出项目"]
+    R --&gt; U2["V mutex"]
+    U2 --&gt; V2["V slots：发布可用空槽"]</pre>
+
+<p><code>mutex</code> 保护队列结构；<code>slots</code> 和 <code>items</code> 调度何时能够推进。若先持有互斥锁，再等待一个需要另一方进入临界区才能创造的资源，可能把系统锁死。<strong>等待顺序是协议的一部分。</strong></p>
+<p>不能在任意指令点都机械要求 <code>slots + items = N</code>，因为线程可能已经取得许可、尚未完成插入或取出与发布；若要写严格不变量，还需要把已预留而未发布的状态算进去。</p>
+<p>原书预线程化服务器把这套模型直接用于连接：主线程接受连接并将已连接描述符放入有界队列，固定工作线程取出、服务并关闭。它减少每连接创建线程的成本，也把资源数量显式化。<strong>笔记推演：有界队列限制排队内存，却不能保证低延迟</strong>；若所有工作线程都被慢客户端长期占住，后续请求仍会积压，需要结合超时和服务策略处理。</p>
+<h3 id="5-正确的并发程序也可能越来越慢"><a href="#5-正确的并发程序也可能越来越慢" class="headerlink" title="5. 正确的并发程序也可能越来越慢"></a>5. 正确的并发程序也可能越来越慢</h3><p>回查：§12.6，p.710—715。</p>
+<p>书中并行求和依次比较每次累加都加锁、按线程分开存储结果、在线程局部变量中累计后再发布等版本。在其四核实验中，使用局部累积的版本到四个线程附近获得明显收益，再增加线程就不再相应加速。</p>
+<p>这一案例与第5章相互呼应：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">减少共享写入 → 降低同步与访存成本</span><br><span class="line">局部累积 → 让热循环依赖更清晰</span><br><span class="line">最后汇总 → 用一次边界交互代替每元素共享操作</span><br></pre></td></tr></table></figure>
+
+<p>相对加速比 <code>T1 / Tp</code> 可以描述扩展性，效率 <code>(T1 / Tp) / p</code> 描述并行资源利用；但如果单线程基线本来就很慢，好的加速比也可能掩盖较差绝对时间。原书强调，绝对运行时间仍是最终尺度。</p>
+<h3 id="6-线程安全、可重入、无死锁分别回答不同问题"><a href="#6-线程安全、可重入、无死锁分别回答不同问题" class="headerlink" title="6. 线程安全、可重入、无死锁分别回答不同问题"></a>6. 线程安全、可重入、无死锁分别回答不同问题</h3><p>回查：§12.7，p.716—722。</p>
+<table>
+<thead>
+<tr>
+<th>属性</th>
+<th>回答的问题</th>
+<th>需要防止的误解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>线程安全</td>
+<td>多个线程并发调用时能否正确工作</td>
+<td>不保证效率高，也不自动适合信号处理程序</td>
+</tr>
+<tr>
+<td>可重入</td>
+<td>按本书讨论，调用不依赖共享可变状态等可被重入破坏的内部状态</td>
+<td>不能简单等同“内部加了一把锁”</td>
+</tr>
+<tr>
+<td>异步信号安全</td>
+<td>在信号处理上下文中调用是否合法安全</td>
+<td>线程安全的互斥锁实现可能在被中断时自锁</td>
+</tr>
+<tr>
+<td>无死锁</td>
+<td>所有参与者是否避免循环等待等永久阻塞</td>
+<td>不保证没有饥饿、没有延迟或业务结果正确</td>
+</tr>
+</tbody></table>
+<p>返回内部静态缓冲区的函数是常见陷阱：给函数调用加锁，随后解锁再使用返回指针，仍可能被别的调用覆盖。书中的“加锁—调用—复制到私有缓冲区—解锁”把真正需要保护的使用期包含进来（p.717）。其成立前提是相关调用者都遵守同一保护协议。</p>
+<p>对多把互斥锁，原书建议建立统一获取顺序，按该顺序取锁并以相反顺序释放。其价值在于消除这类锁之间的循环等待；不能由此宣称包含任意信号量等待、外部I&#x2F;O或其他资源依赖的整个程序都无死锁。</p>
+<p>读者—写者案例进一步说明：保证互斥仍可能让一类请求饥饿。同步设计既要论证<strong>安全性：不发生坏事</strong>，也要分析<strong>活性：需要推进的人能否继续</strong>。</p>
+<h2 id="十四、附录A：错误返回本身也是接口语义"><a href="#十四、附录A：错误返回本身也是接口语义" class="headerlink" title="十四、附录A：错误返回本身也是接口语义"></a>十四、附录A：错误返回本身也是接口语义</h2><p>回查：p.729—731。</p>
+<p>书中使用首字母大写的包装函数，如 <code>Fork</code>、<code>Pthread_create</code>，把错误检查集中起来，让教学主流程保持清楚。它们不是与底层函数完全无差别的另一种拼写：书中的包装在错误时通常打印消息并终止进程。</p>
+<table>
+<thead>
+<tr>
+<th>返回风格</th>
+<th>典型接口</th>
+<th>如何获得错误原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unix风格</td>
+<td><code>fork</code>、<code>read</code>、<code>wait</code> 等</td>
+<td>检查失败返回值，再看 <code>errno</code></td>
+</tr>
+<tr>
+<td>Pthreads等接口风格</td>
+<td><code>pthread_create</code> 等</td>
+<td>非零返回值本身是错误码，不能想当然地读取 <code>errno</code></td>
+</tr>
+<tr>
+<td>GAI风格</td>
+<td><code>getaddrinfo</code></td>
+<td>检查其错误码，用 <code>gai_strerror</code> 等解释</td>
+</tr>
+</tbody></table>
+<p>**笔记推演：包装错误处理时，要保留上层需要作出的决策。**教学程序统一终止便于展示；长期运行的服务则往往要区分单个请求失败、资源不足、暂时中断和进程不可恢复。抽象的价值是把正确检查做成惯例，而不是隐藏所有错误。</p>
+<h2 id="十五、把全书连起来：五组最有用的跨章推理"><a href="#十五、把全书连起来：五组最有用的跨章推理" class="headerlink" title="十五、把全书连起来：五组最有用的跨章推理"></a>十五、把全书连起来：五组最有用的跨章推理</h2><h3 id="1-长度漏洞不是一个孤立的“边界检查问题”"><a href="#1-长度漏洞不是一个孤立的“边界检查问题”" class="headerlink" title="1. 长度漏洞不是一个孤立的“边界检查问题”"></a>1. 长度漏洞不是一个孤立的“边界检查问题”</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">第2章：负数、提升与size_t转换</span><br><span class="line">  → 第3章：地址计算与对象边界</span><br><span class="line">  → 第9章：堆块、元数据与生命周期</span><br><span class="line">  → 第10—11章：外部字节流与协议长度</span><br></pre></td></tr></table></figure>
+
+<p>一个长度可以在解析时合法，在乘法时回绕，在转换时改变含义，最后在拷贝时造成越界。检查必须沿整个链条覆盖，而不是在任一环节做过一次就宣布安全。</p>
+<h3 id="2-性能问题至少要分成依赖、移动与等待"><a href="#2-性能问题至少要分成依赖、移动与等待" class="headerlink" title="2. 性能问题至少要分成依赖、移动与等待"></a>2. 性能问题至少要分成依赖、移动与等待</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先建立的假设</th>
+<th>应核对的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>减少循环指令后几乎没加速</td>
+<td>运算依赖链仍在</td>
+<td>累积器数据流、延迟与吞吐量下界</td>
+</tr>
+<tr>
+<td>同复杂度循环换顺序就快很多</td>
+<td>局部性改变</td>
+<td>步长、工作集、缓存不命中与预取</td>
+</tr>
+<tr>
+<td>输入变大后出现性能断崖</td>
+<td>跨越缓存或页工作集界限</td>
+<td>存储器山、缺页、TLB与驻留情况</td>
+</tr>
+<tr>
+<td>更多线程反而更慢</td>
+<td>共享写、锁或调度成为瓶颈</td>
+<td>临界区、线程局部化、核数与绝对时间</td>
+</tr>
+<tr>
+<td>CPU利用率不高但响应慢</td>
+<td>阻塞I&#x2F;O、排队或等待协议数据</td>
+<td>连接状态、短计数处理、消息边界与队列长度</td>
+</tr>
+</tbody></table>
+<p>这些是根据全书组织的诊断入口，不是对任意线上故障的既定结论。先提出可验证假设，再观察实际程序。</p>
+<h3 id="3-共享经常是分层的"><a href="#3-共享经常是分层的" class="headerlink" title="3. 共享经常是分层的"></a>3. 共享经常是分层的</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>私有部分</th>
+<th>可能共享的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fork</code></td>
+<td>进程的逻辑私有地址空间</td>
+<td>初期写时复制物理页、打开文件状态</td>
+</tr>
+<tr>
+<td>动态共享库</td>
+<td>每进程的数据与映射关系</td>
+<td>可共享只读代码物理页</td>
+</tr>
+<tr>
+<td>多线程</td>
+<td>寄存器上下文、各自栈实例</td>
+<td>同一虚拟地址空间中的有效可达对象、文件资源</td>
+</tr>
+<tr>
+<td><code>dup</code></td>
+<td>描述符编号与表项</td>
+<td>打开文件位置等状态</td>
+</tr>
+<tr>
+<td>I&#x2F;O缓冲</td>
+<td>某用户态流维护的数据和索引</td>
+<td>底层文件及其内核状态，是否共享取决于打开方式</td>
+</tr>
+</tbody></table>
+<p>“拷贝了”“共享了”都必须接上对象名：复制的是表项、逻辑内容还是物理页？共享的是文件、当前位置还是用户缓冲？说清这一步，很多系统问题已经解决一半。</p>
+<h3 id="4-正确性来自覆盖完整协议"><a href="#4-正确性来自覆盖完整协议" class="headerlink" title="4. 正确性来自覆盖完整协议"></a>4. 正确性来自覆盖完整协议</h3><p>父进程创建并登记任务、生产者预留并发布队列项、工作线程读取参数并结束所有权、调用库函数并复制静态结果，都不只是一条语句。锁或屏蔽信号必须覆盖产生不一致的整个区间。</p>
+<p>如果代码里有 <code>check → act</code>、<code>reserve → publish</code>、<code>create → register</code>、<code>borrow → use → release</code>，应当把它画成状态变化，再问其他执行流能在哪个间隙进入。这个方法同时适用于线程和信号，而具体同步工具由上下文决定。</p>
+<h3 id="5-按需工作是全书反复出现的思想"><a href="#5-按需工作是全书反复出现的思想" class="headerlink" title="5. 按需工作是全书反复出现的思想"></a>5. 按需工作是全书反复出现的思想</h3><p>静态库只抽取需要的成员；动态链接把部分绑定留到加载或运行时；虚拟内存按访问建立驻留；写时复制在第一次写时才复制；缓存借局部性只保存少量活跃数据。</p>
+<p>**笔记归纳：这些机制都在用额外状态和间接层，换取避免无用工作。**其代价是首次访问、失效、异常路径和状态一致性更复杂。因此分析平均吞吐量之外，还要理解冷启动与最坏路径；这是一条从原书机制得到的应用认识，不是书中统一命名的设计模式。</p>
+<h2 id="十六、把阅读变成可检验的理解"><a href="#十六、把阅读变成可检验的理解" class="headerlink" title="十六、把阅读变成可检验的理解"></a>十六、把阅读变成可检验的理解</h2><p>以下是依据原书机制设计的练习建议，<strong>不是本次已完成的实验记录</strong>。涉及编译器或硬件行为时，应记录编译选项、类型宽度、机器与操作系统。</p>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>应该解释什么，才算理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>计算一个8位模式的无符号值和补码值，再扩展与截断</td>
+<td>能分别说明位怎样变化、值为什么变化</td>
+</tr>
+<tr>
+<td>分析负数和无符号长度比较</td>
+<td>在每一步写出提升后的类型，而不是凭直觉判大小</td>
+</tr>
+<tr>
+<td>对一个函数反汇编</td>
+<td>标出参数来源、返回值、保存状态、分支条件和访存</td>
+</tr>
+<tr>
+<td>在Y86-64图上追踪加载后使用</td>
+<td>说明数据何时产生，为什么转发仍需暂停</td>
+</tr>
+<tr>
+<td>比较单累积器与多累积器</td>
+<td>给出依赖图，并说明何种数值语义允许转换</td>
+</tr>
+<tr>
+<td>对二维数组按行、按列遍历</td>
+<td>预测步长、缓存行利用和不同规模下的变化</td>
+</tr>
+<tr>
+<td>给一个小型目标文件组合画符号图</td>
+<td>区分找不到定义和重定位地址计算</td>
+</tr>
+<tr>
+<td>画含两次fork的进程图</td>
+<td>列出必须先发生的边，说明哪些输出顺序合法</td>
+</tr>
+<tr>
+<td>画fork后再写一个私有页的映射变化</td>
+<td>区分逻辑复制与物理复制</td>
+</tr>
+<tr>
+<td>画两次open和一次dup的文件表</td>
+<td>预测谁共享偏移、谁只共享底层文件</td>
+</tr>
+<tr>
+<td>将一条请求拆成多次发送</td>
+<td>验证接收逻辑依靠协议边界，而非一次read</td>
+</tr>
+<tr>
+<td>给预线程化服务器列资源所有者</td>
+<td>说明谁关闭每个connfd，队列满与客户端不发完数据时谁阻塞</td>
+</tr>
+</tbody></table>
+<p>原书的练习与配套实验值得做，尤其是机器代码、缓存、分配器和代理相关主题；但阅读笔记没有代替这些动手过程。真正掌握的标志，是能在运行前预测关键行为，再用结果修正模型。</p>
+<h2 id="十七、重读时保留这张边界表"><a href="#十七、重读时保留这张边界表" class="headerlink" title="十七、重读时保留这张边界表"></a>十七、重读时保留这张边界表</h2><table>
+<thead>
+<tr>
+<th>容易记错的说法</th>
+<th>更准确的理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>64位系统的所有整数都是64位</td>
+<td>书中的常见LP64环境，<code>int</code>仍通常32位；具体类型看模型与ABI</td>
+</tr>
+<tr>
+<td>补码回绕，所以有符号C溢出安全</td>
+<td>机器截断模型不等于语言允许有符号溢出</td>
+</tr>
+<tr>
+<td>无符号不会出错</td>
+<td>模运算定义清楚，但大小关系、长度与边界仍会出错</td>
+</tr>
+<tr>
+<td>浮点范围大，所以整数转换不丢信息</td>
+<td>范围与有效精度不同，舍入也能改变值</td>
+</tr>
+<tr>
+<td>流水线让每条指令延迟都缩短</td>
+<td>主要提高重叠工作的吞吐量，可能增加单条延迟</td>
+</tr>
+<tr>
+<td>循环展开自然消除依赖</td>
+<td>若仍写同一累积器，关键路径可能不变</td>
+</tr>
+<tr>
+<td>缓存总容量够就不会反复不命中</td>
+<td>组映射冲突和替换也决定结果</td>
+</tr>
+<tr>
+<td>TLB不命中就是缺页</td>
+<td>翻译缓存缺项与页面不驻留是不同事件</td>
+</tr>
+<tr>
+<td>缺页就要访问磁盘</td>
+<td>按需置零与写时复制等也可产生页面相关故障</td>
+</tr>
+<tr>
+<td>fork立即复制全部物理内存</td>
+<td>私有地址空间抽象可通过写时复制实现</td>
+</tr>
+<tr>
+<td>free后操作系统立即收回全部内存</td>
+<td>分配器空闲与内核回收、物理驻留是不同层次</td>
+</tr>
+<tr>
+<td>文件相同就共享读写位置</td>
+<td>两次open通常有独立打开状态；dup与fork继承可共享偏移</td>
+</tr>
+<tr>
+<td>write成功就得到一次完整消息</td>
+<td>字节流与应用消息边界不同，传输还可能需要处理短计数</td>
+</tr>
+<tr>
+<td>select可读就能读完整一行</td>
+<td>可能只有部分字节可用，阻塞行读取可卡住事件循环</td>
+</tr>
+<tr>
+<td>volatile解决多线程竞争</td>
+<td>它不提供复合操作原子性或通用同步关系</td>
+</tr>
+<tr>
+<td>线程安全函数可在任何信号处理程序中调用</td>
+<td>异步信号安全是另一项需要满足的约束</td>
+</tr>
+<tr>
+<td>统一锁顺序证明一切都无死锁</td>
+<td>它针对相应锁的循环等待，不覆盖所有外部资源协议</td>
+</tr>
+</tbody></table>
+<p>这本书留下的最实用习惯，是遇到一个结论时继续问：**在哪一层成立，依赖哪项约定，哪些状态被共享，哪些成本尚未计入？**把这四个问题落实到实际数据流、地址映射与执行时序，系统就不再只是黑箱。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-05</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/'>
+                            并发编程
+                        </a>
+                    
+                        <a href='/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/'>
+                            性能优化
+                        </a>
+                    
+                        <a href='/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F/'>
+                            计算机系统
+                        </a>
+                    
+                        <a href='/tags/C%E8%AF%AD%E8%A8%80/'>
+                            C语言
+                        </a>
+                    
+                        <a href='/tags/x86-64/'>
+                            x86-64
+                        </a>
+                    
+                        <a href='/tags/%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98/'>
+                            虚拟内存
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/soft-skills-second-edition-deepseek/'>阅读笔记——《Soft Skills（第二版）》DeepSeek 版：把职业、学习、生产力、财务与心态连成一套系统</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/zhu-rongji-da-jizhe-wen/">《朱镕基答记者问》读书笔记：改革的配套关系、宏观调控与开放的条件</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
