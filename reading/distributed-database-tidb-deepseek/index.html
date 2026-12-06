@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《分布式数据库TiDB：原理、优化与架构设计》（DeepSeek版）" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《分布式数据库TiDB：原理、优化与架构设计》（DeepSeek版）
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：9.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：35分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93TiDB%EF%BC%9A%E5%8E%9F%E7%90%86%E3%80%81%E4%BC%98%E5%8C%96%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《分布式数据库TiDB：原理、优化与架构设计》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E4%B8%80%E4%B8%AA-SQL-%E8%AF%B7%E6%B1%82%E5%A6%82%E4%BD%95%E7%A9%BF%E8%BF%87-TiDB"><span class="post-toc-text">一、全书地图：一个 SQL 请求如何穿过 TiDB</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E7%AC%AC1%E7%AB%A0%EF%BC%9A%E5%85%88%E7%90%86%E8%A7%A3%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E5%87%BA%E7%8E%B0"><span class="post-toc-text">二、第1章：先理解分布式数据库为什么会出现</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%AC%AC2%E7%AB%A0%EF%BC%9ATiDB-Server-%E5%A6%82%E4%BD%95%E6%8A%8A-SQL-%E6%98%A0%E5%B0%84%E5%88%B0%E9%94%AE%E5%80%BC"><span class="post-toc-text">三、第2章：TiDB Server 如何把 SQL 映射到键值</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E5%85%B3%E7%B3%BB%E6%95%B0%E6%8D%AE%E5%88%B0%E9%94%AE%E5%80%BC%E7%9A%84%E4%B8%89%E6%AD%A5"><span class="post-toc-text">3.1 关系数据到键值的三步</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E4%B8%80%E6%9D%A1-SQL-%E7%9A%84%E6%A8%A1%E5%9D%97%E8%B7%AF%E5%BE%84"><span class="post-toc-text">3.2 一条 SQL 的模块路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-Online-DDL%E3%80%81GC-%E4%B8%8E%E7%BC%93%E5%AD%98"><span class="post-toc-text">3.3 Online DDL、GC 与缓存</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E7%AC%AC3%E7%AB%A0%EF%BC%9ATiKV-%E6%98%AF%E2%80%9C%E5%85%88%E6%8C%81%E4%B9%85%E5%8C%96%EF%BC%8C%E5%86%8D%E4%B8%80%E8%87%B4%EF%BC%8C%E5%86%8D%E4%BA%8B%E5%8A%A1%EF%BC%8C%E5%86%8D%E4%B8%8B%E6%8E%A8%E2%80%9D%E7%9A%84%E6%A0%88"><span class="post-toc-text">四、第3章：TiKV 是“先持久化，再一致，再事务，再下推”的栈</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-RocksDB%EF%BC%9ALSM-%E8%AE%A9%E5%86%99%E5%8F%98%E6%88%90%E9%A1%BA%E5%BA%8F%E5%86%99"><span class="post-toc-text">4.1 RocksDB：LSM 让写变成顺序写</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-Multi-Raft%EF%BC%9A%E6%AF%8F%E4%B8%AA-Region-%E4%B8%80%E4%B8%AA-Raft-%E7%BB%84"><span class="post-toc-text">4.2 Multi Raft：每个 Region 一个 Raft 组</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E6%95%B0%E6%8D%AE%E5%86%99%E5%85%A5%E4%B8%8E%E8%AF%BB%E5%8F%96"><span class="post-toc-text">4.3 数据写入与读取</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-4-MVCC-%E7%9A%84%E4%B8%89%E4%B8%AA%E5%88%97%E6%97%8F"><span class="post-toc-text">4.4 MVCC 的三个列族</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-5-Percolator-%E5%BC%8F%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8F%90%E4%BA%A4"><span class="post-toc-text">4.5 Percolator 式两阶段提交</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-6-Coprocessor%EF%BC%9A%E6%8A%8A%E8%AE%A1%E7%AE%97%E6%90%AC%E5%88%B0%E6%95%B0%E6%8D%AE%E9%99%84%E8%BF%91"><span class="post-toc-text">4.6 Coprocessor：把计算搬到数据附近</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC4%E7%AB%A0%EF%BC%9APD-%E6%98%AF%E8%B7%AF%E7%94%B1%E8%A1%A8%E3%80%81%E6%97%B6%E9%92%9F%E6%BA%90%E5%92%8C%E8%B0%83%E5%BA%A6%E5%99%A8"><span class="post-toc-text">五、第4章：PD 是路由表、时钟源和调度器</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E8%B7%AF%E7%94%B1%E4%B8%8E-Region-Cache"><span class="post-toc-text">5.1 路由与 Region Cache</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-TSO-%E4%B8%8E%E6%97%B6%E9%97%B4%E7%AA%97%E5%8F%A3"><span class="post-toc-text">5.2 TSO 与时间窗口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E8%B0%83%E5%BA%A6%E9%97%AD%E7%8E%AF"><span class="post-toc-text">5.3 调度闭环</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E7%AC%AC5%E7%AB%A0%EF%BC%9ATiFlash-%E7%94%A8-Learner-%E5%81%9A%E5%87%86%E5%AE%9E%E6%97%B6%E5%88%97%E5%AD%98"><span class="post-toc-text">六、第5章：TiFlash 用 Learner 做准实时列存</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%AC%AC6%E7%AB%A0%EF%BC%9A%E8%A1%A8%E7%BB%93%E6%9E%84%E5%86%B3%E5%AE%9A-KV-%E9%94%AE%EF%BC%8CKV-%E9%94%AE%E5%86%B3%E5%AE%9A%E7%83%AD%E7%82%B9"><span class="post-toc-text">七、第6章：表结构决定 KV 键，KV 键决定热点</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%A4%E7%A7%8D%E8%A1%A8%E7%BB%93%E6%9E%84"><span class="post-toc-text">7.1 两种表结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E7%B4%A2%E5%BC%95%E5%A6%82%E4%BD%95%E7%BC%96%E7%A0%81"><span class="post-toc-text">7.2 索引如何编码</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E7%83%AD%E7%82%B9%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%87%AA%E5%A2%9E%E4%B8%BB%E9%94%AE%E4%BC%9A%E5%86%99%E4%B8%8D%E8%BF%9B%E5%8E%BB%E5%88%86%E5%B8%83%E5%BC%8F"><span class="post-toc-text">7.3 热点：为什么自增主键会写不进去分布式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E7%83%AD%E7%82%B9%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="post-toc-text">7.4 热点解决方案</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E7%AC%AC7%E7%AB%A0%EF%BC%9A%E4%BC%98%E5%8C%96%E5%99%A8%E3%80%81%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92%E4%B8%8E%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="post-toc-text">八、第7章：优化器、执行计划与统计信息</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E4%BC%98%E5%8C%96%E5%99%A8%E4%B8%89%E9%98%B6%E6%AE%B5"><span class="post-toc-text">8.1 优化器三阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E8%AF%BB%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92%E7%9A%84%E8%A6%81%E7%82%B9"><span class="post-toc-text">8.2 读执行计划的要点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E5%B8%B8%E7%94%A8%E7%AE%97%E5%AD%90%E9%80%89%E6%8B%A9"><span class="post-toc-text">8.3 常用算子选择</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="post-toc-text">8.4 统计信息</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-5-%E6%89%A7%E8%A1%8C%E8%AE%A1%E5%88%92%E7%AE%A1%E7%90%86"><span class="post-toc-text">8.5 执行计划管理</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E7%AC%AC8%E2%80%949%E7%AB%A0%EF%BC%9A%E5%85%88%E5%AE%9A%E4%BD%8D%E7%8E%AF%E8%8A%82%EF%BC%8C%E5%86%8D%E8%B0%83%E5%8F%82%E6%95%B0"><span class="post-toc-text">九、第8—9章：先定位环节，再调参数</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E7%9B%91%E6%8E%A7%E4%BD%93%E7%B3%BB"><span class="post-toc-text">9.1 监控体系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E5%B8%B8%E8%A7%81%E8%AF%8A%E6%96%AD%E8%B7%AF%E5%BE%84"><span class="post-toc-text">9.2 常见诊断路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E7%B3%BB%E7%BB%9F%E5%8F%82%E6%95%B0%E9%80%9F%E6%9F%A5"><span class="post-toc-text">9.3 系统参数速查</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E7%AC%AC10%E7%AB%A0%EF%BC%9A%E9%AB%98%E5%8F%AF%E7%94%A8%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">十、第10章：高可用架构设计</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-RTO-RPO-%E4%B8%8E%E5%89%AF%E6%9C%AC"><span class="post-toc-text">10.1 RTO &#x2F; RPO 与副本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E5%B8%B8%E7%94%A8%E6%9E%B6%E6%9E%84%E6%AF%94%E8%BE%83"><span class="post-toc-text">10.2 常用架构比较</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-Label-%E4%B8%8E-Placement-Rules"><span class="post-toc-text">10.3 Label 与 Placement Rules</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%AC%AC11%E7%AB%A0%EF%BC%9A%E5%BC%82%E6%AD%A5%E5%A4%8D%E5%88%B6%E4%B8%8E%E6%9C%80%E7%BB%88%E4%B8%80%E8%87%B4"><span class="post-toc-text">十一、第11章：异步复制与最终一致</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E7%AC%AC12%E7%AB%A0%EF%BC%9AHTAP-%E4%B8%8E-MPP"><span class="post-toc-text">十二、第12章：HTAP 与 MPP</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%AC%AC13%E7%AB%A0%EF%BC%9AOnline-DDL-%E7%9A%84%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="post-toc-text">十三、第13章：Online DDL 的状态机</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E4%BA%94%E4%B8%AA%E7%8A%B6%E6%80%81"><span class="post-toc-text">13.1 五个状态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%AD%E9%97%B4%E7%8A%B6%E6%80%81%E4%B8%8D%E8%83%BD%E7%9C%81"><span class="post-toc-text">13.2 为什么中间状态不能省</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-3-Write-Fencing-%E4%B8%8E%E5%85%83%E6%95%B0%E6%8D%AE%E9%94%81"><span class="post-toc-text">13.3 Write Fencing 与元数据锁</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E7%AC%AC14%E7%AB%A0%EF%BC%9A%E5%A4%9A%E7%A7%9F%E6%88%B7%E6%95%B4%E5%90%88%E4%B8%8E%E8%B5%84%E6%BA%90%E7%AE%A1%E6%8E%A7"><span class="post-toc-text">十四、第14章：多租户整合与资源管控</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-Resource-Group"><span class="post-toc-text">14.1 Resource Group</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-%E6%95%B0%E6%8D%AE%E5%BA%93%E6%95%B4%E5%90%88%E7%9A%84%E9%9A%94%E7%A6%BB%E8%83%BD%E5%8A%9B"><span class="post-toc-text">14.2 数据库整合的隔离能力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-3-%E5%AD%98%E7%AE%97%E4%B8%80%E4%BD%93%E4%B8%8E%E5%AD%98%E7%AE%97%E5%88%86%E7%A6%BB"><span class="post-toc-text">14.3 存算一体与存算分离</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%AC%AC15%E7%AB%A0%EF%BC%9ATiDB-Serverless"><span class="post-toc-text">十五、第15章：TiDB Serverless</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E6%9E%B6%E6%9E%84%E5%88%86%E5%B7%A5"><span class="post-toc-text">15.1 架构分工</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E9%80%82%E7%94%A8%E4%B8%8E%E4%B8%8D%E9%80%82%E7%94%A8"><span class="post-toc-text">15.2 适用与不适用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E4%B8%80%E5%BC%A0%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">十六、一张速查表</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《分布式数据库TiDB：原理、优化与架构设计》读书笔记（DeepSeek版）"><a href="#《分布式数据库TiDB：原理、优化与架构设计》读书笔记（DeepSeek版）" class="headerlink" title="《分布式数据库TiDB：原理、优化与架构设计》读书笔记（DeepSeek版）"></a>《分布式数据库TiDB：原理、优化与架构设计》读书笔记（DeepSeek版）</h1><p>TiDB 的阅读主线可以压缩成一句话：**先把关系表变成有序键值对，再用 Region 把键值空间切成可调度、可复制、可下推的分布式单元，最后用 Raft、TSO、MVCC 和优化器把一致性与查询性能补上。**本书的价值不在于操作命令，而在于把 SQL 执行、存储引擎、调度、事务、性能诊断和容灾架构之间的关系讲成了一条可追溯的因果链。</p>
+<table>
+<thead>
+<tr>
+<th>阅读依据</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>书名</td>
+<td>《分布式数据库TiDB：原理、优化与架构设计》</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>董菲、包光磊、王岩广、黄偲韡等编著</td>
+</tr>
+<tr>
+<td>出版</td>
+<td>机械工业出版社，2025 年 1 月 CIP，2025 年 3 月第 1 版第 1 次印刷</td>
+</tr>
+<tr>
+<td>ISBN</td>
+<td>978-7-111-77223-1</td>
+</tr>
+<tr>
+<td>规模</td>
+<td>494 千字，正文 15 章，分“运行原理 &#x2F; 性能优化 &#x2F; 应用场景架构设计”三部分</td>
+</tr>
+<tr>
+<td>材料</td>
+<td>用户提供的 423 页 PDF；已提取目录与全文文字层，按章节选择性核读重点机制</td>
+</tr>
+<tr>
+<td>版本语境</td>
+<td>书中以 TiDB 5.x—8.x 与官方课程为背景，部分参数、版本号、工具状态需按书内语境理解</td>
+</tr>
+<tr>
+<td>表达边界</td>
+<td>图表是依据正文重新组织的知识表达；“综合”为跨章归纳，“推演”为应用推理，均已标注</td>
+</tr>
+</tbody></table>
+<p>已有的普通阅读笔记会保留；本篇独立命名“DeepSeek版”，不与旧稿覆盖。</p>
+<span id="more"></span>
+
+<h2 id="一、全书地图：一个-SQL-请求如何穿过-TiDB"><a href="#一、全书地图：一个-SQL-请求如何穿过-TiDB" class="headerlink" title="一、全书地图：一个 SQL 请求如何穿过 TiDB"></a>一、全书地图：一个 SQL 请求如何穿过 TiDB</h2><pre class="mermaid">flowchart LR
+    APP[应用：MySQL 协议] --&gt; TIDB[TiDB Server 计算层]
+    TIDB --&gt; PARSER[协议层 / Parser / Compiler / 优化器]
+    PARSER --&gt; EXEC[执行器 / Transaction / DistSQL]
+    EXEC --&gt; PD[PD 路由与 TSO]
+    EXEC --&gt; TIKV[TiKV 行存]
+    EXEC --&gt; TIFLASH[TiFlash 列存与 MPP]
+    PD --&gt; SCHED[调度 Region / Leader / 副本]
+    TIKV --&gt; ROCK[Region + RocksDB]
+    TIFLASH --&gt; LEARNER[Raft Learner 异步复制]
+    ROCK --&gt; RAFT[Multi Raft 多数派]</pre>
+
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>章节</th>
+<th>核心问题</th>
+<th>最值得带走的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>运行原理</td>
+<td>1 数据库架构概述</td>
+<td>为什么需要分布式数据库？</td>
+<td>能说清集中式到分库分表的收益与代价</td>
+</tr>
+<tr>
+<td>运行原理</td>
+<td>2 TiDB Server</td>
+<td>关系表如何变成键值并执行 SQL？</td>
+<td>能画出 SQL 到 TiKV 的完整路径</td>
+</tr>
+<tr>
+<td>运行原理</td>
+<td>3 TiKV</td>
+<td>数据如何持久化、复制和并发控制？</td>
+<td>能解释 LSM、Raft、MVCC、2PC、Coprocessor</td>
+</tr>
+<tr>
+<td>运行原理</td>
+<td>4 PD</td>
+<td>谁决定数据放在哪里、时间戳是多少？</td>
+<td>能解释路由、TSO 和调度闭环</td>
+</tr>
+<tr>
+<td>运行原理</td>
+<td>5 TiFlash</td>
+<td>列存如何做到准实时且不阻塞 TP？</td>
+<td>能解释 Learner、进度校验、智能选路</td>
+</tr>
+<tr>
+<td>性能优化</td>
+<td>6 表与索引设计</td>
+<td>表结构如何影响 Region 与热点？</td>
+<td>能设计聚簇&#x2F;非聚簇、AUTO_RANDOM、预切 Region</td>
+</tr>
+<tr>
+<td>性能优化</td>
+<td>7 SQL 优化</td>
+<td>优化器依据什么选择执行计划？</td>
+<td>能读执行计划、管理统计信息和绑定计划</td>
+</tr>
+<tr>
+<td>性能优化</td>
+<td>8 性能监控与诊断</td>
+<td>慢了以后先看什么？</td>
+<td>能从现象定位 SQL、组件、写入&#x2F;读取&#x2F;调度环节</td>
+</tr>
+<tr>
+<td>性能优化</td>
+<td>9 系统变量与配置</td>
+<td>找到瓶颈后如何调？</td>
+<td>能把指标映射到 TiDB&#x2F;TiKV&#x2F;PD 参数</td>
+</tr>
+<tr>
+<td>应用架构</td>
+<td>10 高可用架构</td>
+<td>不同机房间如何保证 RPO&#x2F;RTO？</td>
+<td>能比较同城三中心、两中心、两地三中心</td>
+</tr>
+<tr>
+<td>应用架构</td>
+<td>11 异步复制</td>
+<td>TiCDC &#x2F; Binlog 如何做灾备与数据分发？</td>
+<td>能解释最终一致与 Syncpoint</td>
+</tr>
+<tr>
+<td>应用架构</td>
+<td>12 HTAP</td>
+<td>TP 与 AP 如何共存？</td>
+<td>能解释 MPP 的 Shuffled&#x2F;Broadcast Join</td>
+</tr>
+<tr>
+<td>应用架构</td>
+<td>13 Online DDL</td>
+<td>改表结构为何不锁表？</td>
+<td>能推导五个 schema 状态的必要性</td>
+</tr>
+<tr>
+<td>应用架构</td>
+<td>14 资源管控</td>
+<td>多租户如何隔离和按需扩展？</td>
+<td>能用 Resource Group、Placement Rules</td>
+</tr>
+<tr>
+<td>应用架构</td>
+<td>15 Serverless</td>
+<td>云上如何按使用量计费？</td>
+<td>能解释对象存储、块存储与资源池分工</td>
+</tr>
+</tbody></table>
+<h2 id="二、第1章：先理解分布式数据库为什么会出现"><a href="#二、第1章：先理解分布式数据库为什么会出现" class="headerlink" title="二、第1章：先理解分布式数据库为什么会出现"></a>二、第1章：先理解分布式数据库为什么会出现</h2><p>集中式数据库的问题不是“性能一定差”，而是它的可靠性、扩展性和数据规模都绑在单机边界上。书里把演进路径讲得很清楚：先加缓存挡读，再做主从解决可用性，再用分库分表中间件解决单表过大，每一步都只解决一部分问题，同时引入新的复杂度。</p>
+<table>
+<thead>
+<tr>
+<th>架构</th>
+<th>解决的问题</th>
+<th>仍未解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单体数据库</td>
+<td>部署最简单</td>
+<td>并发上升后最先成为瓶颈，存在单点</td>
+</tr>
+<tr>
+<td>配合分布式缓存</td>
+<td>挡住大量并发读</td>
+<td>写仍要落库，高可用瓶颈未解决</td>
+</tr>
+<tr>
+<td>主从 &#x2F; 主备</td>
+<td>避免单点，备库可读扩展</td>
+<td>写压力没有帮助，主备异步不一致</td>
+</tr>
+<tr>
+<td>Shared-Nothing</td>
+<td>各节点有独立数据，协议可做同步复制</td>
+<td>存储量仍受单库限制</td>
+</tr>
+<tr>
+<td>Shared-Everything</td>
+<td>计算层可扩展、实例故障可切换</td>
+<td>存储只有一份，存储故障和 IO 不可横向扩展</td>
+</tr>
+<tr>
+<td>交易库 + 数据仓库</td>
+<td>TP 与 AP 分离</td>
+<td>数据多副本、ETL 延迟、实时分析困难</td>
+</tr>
+<tr>
+<td>分表分库中间件</td>
+<td>单表过大时横向拆分</td>
+<td>中间件转发损耗、跨库事务难保证、跨库聚合不合理</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A[单体] --&gt; B[加缓存]
+    B --&gt; C[主从]
+    C --&gt; D[Shared-Nothing / Shared-Everything]
+    D --&gt; E[TP + AP 分离]
+    D --&gt; F[分库分表中间件]
+    E --&gt; G[多副本与 ETL 延迟]
+    F --&gt; H[跨库事务与聚合困难]
+    G --&gt; I[分布式数据库]
+    H --&gt; I</pre>
+
+<p>TiDB 的五个定位是：分布式架构、高可用性、强一致性、MySQL 协议兼容、同一份数据支持 OLTP 与 OLAP。关键组件只有四个：TiDB Server 负责计算，TiKV 负责行存，PD 负责元数据与调度，TiFlash 负责列存与 MPP。Dumpling、Lightning、DM、TiCDC、TiDB Binlog、TiSpark、TiProxy 属于生态组件。</p>
+<h2 id="三、第2章：TiDB-Server-如何把-SQL-映射到键值"><a href="#三、第2章：TiDB-Server-如何把-SQL-映射到键值" class="headerlink" title="三、第2章：TiDB Server 如何把 SQL 映射到键值"></a>三、第2章：TiDB Server 如何把 SQL 映射到键值</h2><h3 id="3-1-关系数据到键值的三步"><a href="#3-1-关系数据到键值的三步" class="headerlink" title="3.1 关系数据到键值的三步"></a>3.1 关系数据到键值的三步</h3><p>TiKV 是 KV 引擎，TiDB Server 必须做映射。书中用“表号 + 主键”或“表号 + 隐藏 RowID”构造全局唯一键，再把有序键值范围组织成 Region。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>转换</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>主键作为键，其余列作为值</td>
+<td>得到局部 KV</td>
+</tr>
+<tr>
+<td>2</td>
+<td>键前加全局唯一的 Table ID</td>
+<td><code>T24_r1 -&gt; [Tom, ...]</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>连续键空间切成 Region</td>
+<td>Region 是可复制、可调度、可路由的逻辑单位</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Region 默认约 96 MB 初始化，超过约 144 MB 分裂</td>
+<td>数据自动分散到不同 TiKV</td>
+</tr>
+</tbody></table>
+<p>Region 是逻辑概念，不在存储里以一个“Region 文件”存在；读取某张表时，TiKV Client 从 PD 拿路由，知道哪个 Region 在哪个 TiKV。</p>
+<h3 id="3-2-一条-SQL-的模块路径"><a href="#3-2-一条-SQL-的模块路径" class="headerlink" title="3.2 一条 SQL 的模块路径"></a>3.2 一条 SQL 的模块路径</h3><pre class="mermaid">flowchart TD
+    A[协议层识别 SQL] --&gt; B[Parser 词法 / 语法分析]
+    B --&gt; C{是否点查}
+    C -- 是 --&gt; D[KV 模块直接 Point Get]
+    C -- 否 --&gt; E[Compiler 逻辑优化 + 物理优化]
+    E --&gt; F[执行器]
+    F --&gt; G{点查还是分布式读取}
+    G -- 点查 --&gt; H[KV get / batch get]
+    G -- 复杂查询 --&gt; I[DistSQL 拆成单表 Region 请求]
+    H --&gt; J[TiKV Client 路由并读取]
+    I --&gt; J
+    J --&gt; K[汇总 / 过滤 / Join / Sort / Agg]</pre>
+
+<p>TSO 的获取是异步的：PD Client 返回 <code>tsFuture</code>，SQL 继续编译，真正需要快照时间时再凭对象取结果。这样解析编译和网络授时并行，降低等待。</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>协议层</td>
+<td>连接、认证、权限</td>
+</tr>
+<tr>
+<td>Parser</td>
+<td>lex 分词、yacc 生成 AST</td>
+</tr>
+<tr>
+<td>Compiler &#x2F; 优化器</td>
+<td>合法性检查、名称绑定、逻辑优化、物理优化</td>
+</tr>
+<tr>
+<td>执行器</td>
+<td>按计划执行点查与非点查</td>
+</tr>
+<tr>
+<td>Transaction</td>
+<td>2PC、悲观&#x2F;乐观锁管理</td>
+</tr>
+<tr>
+<td>DistSQL</td>
+<td>把顶层复杂 SQL 拆成多个单表 Region 的 Coprocessor 请求</td>
+</tr>
+<tr>
+<td>KV</td>
+<td><code>kv get</code>、<code>batch get</code> 等键值操作</td>
+</tr>
+<tr>
+<td>TiKV Client &#x2F; PD Client</td>
+<td>统一代理对 TiKV &#x2F; PD 的访问，并缓存 Region 路由</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-Online-DDL、GC-与缓存"><a href="#3-3-Online-DDL、GC-与缓存" class="headerlink" title="3.3 Online DDL、GC 与缓存"></a>3.3 Online DDL、GC 与缓存</h3><p>Online DDL 用 <code>start job</code>、<code>workers</code>、<code>schema load</code> 三个模块和 TiKV 中的 <code>job queue</code>、<code>add index queue</code>、<code>history queue</code> 三个队列实现。同一时刻只有一个 TiDB Server 是 DDL owner；普通 DDL 与加索引 DDL 可在两个队列中并行，但各自队列串行。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>owner 选举</td>
+<td>当前 owner 信息持久化到 PD，任期结束重新选举</td>
+</tr>
+<tr>
+<td>队列持久化</td>
+<td>DDL 任务持久化在 TiKV，宕机重启后继续</td>
+</tr>
+<tr>
+<td>GC leader</td>
+<td>集群选举一个 TiDB Server 控制 GC，定期触发</td>
+</tr>
+<tr>
+<td>safe point</td>
+<td>默认 <code>tidb_gc_life_time = 10m</code>；不超过运行中事务的 <code>start_ts</code></td>
+</tr>
+<tr>
+<td>GC 三步</td>
+<td>解决锁问题、删除范围、清理旧版本</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>元数据、统计信息、权限信息需要缓存；<code>tidb-mem-quota-query</code> 控制单 Query 内存，超限按 <code>oom-action</code> 处理</td>
+</tr>
+</tbody></table>
+<h2 id="四、第3章：TiKV-是“先持久化，再一致，再事务，再下推”的栈"><a href="#四、第3章：TiKV-是“先持久化，再一致，再事务，再下推”的栈" class="headerlink" title="四、第3章：TiKV 是“先持久化，再一致，再事务，再下推”的栈"></a>四、第3章：TiKV 是“先持久化，再一致，再事务，再下推”的栈</h2><h3 id="4-1-RocksDB：LSM-让写变成顺序写"><a href="#4-1-RocksDB：LSM-让写变成顺序写" class="headerlink" title="4.1 RocksDB：LSM 让写变成顺序写"></a>4.1 RocksDB：LSM 让写变成顺序写</h3><pre class="mermaid">flowchart LR
+    W[写入 put / delete] --&gt; WAL[先写 WAL 落盘]
+    WAL --&gt; MEM[写 MemTable]
+    MEM --&gt; IMM[满后转 immutable MemTable]
+    IMM --&gt; SST[后台 flush 成 SST]
+    SST --&gt; L0[Level-0]
+    L0 --&gt; COMP[Compaction 合并压缩]
+    COMP --&gt; L1[Level-1 及以下]</pre>
+
+<table>
+<thead>
+<tr>
+<th>LSM 概念</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WAL</td>
+<td>掉电恢复，<code>sync-log = true</code> 可保证真正落盘</td>
+</tr>
+<tr>
+<td>MemTable</td>
+<td>内存有序结构，写满后变 immutable</td>
+</tr>
+<tr>
+<td>immutable MemTable</td>
+<td>冻结的待刷内存表，让新写入不被阻塞</td>
+</tr>
+<tr>
+<td>SSTable</td>
+<td>磁盘上有序键值集合</td>
+</tr>
+<tr>
+<td>Level-0</td>
+<td>由 immutable 直接 flush，文件间可能重叠</td>
+</tr>
+<tr>
+<td>Compaction</td>
+<td>合并旧版本、删除墓碑、把重叠文件压缩到下一层</td>
+</tr>
+<tr>
+<td>Block Cache</td>
+<td>常访问数据的内存缓存</td>
+</tr>
+<tr>
+<td>Bloom Filter</td>
+<td>判断 SST 中一定不存在某键，可跳过文件</td>
+</tr>
+</tbody></table>
+<p>更新和删除本质上仍是“追加”：更新写新的 <code>put</code>，删除写 <code>del</code> 标记，真正物理清理推迟到合并。因此一次普通写通常接近“1 次顺序磁盘 IO + 1 次内存操作”。</p>
+<h3 id="4-2-Multi-Raft：每个-Region-一个-Raft-组"><a href="#4-2-Multi-Raft：每个-Region-一个-Raft-组" class="headerlink" title="4.2 Multi Raft：每个 Region 一个 Raft 组"></a>4.2 Multi Raft：每个 Region 一个 Raft 组</h3><p>TiKV 中每个 Region 副本是一个 Peer，同一 Region 的 Peer 组成一个 Raft Group；多个 Raft Group 就是 Multi Raft。写操作经过五个阶段：</p>
+<pre class="mermaid">flowchart LR
+    P[Propose] --&gt; A[Append]
+    A --&gt; R[Replicate]
+    R --&gt; C[Committed 多数派持久化]
+    C --&gt; AP[Apply 到 RocksDB kv]</pre>
+
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>含义</th>
+<th>是否可读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Propose</td>
+<td>写操作转为 Raft 日志</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Append</td>
+<td>日志持久化到 RocksDB raft &#x2F; Raft Engine</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Replicate</td>
+<td>网络复制给 follower</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Committed</td>
+<td>多数派确认日志已持久化</td>
+<td>否，用户数据尚未 Apply</td>
+</tr>
+<tr>
+<td>Apply</td>
+<td>日志应用到 RocksDB kv</td>
+<td>是，应用提交才算真正完成</td>
+</tr>
+</tbody></table>
+<p>Raft 的 Committed 与业务 <code>COMMIT</code> 不同：Committed 只是多数派日志已落盘，业务要在 Apply 后才能真正读到新数据。默认 3 副本时，主副本算 1 票，再收到 1 个 follower 确认即达到多数派。</p>
+<p>leader 选举的核心：follower 超过随机选举超时未收到心跳就升为 candidate，增加 term 并向其他 Peer 要票；收到多数票则成为 leader，立即发心跳。随机选举超时用于降低平局概率。</p>
+<h3 id="4-3-数据写入与读取"><a href="#4-3-数据写入与读取" class="headerlink" title="4.3 数据写入与读取"></a>4.3 数据写入与读取</h3><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>写入</th>
+<th>ReadIndex Read</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>TiDB Server 向 PD 查 key 所在 Region 的 leader</td>
+<td>同样查路由</td>
+</tr>
+<tr>
+<td>2</td>
+<td>写请求发给 leader</td>
+<td>读请求发给 leader</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Raftstore Pool 做 Propose&#x2F;Append&#x2F;Replicate</td>
+<td>leader 记录当前最大 Committed Index 为 ReadIndex</td>
+</tr>
+<tr>
+<td>4</td>
+<td>多数派确认后 Committed</td>
+<td>leader 向多数派发心跳确认自己仍是 leader</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Apply Pool 把日志应用进 RocksDB kv</td>
+<td>等待本地 Apply Index 超过 ReadIndex</td>
+</tr>
+<tr>
+<td>6</td>
+<td>返回写入成功</td>
+<td>从 RocksDB kv 读并返回</td>
+</tr>
+</tbody></table>
+<p>ReadIndex 保证线性一致性：无论 Apply 快慢，读取都等到读请求开始时已 Committed 的位置被应用。<code>Lease Read</code> &#x2F; <code>Local Read</code> 是优化：leader 在一个租约内不用每次心跳确认，租约由选举超时约束；TiKV 实际通过写请求的 Apply 续租，并要求节点时钟足够准确。</p>
+<p>Follower Read 让从副本分担读压力：follower 先向 leader 要最新 Committed Index，等自己 Apply 到位再返回。从副本可能先于 leader 完成 Apply，因此可能出现“follower 先读到新值”的现象。</p>
+<h3 id="4-4-MVCC-的三个列族"><a href="#4-4-MVCC-的三个列族" class="headerlink" title="4.4 MVCC 的三个列族"></a>4.4 MVCC 的三个列族</h3><p>TiKV 把用户数据、锁、提交信息分别放进 RocksDB 的三个列族，共享 WAL，但各有 MemTable &#x2F; SST：</p>
+<table>
+<thead>
+<tr>
+<th>列族</th>
+<th>键格式</th>
+<th>值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Default CF</td>
+<td><code>用户 key + start_ts</code></td>
+<td>已提交数据版本</td>
+<td>保存用户数据</td>
+</tr>
+<tr>
+<td>Write CF</td>
+<td><code>用户 key + commit_ts</code></td>
+<td>对应的 <code>start_ts</code></td>
+<td>定位最后一次提交</td>
+</tr>
+<tr>
+<td>Lock CF</td>
+<td><code>用户 key</code></td>
+<td>锁信息</td>
+<td>标记未提交写</td>
+</tr>
+</tbody></table>
+<p>读取时从 Write CF 找最近一次提交，再按 <code>start_ts</code> 到 Default CF 取对应版本。只读请求不会因 Lock CF 中有锁而阻塞；为了写而进行的读遇到未提交锁才需要等待或冲突处理。</p>
+<h3 id="4-5-Percolator-式两阶段提交"><a href="#4-5-Percolator-式两阶段提交" class="headerlink" title="4.5 Percolator 式两阶段提交"></a>4.5 Percolator 式两阶段提交</h3><pre class="mermaid">flowchart TD
+    B[Begin 获取 start_ts] --&gt; L[读当前版本并加悲观锁]
+    L --&gt; PW[Prewrite 写 Default 数据 + 补全锁]
+    PW --&gt; C[Commit 写 Write CF 提交信息]
+    C --&gt; DEL[删除 Lock CF 锁]
+    DEL --&gt; DONE[事务完成]
+    PW --&gt; |TiDB Server 宕机| FAIL[事务失败，锁被清理]
+    C --&gt; |Commit 阶段部分成功| REPAIR[副锁指向主锁，自动补全提交]</pre>
+
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>悲观锁模式</td>
+<td>先写行锁，其他会话可见，冲突更早发现；书中以悲观锁为主要例子</td>
+</tr>
+<tr>
+<td>乐观锁模式</td>
+<td>不加行锁，提交时检测冲突，后提交者失败</td>
+</tr>
+<tr>
+<td>主锁</td>
+<td>事务修改的第一行，带 <code>pk</code> 标识</td>
+</tr>
+<tr>
+<td>副锁</td>
+<td>其他行，带 <code>@主锁指针</code>，依赖主锁存在与否</td>
+</tr>
+<tr>
+<td>故障恢复</td>
+<td>读到副锁时根据指针查主锁；主锁已删则补全 commit，主锁仍在则等待或回滚</td>
+</tr>
+<tr>
+<td>事务建议</td>
+<td>不宜过大，否则 TiDB Server 缓存、读取和回滚成本都会上升</td>
+</tr>
+</tbody></table>
+<h3 id="4-6-Coprocessor：把计算搬到数据附近"><a href="#4-6-Coprocessor：把计算搬到数据附近" class="headerlink" title="4.6 Coprocessor：把计算搬到数据附近"></a>4.6 Coprocessor：把计算搬到数据附近</h3><p>没有 Coprocessor 时，<code>select count(*)</code> 会把所有 TiKV 数据拉到 TiDB Server 再聚合。Coprocessor 把算子下推到每个 Region，TiKV 先过滤 &#x2F; 聚合，再把部分结果送回 TiDB Server 做二次聚合。</p>
+<table>
+<thead>
+<tr>
+<th>请求类型</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DAG</td>
+<td>执行 TableScan、IndexScan、Selection、Limit、TopN、Aggregation 等</td>
+</tr>
+<tr>
+<td>Analyze</td>
+<td>采样并生成统计信息</td>
+</tr>
+<tr>
+<td>CheckSum</td>
+<td>导入后一致性校验</td>
+</tr>
+</tbody></table>
+<h2 id="五、第4章：PD-是路由表、时钟源和调度器"><a href="#五、第4章：PD-是路由表、时钟源和调度器" class="headerlink" title="五、第4章：PD 是路由表、时钟源和调度器"></a>五、第4章：PD 是路由表、时钟源和调度器</h2><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>元数据存储</td>
+<td>Region 键范围、TiKV 节点、拓扑与 Label</td>
+</tr>
+<tr>
+<td>全局 ID</td>
+<td>Store ID、Region ID、Peer ID、Table ID、Index ID 等</td>
+</tr>
+<tr>
+<td>TSO</td>
+<td>全局单调递增时间戳</td>
+</tr>
+<tr>
+<td>调度</td>
+<td>副本、leader、热点、扩容缩容、故障恢复</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>集群健康与性能观测</td>
+</tr>
+</tbody></table>
+<p>PD 通过内嵌 etcd 持久化并选举，建议奇数个节点。PD leader 提供无状态服务，故障后可快速选新 leader。</p>
+<h3 id="5-1-路由与-Region-Cache"><a href="#5-1-路由与-Region-Cache" class="headerlink" title="5.1 路由与 Region Cache"></a>5.1 路由与 Region Cache</h3><p>TiKV Client 从 PD 获取 Region 元信息并缓存在 Region Cache。如果 leader 漂移，TiKV 返回 <code>NotLeader</code>；如果 Region 已分裂，返回 <code>StaleCommand</code>。此时客户端回 PD 刷新路由并重试，业务无感知。</p>
+<h3 id="5-2-TSO-与时间窗口"><a href="#5-2-TSO-与时间窗口" class="headerlink" title="5.2 TSO 与时间窗口"></a>5.2 TSO 与时间窗口</h3><pre class="mermaid">flowchart TD
+    PD[PD leader] --&gt; ETCD[向 etcd 持久化时间窗口上限]
+    ETCD --&gt; CACHE[内存缓存一个时间窗口]
+    CACHE --&gt; ALLOC[并发从缓存分配 TSO]
+    ALLOC --&gt; |窗口耗尽| ETCD2[申请下一窗口]
+    ETCD2 --&gt; CACHE</pre>
+
+<p>TSO 是 <code>int64</code>：物理毫秒时间 + 最大 <code>2^18</code> 的逻辑时间，因此 1 ms 最多分配 262144 个 TSO。默认窗口 3 ms，把磁盘持久化压力从“每次请求一次”降到“每窗口一次”。时间窗口保证 TSO 严格递增，但不保证连续；leader 切换后未用尽的窗口会被跳过。</p>
+<h3 id="5-3-调度闭环"><a href="#5-3-调度闭环" class="headerlink" title="5.3 调度闭环"></a>5.3 调度闭环</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>输入与动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>信息收集</td>
+<td>Store Heartbeat 上报容量、流量；Region Heartbeat 上报范围、副本、数据量、热点</td>
+</tr>
+<tr>
+<td>生成调度</td>
+<td>各 Scheduler 生成 Operator，如迁 leader、补副本、拆热点 Region</td>
+</tr>
+<tr>
+<td>执行调度</td>
+<td>Operator 进等待队列，按并发限制下发给 Region leader</td>
+</tr>
+</tbody></table>
+<p>常见调度器包括 balance-leader、balance-region、hot-region、evict-leader、缩容、故障恢复、Region 合并。</p>
+<h2 id="六、第5章：TiFlash-用-Learner-做准实时列存"><a href="#六、第5章：TiFlash-用-Learner-做准实时列存" class="headerlink" title="六、第5章：TiFlash 用 Learner 做准实时列存"></a>六、第5章：TiFlash 用 Learner 做准实时列存</h2><p>TiFlash 不是必需组件，但它是 HTAP 的关键。它以 Raft Learner 接入 Region，不参与投票与选举，不阻塞 TiKV 多数派提交，因此是低影响的异步复制。</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>异步复制</td>
+<td>Learner 落后不影响 TiKV 写多数派</td>
+</tr>
+<tr>
+<td>一致性读取</td>
+<td>读前向 leader 做一次轻量进度校验，等本地 Apply 到读取快照所需位置</td>
+</tr>
+<tr>
+<td>智能选择</td>
+<td>CBO 根据统计信息在 TiKV 与 TiFlash 之间选择，甚至同一查询混合</td>
+</tr>
+<tr>
+<td>计算加速</td>
+<td>列存天然减少 IO；与 Coprocessor 类似，可下推过滤、聚合、连接</td>
+</tr>
+<tr>
+<td>使用边界</td>
+<td>不适合高并发，书内提示一般 QPS 不超过 100；适合取全表或大比例数据</td>
+</tr>
+</tbody></table>
+<p>TiFlash 的 Region 与 TiKV 完全对应，并跟随分裂与合并；默认不自动同步任何表，需要为表或分区创建列存副本。一致性读取的步骤是：向 TiKV 确认各 Region 最新 committed index，TiFlash 等自己的 Learner 日志应用到位后再用 MVCC 快照返回。</p>
+<h2 id="七、第6章：表结构决定-KV-键，KV-键决定热点"><a href="#七、第6章：表结构决定-KV-键，KV-键决定热点" class="headerlink" title="七、第6章：表结构决定 KV 键，KV 键决定热点"></a>七、第6章：表结构决定 KV 键，KV 键决定热点</h2><h3 id="7-1-两种表结构"><a href="#7-1-两种表结构" class="headerlink" title="7.1 两种表结构"></a>7.1 两种表结构</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>聚簇索引表</th>
+<th>非聚簇索引表</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>行数据排列</td>
+<td>按主键有序</td>
+<td>按隐藏 RowID 有序</td>
+</tr>
+<tr>
+<td>数据键</td>
+<td><code>TableID + 主键</code></td>
+<td><code>TableID + _tidb_rowid</code></td>
+</tr>
+<tr>
+<td>是否有主键</td>
+<td>必须有主键</td>
+<td>有无主键均可</td>
+</tr>
+<tr>
+<td>主键索引</td>
+<td>表本身，不单独存储</td>
+<td>单独存储为唯一索引</td>
+</tr>
+<tr>
+<td>写入动作</td>
+<td>查路由 + 写数据 Region</td>
+<td>查路由 + 写数据 Region + 写主键索引 Region</td>
+</tr>
+<tr>
+<td>按主键读取</td>
+<td>查路由 + 读表 Region</td>
+<td>查路由 + 读主键索引 + 读表 Region</td>
+</tr>
+</tbody></table>
+<p>如果表有主键且未显式 <code>NONCLUSTERED</code>，TiDB 默认建聚簇索引表；没有主键只能是非聚簇索引表。</p>
+<h3 id="7-2-索引如何编码"><a href="#7-2-索引如何编码" class="headerlink" title="7.2 索引如何编码"></a>7.2 索引如何编码</h3><table>
+<thead>
+<tr>
+<th>索引类型</th>
+<th>键格式</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>唯一索引 &#x2F; 非聚簇主键</td>
+<td><code>tableID_indexID_indexedValue</code></td>
+<td><code>RowID</code></td>
+</tr>
+<tr>
+<td>二级索引</td>
+<td><code>tableID_indexID_indexedValue_RowID</code></td>
+<td><code>null</code></td>
+</tr>
+</tbody></table>
+<p>二级索引允许重复值，因此把 RowID 拼进键尾来保证唯一；RowID 实际上是指向聚簇表主键键或非聚簇表隐藏 RowID 的指针。</p>
+<h3 id="7-3-热点：为什么自增主键会写不进去分布式"><a href="#7-3-热点：为什么自增主键会写不进去分布式" class="headerlink" title="7.3 热点：为什么自增主键会写不进去分布式"></a>7.3 热点：为什么自增主键会写不进去分布式</h3><pre class="mermaid">flowchart LR
+    A[自增主键 / 隐藏 RowID 每次 +1] --&gt; B[新键总落在当前最大 Region]
+    B --&gt; C[写入集中在一个 leader]
+    C --&gt; D[Region 满后分裂]
+    D --&gt; E[新 Region 仍可能留在同节点]
+    E --&gt; F[少数节点成为木桶短板]</pre>
+
+<table>
+<thead>
+<tr>
+<th>表结构</th>
+<th>热点来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聚簇索引表</td>
+<td>主键 <code>AUTO_INCREMENT</code> 使数据键单调递增</td>
+</tr>
+<tr>
+<td>非聚簇索引表</td>
+<td>无论是否自增主键，隐藏 RowID 默认单调递增</td>
+</tr>
+</tbody></table>
+<p>热力图是主要观测手段：同一时刻只有个别方块很亮、随后亮块沿 Region 顺序转移，通常是顺序写入热点。监控入口是 TiDB Dashboard 的流量可视化。</p>
+<h3 id="7-4-热点解决方案"><a href="#7-4-热点解决方案" class="headerlink" title="7.4 热点解决方案"></a>7.4 热点解决方案</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>手段</th>
+<th>原理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>聚簇表自增写</td>
+<td><code>AUTO_RANDOM</code> 替代 <code>AUTO_INCREMENT</code></td>
+<td>主键高位随机，低位置顺序增量</td>
+</tr>
+<tr>
+<td>聚簇表初始只有一个 Region</td>
+<td><code>SPLIT TABLE ... BETWEEN ... REGIONS n</code></td>
+<td>预先切开空 Region，让随机键分散落点</td>
+</tr>
+<tr>
+<td>非聚簇表隐藏 RowID 自增</td>
+<td><code>SHARD_ROW_ID_BITS = n</code></td>
+<td>隐藏 RowID 前 n 位随机，形成 <code>2^n</code> 个分片</td>
+</tr>
+<tr>
+<td>非聚簇表预切</td>
+<td><code>PRE_SPLIT_REGIONS = n</code></td>
+<td>建表时生成 <code>2^n</code> 个空 Region</td>
+</tr>
+<tr>
+<td>读热点或小表全扫描</td>
+<td>Load Base Split &#x2F; 手动 split-region</td>
+<td>根据访问量或流量阈值拆 Region</td>
+</tr>
+</tbody></table>
+<p><code>AUTO_RANDOM(5)</code> 表示 64 位中 1 位符号位、5 位随机位、58 位自增位；随机位来自事务开始时间的哈希。随机位建议按 <code>2^随机位数 ≈ TiKV 实例数</code> 选取，例如 8 个 TiKV 取 3 位。<code>SHARD_ROW_ID_BITS = 4</code> 则是前 4 位随机、48 位隐式 ID，产生 16 个分片。</p>
+<h2 id="八、第7章：优化器、执行计划与统计信息"><a href="#八、第7章：优化器、执行计划与统计信息" class="headerlink" title="八、第7章：优化器、执行计划与统计信息"></a>八、第7章：优化器、执行计划与统计信息</h2><h3 id="8-1-优化器三阶段"><a href="#8-1-优化器三阶段" class="headerlink" title="8.1 优化器三阶段"></a>8.1 优化器三阶段</h3><pre class="mermaid">flowchart TD
+    SQL[SQL] --&gt; AST[Parser 生成 AST]
+    AST --&gt; PRE[预处理]
+    PRE --&gt; PC{点查判断}
+    PC -- 是 --&gt; EXEC[直接下推执行器]
+    PC -- 否 --&gt; LOG[逻辑优化]
+    LOG --&gt; PHY[物理优化：依据统计信息]
+    PHY --&gt; PLAN[物理执行计划]
+    PLAN --&gt; COP[下推 TiKV / TiFlash]</pre>
+
+<p>预处理包括常量折叠、表达式简化、子查询改写。逻辑优化包括列裁剪、分区裁剪、聚合消除、MAX&#x2F;MIN 优化、投影消除、外连接消除、谓词下推等。物理优化决定扫描方式、Join、Aggregation、Sort 以及是否下推。</p>
+<h3 id="8-2-读执行计划的要点"><a href="#8-2-读执行计划的要点" class="headerlink" title="8.2 读执行计划的要点"></a>8.2 读执行计划的要点</h3><table>
+<thead>
+<tr>
+<th>列</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>算子名与唯一 ID；靠右先执行，并列时靠上先执行</td>
+</tr>
+<tr>
+<td><code>estRows</code></td>
+<td>基于统计信息的预估行数</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td><code>root</code> 在 TiDB Server，<code>cop[tikv]</code> 下推 TiKV</td>
+</tr>
+<tr>
+<td><code>access object</code></td>
+<td>访问的表或索引</td>
+</tr>
+<tr>
+<td><code>operator info</code></td>
+<td>条件、范围、聚合函数等细节</td>
+</tr>
+</tbody></table>
+<p><code>EXPLAIN</code> 不执行 SQL；<code>EXPLAIN ANALYZE</code> 会执行并给出 <code>actRows</code>、<code>executionInfo</code>、Memory、Disk。<code>actRows</code> 与 <code>estRows</code> 差距大通常提示统计信息过期。</p>
+<h3 id="8-3-常用算子选择"><a href="#8-3-常用算子选择" class="headerlink" title="8.3 常用算子选择"></a>8.3 常用算子选择</h3><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>算子</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>点查</td>
+<td>Point Get &#x2F; Batch Point Get</td>
+<td>主键或唯一键等值查询</td>
+</tr>
+<tr>
+<td>索引读</td>
+<td>IndexReader + IndexRangeScan</td>
+<td>只需索引列，覆盖索引</td>
+</tr>
+<tr>
+<td>回表</td>
+<td>IndexLookUp + IndexRangeScan + TableRowIDScan</td>
+<td>索引命中后回表取数据</td>
+</tr>
+<tr>
+<td>索引全扫描</td>
+<td>IndexFullScan</td>
+<td>数据与扫描键数量正相关</td>
+</tr>
+<tr>
+<td>表扫描</td>
+<td>TableReader + TableFullScan</td>
+<td>读大量行时利用 IO 带宽</td>
+</tr>
+<tr>
+<td>索引合并</td>
+<td>IndexMerge</td>
+<td>多个索引条件求并集</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>StreamAgg</td>
+<td>内存受限或只取少量分组</td>
+</tr>
+<tr>
+<td>聚合</td>
+<td>HashAgg</td>
+<td>数据量大、追求快速扫描</td>
+</tr>
+<tr>
+<td>连接</td>
+<td>Index Join</td>
+<td>小表连接，被驱动表连接列有索引</td>
+</tr>
+<tr>
+<td>连接</td>
+<td>Hash Join</td>
+<td>大表连接，减少逐行网络延迟</td>
+</tr>
+<tr>
+<td>连接</td>
+<td>Merge Join</td>
+<td>连接列天然有序，但缓存要求高、不支持并行</td>
+</tr>
+</tbody></table>
+<p>书中的连接建议：小表与小表、小表与大表优先 Index Join；大表与大表优先 Hash Join。驱动表越大，Index Join 的单次索引读网络延迟越突出。</p>
+<h3 id="8-4-统计信息"><a href="#8-4-统计信息" class="headerlink" title="8.4 统计信息"></a>8.4 统计信息</h3><table>
+<thead>
+<tr>
+<th>级别</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>表级</td>
+<td>总行数、修改行数</td>
+</tr>
+<tr>
+<td>列级</td>
+<td>直方图、TopN、Count-Min Sketch、不同值数量、NULL 数量、平均长度</td>
+</tr>
+</tbody></table>
+<p>TiDB 使用等深直方图，主要服务于范围查询估算。统计信息版本 2 从 v5.3.0 起默认，不再使用 CMSketch，TopN 与直方图得到增强。</p>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>健康度</td>
+<td>健康度 &#x3D; 未修改行占比；TiDB 默认 50%，不少企业按 70% 以下过期处理</td>
+</tr>
+<tr>
+<td>自动收集</td>
+<td><code>tidb_auto_analyze_ratio</code> + 起止时间窗口，三个条件同时满足</td>
+</tr>
+<tr>
+<td>手动收集</td>
+<td><code>ANALYZE TABLE / INDEX / PARTITION / COLUMNS</code>，可指定桶数、TopN、采样率</td>
+</tr>
+<tr>
+<td>采样</td>
+<td>版本 1 蓄水池采样，默认 10000 行；版本 2 伯努利采样，用采样率</td>
+</tr>
+<tr>
+<td>并发</td>
+<td><code>tidb_build_stats_concurrency</code>、<code>tidb_distsql_scan_concurrency</code>、<code>tidb_index_serial_scan_concurrency</code></td>
+</tr>
+<tr>
+<td>加载</td>
+<td><code>performance.force-init-stats</code>、<code>performance.lite-init-stats</code>；<code>stats:pseudo</code> 提示信息不完整</td>
+</tr>
+<tr>
+<td>导出导入</td>
+<td>可在备库收集、导入主库，或提交原厂排查</td>
+</tr>
+</tbody></table>
+<h3 id="8-5-执行计划管理"><a href="#8-5-执行计划管理" class="headerlink" title="8.5 执行计划管理"></a>8.5 执行计划管理</h3><table>
+<thead>
+<tr>
+<th>手段</th>
+<th>适用</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Optimizer Hints</td>
+<td>修改单条 SQL</td>
+<td><code>/*+ HASH_JOIN(...) */</code>、<code>USE_INDEX</code>、<code>HASH_AGG</code> 等</td>
+</tr>
+<tr>
+<td>SPM 绑定</td>
+<td>无法改应用代码</td>
+<td><code>CREATE BINDING FOR ... USING ...</code></td>
+</tr>
+<tr>
+<td>Global 绑定</td>
+<td>所有新会话</td>
+<td><code>CREATE GLOBAL BINDING</code>，本会话通常不立即生效</td>
+</tr>
+</tbody></table>
+<p>SQL 优化闭环：先看执行计划是否变化，再看统计信息是否最新，最后用 Hint 找到更好计划并用 SPM 固定；都无效才转向系统级优化。</p>
+<h2 id="九、第8—9章：先定位环节，再调参数"><a href="#九、第8—9章：先定位环节，再调参数" class="headerlink" title="九、第8—9章：先定位环节，再调参数"></a>九、第8—9章：先定位环节，再调参数</h2><h3 id="9-1-监控体系"><a href="#9-1-监控体系" class="headerlink" title="9.1 监控体系"></a>9.1 监控体系</h3><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Prometheus + Grafana + Alertmanager</td>
+<td>DBA 的完整指标与告警体系</td>
+</tr>
+<tr>
+<td>TiDB Dashboard</td>
+<td>开发者与日常巡检，慢查询、SQL 分析、Top SQL、热力图</td>
+</tr>
+<tr>
+<td>慢日志</td>
+<td><code>tidb_slow_log_threshold</code> 默认 300 ms</td>
+</tr>
+</tbody></table>
+<h3 id="9-2-常见诊断路径"><a href="#9-2-常见诊断路径" class="headerlink" title="9.2 常见诊断路径"></a>9.2 常见诊断路径</h3><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>优先入口</th>
+<th>判断方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>某时段变慢</td>
+<td>Dashboard 慢查询</td>
+<td>找最慢 SQL</td>
+</tr>
+<tr>
+<td>全都慢但无突出慢 SQL</td>
+<td>SQL 语句分析</td>
+<td>按累计耗时 &#x2F; 内存找高频 SQL</td>
+</tr>
+<tr>
+<td>某 TiDB&#x2F;TiKV CPU 高</td>
+<td>Top SQL</td>
+<td>按节点和时间范围找前五 SQL</td>
+</tr>
+<tr>
+<td>热点</td>
+<td>流量可视化</td>
+<td>同一时刻个别 Region 异常亮</td>
+</tr>
+<tr>
+<td>锁与死锁</td>
+<td><code>TIDB_TRX</code>、<code>DATA_LOCK_WAITS</code>、<code>DEADLOCKS</code></td>
+<td>定位等待关系与持锁事务</td>
+</tr>
+<tr>
+<td>整体读慢</td>
+<td>Duration、KV Request Duration、gRPC duration</td>
+<td>逐层排除 TiDB Server、网络、TiKV</td>
+</tr>
+<tr>
+<td>写入慢</td>
+<td>Scheduler&#x2F;Async Write 各阶段</td>
+<td>按流控、latch、snapshot、propose、append、commit、apply 定位</td>
+</tr>
+<tr>
+<td>PD 频繁调度</td>
+<td>Region&#x2F;leader 变化、Balance event、Store Available ratio</td>
+<td>判断磁盘、Region 大小或热点</td>
+</tr>
+</tbody></table>
+<p>判断 TiKV 写入慢的常用指标：<code>Storage async write duration</code> 是整体，再拆 <code>Propose wait duration</code>、<code>Append log duration</code>、<code>Commit log duration</code>、<code>Apply wait duration</code>、<code>Apply log duration</code>。书中案例通过 <code>Apply wait duration</code> 高而 <code>Apply log duration</code> 低，定位到 Apply Pool 堆积。</p>
+<h3 id="9-3-系统参数速查"><a href="#9-3-系统参数速查" class="headerlink" title="9.3 系统参数速查"></a>9.3 系统参数速查</h3><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>系统变量</td>
+<td><code>tidb_distsql_scan_concurrency</code></td>
+<td>表和索引扫描并发</td>
+</tr>
+<tr>
+<td>系统变量</td>
+<td><code>tidb_executor_concurrency</code></td>
+<td>统一设置多个算子并发</td>
+</tr>
+<tr>
+<td>系统变量</td>
+<td><code>tidb_build_stats_concurrency</code></td>
+<td>ANALYZE 并发</td>
+</tr>
+<tr>
+<td>系统变量</td>
+<td><code>tidb_ddl_reorg_worker_cnt</code></td>
+<td>加索引并发</td>
+</tr>
+<tr>
+<td>TiDB Server</td>
+<td><code>token-limit</code></td>
+<td>同时执行的会话数，默认 1000</td>
+</tr>
+<tr>
+<td>TiDB Server</td>
+<td><code>tikv-client.grpc-connection-count</code></td>
+<td>到每个 TiKV 的 gRPC 连接数</td>
+</tr>
+<tr>
+<td>TiKV 写</td>
+<td><code>scheduler-worker-pool-size</code></td>
+<td>Scheduler 线程数</td>
+</tr>
+<tr>
+<td>TiKV 写</td>
+<td><code>store-pool-size</code></td>
+<td>Raftstore 线程数</td>
+</tr>
+<tr>
+<td>TiKV 写</td>
+<td><code>apply-pool-size</code></td>
+<td>Apply 线程数</td>
+</tr>
+<tr>
+<td>TiKV 读</td>
+<td><code>readpool.unified.max-thread-count</code></td>
+<td>Unified Read Pool 线程上限</td>
+</tr>
+<tr>
+<td>TiKV 读</td>
+<td><code>split.qps-threshold</code> &#x2F; <code>split.byte-threshold</code></td>
+<td>Load Base Split 热点阈值</td>
+</tr>
+<tr>
+<td>RocksDB</td>
+<td><code>write_buffer_size</code>、<code>max_write_buffer_number</code></td>
+<td>MemTable 大小与 immutable 上限</td>
+</tr>
+<tr>
+<td>RocksDB</td>
+<td><code>level0-file-num-compaction-trigger</code> 等</td>
+<td>L0 压缩与 Write Stall</td>
+</tr>
+<tr>
+<td>PD</td>
+<td><code>leader/region/replica/hot/merge-schedule-limit</code></td>
+<td>各调度 Operator 生成速度</td>
+</tr>
+</tbody></table>
+<p>调并发的原则不是越大越好，而是看对应线程池 CPU 利用率：Scheduler 约 50%—75%，Raftstore 约 60% 以下，Apply 约 80% 以下；若已高负载，继续调大只会增加切换与排队。RocksDB Write Stall 主要来自 immutable 过多、L0 文件过多或 pending compaction bytes 过大。</p>
+<h2 id="十、第10章：高可用架构设计"><a href="#十、第10章：高可用架构设计" class="headerlink" title="十、第10章：高可用架构设计"></a>十、第10章：高可用架构设计</h2><h3 id="10-1-RTO-RPO-与副本"><a href="#10-1-RTO-RPO-与副本" class="headerlink" title="10.1 RTO &#x2F; RPO 与副本"></a>10.1 RTO &#x2F; RPO 与副本</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RTO</td>
+<td>从灾难发生到服务恢复的时长</td>
+<td>可用性，涉及整个业务架构</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td>灾难发生点到最近一次数据可用点</td>
+<td>数据完整性，只涉及数据保护</td>
+</tr>
+</tbody></table>
+<p>副本数与故障域的关系是：要扛 1 台主机故障，至少 3 台主机；要扛 1 个机柜故障，至少 3 个机柜；要扛 1 个数据中心故障，至少 3 个数据中心；要扛 1 个城市故障，至少 3 个城市。</p>
+<h3 id="10-2-常用架构比较"><a href="#10-2-常用架构比较" class="headerlink" title="10.2 常用架构比较"></a>10.2 常用架构比较</h3><table>
+<thead>
+<tr>
+<th>架构</th>
+<th>副本与机制</th>
+<th>典型能力</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同城三中心</td>
+<td>3 副本分布在 3 个中心</td>
+<td>任一中心故障自动恢复，RTO 约 30 s 内、RPO 0</td>
+<td>写延迟至少 2 倍跨中心延迟；TSO leader 应靠近关键业务</td>
+</tr>
+<tr>
+<td>同城两中心</td>
+<td>生产 2 voter + 灾备 1 voter + 1 learner，<code>dr-auto-sync</code></td>
+<td>生产故障 RPO 0，但需人工恢复，RTO 不为 0</td>
+<td>灾备故障后转 async，恢复后需确认回 sync</td>
+</tr>
+<tr>
+<td>同中心</td>
+<td>副本分布在不同可用区或机柜</td>
+<td>单区故障自动恢复，RPO 0、RTO 较小</td>
+<td>无法抵抗整个数据中心灾难</td>
+</tr>
+<tr>
+<td>两地三中心</td>
+<td>5 副本：生产 2 + 同城灾备 2 + 异地 1</td>
+<td>容忍单中心故障；主城市整体故障有数据风险</td>
+<td>异地延迟高、成本高，常用单集群 + TiCDC 异步复制替代</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    P[生产中心] --&gt;|dr-auto-sync| DR[同城灾备]
+    P --&gt;|TiCDC / Binlog async| REMOTE[异地容灾集群]
+    DR --&gt;|多活 TiDB Server| P</pre>
+
+<p>TiDB 的强一致性体现在：写要多数派确认；无法保证一致性时少数派拒绝服务。TiKV 与 PD 通过 Raft 自动故障转移；TiDB Server 无状态，需要 TiProxy 或业务重连来完成入口切换。</p>
+<h3 id="10-3-Label-与-Placement-Rules"><a href="#10-3-Label-与-Placement-Rules" class="headerlink" title="10.3 Label 与 Placement Rules"></a>10.3 Label 与 Placement Rules</h3><p>Label 让 PD 知道每个 TiKV 在哪个 <code>dc / zone / rack / host</code>；<code>location-labels</code> 定义层级，<code>isolation-level</code> 决定副本隔离级别。Placement Rules in SQL 允许为 schema、表、分区指定 <code>PRIMARY_REGION</code>、<code>REGIONS</code>、<code>FOLLOWERS</code> 等，从而做到本地访问、业务隔离、差异化副本数和冷热分离。</p>
+<h2 id="十一、第11章：异步复制与最终一致"><a href="#十一、第11章：异步复制与最终一致" class="headerlink" title="十一、第11章：异步复制与最终一致"></a>十一、第11章：异步复制与最终一致</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>TiDB Binlog</th>
+<th>TiCDC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>组件</td>
+<td>Pump 集群 + Drainer</td>
+<td>TiCDC capture 集群 + Changefeed &#x2F; Task</td>
+</tr>
+<tr>
+<td>增量方式</td>
+<td>TiDB 写 Binlog 到 Pump</td>
+<td>从 TiKV 拉取 KV change logs</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>并行重放，只能保证最终一致</td>
+<td>可保证单行 &#x2F; 单表顺序，事务顺序不保证，最终一致</td>
+</tr>
+<tr>
+<td>维护状态</td>
+<td>7.x 起不再为新版本维护，5.x 起不支持新特性</td>
+<td>后续异步复制的首选</td>
+</tr>
+</tbody></table>
+<p>TiCDC 的 Changefeed 是同步任务，Task 是拆分出的子任务；Owner 负责与 PD 同步并分配任务。异步复制的成本优势：书内经验值 500 TPS 约 50 Mbit&#x2F;s 即可，对延迟不敏感；代价是可能丢数据，RPO 不为 0。</p>
+<table>
+<thead>
+<tr>
+<th>一致性工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TiCDC Syncpoint</td>
+<td>开启 <code>enable-sync-point</code>，在 <code>tidb_cdc.syncpoint_v1</code> 保存 <code>primary_ts / secondary_ts</code></td>
+</tr>
+<tr>
+<td>一致性读</td>
+<td>从库设置 <code>tidb_snapshot = secondary_ts</code>，与主库对应 primary_ts 一致</td>
+</tr>
+<tr>
+<td>sync-diff-inspector</td>
+<td>上下游配 snapshot 后校验</td>
+</tr>
+<tr>
+<td>Binlog ts-map</td>
+<td>Drainer 重放日志，<code>tidb_binlog.checkpoint</code> 中保存 ts-map</td>
+</tr>
+</tbody></table>
+<h2 id="十二、第12章：HTAP-与-MPP"><a href="#十二、第12章：HTAP-与-MPP" class="headerlink" title="十二、第12章：HTAP 与 MPP"></a>十二、第12章：HTAP 与 MPP</h2><p>HTAP 要解决传统 TP&#x2F;AP 分离的两个痛点：ETL 延迟带来 T+1，以及多副本维护成本。TiDB 的做法是 TiKV 行存承接 OLTP，TiFlash 列存承接 OLAP，两者通过 Raft Learner 准实时同步。</p>
+<pre class="mermaid">flowchart LR
+    A[TiDB Server 协调者] --&gt; B[TiFlash Worker 1]
+    A --&gt; C[TiFlash Worker 2]
+    A --&gt; D[TiFlash Worker 3]
+    B &lt;--&gt;|按 join key hash 交换| C
+    C &lt;--&gt;|按 join key hash 交换| D
+    B &lt;--&gt; D</pre>
+
+<table>
+<thead>
+<tr>
+<th>MPP 概念</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>过滤下推</td>
+<td>各 TiFlash 先在本地内存过滤</td>
+</tr>
+<tr>
+<td>Shuffled Hash Join</td>
+<td>按连接列哈希把左右表分区交换到同节点，适合大表</td>
+</tr>
+<tr>
+<td>Broadcast Hash Join</td>
+<td>小表广播到所有节点，减少网络，受 <code>tidb_broadcast_join_threshold_size/count</code> 控制</td>
+</tr>
+<tr>
+<td>ExchangeSender &#x2F; Receiver</td>
+<td>完成 HashPartition 或 Broadcast 数据交换</td>
+</tr>
+<tr>
+<td>分组聚合</td>
+<td>按 group key 再次 hash 交换，保证同组同行同节点</td>
+</tr>
+<tr>
+<td>使用前提</td>
+<td>表有 TiFlash 副本；可设 <code>tidb_allow_mpp=1</code>、<code>tidb_enforce_mpp=1</code></td>
+</tr>
+</tbody></table>
+<p>MPP 计算都在 TiFlash 节点内存中完成，适合大表连接和聚合；若表很小，广播 Join 往往更合适。</p>
+<h2 id="十三、第13章：Online-DDL-的状态机"><a href="#十三、第13章：Online-DDL-的状态机" class="headerlink" title="十三、第13章：Online DDL 的状态机"></a>十三、第13章：Online DDL 的状态机</h2><h3 id="13-1-五个状态"><a href="#13-1-五个状态" class="headerlink" title="13.1 五个状态"></a>13.1 五个状态</h3><pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Absent
+    Absent --&gt; DeleteOnly
+    DeleteOnly --&gt; WriteOnly
+    WriteOnly --&gt; WriteReorganization
+    WriteReorganization --&gt; Public</pre>
+
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>insert</th>
+<th>update</th>
+<th>delete</th>
+<th>select</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Absent</td>
+<td>不影响索引</td>
+<td>不影响索引</td>
+<td>不影响索引</td>
+<td>看不见索引</td>
+<td>索引尚不存在</td>
+</tr>
+<tr>
+<td>Delete only</td>
+<td>不影响索引</td>
+<td>可删除旧索引项，不建新项</td>
+<td>同步删除索引项</td>
+<td>看不见索引</td>
+<td>让删除路径开始感知索引</td>
+</tr>
+<tr>
+<td>Write only</td>
+<td>影响索引</td>
+<td>影响索引</td>
+<td>影响索引</td>
+<td>看不见索引</td>
+<td>新增与修改开始同步到索引</td>
+</tr>
+<tr>
+<td>Write Reorganization</td>
+<td>影响索引</td>
+<td>影响索引</td>
+<td>影响索引</td>
+<td>看不见索引</td>
+<td>回填历史存量数据</td>
+</tr>
+<tr>
+<td>Public</td>
+<td>影响索引</td>
+<td>影响索引</td>
+<td>影响索引</td>
+<td>使用索引</td>
+<td>DDL 完成</td>
+</tr>
+</tbody></table>
+<p>约束是：任意时刻所有 TiDB Server 最多看到两个相邻状态。节点通过 lease 周期从 TiKV 拉最新 schema；owner 在推进状态时通常等 2 个租期，保证正常节点至少读取一次新状态。不是所有 DDL 都需要 Write Reorganization：加索引、改列属性等需要，加减列、改名通常不需要。</p>
+<h3 id="13-2-为什么中间状态不能省"><a href="#13-2-为什么中间状态不能省" class="headerlink" title="13.2 为什么中间状态不能省"></a>13.2 为什么中间状态不能省</h3><table>
+<thead>
+<tr>
+<th>删除该状态</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>没有 Delete only</td>
+<td>Absent 节点删除的数据可能残留在 Write only 节点已写入的索引中</td>
+</tr>
+<tr>
+<td>没有 Write only</td>
+<td>Delete only 节点插入的数据既不是回填存量，也不会增量写入索引，导致表与索引不一致</td>
+</tr>
+</tbody></table>
+<h3 id="13-3-Write-Fencing-与元数据锁"><a href="#13-3-Write-Fencing-与元数据锁" class="headerlink" title="13.3 Write Fencing 与元数据锁"></a>13.3 Write Fencing 与元数据锁</h3><p>长事务在 <code>BEGIN</code> 与 <code>COMMIT</code> 之间跨越多于两个相邻 schema 状态时，可能产生 Write Fencing：事务仍按旧 schema 写入，导致表与索引不一致。TiDB 的解决方案是检测相差 2 个 schema 版本后报 <code>Information schema is changed</code>。</p>
+<p>为避免 DDL 前已开始的事务被误伤，TiDB 提供可选的元数据锁（<code>tidb_enable_metadata_lock</code>）：事务开始时在 PD 记录元数据锁，DDL 从 Delete only 推进到 Write only 前检查是否有未完成事务，有则等待。它与传统数据库的阻塞式 MDL 不同，是“可选择等待已开始事务完成”，不会让 DDL 与 DML 互相锁死。</p>
+<h2 id="十四、第14章：多租户整合与资源管控"><a href="#十四、第14章：多租户整合与资源管控" class="headerlink" title="十四、第14章：多租户整合与资源管控"></a>十四、第14章：多租户整合与资源管控</h2><h3 id="14-1-Resource-Group"><a href="#14-1-Resource-Group" class="headerlink" title="14.1 Resource Group"></a>14.1 Resource Group</h3><table>
+<thead>
+<tr>
+<th>属性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>quota</td>
+<td>会话可使用的 CPU、IO 带宽、IOPS 配额</td>
+</tr>
+<tr>
+<td>PRIORITY</td>
+<td>争抢资源时的优先顺序</td>
+</tr>
+<tr>
+<td>BURSTABLE</td>
+<td>允许瞬时突破配额</td>
+</tr>
+</tbody></table>
+<p>资源组与租户不直接绑定，而是绑定会话甚至 SQL。租户负载变化时只需给会话换资源组；突发大 SQL 可以单独绑高配额资源组；<code>BURSTABLE</code> 让偶发激增不必永久扩容。</p>
+<h3 id="14-2-数据库整合的隔离能力"><a href="#14-2-数据库整合的隔离能力" class="headerlink" title="14.2 数据库整合的隔离能力"></a>14.2 数据库整合的隔离能力</h3><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>TiDB 手段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>性能隔离</td>
+<td>Resource Group，粒度可到会话与 SQL</td>
+</tr>
+<tr>
+<td>冷热分离</td>
+<td>Placement Rules in SQL 按表 &#x2F; 分区把数据放到 SSD 或 HDD 节点</td>
+</tr>
+<tr>
+<td>差异化高可用</td>
+<td>Placement Rules 为不同表设置不同副本数，如 3 副本与 5 副本</td>
+</tr>
+<tr>
+<td>TP &#x2F; AP 隔离</td>
+<td>TiKV 与 TiFlash，计算层分离</td>
+</tr>
+</tbody></table>
+<h3 id="14-3-存算一体与存算分离"><a href="#14-3-存算一体与存算分离" class="headerlink" title="14.3 存算一体与存算分离"></a>14.3 存算一体与存算分离</h3><table>
+<thead>
+<tr>
+<th>架构</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>存算一体</td>
+<td>计算与本地存储无网络开销，访问快</td>
+<td>算力或存储单独变化时资源浪费</td>
+</tr>
+<tr>
+<td>存算分离</td>
+<td>计算节点与存储节点分别扩缩容，成本更细粒度</td>
+<td>存在数据传输网络开销</td>
+</tr>
+</tbody></table>
+<p>数据库整合选型可围绕五个问题：能否细粒度资源管控、能否差异化高可用、能否冷热分离、能否按租户分别扩缩容、能否隔离 TP&#x2F;AP。</p>
+<h2 id="十五、第15章：TiDB-Serverless"><a href="#十五、第15章：TiDB-Serverless" class="headerlink" title="十五、第15章：TiDB Serverless"></a>十五、第15章：TiDB Serverless</h2><h3 id="15-1-架构分工"><a href="#15-1-架构分工" class="headerlink" title="15.1 架构分工"></a>15.1 架构分工</h3><pre class="mermaid">flowchart TB
+    G[Gateway 多租户路由] --&gt; T1[租户 1: TiDB Server]
+    G --&gt; T2[租户 2: TiDB Server + MPP Worker]
+    T1 --&gt; ROW[Row Engine / TiKV]
+    T2 --&gt; ROW
+    T2 --&gt; COL[Columnar Engine / TiFlash]
+    ROW --&gt; SHARED[Shared Storage Pool 对象存储]
+    COL --&gt; SHARED
+    POOL[资源池：空闲计算节点] --&gt;|峰时借入| T1
+    POOL --&gt;|峰时借入| T2</pre>
+
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gateway</td>
+<td>多租户路由，把连接定向到租户计算节点</td>
+</tr>
+<tr>
+<td>计算层</td>
+<td>按租户组织 TiDB Server 与 MPP Worker，隔离计算</td>
+</tr>
+<tr>
+<td>存储层</td>
+<td>Row&#x2F;Column Engine 提供热数据，对象存储提供廉价大容量冷数据</td>
+</tr>
+<tr>
+<td>资源池</td>
+<td>空闲计算节点池化，按负载临时借给租户</td>
+</tr>
+</tbody></table>
+<p>Serverless 按使用量计费的原理是计算层按租户组织、资源池动态调配；低成本海量存储来自对象存储与块存储协作，需要时把数据加载进 TiKV&#x2F;TiFlash。</p>
+<h3 id="15-2-适用与不适用"><a href="#15-2-适用与不适用" class="headerlink" title="15.2 适用与不适用"></a>15.2 适用与不适用</h3><table>
+<thead>
+<tr>
+<th>适用</th>
+<th>不适用 &#x2F; 慎选</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>高峰与低谷负载悬殊，高峰占比小</td>
+<td>需要长期待命、瞬时响应严格</td>
+</tr>
+<tr>
+<td>负载规律性变化，日间与夜间差异大</td>
+<td>负载基本不变，按量计费无优势</td>
+</tr>
+<tr>
+<td>读写随机发生，不读写时只付存储</td>
+<td>成本不敏感，更适合 Dedicated</td>
+</tr>
+<tr>
+<td>数据量很大但访问负载低</td>
+<td>长期稳定的高吞吐生产核心</td>
+</tr>
+</tbody></table>
+<h2 id="十六、一张速查表"><a href="#十六、一张速查表" class="headerlink" title="十六、一张速查表"></a>十六、一张速查表</h2><table>
+<thead>
+<tr>
+<th>要解决的问题</th>
+<th>书中答案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>为什么 Region 会分裂？</td>
+<td>默认约 96 MB 初始化，约 144 MB 分裂；6.1.0 后由 <code>region-max-size</code> 控制</td>
+</tr>
+<tr>
+<td>为什么写请求要经过 WAL？</td>
+<td>防止内存数据掉电丢失，WAL 生命周期到数据 flush 后结束</td>
+</tr>
+<tr>
+<td>Raft Committed 是否等于事务提交？</td>
+<td>否，Committed 是日志多数派持久化，Apply 后业务才能读到</td>
+</tr>
+<tr>
+<td>主副本读取如何保持线性一致？</td>
+<td>ReadIndex Read，等 Apply Index 追平读请求记录的最大 committed index</td>
+</tr>
+<tr>
+<td>从副本读如何保证一致？</td>
+<td>Follower Read 先问 leader committed index，等本地 Apply 到位</td>
+</tr>
+<tr>
+<td>MVCC 为什么写不阻塞读？</td>
+<td>旧版本保留在 Default CF，读按 Write CF 定位最近已提交版本</td>
+</tr>
+<tr>
+<td>跨行事务如何原子？</td>
+<td>Percolator 2PC，首行主锁、其余副锁，副锁指向主锁</td>
+</tr>
+<tr>
+<td>TiFlash 为什么不阻塞 TiKV 写？</td>
+<td>Raft Learner 不参与多数派，异步复制</td>
+</tr>
+<tr>
+<td>为什么自增主键会热点？</td>
+<td>新键总落当前最大 Region，写集中在单个 leader</td>
+</tr>
+<tr>
+<td>统计信息过期怎么判断？</td>
+<td>健康度 &#x3D; 未修改行占比；<code>stats:pseudo</code> 是提示</td>
+</tr>
+<tr>
+<td>大表连接优先什么算法？</td>
+<td>Hash Join；小表连接可用 Index Join</td>
+</tr>
+<tr>
+<td>为什么 Online DDL 要五个状态？</td>
+<td>保证任意节点只看到相邻状态，增量与存量都能正确进索引</td>
+</tr>
+<tr>
+<td>同城两中心为何用 4 副本？</td>
+<td>生产 2 voter + 灾备 1 voter + 1 learner，配合 <code>dr-auto-sync</code></td>
+</tr>
+<tr>
+<td>TiCDC 能否保证事务顺序？</td>
+<td>不保证，只能保证单行 &#x2F; 单表顺序与最终一致</td>
+</tr>
+<tr>
+<td>冷数据如何降本？</td>
+<td>Placement Rules 按表 &#x2F; 分区指定低成本存储</td>
+</tr>
+</tbody></table>
+<p>这份笔记按“原理为先、性能优化居中、架构设计收尾”的方式展开。最有价值的不是记住参数，而是能沿“关系表 → KV → Region → Raft → TSO&#x2F;MVCC → 优化器 → 容灾架构”这条线，把一次慢查询或一次故障倒推回对应机制。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/'>
+                            性能优化
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/'>
+                            数据库
+                        </a>
+                    
+                        <a href='/tags/TiDB/'>
+                            TiDB
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E6%95%B0%E6%8D%AE%E5%BA%93/'>
+                            分布式数据库
+                        </a>
+                    
+                        <a href='/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/'>
+                            架构设计
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/programmers-three-courses-deepseek/'>《程序员的三门课》读书笔记（DeepSeek版）：一张可复用的工程成长地图</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/linux-vbird-basic-4th-deepseek/">阅读笔记——《鸟哥的 Linux 私房菜：基础学习篇（第四版）》读书笔记（DeepSeek版）：从分层模型到可恢复运维</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

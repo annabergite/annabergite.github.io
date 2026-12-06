@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《TiDB源码阅读系列文章》（DeepSeek版）" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《TiDB源码阅读系列文章》（DeepSeek版）
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：12.3k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：49分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8ATiDB%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E7%B3%BB%E5%88%97%E6%96%87%E7%AB%A0%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《TiDB源码阅读系列文章》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A24-%E7%AF%87%E6%96%87%E7%AB%A0%E5%90%84%E8%A7%A3%E5%86%B3%E4%B8%80%E4%B8%AA%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E9%97%AE%E9%A2%98"><span class="post-toc-text">一、全书地图：24 篇文章各解决一个源码阅读问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E4%B8%89%E4%B8%AA%E5%9F%BA%E7%A1%80%E5%9D%90%E6%A0%87"><span class="post-toc-text">二、先建立三个基础坐标</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%9C%AC%E6%96%87%E6%89%80%E8%AF%B4%E7%9A%84-TiDB-%E6%8C%87%E4%BB%80%E4%B9%88"><span class="post-toc-text">1. 本文所说的 TiDB 指什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-TiDB-80-%E4%B8%AA%E5%8C%85%E7%9A%84%E9%AA%A8%E6%9E%B6"><span class="post-toc-text">2. TiDB 80 个包的骨架</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-SQL-%E5%B1%82%E4%B8%8E-KV-API-%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">3. SQL 层与 KV API 的边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81SQL-%E7%9A%84%E4%B8%80%E7%94%9F%EF%BC%9A%E4%BB%8E%E5%AD%97%E8%8A%82%E6%B5%81%E5%88%B0%E7%BB%93%E6%9E%9C%E9%9B%86"><span class="post-toc-text">三、SQL 的一生：从字节流到结果集</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%8D%8F%E8%AE%AE%E5%B1%82%E5%85%A5%E5%8F%A3%E5%92%8C%E5%87%BA%E5%8F%A3"><span class="post-toc-text">1. 协议层入口和出口</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Session%E3%80%81Parser%E3%80%81Compile%E3%80%81RecordSet"><span class="post-toc-text">2. Session、Parser、Compile、RecordSet</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%89%A7%E8%A1%8C%E5%99%A8%E6%A0%91%E7%94%B1-NextChunk-%E9%A9%B1%E5%8A%A8"><span class="post-toc-text">3. 执行器树由 NextChunk 驱动</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81Parser-%E5%92%8C-AST%EF%BC%9A%E8%AF%AD%E6%B3%95%E8%A7%84%E5%88%99%E5%A6%82%E4%BD%95%E5%8F%98%E6%88%90%E7%BB%93%E6%9E%84%E5%8C%96%E8%8A%82%E7%82%B9"><span class="post-toc-text">四、Parser 和 AST：语法规则如何变成结构化节点</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81Insert-%E4%B8%8E-Select%EF%BC%9A%E4%B8%A4%E6%9D%A1%E6%9C%80%E5%B0%8F%E6%89%A7%E8%A1%8C%E8%B7%AF%E5%BE%84"><span class="post-toc-text">五、Insert 与 Select：两条最小执行路径</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-Insert-%E6%A6%82%E8%A7%88%EF%BC%9A%E5%86%99%E5%85%A5%E4%B8%80%E8%A1%8C%E6%95%B0%E6%8D%AE%E7%BB%8F%E8%BF%87%E4%BB%80%E4%B9%88"><span class="post-toc-text">1. Insert 概览：写入一行数据经过什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Select-%E6%A6%82%E8%A7%88%EF%BC%9A%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%BF%9B%E5%85%A5%E4%BC%98%E5%8C%96%E5%99%A8%E5%92%8C-Coprocessor"><span class="post-toc-text">2. Select 概览：第一次进入优化器和 Coprocessor</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-Coprocessor-%E5%92%8C-DistSQL"><span class="post-toc-text">3. Coprocessor 和 DistSQL</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E4%BC%98%E5%8C%96%E5%99%A8%EF%BC%9ARBO-%E4%B8%8E-CBO-%E5%A6%82%E4%BD%95%E9%80%89%E6%8B%A9%E8%AE%A1%E5%88%92"><span class="post-toc-text">六、优化器：RBO 与 CBO 如何选择计划</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%80%BB%E8%BE%91%E7%AE%97%E5%AD%90%E5%92%8C-RBO-%E8%A7%84%E5%88%99"><span class="post-toc-text">1. 逻辑算子和 RBO 规则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%87%A0%E6%9D%A1%E8%A7%84%E5%88%99%E7%9A%84%E6%9C%BA%E5%88%B6%E7%BB%86%E8%8A%82"><span class="post-toc-text">2. 几条规则的机制细节</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-CBO-%E7%9A%84%E6%A1%86%E6%9E%B6"><span class="post-toc-text">3. CBO 的框架</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E4%BB%A3%E4%BB%B7%E8%AF%84%E4%BC%B0%E5%92%8C%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="post-toc-text">4. 代价评估和统计信息</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-RBO-%E4%B8%8B%E7%AF%87%EF%BC%9A%E8%81%9A%E5%90%88%E3%80%81%E5%A4%96%E8%BF%9E%E6%8E%A5%E5%92%8C%E5%AD%90%E6%9F%A5%E8%AF%A2"><span class="post-toc-text">5. RBO 下篇：聚合、外连接和子查询</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF%EF%BC%9A%E8%AE%A9%E4%BB%A3%E4%BB%B7%E4%BC%B0%E7%AE%97%E6%9C%89%E6%95%B0%E6%8D%AE%E4%BE%9D%E6%8D%AE"><span class="post-toc-text">七、统计信息：让代价估算有数据依据</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E7%AD%89%E6%B7%B1%E7%9B%B4%E6%96%B9%E5%9B%BE%E5%92%8C-Count-Min-Sketch"><span class="post-toc-text">1. 等深直方图和 Count-Min Sketch</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%9B%B4%E6%96%B9%E5%9B%BE%E7%9A%84%E5%88%9B%E5%BB%BA"><span class="post-toc-text">2. 直方图的创建</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%8A%A8%E6%80%81%E6%9B%B4%E6%96%B0"><span class="post-toc-text">3. 动态更新</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-Selectivity-%E4%B8%8E%E5%A4%9A%E5%88%97%E4%BC%B0%E7%AE%97"><span class="post-toc-text">4. Selectivity 与多列估算</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E4%B8%89%E7%A7%8D-Join%EF%BC%9AHash%E3%80%81Sort-Merge%E3%80%81Index-Lookup"><span class="post-toc-text">八、三种 Join：Hash、Sort Merge、Index Lookup</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-Hash-Join"><span class="post-toc-text">1. Hash Join</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Sort-Merge-Join"><span class="post-toc-text">2. Sort Merge Join</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-Index-Lookup-Join"><span class="post-toc-text">3. Index Lookup Join</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81Chunk-%E4%B8%8E%E6%89%A7%E8%A1%8C%E6%A1%86%E6%9E%B6%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%89%B9%E9%87%8F%E6%89%A7%E8%A1%8C%E6%9B%B4%E5%BF%AB"><span class="post-toc-text">九、Chunk 与执行框架：为什么批量执行更快</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-Chunk-%E6%98%AF%E5%88%97%E5%AD%98%E6%95%B0%E6%8D%AE%E5%9D%97"><span class="post-toc-text">1. Chunk 是列存数据块</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%97%A7%E6%89%A7%E8%A1%8C%E6%A1%86%E6%9E%B6%E7%9A%84%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">2. 旧执行框架的代价</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%96%B0%E6%A1%86%E6%9E%B6%E7%94%A8-NextChunk-%E6%89%B9%E9%87%8F%E5%8F%96%E6%95%B0"><span class="post-toc-text">3. 新框架用 NextChunk 批量取数</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81INSERT-%E8%AF%AD%E5%8F%A5%E5%AE%B6%E6%97%8F%E4%B8%8E%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86"><span class="post-toc-text">十、INSERT 语句家族与冲突处理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-TiDB-%E4%B8%8E-MySQL-%E7%9A%84%E6%A3%80%E6%B5%8B%E6%97%B6%E6%9C%BA%E5%B7%AE%E5%BC%82"><span class="post-toc-text">1. TiDB 与 MySQL 的检测时机差异</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-batchChecker"><span class="post-toc-text">2. batchChecker</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81DDL%EF%BC%9A%E5%9C%A8%E7%BA%BF%E5%BC%82%E6%AD%A5-Schema-%E5%8F%98%E6%9B%B4"><span class="post-toc-text">十一、DDL：在线异步 Schema 变更</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-owner-%E4%B8%8E-worker"><span class="post-toc-text">1. owner 与 worker</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%9B%9B%E7%B1%BB-DDL-%E7%9A%84%E6%9C%BA%E5%88%B6"><span class="post-toc-text">2. 四类 DDL 的机制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%B9%B6%E8%A1%8C-DDL"><span class="post-toc-text">3. 并行 DDL</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81tikv-client%EF%BC%9A%E6%8A%8A-SQL-%E8%AF%B7%E6%B1%82%E5%8F%98%E6%88%90-TiKV-%E8%AF%B7%E6%B1%82"><span class="post-toc-text">十二、tikv-client：把 SQL 请求变成 TiKV 请求</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-RegionCache-%E4%B8%8E-key-%E5%AE%9A%E4%BD%8D"><span class="post-toc-text">1. RegionCache 与 key 定位</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E8%BF%9E%E6%8E%A5%E6%B1%A0%E4%B8%8E-RPC-%E6%8A%BD%E8%B1%A1"><span class="post-toc-text">2. 连接池与 RPC 抽象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E9%94%99%E8%AF%AF%E5%88%86%E7%B1%BB%E4%B8%8E%E9%80%80%E9%81%BF%E9%87%8D%E8%AF%95"><span class="post-toc-text">3. 错误分类与退避重试</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-copIterator%EF%BC%9A%E5%88%86%E5%B8%83%E5%BC%8F%E8%AE%A1%E7%AE%97%E7%9A%84%E6%89%A7%E8%A1%8C%E5%99%A8"><span class="post-toc-text">4. copIterator：分布式计算的执行器</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-twoPhaseCommitter-%E4%B8%8E-Percolator"><span class="post-toc-text">5. twoPhaseCommitter 与 Percolator</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81Table-Partition%EF%BC%9A%E5%88%86%E5%8C%BA%E8%A1%A8%E5%A6%82%E4%BD%95%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">十三、Table Partition：分区表如何工作</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%94%B6%E7%9B%8A%E4%B8%8E%E9%99%90%E5%88%B6"><span class="post-toc-text">1. 收益与限制</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%9F%A5%E8%AF%A2%E3%80%81%E6%8F%92%E5%85%A5%E4%B8%8E%E5%88%A0%E9%99%A4%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="post-toc-text">2. 查询、插入与删除的实现</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81Hash-Aggregation-%E4%B8%8E-Prepare-Execute"><span class="post-toc-text">十四、Hash Aggregation 与 Prepare&#x2F;Execute</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%B8%A4%E7%A7%8D%E8%81%9A%E5%90%88%E7%AE%97%E6%B3%95"><span class="post-toc-text">1. 两种聚合算法</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%BA%94%E7%A7%8D%E8%AE%A1%E7%AE%97%E6%A8%A1%E5%BC%8F"><span class="post-toc-text">2. 五种计算模式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%B9%B6%E8%A1%8C-Hash-Aggregation"><span class="post-toc-text">3. 并行 Hash Aggregation</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-Prepare-Execute-%E8%AF%B7%E6%B1%82%E5%A4%84%E7%90%86"><span class="post-toc-text">4. Prepare&#x2F;Execute 请求处理</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-Prepared-Plan-Cache"><span class="post-toc-text">5. Prepared Plan Cache</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81TiDB-Binlog-%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90"><span class="post-toc-text">十五、TiDB Binlog 源码解析</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-DML-Binlog-%E7%9A%84%E4%B8%A4%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">1. DML Binlog 的两个阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-DDL-Binlog-%E4%B8%8E-Job-%E7%8A%B6%E6%80%81"><span class="post-toc-text">2. DDL Binlog 与 Job 状态</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E6%8A%8A%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E6%96%B9%E6%B3%95%E5%B8%A6%E8%B5%B0"><span class="post-toc-text">十六、把源码阅读方法带走</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%99%84%EF%BC%9A%E5%8E%9F%E4%B9%A6-24-%E7%AF%87%E7%9B%AE%E7%B4%A2%E5%BC%95"><span class="post-toc-text">附：原书 24 篇目索引</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《TiDB源码阅读系列文章》读书笔记（DeepSeek版）"><a href="#《TiDB源码阅读系列文章》读书笔记（DeepSeek版）" class="headerlink" title="《TiDB源码阅读系列文章》读书笔记（DeepSeek版）"></a>《TiDB源码阅读系列文章》读书笔记（DeepSeek版）</h1><p>这组文章最有价值的不是某一处源码细节，而是它反复使用的一种阅读方式：先把组件放回它要解决的问题，再沿 SQL 的入口、计划、执行、存储和提交一路追踪，最后落到代码中的具体函数和结构体。用这个方法，24 篇文章可以从“TiDB 有哪些包”串到“一条分布式事务怎样提交”。</p>
+<p>本笔记依据用户指定的本地 EPUB 整理。文件内书名为《TiDB源码阅读系列文章》，作者申砾，发布渠道为 PingCAP 博客和微信公众号，正文写作语境为 2018 年前后的 TiDB 2.0、2.1 与 <code>source-code</code> 分支。下文中的模块名、函数名、系统变量和默认值均按该系列文章的版本语境理解，不据此判断现行 TiDB 版本。</p>
+<p>本次核对全部 24 篇文章，重点回读每篇的机制、数据结构和错误处理路径，以直述原文为主；文中图表是依据正文重新组织的知识表达，个别由机制推出的结论会标为“理解”。“DeepSeek版”用于按本次归档要求区分文件版本。</p>
+<span id="more"></span>
+
+<h2 id="一、全书地图：24-篇文章各解决一个源码阅读问题"><a href="#一、全书地图：24-篇文章各解决一个源码阅读问题" class="headerlink" title="一、全书地图：24 篇文章各解决一个源码阅读问题"></a>一、全书地图：24 篇文章各解决一个源码阅读问题</h2><table>
+<thead>
+<tr>
+<th>篇目</th>
+<th>主题</th>
+<th>最有价值的知识</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一 序</td>
+<td>为什么要做源码阅读</td>
+<td>以源码为参考而不是替代源码；先读经典和开源系统</td>
+</tr>
+<tr>
+<td>二 初识 TiDB 源码</td>
+<td>模块全景与入手路径</td>
+<td>80 个包如何分层；SQL 层架构；KV API 抽象</td>
+</tr>
+<tr>
+<td>三 SQL 的一生</td>
+<td>SQL 的统一处理框架</td>
+<td>Session、RecordSet、Plan、Executor 的职责和调用链</td>
+</tr>
+<tr>
+<td>四 Insert 语句概览</td>
+<td>写入的最小路径</td>
+<td>AST、Plan、Executor、AddRecord、KV 编码</td>
+</tr>
+<tr>
+<td>五 TiDB SQL Parser 的实现</td>
+<td>Lexer、Yacc、Visitor</td>
+<td><code>parser.y</code> 如何对应 SQL 语法；AST 遍历方式</td>
+</tr>
+<tr>
+<td>六 Select 语句概览</td>
+<td>查询、优化与分布式执行</td>
+<td>逻辑优化、物理优化、CopTask、RootTask、DistSQL</td>
+</tr>
+<tr>
+<td>七 基于规则的优化</td>
+<td>RBO 上篇</td>
+<td>列裁剪、最大最小消除、投影消除、谓词下推</td>
+</tr>
+<tr>
+<td>八 基于代价的优化</td>
+<td>CBO 流程</td>
+<td>记忆化搜索、required property、代价评估、统计信息</td>
+</tr>
+<tr>
+<td>九 Hash Join</td>
+<td>并行连接算子</td>
+<td>MVMap、Outer Fetcher、Join Worker、结果生成器</td>
+</tr>
+<tr>
+<td>十 Chunk 和执行框架</td>
+<td>内存表示与执行模型</td>
+<td>列存 Chunk、定长&#x2F;变长 Column、NextChunk 批量执行</td>
+</tr>
+<tr>
+<td>十一 Index Lookup Join</td>
+<td>按索引取内表的 Join</td>
+<td>批量读取、动态 batch、保序、并行流水线</td>
+</tr>
+<tr>
+<td>十二 统计信息（上）</td>
+<td>统计信息原理</td>
+<td>等深直方图、Count-Min Sketch、选择性估算</td>
+</tr>
+<tr>
+<td>十三 索引范围计算</td>
+<td>Range 的抽取与构造</td>
+<td>CNF&#x2F;DNF 条件、单列与多列索引的 range</td>
+</tr>
+<tr>
+<td>十四 统计信息（下）</td>
+<td>统计信息源码</td>
+<td>蓄水池抽样、直方图分裂合并、QueryFeedback</td>
+</tr>
+<tr>
+<td>十五 Sort Merge Join</td>
+<td>排序归并连接</td>
+<td>相同 key 分组、双游标比较、OOM 风险</td>
+</tr>
+<tr>
+<td>十六 INSERT 语句详解</td>
+<td>插入语义家族</td>
+<td>六种 INSERT、提交时冲突检测、batchChecker、REPLACE</td>
+</tr>
+<tr>
+<td>十七 DDL 源码解析</td>
+<td>在线异步 Schema 变更</td>
+<td>owner&#x2F;worker、job queue、回填、状态机</td>
+</tr>
+<tr>
+<td>十八 tikv-client（上）</td>
+<td>定位、连接、RPC、重试</td>
+<td>RegionCache、连接池、Region 错误、Backoffer</td>
+</tr>
+<tr>
+<td>十九 tikv-client（下）</td>
+<td>分布式计算与 2PC</td>
+<td>copIterator、Percolator、TTL、undetermined error</td>
+</tr>
+<tr>
+<td>二十 Table Partition</td>
+<td>分区表实现</td>
+<td>分区裁剪、Union All、PartitionID 编码、定位分区</td>
+</tr>
+<tr>
+<td>二十一 基于规则的优化 II</td>
+<td>聚合&#x2F;外连接&#x2F;子查询优化</td>
+<td>聚合消除、外连接消除、去相关、聚合提升</td>
+</tr>
+<tr>
+<td>二十二 Hash Aggregation</td>
+<td>并行聚合</td>
+<td>五种计算模式、partial&#x2F;final worker、shuffle</td>
+</tr>
+<tr>
+<td>二十三 Prepare&#x2F;Execute</td>
+<td>预处理语句</td>
+<td>二进制协议命令、参数填充、Plan Cache</td>
+</tr>
+<tr>
+<td>二十四 TiDB Binlog 源码解析</td>
+<td>DML&#x2F;DDL Binlog 输出</td>
+<td>Prewrite&#x2F;Commit&#x2F;Rollback Binlog、DDL 状态</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[MySQL 协议层 server] --&gt; B[Parser 生成 AST]
+    B --&gt; C[Preprocess 合法性检查与名字绑定]
+    C --&gt; D[逻辑优化 RBO]
+    D --&gt; E[物理优化 CBO]
+    E --&gt; F[生成 Executor 树]
+    F --&gt; G[Volcano 模型逐批执行]
+    G --&gt; H[DistSQL 下推计算]
+    H --&gt; I[tikv-client 与 TiKV 通信]
+    G --&gt; J[Root Executor 汇总结果]
+    J --&gt; K[按 MySQL 协议返回]
+    I --&gt; L[2PC 提交事务]
+    L --&gt; M[输出 Binlog]</pre>
+
+<p>这套流程可以从两个方向读。从请求进入开始，适合建立执行框架；从存储和事务开始，适合理解 TiDB 为什么把计算下推、为什么把冲突检测放到提交阶段。两种方向最终会合在 <code>ExecStmt</code> 和 <code>NextChunk</code>。</p>
+<h2 id="二、先建立三个基础坐标"><a href="#二、先建立三个基础坐标" class="headerlink" title="二、先建立三个基础坐标"></a>二、先建立三个基础坐标</h2><h3 id="1-本文所说的-TiDB-指什么"><a href="#1-本文所说的-TiDB-指什么" class="headerlink" title="1. 本文所说的 TiDB 指什么"></a>1. 本文所说的 TiDB 指什么</h3><p>序言特别澄清了一个容易混淆的定义：通常说的 TiDB 指 <code>tidb-server + pd-server + tikv-server</code> 三个组件组成的分布式数据库；但本系列文章除非特别说明，TiDB 都指 <code>tidb-server</code>。想看数据库相关逻辑，主要看 <code>tidb-server</code> 即可，TiKV 上的计算逻辑很多可以从 <code>mocktikv</code> 中找到对应实现，Coprocessor 模块更是从 <code>mocktikv</code> 移植到 TiKV。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>系列文章中的定位</th>
+<th>阅读时的角色</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>tidb-server</td>
+<td>SQL 层，Go 实现</td>
+<td>系列文章的主要阅读对象</td>
+</tr>
+<tr>
+<td>pd-server</td>
+<td>调度与元信息</td>
+<td>提供 Region 和 TSO 等服务</td>
+</tr>
+<tr>
+<td>tikv-server</td>
+<td>分布式 KV 存储，Rust 实现</td>
+<td>通过 KV API 和 Coprocessor 与 TiDB 协作</td>
+</tr>
+<tr>
+<td>mocktikv</td>
+<td>本地模拟 TiKV</td>
+<td>帮助理解 TiKV 行为，支撑单元测试</td>
+</tr>
+</tbody></table>
+<p>需要的背景知识包括 Go 的 Goroutine、Channel、Sync 等基本概念，数据库和 SQL 基础，以及后端服务、RPC、网络和操作系统的常识。作者还建议先看《三篇文章了解 TiDB 技术内幕》的“说存储、讲计算、论调度”。</p>
+<h3 id="2-TiDB-80-个包的骨架"><a href="#2-TiDB-80-个包的骨架" class="headerlink" title="2. TiDB 80 个包的骨架"></a>2. TiDB 80 个包的骨架</h3><p>第二篇文章给出的模块表把源码阅读从“80 个包无从下手”变成“按目的定位”。最重要的包是 <code>plan</code>、<code>expression</code>、<code>executor</code>、<code>distsql</code>、<code>store/tikv</code>、<code>ddl</code>、<code>tablecodec</code>、<code>server</code>、<code>types</code>、<code>kv</code>、<code>tidb</code> 等。</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>作用</th>
+<th>关键抽象</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ast</code></td>
+<td>AST 数据结构定义</td>
+<td><code>SelectStmt</code>、<code>InsertStmt</code> 等</td>
+</tr>
+<tr>
+<td><code>parser</code></td>
+<td>词法与语法解析</td>
+<td><code>Parse()</code> 输出 AST</td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td>合法验证、计划与优化</td>
+<td><code>LogicalPlan</code>、<code>PhysicalPlan</code></td>
+</tr>
+<tr>
+<td><code>executor</code></td>
+<td>执行器生成与执行</td>
+<td><code>Executor</code>、<code>ExecStmt</code></td>
+</tr>
+<tr>
+<td><code>expression</code></td>
+<td>表达式、运算符、内建函数</td>
+<td><code>Expression</code> 接口</td>
+</tr>
+<tr>
+<td><code>distsql</code></td>
+<td>分布式计算接口</td>
+<td><code>SelectDAG</code>、<code>SelectResult</code></td>
+</tr>
+<tr>
+<td><code>store/tikv</code></td>
+<td>TiKV 的 Go 客户端</td>
+<td><code>tikvStore</code>、<code>rpcClient</code></td>
+</tr>
+<tr>
+<td><code>kv</code></td>
+<td>存储引擎接口</td>
+<td><code>Transaction</code>、<code>Snapshot</code>、<code>Storage</code></td>
+</tr>
+<tr>
+<td><code>ddl</code></td>
+<td>DDL 执行</td>
+<td>job queue、worker、owner</td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>存储空间抽象</td>
+<td>持有 information schema、统计信息</td>
+</tr>
+<tr>
+<td><code>tablecodec</code></td>
+<td>SQL 到 Key-Value 的编解码</td>
+<td>Row&#x2F;Index Key 编码</td>
+</tr>
+<tr>
+<td><code>types</code></td>
+<td>类型相关逻辑</td>
+<td><code>Datum</code>、类型转换</td>
+</tr>
+<tr>
+<td><code>util/chunk</code></td>
+<td>Chunk 数据表示</td>
+<td><code>Chunk</code>、<code>Row</code>、<code>Column</code></td>
+</tr>
+<tr>
+<td><code>server</code></td>
+<td>MySQL 协议与会话管理</td>
+<td><code>clientConn</code>、<code>TiDBContext</code></td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    subgraph SQL层
+        A[server] --&gt; B[parser]
+        B --&gt; C[plan]
+        C --&gt; D[executor]
+        D --&gt; E[distsql]
+    end
+    E --&gt; F[store/tikv]
+    F --&gt; G[TiKV]
+    C --&gt; H[statistics]
+    C --&gt; I[expression]
+    D --&gt; J[tablecodec]
+    J --&gt; F
+    K[ddl] --&gt; F
+    L[domain] --&gt; C</pre>
+
+<h3 id="3-SQL-层与-KV-API-的边界"><a href="#3-SQL-层与-KV-API-的边界" class="headerlink" title="3. SQL 层与 KV API 的边界"></a>3. SQL 层与 KV API 的边界</h3><p>TiDB 不绑定某一种存储引擎，而是要求底层实现 <code>kv</code> 包中定义的接口。最基本的要求是“带事务的 Key-Value 引擎，且提供 Go Driver”，更高级的要求是支持分布式计算接口，使 TiDB 能把部分计算下推。</p>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Transaction</code></td>
+<td>事务基本操作</td>
+</tr>
+<tr>
+<td><code>Retriever</code></td>
+<td>读取数据</td>
+</tr>
+<tr>
+<td><code>Mutator</code></td>
+<td>修改数据</td>
+</tr>
+<tr>
+<td><code>Storage</code></td>
+<td>Driver 提供的基本功能</td>
+</tr>
+<tr>
+<td><code>Snapshot</code></td>
+<td>数据快照上的操作</td>
+</tr>
+<tr>
+<td><code>Iterator</code></td>
+<td><code>Seek</code> 结果的遍历</td>
+</tr>
+</tbody></table>
+<p><code>store/mockstore/mocktikv</code> 在单机存储上模拟 TiKV 行为，既用于本地调试，也用于指导 TiKV 开发 Coprocessor 逻辑。把 <code>Client</code> 抽象出来以后，<code>mocktikv</code> 可以本地实现而不发真实 RPC，这是测试和分层设计的关键。</p>
+<h2 id="三、SQL-的一生：从字节流到结果集"><a href="#三、SQL-的一生：从字节流到结果集" class="headerlink" title="三、SQL 的一生：从字节流到结果集"></a>三、SQL 的一生：从字节流到结果集</h2><p>第三篇文章把 SQL 处理统一成六类核心概念：<code>Session</code>、<code>RecordSet</code>、<code>Plan</code>、<code>LogicalPlan</code>、<code>PhysicalPlan</code>、<code>Executor</code>。</p>
+<pre class="mermaid">sequenceDiagram
+    participant C as Client
+    participant P as Protocol server
+    participant S as Session
+    participant M as Compiler
+    participant E as Executor
+    participant KV as Storage
+    C-&gt;&gt;P: COM_QUERY SQL text
+    P-&gt;&gt;S: Execute(goCtx, sql)
+    S-&gt;&gt;S: Parse 生成 AST
+    S-&gt;&gt;M: Compile(stmtNode)
+    M-&gt;&gt;M: Preprocess
+    M-&gt;&gt;M: Optimize
+    M-&gt;&gt;S: ExecStmt
+    S-&gt;&gt;E: buildExecutor
+    loop Volcano 模型
+        P-&gt;&gt;E: NextChunk
+        E-&gt;&gt;KV: 读取/写入
+        E--&gt;&gt;P: Chunk
+    end
+    P--&gt;&gt;C: ResultSet</pre>
+
+<h3 id="1-协议层入口和出口"><a href="#1-协议层入口和出口" class="headerlink" title="1. 协议层入口和出口"></a>1. 协议层入口和出口</h3><p>连接建立后，<code>clientConn.Run()</code> 循环调用 <code>readPacket()</code> 读网络包，然后调用 <code>dispatch(data)</code>。第一个字节是 MySQL Command 类型，最常见的 <code>COM_QUERY</code> 进入 <code>handleQuery()</code>，最终调用 <code>cc.ctx.Execute(goCtx, sql)</code>。出口是 <code>writeResultset</code>，按照 MySQL 协议写回 Field 列表和行数据。</p>
+<h3 id="2-Session、Parser、Compile、RecordSet"><a href="#2-Session、Parser、Compile、RecordSet" class="headerlink" title="2. Session、Parser、Compile、RecordSet"></a>2. Session、Parser、Compile、RecordSet</h3><p><code>Session.Execute</code> 是语句执行的中枢，并会考虑 AutoCommit、时区等 Session 环境变量。它先调用 Parser 把 SQL 转成 AST，再由 <code>compiler.Compile</code> 完成三个步骤：<code>plan.Preprocess</code> 做合法检查和名字绑定，<code>plan.Optimize</code> 制定并优化查询计划，最后构造 <code>executor.ExecStmt</code>。</p>
+<p><code>RecordSet</code> 是结果集抽象，关键方法包括：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Fields()</code></td>
+<td>获取结果列类型</td>
+</tr>
+<tr>
+<td><code>Next()</code></td>
+<td>逐行获取下一条结果</td>
+</tr>
+<tr>
+<td><code>NextChunk()</code></td>
+<td>批量读取到一个 Chunk</td>
+</tr>
+<tr>
+<td><code>NewChunk()</code></td>
+<td>创建带初始容量的 Chunk</td>
+</tr>
+<tr>
+<td><code>SupportChunk()</code></td>
+<td>是否支持 Chunk 结构</td>
+</tr>
+<tr>
+<td><code>Close()</code></td>
+<td>关闭迭代器</td>
+</tr>
+</tbody></table>
+<h3 id="3-执行器树由-NextChunk-驱动"><a href="#3-执行器树由-NextChunk-驱动" class="headerlink" title="3. 执行器树由 NextChunk 驱动"></a>3. 执行器树由 NextChunk 驱动</h3><p>TiDB 使用 Volcano 模型。物理 Executor 组成树，每层调用下一层的 <code>Next/NextChunk</code> 取数。对于 <code>SELECT c1 FROM t WHERE c2 &gt; 1</code>，如果选择全表扫描加过滤，执行器树就是上层 <code>Selection</code> 从 <code>TableScan</code> 拉数据。</p>
+<p>查询类语句的驱动点在对客户端返回结果的地方，不断调用 <code>rs.Next</code>；Insert 这类不需要返回结果的语句，则在构造 <code>RecordSet</code> 之前通过 <code>handleNoDelayExecutor</code> 直接执行。</p>
+<h2 id="四、Parser-和-AST：语法规则如何变成结构化节点"><a href="#四、Parser-和-AST：语法规则如何变成结构化节点" class="headerlink" title="四、Parser 和 AST：语法规则如何变成结构化节点"></a>四、Parser 和 AST：语法规则如何变成结构化节点</h2><p>第五篇文章来自社区投稿，讲的是 TiDB SQL Parser 的实现。SQL 解析分为 <code>lexer.go</code> 负责词法和 <code>parser.y</code> 负责语法两部分，<code>parser.y</code> 由 BNF 工具转化生成，再用 <code>goyacc</code> 生成 <code>parser.go</code>。</p>
+<pre class="mermaid">flowchart LR
+    A[SQL 文本] --&gt; B[Lexer 切 token]
+    B --&gt; C[Parser.y 语法规则]
+    C --&gt; D[goyacc 生成 parser.go]
+    D --&gt; E[AST StmtNode]
+    E --&gt; F[Visitor 遍历与转换]</pre>
+
+<p><code>parser.y</code> 中的产生式与 SQL 语法一一对应，例如 <code>SelectStmt</code> 的产生式包含 <code>SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT ...</code>，其 action 构建 <code>ast.SelectStmt</code>。<code>ast.SelectStmt</code> 的字段也直接对应这些子句：<code>Fields</code> 对应选择列表，<code>Where</code> 对应过滤条件，<code>From</code> 对应表引用，<code>Limit</code> 对应 LIMIT。</p>
+<p>大部分 AST 节点实现 <code>ast.Node</code> 接口，通过 <code>Accept</code> 方法支持 Visitor 模式。这意味着后续很多优化不是直接改写字符串，而是在 AST 树或计划树上递归遍历和替换节点。</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">type</span> visitor <span class="keyword">struct</span>&#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="params">(v *visitor)</span></span> Enter(in ast.Node) (out ast.Node, skipChildren <span class="type">bool</span>) &#123;</span><br><span class="line">    <span class="keyword">return</span> in, <span class="literal">false</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">func</span> <span class="params">(v *visitor)</span></span> Leave(in ast.Node) (out ast.Node, ok <span class="type">bool</span>) &#123;</span><br><span class="line">    <span class="keyword">return</span> in, <span class="literal">true</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这是文章中的 Visitor 骨架。理解它，就能理解后面的列裁剪、谓词下推等优化为什么都表现为对树的递归操作。</p>
+<h2 id="五、Insert-与-Select：两条最小执行路径"><a href="#五、Insert-与-Select：两条最小执行路径" class="headerlink" title="五、Insert 与 Select：两条最小执行路径"></a>五、Insert 与 Select：两条最小执行路径</h2><h3 id="1-Insert-概览：写入一行数据经过什么"><a href="#1-Insert-概览：写入一行数据经过什么" class="headerlink" title="1. Insert 概览：写入一行数据经过什么"></a>1. Insert 概览：写入一行数据经过什么</h3><p>第四篇文章用 <code>INSERT INTO t VALUES (&quot;pingcap001&quot;, &quot;pingcap&quot;, 3)</code> 说明写入的最小路径。Parser 将其解析为 <code>ast.InsertStmt</code>，其中 <code>Table</code> 表示目标表，<code>Lists</code> 是二维数组，每一行对应一条待插入数据。<code>planBuilder.buildInsert()</code> 补全 Database、Table、Column 等 Schema 信息，并把 <code>ast.ExprNode</code> 转成 <code>expression.Expression</code>。</p>
+<pre class="mermaid">flowchart TD
+    A[Parser 生成 InsertStmt] --&gt; B[buildInsert 补全 Schema]
+    B --&gt; C[表达式转 expression.Expression]
+    C --&gt; D[生成 InsertExec]
+    D --&gt; E[getRows 对每行求值]
+    E --&gt; F[AddRecord 写 Row 和 Index KV]
+    F --&gt; G[写入事务缓存]
+    G --&gt; H[事务提交到存储]</pre>
+
+<p><code>Insert</code> 的 Plan 只实现 <code>Plan</code> 接口，不是 <code>LogicalPlan</code>，因此不进入 <code>doOptimize</code>。简单的 Show 等语句也类似。真正写入时，<code>AddRecord</code> 分别构造 Row Key&#x2F;Value 和 Index Key&#x2F;Value，然后通过 <code>txn.Set</code> 写入当前事务缓存。</p>
+<p>非唯一索引的 Value 写成 <code>0</code> 以节省空间；唯一索引则保存 <code>encodeHandle(h)</code>，用于定位行。</p>
+<h3 id="2-Select-概览：第一次进入优化器和-Coprocessor"><a href="#2-Select-概览：第一次进入优化器和-Coprocessor" class="headerlink" title="2. Select 概览：第一次进入优化器和 Coprocessor"></a>2. Select 概览：第一次进入优化器和 Coprocessor</h3><p>第六篇文章用 <code>SELECT name FROM t WHERE age &gt; 10</code> 讲解查询路径。与 Insert 相比，Select 有三个关键差异：必须优化、需要与存储计算模块交互、需要向客户端返回结果集。</p>
+<pre class="mermaid">flowchart TD
+    A[SelectStmt] --&gt; B[buildSelect 生成 LogicalPlan]
+    B --&gt; C[logicalOptimize 逐规则优化]
+    C --&gt; D[dagPhysicalOptimize]
+    D --&gt; E[PhysicalPlan 打包为 Task]
+    E --&gt; F[CopTask 下推 TiKV]
+    E --&gt; G[RootTask 留在 TiDB]
+    F --&gt; H[DistSQL 汇总 Region 结果]
+    G --&gt; H
+    H --&gt; I[返回 Chunk]</pre>
+
+<p><code>logicalOptimize</code> 按 <code>optRuleList</code> 中的规则顺序应用，用 bitmask 控制启用哪些规则。文章中的规则列表包括 <code>columnPruner</code>、<code>maxMinEliminator</code>、<code>projectionEliminater</code>、<code>buildKeySolver</code>、<code>decorrelateSolver</code>、<code>ppdSolver</code>、<code>aggregationOptimizer</code>、<code>pushDownTopNOptimizer</code>。作者提醒：大多数规则应用后一定会更好，但其中有一条并不一定更好，需要留意规则成立条件。</p>
+<p><code>dagPhysicalOptimize</code> 调用 <code>preparePossibleProperties()</code>、<code>deriveStats()</code>、<code>convert2PhysicalPlan()</code>，递归生成物理算子并估算代价，用 <code>task</code> 保存结果。<code>Task</code> 表示能在单个节点上、不依赖其他节点数据交换而完成的一系列操作，文章时代主要实现 <code>CopTask</code> 和 <code>RootTask</code>。<code>age &gt; 10</code> 这类条件会被识别为可下推表达式，合并进 <code>PhysicalTableScan</code>。</p>
+<h3 id="3-Coprocessor-和-DistSQL"><a href="#3-Coprocessor-和-DistSQL" class="headerlink" title="3. Coprocessor 和 DistSQL"></a>3. Coprocessor 和 DistSQL</h3><p>Coprocessor 借鉴 HBase，是注入存储引擎的一段计算逻辑。SQL 层分析出要处理的数据 Key Range，按 PD 中的 Region 信息把 Range 切分，再发给对应 Region 的 TiKV。TiKV 返回多个 Region 的局部结果，TiDB 汇总并继续由 Root Operator 处理。</p>
+<p><code>distsql.SelectDAG</code> 是统一分布式查询接口。<code>SelectResult</code> 代表一次查询的全部结果，调用方不断 <code>NextChunk</code> 直到没有数据。可下推到 TiKV 的算子当时包括 <code>TableScan</code>、<code>IndexScan</code>、<code>Selection</code>、<code>TopN</code>、<code>Limit</code>、<code>PartialAggregation</code>。</p>
+<pre class="mermaid">flowchart LR
+    A[SQL] --&gt; B[多个 DistSQL 请求]
+    B --&gt; C[每个 DistSQL 涉及多个 Region]
+    C --&gt; D[多个 Coprocessor 请求]
+    D --&gt; E[TiKV 本地计算]
+    E --&gt; F[Region 局部结果]
+    F --&gt; G[TiDB Root Executor 汇总]</pre>
+
+<h2 id="六、优化器：RBO-与-CBO-如何选择计划"><a href="#六、优化器：RBO-与-CBO-如何选择计划" class="headerlink" title="六、优化器：RBO 与 CBO 如何选择计划"></a>六、优化器：RBO 与 CBO 如何选择计划</h2><p>优化器分两个阶段。逻辑优化依据关系代数等价变换做规则优化，物理优化依据统计信息估算代价选择实现。第七、八、二十一篇文章分别覆盖 RBO 上篇、CBO 和 RBO 下篇。</p>
+<h3 id="1-逻辑算子和-RBO-规则"><a href="#1-逻辑算子和-RBO-规则" class="headerlink" title="1. 逻辑算子和 RBO 规则"></a>1. 逻辑算子和 RBO 规则</h3><p>最基础的逻辑算子是 <code>DataSource</code>、<code>Selection</code>、<code>Projection</code>、<code>Join</code>，即选择、投影、连接 SPJ；此外还有 <code>Sort</code>、<code>Aggregation</code>、<code>Apply</code>。</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>解决的问题</th>
+<th>代码位置或接口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>列裁剪</td>
+<td>只保留算子真正需要的列</td>
+<td><code>column_pruning.go</code>、<code>PruneColumns</code></td>
+</tr>
+<tr>
+<td>最大最小消除</td>
+<td>把 <code>min/max</code> 改写成 <code>order by + limit</code></td>
+<td><code>max_min_eliminate.go</code></td>
+</tr>
+<tr>
+<td>投影消除</td>
+<td>去掉输出列相同的冗余 Projection</td>
+<td><code>eliminate_projection.go</code></td>
+</tr>
+<tr>
+<td>谓词下推</td>
+<td>把过滤条件推到接近叶子节点</td>
+<td><code>predicate_push_down.go</code></td>
+</tr>
+<tr>
+<td>构建节点属性</td>
+<td>传递 unique key 和 MaxOneRow</td>
+<td><code>build_key_info.go</code></td>
+</tr>
+<tr>
+<td>聚合消除</td>
+<td>唯一分组列上的聚合展开成投影</td>
+<td><code>rule_aggregation_elimination.go</code></td>
+</tr>
+<tr>
+<td>外连接消除</td>
+<td>条件满足时整个移除 Join</td>
+<td><code>rule_join_elimination.go</code></td>
+</tr>
+<tr>
+<td>子查询去相关</td>
+<td>把 LogicalApply 转成 LogicalJoin</td>
+<td><code>rule_decorrelate.go</code></td>
+</tr>
+</tbody></table>
+<h3 id="2-几条规则的机制细节"><a href="#2-几条规则的机制细节" class="headerlink" title="2. 几条规则的机制细节"></a>2. 几条规则的机制细节</h3><p><strong>列裁剪</strong>自顶向下进行。某节点需要的列等于它自己需要的列加上父节点需要的列，因此越靠近叶子，需要的列越多。影响最大的是 <code>Projection</code>、<code>DataSource</code>、<code>Aggregation</code>。</p>
+<p><strong>最大最小消除</strong>把 <code>select min(id) from t</code> 改写成类似 <code>select id from t order by id desc limit 1</code>。当 <code>id</code> 有主键或索引时，<code>Sort</code> 可以消除，从全表扫描变成只读第一条数据。改写要额外处理 NULL。</p>
+<p><strong>谓词下推</strong>中，Join 先尝试把左外&#x2F;右外连接转成内连接。判断条件可以总结为：如果谓词一定会过滤掉含 NULL 的行，外连接就可以转内连接。例如用 NULL 计算后为 false 的条件，或者 AND 连接的多个可过滤 NULL 条件；OR 条件需要每个子项都过滤 NULL。</p>
+<pre class="mermaid">flowchart TD
+    A[收集所有过滤条件] --&gt; B{是否外连接且条件过滤 NULL}
+    B --&gt;|是| C[改写成内连接]
+    B --&gt;|否| D[保持外连接语义]
+    C --&gt; E[区分等值条件与左右表条件]
+    D --&gt; E
+    E --&gt; F[左右条件分别下推]
+    F --&gt; G[剩余条件留在 Join 或包成 Selection]</pre>
+
+<p>谓词下推不能推过 <code>MaxOneRow</code> 和 <code>Limit</code>，因为先 Limit 再 Selection 与先 Selection 再 Limit 结果不同。</p>
+<p><strong>构建节点属性</strong>不是优化本身，而是为后续优化准备信息。<code>build_key_info</code> 把主键和带 NotNull 的唯一索引列从叶子节点向上传递，让每个节点知道自己的输出在哪些列上具有唯一性。<code>MaxOneRow</code> 属性也在此传播。</p>
+<h3 id="3-CBO-的框架"><a href="#3-CBO-的框架" class="headerlink" title="3. CBO 的框架"></a>3. CBO 的框架</h3><p>第八篇文章说明物理优化在 <code>plan/optimizer.go</code> 的 <code>dagPhysicalOptimize</code> 中完成。三个关键步骤是 <code>preparePossibleProperties</code>、<code>deriveStats</code>、<code>convert2PhysicalPlan</code>。</p>
+<pre class="mermaid">flowchart TD
+    A[LogicalPlan] --&gt; B[preparePossibleProperties 剪枝属性]
+    B --&gt; C[deriveStats 计算统计信息]
+    C --&gt; D[convert2PhysicalPlan]
+    D --&gt; E[genPhysPlansByReqProp 生成候选物理算子]
+    E --&gt; F[getBestTask 递归比较子节点代价]
+    F --&gt; G[选择代价最小的 Task]
+    G --&gt; H[ResolveIndices 得到物理计划]</pre>
+
+<p>CBO 采用自顶向下的记忆化搜索。每个算子根据自己的 <code>required property</code> 生成不同物理实现，并递归向子节点传递属性。<code>property</code> 的例子是“按哪些列有序”。Stream Agg 要求按 Group By 列有序，Hash Agg 无此要求；Sort Merge Join 要求按 Join Key 有序，因此 DataSource 只能选择满足属性的索引扫描。</p>
+<p>记忆化搜索用 <code>prop</code> 的 hash 查表，避免重复计算同一个算子在同一属性下的代价。</p>
+<p><code>required property</code> 是对算子返回值的要求，尤其是排序属性。<code>preparePossibleProperties</code> 会利用表上的主键和索引信息剪掉不必要的属性组合。例如两个等值连接条件可能产生 n! 种属性顺序，但实际只保留表和索引自身能提供的属性。</p>
+<h3 id="4-代价评估和统计信息"><a href="#4-代价评估和统计信息" class="headerlink" title="4. 代价评估和统计信息"></a>4. 代价评估和统计信息</h3><p><code>statsInfo</code> 包含 <code>count</code> 和 <code>cardinality</code> 两个字段。<code>count</code> 是表行数，<code>cardinality</code> 是每一列不同值的数量。DNV 的真实统计公式是 <code>statsTable.count / histogram.count * hist.NDV</code>；没有统计时使用 <code>statsTable.count * distinctFactor</code> 估计。</p>
+<table>
+<thead>
+<tr>
+<th>算子</th>
+<th>输出行数估算</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DataSource</td>
+<td>先取 count&#x2F;cardinality，再用下推表达式的 selectivity 调整</td>
+</tr>
+<tr>
+<td>LogicalJoin</td>
+<td><code>N(s) * N(t) / (V(s.key) * V(t.key)) * Min(V(s.key), V(t.key))</code></td>
+</tr>
+<tr>
+<td>PhysicalLimit</td>
+<td>可由 Limit 行数直接约束</td>
+</tr>
+<tr>
+<td>TopN</td>
+<td>即使只取前 N 行，IndexScan 的期望读行仍可能很大</td>
+</tr>
+</tbody></table>
+<p>通用代价公式是 <code>Cost(p) = N(p)*FN + M(p)*FM + C(p)*FC</code>，其中 N、M、C 分别表示网络、内存、CPU 开销，F 是因子。</p>
+<p><code>task</code> 在文章时代分 <code>cop single</code>、<code>cop double</code>、<code>root</code>。区分单次读和两次读很重要：<code>IndexScan(a = 1 and b &lt; 1) -&gt; TableScan -&gt; Selection(c &lt; 1)</code> 是 double read，<code>IndexScan(b &lt; 1) -&gt; Selection(a = 1 and c &lt; 1)</code> 是 single read。如果在最底层过早比较，可能错误舍弃 single read；应把比较推迟到 Selection 完成后再用真实代价判断。</p>
+<h3 id="5-RBO-下篇：聚合、外连接和子查询"><a href="#5-RBO-下篇：聚合、外连接和子查询" class="headerlink" title="5. RBO 下篇：聚合、外连接和子查询"></a>5. RBO 下篇：聚合、外连接和子查询</h3><p><strong>聚合消除</strong>利用 unique key 属性。<code>select max(a) from t group by t.pk</code> 可以改写成 <code>select a from t</code>；<code>select count(a) from t group by t.pk</code> 可以改写成 <code>select if(isnull(a), 0, 1) from t</code>。关键在于通过下层节点的 unique key 信息判断 Group By 列是否唯一。</p>
+<p><strong>外连接消除</strong>把整个 Join 从查询中删除，条件是：父算子只使用 outer plan 输出的列，并且 inner plan 在 Join Key 上具有唯一性，或者父算子对结果去重。因为 outer 行在连接结果中至少出现一次；若 inner key 唯一，则正好一次；若父节点去重，多次匹配也能消除。</p>
+<p><strong>子查询优化</strong>区分非相关和相关子查询。</p>
+<table>
+<thead>
+<tr>
+<th>子查询类型</th>
+<th>处理方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>非相关标量子查询</td>
+<td>子查询展开</td>
+<td>先执行子查询，再用结果改写表达式</td>
+</tr>
+<tr>
+<td><code>IN (subquery)</code></td>
+<td>转成 inner join</td>
+<td>对子查询输出做 distinct 后连接</td>
+</tr>
+<tr>
+<td>相关子查询</td>
+<td>先转 LogicalApply</td>
+<td>对 outer 每一行传相关列执行 inner plan</td>
+</tr>
+<tr>
+<td>可去相关的 LogicalApply</td>
+<td>算子提升为 LogicalJoin</td>
+<td>提升 Selection、MaxOneRow、Projection、Aggregation</td>
+</tr>
+</tbody></table>
+<p><code>IN (subquery)</code> 转 Join 的原因在文章里说得很具体：子查询展开要一次性把 inner 表数据拉回 TiDB 缓存；转成 Join 后，如果选择 IndexLookUpJoin，可以把 outer 的每一行作为 inner 表的 range，按需只取少量数据。这个转换并不总是更优，<code>t1</code> 很大而 <code>t2</code> 很小时，展开子查询可能更好，所以有参数控制。</p>
+<p>去相关的核心是把 inner plan 中包含相关列的算子提升到 LogicalApply 之中或之上。当 inner plan 不再引用 outer 列，LogicalApply 就变成普通 LogicalJoin。</p>
+<p>聚合提升是去相关中最受限的一种：</p>
+<table>
+<thead>
+<tr>
+<th>限定条件</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LogicalApply 必须是 inner join 或 left join</td>
+<td>semi join 不输出 inner 列，无法上提聚合</td>
+</tr>
+<tr>
+<td>LogicalApply 本身不能有 join condition</td>
+<td>提升后要把相关条件变成 join condition，否则聚合输入变化</td>
+</tr>
+<tr>
+<td>相关列在 outer 输出中唯一</td>
+<td>不唯一会导致同一 outer 值在 join 后重复计数</td>
+</tr>
+<tr>
+<td>聚合函数满足输入为 null 时输出 null</td>
+<td>无匹配时 left join 产生 null，需保持结果一致</td>
+</tr>
+</tbody></table>
+<p>提升后连接类型强制改为 left join，并新增相关列作为 Group By 列。</p>
+<h2 id="七、统计信息：让代价估算有数据依据"><a href="#七、统计信息：让代价估算有数据依据" class="headerlink" title="七、统计信息：让代价估算有数据依据"></a>七、统计信息：让代价估算有数据依据</h2><p>第十二篇讲原理，第十四篇讲源码。TiDB 维护的统计信息包括总行数、列的等深直方图、Count-Min Sketch、NULL 数、平均长度、不同值数量等。</p>
+<h3 id="1-等深直方图和-Count-Min-Sketch"><a href="#1-等深直方图和-Count-Min-Sketch" class="headerlink" title="1. 等深直方图和 Count-Min Sketch"></a>1. 等深直方图和 Count-Min Sketch</h3><table>
+<thead>
+<tr>
+<th>结构</th>
+<th>用途</th>
+<th>估算方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>等深直方图</td>
+<td>范围查询</td>
+<td>完整覆盖桶取桶深，部分覆盖桶按均匀比例估算</td>
+</tr>
+<tr>
+<td>Count-Min Sketch</td>
+<td>等值查询</td>
+<td>用 d 个 hash 找到 d 个计数，取最小值</td>
+</tr>
+<tr>
+<td>Count-Mean-Min Sketch</td>
+<td>修正 CM Sketch 偏大</td>
+<td>每行减去其他值的噪声，取各行估计中位数</td>
+</tr>
+</tbody></table>
+<p>等深直方图保证每个桶的值数量尽量相等，最坏情况下也能有较好误差保证。范围估算时，如果区间覆盖了一个桶的一部分，就用比例估算，例如 <code>[1.6,1.9]</code> 中有 3 个值，则 <code>[1.7,1.9]</code> 估算为 <code>(1.9-1.7)/(1.9-1.6)*3=2</code>。字符串类型需要先映射成数字再算比例。</p>
+<p>CM Sketch 维护 <code>d*w</code> 的计数数组，用 d 个独立 hash 函数更新和查询，查询取最小值。由于 CM Sketch 的估计不小于实际值，TiDB 用 Count-Mean-Min 变体：用 <code>(N - CM[i,j])/(w-1)</code> 估计噪声，再用 <code>CM[i,j]</code> 减去噪声，最后取各行中位数。</p>
+<h3 id="2-直方图的创建"><a href="#2-直方图的创建" class="headerlink" title="2. 直方图的创建"></a>2. 直方图的创建</h3><p>列直方图先蓄水池抽样，再对样本排序，确定桶深，顺序扫描值建桶。规则是：相同值必须放在同一个桶，即使桶已满；不同值且当前桶已满时才开新桶。</p>
+<p>索引数据已经有序，但事先不知道行数，所以初始桶深为 1；当所需桶数超过当前深度，就把每两个桶合并成一个，并把桶深翻倍。各 Region 的直方图合并时，要先处理交界处上下界相等的桶，保证同一个值只出现在一个桶；超过桶数限制后再两两合并。</p>
+<h3 id="3-动态更新"><a href="#3-动态更新" class="headerlink" title="3. 动态更新"></a>3. 动态更新</h3><p>2.0 引入、2.1-beta 默认打开的动态更新，用查询反馈调整直方图桶高、桶边界和 CM Sketch。</p>
+<pre class="mermaid">flowchart TD
+    A[查询范围按桶边界切分] --&gt; B[TiKV 返回每个范围的真实行数]
+    B --&gt; C[QueryFeedback 收集]
+    C --&gt; D[更新桶高]
+    C --&gt; E[分裂与合并桶]
+    C --&gt; F[更新 CM Sketch]
+    E --&gt; G[使查询边界接近桶边界]</pre>
+
+<p>桶分裂解决“边界误差来自均匀分布假设”的问题。最多分裂 10 个桶时，一个桶落入 10% 查询点可分裂一次，20% 可分裂两次，依此类推。分裂边界选择简单做法是假定查询点距离相等，每隔几个点取一个边界。分裂后的桶不能合并；合并时优先合并误差最小的连续桶。</p>
+<h3 id="4-Selectivity-与多列估算"><a href="#4-Selectivity-与多列估算" class="headerlink" title="4. Selectivity 与多列估算"></a>4. Selectivity 与多列估算</h3><p><code>Selectivity</code> 是统计信息对优化器最重要的接口。它把条件分成尽量少的组，每组用某一列或某一索引的统计信息估计，从而减少列独立假设。</p>
+<p>算法先用 <code>int64</code> bitset 表示每个列或索引能覆盖哪些条件，再用贪心选择覆盖最多未覆盖条件的 bitset；能覆盖同样多条件时优先选 <code>pkType</code> 或 <code>indexType</code>。最后对每组统计信息做估计，并用独立性假设组合成最终结果。索引前缀条件可以整体编码后估计，不必假设列间独立。</p>
+<h2 id="八、三种-Join：Hash、Sort-Merge、Index-Lookup"><a href="#八、三种-Join：Hash、Sort-Merge、Index-Lookup" class="headerlink" title="八、三种 Join：Hash、Sort Merge、Index Lookup"></a>八、三种 Join：Hash、Sort Merge、Index Lookup</h2><h3 id="1-Hash-Join"><a href="#1-Hash-Join" class="headerlink" title="1. Hash Join"></a>1. Hash Join</h3><p>Hash Join 选择 Inner 表建哈希表，Outer 表做探测。使用 Inner&#x2F;Outer 而不是小表&#x2F;大表，是因为 Left Outer Join 等场景下只能由语义决定哪边建表。</p>
+<pre class="mermaid">flowchart TD
+    A[Main Thread] --&gt; B[fetchInnerRows 读 Inner]
+    B --&gt; C[buildHashTableForList 建 MVMap]
+    C --&gt; D[启动 Outer Fetcher 与 Join Worker]
+    D --&gt; E[Outer Fetcher 分发 Outer Chunk]
+    E --&gt; F[Join Worker 计算匹配]
+    F --&gt; G[结果经 joinResultCh 回 Main Thread]
+    G --&gt; H[NextChunk 交换结果并归还 Chunk]</pre>
+
+<p>哈希表本质是 <code>MVMap</code>，Key 和 Value 都是 <code>[]byte</code>，并允许一个 Key 有多个 Value，正好处理 Join Key 多行对应的问题。Value 存的是行位置信息。</p>
+<p>线程分工：</p>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>数量</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Main Thread</td>
+<td>1</td>
+<td>读 Inner、建表、启动后台任务、返回结果</td>
+</tr>
+<tr>
+<td>Outer Fetcher</td>
+<td>1</td>
+<td>读 Outer 数据并分发给 Join Worker</td>
+</tr>
+<tr>
+<td>Join Worker</td>
+<td>默认 5</td>
+<td>查表、匹配、写结果</td>
+</tr>
+</tbody></table>
+<p>Outer Fetcher 和 Join Worker 之间通过两个 channel 协作：<code>outerResultChs[i]</code> 把 Outer Chunk 发给对应 Worker；<code>outerChkResourceCh</code> 把用完的 Chunk 归还并指定接收者。Join Worker 与 Main Thread 之间也通过 <code>joinChkResourceCh</code> 和 <code>joinResultCh</code> 交换结果和复用内存。</p>
+<p>Join Key 中 NULL 不参与匹配：建 Inner 哈希表时忽略 Join Key 含 NULL 的行，Outer 行 Join Key 含 NULL 时不查表。Join 中的过滤分为 Inner Filter、Outer Filter、等值条件、非等值条件四类；Inner Filter 已被优化器下推，Outer Filter 由 Join Worker 计算，非等值条件在结果集上计算。</p>
+<p>TiDB 用 <code>joinResultGenerator</code> 接口表达两行的 Join 方式，实现 Semi Join、Anti Semi Join、Left Outer Semi Join、Anti Left Outer Semi Join、Left Outer Join、Right Outer Join、Inner Join 七种。</p>
+<h3 id="2-Sort-Merge-Join"><a href="#2-Sort-Merge-Join" class="headerlink" title="2. Sort Merge Join"></a>2. Sort Merge Join</h3><p>SMJ 先按连接属性排序两边，再单次扫描归并。最大消耗是排序，但当连接列是索引列时，可以利用索引有序性避免排序，因此优化器在索引列 Join 时考虑 SMJ。</p>
+<p>执行时，<code>fetchNextInnerRows</code> 和 <code>fetchNextOuterRows</code> 分别读取相同 Join Key 的一组行，然后比较当前值：外大于内时推进内表；外小于内时根据连接类型输出不匹配外行或忽略；相等时对两组做连接。相同 key 很多时，一次读入整个 Join group 有 OOM 风险。后续优化方向包括外表按行迭代、内表用 <code>memory.Tracker</code> 限流，以及多路归并、中间结果落外存。</p>
+<h3 id="3-Index-Lookup-Join"><a href="#3-Index-Lookup-Join" class="headerlink" title="3. Index Lookup Join"></a>3. Index Lookup Join</h3><p>ILJ 在 Block Nested-Loop Join 基础上改进：从 Outer 表取一个 batch，用 Join Key 构造 Inner 表读取范围，只读对应范围的数据，再逐行 Join。它保序、并行、按需取数。</p>
+<table>
+<thead>
+<tr>
+<th>线程</th>
+<th>数量</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Outer Worker</td>
+<td>1</td>
+<td>按 batch 读 Outer 并构建 task</td>
+</tr>
+<tr>
+<td>Inner Worker</td>
+<td>默认 4</td>
+<td>构建 Inner 范围、读数据、建哈希表</td>
+</tr>
+<tr>
+<td>Main Thread</td>
+<td>1</td>
+<td>按序 probe 并生成 Join 结果</td>
+</tr>
+</tbody></table>
+<p>动态 batch 大小很关键。固定 batch 大时，小表任务量不均匀；batch 小时，Inner 表可能被反复读、线程切换多。因此用 <code>increaseBatchSize</code> 指数递增，最大由 <code>tidb_index_join_batch_size</code> 控制，默认 25000。<code>VectorizedFilter</code> 用与行数等长的 bool slice 记录过滤结果，避免复制提取满足条件的行。</p>
+<p>Inner Worker 的关键步骤是 <code>constructDatumLookupKeys</code> 计算 Join Keys，<code>sortAndDedupDatumLookUpKeys</code> 对 keys 去重，<code>fetchInnerResult</code> 按范围读 Inner 数据，<code>buildLookUpMap</code> 为 Inner 数据建哈希表。去重避免一个 batch 内相同 Join Key 重复扫 Inner。</p>
+<pre class="mermaid">sequenceDiagram
+    participant O as Outer Worker
+    participant I as Inner Worker
+    participant M as Main Thread
+    O-&gt;&gt;O: 读 Outer batch，动态增大 batch
+    O-&gt;&gt;I: 发送 task
+    O-&gt;&gt;M: 按序发送 task
+    I-&gt;&gt;I: 计算并去重 Join Keys
+    I-&gt;&gt;I: 构造 Inner 扫描范围并读数据
+    I-&gt;&gt;I: 建立 lookupMap
+    I--&gt;&gt;M: doneCh 通知 task 完成
+    M-&gt;&gt;M: 等待任务完成，逐行 probe 并 Join</pre>
+
+<h2 id="九、Chunk-与执行框架：为什么批量执行更快"><a href="#九、Chunk-与执行框架：为什么批量执行更快" class="headerlink" title="九、Chunk 与执行框架：为什么批量执行更快"></a>九、Chunk 与执行框架：为什么批量执行更快</h2><p>第十篇文章解释 TiDB 2.0 引入的 Chunk 结构，以及从逐行 Datum 到批量 Chunk 的演进。</p>
+<h3 id="1-Chunk-是列存数据块"><a href="#1-Chunk-是列存数据块" class="headerlink" title="1. Chunk 是列存数据块"></a>1. Chunk 是列存数据块</h3><p>Chunk 的特性：只读、不支持随机写、只支持追加写、列存。本质是 <code>Column</code> 的集合。Column 参考 Apache Arrow 实现，按数据类型分定长和变长。</p>
+<table>
+<thead>
+<tr>
+<th>Column 类型</th>
+<th>适用数据</th>
+<th>存储方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定长 Column</td>
+<td>Double、Bigint、Decimal 等</td>
+<td>数据连续存于 <code>data</code>，<code>elemBuf</code> 辅助编解码</td>
+</tr>
+<tr>
+<td>变长 Column</td>
+<td>Char、Varchar 等</td>
+<td>数据连续存于 <code>data</code>，<code>offsets</code> 记录偏移</td>
+</tr>
+</tbody></table>
+<p>Column 的关键字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>length</code></td>
+<td>行数</td>
+</tr>
+<tr>
+<td><code>nullCount</code></td>
+<td>NULL 数量</td>
+</tr>
+<tr>
+<td><code>nullBitmap</code></td>
+<td>每个元素是否 NULL，0 为 NULL、1 为非 NULL</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>实际数据</td>
+</tr>
+<tr>
+<td><code>offsets</code></td>
+<td>变长数据偏移</td>
+</tr>
+<tr>
+<td><code>elemBuf</code></td>
+<td>定长数据读写缓冲区</td>
+</tr>
+</tbody></table>
+<p>追加定长非 NULL 值时，先把数据复制到 <code>elemBuf</code>，再把 <code>elemBuf</code> 内容 append 到 <code>data</code>，最后向 <code>nullBitmap</code> 追加 1。追加变长值则先 append 数据，再追加 1 和当前 <code>data</code> 长度。追加 NULL 时向 <code>nullBitmap</code> 写 0；定长列还要占位，变长列只更新 offsets。</p>
+<p><code>Row</code> 是逻辑概念。同一 Row 的数据存在 Chunk 的各 Column 中，内存不连续，但获取 Row 时不需要复制。Row 提供 <code>GetInt64</code>、<code>GetString</code> 等读取方法。</p>
+<h3 id="2-旧执行框架的代价"><a href="#2-旧执行框架的代价" class="headerlink" title="2. 旧执行框架的代价"></a>2. 旧执行框架的代价</h3><p>旧框架每次调用 Child 的 <code>Next</code> 获取一个 Datum Row。优点简单易用，但问题明显：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>函数调用次数多</td>
+<td>大数据量时框架开销大</td>
+</tr>
+<tr>
+<td>Datum 内存浪费</td>
+<td>存 8 字节整数约需 56 字节</td>
+</tr>
+<tr>
+<td>Datum 不重用</td>
+<td>GC 压力大</td>
+</tr>
+<tr>
+<td>一次只出一行</td>
+<td>不利于缓存和 CPU pipeline</td>
+</tr>
+<tr>
+<td>interface 类型数据</td>
+<td>内存统计困难</td>
+</tr>
+</tbody></table>
+<h3 id="3-新框架用-NextChunk-批量取数"><a href="#3-新框架用-NextChunk-批量取数" class="headerlink" title="3. 新框架用 NextChunk 批量取数"></a>3. 新框架用 NextChunk 批量取数</h3><p>新框架由 Child 把产出写入 Parent 传下来的 Chunk，批量大小由 <code>tidb_max_chunk_size</code> 控制，默认 1024 行。它减少函数调用次数、提高内存紧凑度、复用 Chunk 降低 GC 压力、列式计算更缓存友好、便于直接统计内存。</p>
+<p>对 TP 查询，一开始就分配 1024 行不一定最优，文中也给出了对应的优化讨论入口。</p>
+<pre class="mermaid">flowchart LR
+    A[Parent Executor] --&gt;|NextChunk + chk| B[Child Executor]
+    B --&gt;|批量写入 chk| A
+    A --&gt; C[按列处理数据]
+    C --&gt; D[输出结果]</pre>
+
+<h2 id="十、INSERT-语句家族与冲突处理"><a href="#十、INSERT-语句家族与冲突处理" class="headerlink" title="十、INSERT 语句家族与冲突处理"></a>十、INSERT 语句家族与冲突处理</h2><p>第十六篇文章把 INSERT 分成六种：Basic INSERT、INSERT IGNORE、INSERT ON DUPLICATE KEY UPDATE、INSERT IGNORE ON DUPLICATE KEY UPDATE、REPLACE、LOAD DATA。</p>
+<table>
+<thead>
+<tr>
+<th>语句</th>
+<th>唯一约束冲突时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Basic INSERT</td>
+<td>报错返回</td>
+</tr>
+<tr>
+<td>INSERT IGNORE</td>
+<td>忽略当前行，记录 warning</td>
+</tr>
+<tr>
+<td>INSERT ON DUPLICATE KEY UPDATE</td>
+<td>更新冲突行，再次冲突则报错</td>
+</tr>
+<tr>
+<td>INSERT IGNORE ON DUPLICATE KEY UPDATE</td>
+<td>更新冲突行，再次冲突则忽略并记 warning</td>
+</tr>
+<tr>
+<td>REPLACE</td>
+<td>删除所有冲突行后插入</td>
+</tr>
+<tr>
+<td>LOAD DATA</td>
+<td>语义同 INSERT IGNORE，数据来自文件</td>
+</tr>
+</tbody></table>
+<h3 id="1-TiDB-与-MySQL-的检测时机差异"><a href="#1-TiDB-与-MySQL-的检测时机差异" class="headerlink" title="1. TiDB 与 MySQL 的检测时机差异"></a>1. TiDB 与 MySQL 的检测时机差异</h3><p>文章用 <code>INSERT INTO t VALUES (1)</code> 在事务中的例子说明：MySQL 在语句执行时检测唯一冲突，TiDB 在事务提交时才检测。原因是 TiDB 与 TiKV 分层，事务内读操作必须从存储引擎取数，而写操作先放本地 <code>memBuffer</code>，提交时一次性写入。<code>insertOneRow</code> 设置 <code>PresumeKeyNotExists</code>，本地未发现冲突时先假设不冲突，提交时用 <code>BatchGet</code> 统一检测待检测数据。</p>
+<h3 id="2-batchChecker"><a href="#2-batchChecker" class="headerlink" title="2. batchChecker"></a>2. batchChecker</h3><p>INSERT IGNORE 不能等到提交时再检测，因为用户要立刻通过 <code>SHOW WARNINGS</code> 知道哪些行未写入，而且事务模块不应理解“哪些行忽略、哪些回滚”的业务细节。</p>
+<p><code>batchChecker</code> 的流程：</p>
+<pre class="mermaid">flowchart TD
+    A[待插入数据] --&gt; B[getKeysNeedCheck 构造唯一约束 Key]
+    B --&gt; C[BatchGetValues 一次读回冲突 Key]
+    C --&gt; D[得到 Key-Value map]
+    D --&gt; E[逐行检查是否命中冲突]
+    E --&gt;|冲突| F[记 warning 并跳过]
+    E --&gt;|不冲突| G[安全插入]</pre>
+
+<p>对 INSERT ON DUPLICATE KEY UPDATE，除读冲突 Key 外，还要把冲突行对应的记录一次 <code>BatchGetValues</code> 读回，为 UPDATE 准备旧值。<code>fillBackKeys</code> 处理同一语句内行间冲突：例如 <code>INSERT INTO t VALUES (1),(1) ON DUPLICATE KEY UPDATE i=i</code> 时，第二个 1 与第一个 1 冲突，需要更新第一个 1，并把更新后的 Key-Value 放回冲突 map，供后续行检查。</p>
+<p>REPLACE 是“一对多”语句。一个待插入行可能同时与多行冲突，例如表有五个唯一索引时，REPLACE 会删除五个冲突行再插入，实际影响 5 行。</p>
+<h2 id="十一、DDL：在线异步-Schema-变更"><a href="#十一、DDL：在线异步-Schema-变更" class="headerlink" title="十一、DDL：在线异步 Schema 变更"></a>十一、DDL：在线异步 Schema 变更</h2><p>第十七篇文章讲 TiDB 如何用 Google F1 的在线异步 schema 变更算法实现无锁在线 DDL。</p>
+<h3 id="1-owner-与-worker"><a href="#1-owner-与-worker" class="headerlink" title="1. owner 与 worker"></a>1. owner 与 worker</h3><p>同一时刻只有一个节点执行 DDL。每个节点都有 <code>worker</code>，但只有当选 <code>owner</code> 的节点，其 worker 才有权处理 DDL。owner 通过 Etcd 选举产生，有任期和续约；owner 宕机后其他节点重新选举。</p>
+<pre class="mermaid">flowchart LR
+    A[任意 TiDB 接收 DDL] --&gt; B[封装 job 放入持久化 job queue]
+    B --&gt; C[owner worker 取 job]
+    C --&gt; D[执行状态变更]
+    D --&gt; E[finishDDLJob 移入 history queue]
+    F[syncer] --&gt;|schema version 同步| A
+    F --&gt; G[follower]</pre>
+
+<p>DDL job queue 和 history queue 都持久化在 TiKV。相关文件包括 <code>ddl.go</code>、<code>ddl_api.go</code>、<code>ddl_worker.go</code>、<code>syncer.go</code> 和 <code>owner</code> 目录。</p>
+<h3 id="2-四类-DDL-的机制"><a href="#2-四类-DDL-的机制" class="headerlink" title="2. 四类 DDL 的机制"></a>2. 四类 DDL 的机制</h3><table>
+<thead>
+<tr>
+<th>DDL</th>
+<th>核心动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Create table</td>
+<td>生成 TableInfo，持久化到 TiKV，更新 job 状态</td>
+</tr>
+<tr>
+<td>Add index</td>
+<td>修改 TableInfo，并回填已有数据的 index record</td>
+</tr>
+<tr>
+<td>Drop column</td>
+<td>修改 TableInfo，解码时按元信息忽略旧列数据</td>
+</tr>
+<tr>
+<td>Drop table</td>
+<td>删除 TableInfo，数据范围交给 GC 后删除</td>
+</tr>
+</tbody></table>
+<p>Add index 最复杂。IndexInfo 状态变化是 <code>none -&gt; delete only -&gt; write only -&gt; reorganization -&gt; public</code>。回填阶段 <code>getReorgInfo</code> 获得全表范围，<code>runReorgJob</code> 定期保存进度，<code>addTableIndex</code> 把范围切成多个 range，用多个 worker 并行回填。文章时代默认按 128 的间隔切分，master 分支后来从 PD 获取范围信息。</p>
+<p>Drop column 的状态变化几乎相反：<code>public -&gt; write only -&gt; delete only -&gt; reorganization -&gt; absent</code>。Drop column 不物理删除行中的列数据，而是在解码时按新的 TableInfo 忽略。</p>
+<p>Drop table 的状态变化是 <code>public -&gt; write only -&gt; delete only -&gt; none</code>。TableInfo 删除后，数据范围写入 <code>gc_delete_range</code>，由 GC worker 在 GC 过程中真正删除。</p>
+<h3 id="3-并行-DDL"><a href="#3-并行-DDL" class="headerlink" title="3. 并行 DDL"></a>3. 并行 DDL</h3><p>Add index 回填数据耗时长，会阻塞后续串行 DDL。并行 DDL 把 add index job 放进单独的 add index job queue，由专门的 add index worker 处理，其他 DDL 仍在原 queue。</p>
+<p>并行引入同表依赖问题：同一表的 DDL 必须按 job ID 顺序执行。例如先 <code>add column a</code>，再 <code>add index on column a</code>，如果 add index 先执行就会找不到列。因此两个队列都要检查是否存在同一表、Job ID 更小但尚未执行的依赖 job。</p>
+<h2 id="十二、tikv-client：把-SQL-请求变成-TiKV-请求"><a href="#十二、tikv-client：把-SQL-请求变成-TiKV-请求" class="headerlink" title="十二、tikv-client：把 SQL 请求变成 TiKV 请求"></a>十二、tikv-client：把 SQL 请求变成 TiKV 请求</h2><p>第十八、十九篇文章讲 <code>store/tikv</code>。tikv-client 要解决六个问题：定位 key 所在 TiKV、建立连接、发 RPC、处理错误、分布式读取、实现 2PC。</p>
+<h3 id="1-RegionCache-与-key-定位"><a href="#1-RegionCache-与-key-定位" class="headerlink" title="1. RegionCache 与 key 定位"></a>1. RegionCache 与 key 定位</h3><p>数据以 Region 为单位分布，一个 Region 通常约 96MB，包含 StartKey 和 EndKey。定位 key 所在的 Region 要问 PD；要覆盖一个 Range，就从 StartKey 开始连续调用 <code>GetRegion</code>，把上一 Region 的 EndKey 作为下一次 StartKey。</p>
+<p>直接访问 PD 压力太大，因此有 <code>RegionCache</code>。内部用 <code>map</code> 按 Region ID 快速查找，用 b-tree 按 key 查找包含该 key 的 Region。</p>
+<pre class="mermaid">flowchart TD
+    A[请求 key 或 key range] --&gt; B{RegionCache 命中}
+    B --&gt;|是| C[直接取得 Region 和 Peer]
+    B --&gt;|否| D[向 PD GetRegion]
+    D --&gt; E[更新 RegionCache]
+    C --&gt; F[向 TiKV 发请求]
+    E --&gt; F
+    F --&gt; G{TiKV 校验 Region}
+    G --&gt;|Region 过期| H[清理缓存并重试]</pre>
+
+<p>PD 上保存的 Region 信息本身也是 cache，真正最新状态在 TiKV。TiKV 自己决定何时分裂，并把变化上报 PD。TiKV 收到请求时会校验 Region；因分裂或迁移导致信息过期，就返回 Region 错误，客户端清理缓存后重试。</p>
+<h3 id="2-连接池与-RPC-抽象"><a href="#2-连接池与-RPC-抽象" class="headerlink" title="2. 连接池与 RPC 抽象"></a>2. 连接池与 RPC 抽象</h3><p>TiDB 与 TiKV 之间用 gRPC 通信，单连接可多路复用。性能测试发现高并发下单连接会成为瓶颈，所以每个 TiKV 地址维护多个连接，用 round-robin 选择，默认 16 个。</p>
+<table>
+<thead>
+<tr>
+<th>抽象</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tikvStore</code></td>
+<td>实现 <code>kv.Storage</code>，是 tikv-client 的包装</td>
+</tr>
+<tr>
+<td><code>Client</code> 接口</td>
+<td>隔离真实 RPC 与 mock 实现</td>
+</tr>
+<tr>
+<td><code>rpcClient</code></td>
+<td>通过 <code>tikvrpc.CallRPC</code> 真正发 RPC</td>
+</tr>
+<tr>
+<td><code>RegionRequestSender</code></td>
+<td>发送请求并处理可重试错误</td>
+</tr>
+</tbody></table>
+<p><code>Snapshot.BatchGet</code> 对应 <code>KvBatchGet</code>，<code>Transaction.Commit</code> 对应 <code>KvPrewrite</code> 和 <code>KvCommit</code> 等多个 RPC。</p>
+<h3 id="3-错误分类与退避重试"><a href="#3-错误分类与退避重试" class="headerlink" title="3. 错误分类与退避重试"></a>3. 错误分类与退避重试</h3><table>
+<thead>
+<tr>
+<th>错误</th>
+<th>含义</th>
+<th>客户端动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NotLeader</td>
+<td>请求发到了非 Leader</td>
+<td>重试并发送给新 Leader</td>
+</tr>
+<tr>
+<td>StaleEpoch</td>
+<td>Region 已分裂，Epoch 过期</td>
+<td>从 PD 取最新 Region 并重试</td>
+</tr>
+<tr>
+<td>ServerIsBusy</td>
+<td>TiKV 请求积压</td>
+<td>等待后重试</td>
+</tr>
+<tr>
+<td>网络错误</td>
+<td>节点不可达或未正常返回</td>
+<td>从 RegionCache 丢弃该 TiKV 上所有 Region</td>
+</tr>
+</tbody></table>
+<p>退避等待由 <code>Backoffer</code> 实现，使用指数退避。每个子请求会 fork 出 child Backoffer，记录 parent 已等待时间，保证总等待不超过 query 超时。不同错误类型对应不同 backoff 函数。</p>
+<h3 id="4-copIterator：分布式计算的执行器"><a href="#4-copIterator：分布式计算的执行器" class="headerlink" title="4. copIterator：分布式计算的执行器"></a>4. copIterator：分布式计算的执行器</h3><p>一个 SQL 语句包含多个 DistSQL 请求，一个 DistSQL 请求包含多个 Coprocessor 请求。<code>copIterator</code> 是 <code>kv.Response</code> 的实现，负责执行一个 DistSQL 涉及的所有 Coprocessor 请求并依次返回结果。</p>
+<pre class="mermaid">flowchart TD
+    A[Request 中的 KeyRanges] --&gt; B[按 Region 切分 key ranges]
+    B --&gt; C[构造 coprocessor task]
+    C --&gt; D[task channel]
+    D --&gt; E[多个 worker 并发执行]
+    E --&gt; F[response channel]
+    F --&gt; G[Next 读取结果]</pre>
+
+<p>设计演进分三步：最早的实现在 <code>Next</code> 里同步执行 task，大量时间等待 RPC；后来加后台 worker 提前执行；再后来多 worker 并发。无序请求用全局 response channel；有序请求为每个 task 创建独立 channel，<code>Next</code> 按 task 顺序读取。task 因 Region 分裂需要重建时，也要把结果发回旧 task 的 channel，保证顺序。</p>
+<h3 id="5-twoPhaseCommitter-与-Percolator"><a href="#5-twoPhaseCommitter-与-Percolator" class="headerlink" title="5. twoPhaseCommitter 与 Percolator"></a>5. twoPhaseCommitter 与 Percolator</h3><p>TiDB 的 2PC 使用 Google Percolator 模型。与传统 2PC 的区别主要是消除事务管理器的单点，把事务状态信息保存在每个 key 上，提高分布式事务的横向扩展能力。TSO 仍是单点，但逻辑简单、可批量执行，不成为瓶颈。</p>
+<p>构造 twoPhaseCommitter 时，从 <code>memBuffer</code> 和 <code>lockedKeys</code> 收集 key 和 mutation。<code>value</code> 长度为 0 表示 DELETE，大于 0 表示 PUT；<code>memBuffer</code> 的第一个 key 作为 primary key。构造时还会限制事务大小，并计算 TTL。</p>
+<pre class="mermaid">sequenceDiagram
+    participant T as TiDB
+    participant K as TiKV
+    T-&gt;&gt;K: prewriteKeys 并写 Prewrite Binlog
+    T-&gt;&gt;PD: 获取 commitTS
+    T-&gt;&gt;T: 校验 commitTS、schema、执行时间
+    T-&gt;&gt;K: commitKeys
+    alt 提交确定成功
+        T-&gt;&gt;T: 异步写 Commit Binlog
+    else 提交确定失败
+        T-&gt;&gt;T: cleanupKeys，写 Rollback Binlog
+    else 提交结果不确定
+        T-&gt;&gt;T: 返回 undetermined error，断开连接
+    end</pre>
+
+<p>TTL 与事务大小的平方根成正比，并限制在最小值和最大值之间。TTL 太长会让异常退出后的 key 长时间不可访问，太短会让大事务执行不完。<code>execute</code> 中用 defer <code>cleanupKeys</code> 清理失败事务的残留锁。</p>
+<p>commit 时如果网络超时，事务是否提交不确定，不能执行 cleanup，否则可能破坏一致性。此时返回 <code>undetermined error</code>，上层断开连接，而不是告诉用户执行失败。</p>
+<p>Prewrite 多个 batch 同步并行执行；commit 先执行第一个 batch，成功后其他 batch 异步并行；cleanup 异步并行。<code>doActionOnBatches</code> 遇到错误会取消其他正在执行的 context 并返回第一个错误。</p>
+<h2 id="十三、Table-Partition：分区表如何工作"><a href="#十三、Table-Partition：分区表如何工作" class="headerlink" title="十三、Table Partition：分区表如何工作"></a>十三、Table Partition：分区表如何工作</h2><p>第二十篇文章基于 release-2.1 分支，当时主要支持 Range 分区。分区表逻辑上是一张表，底层是多个物理子表，物理子表就是普通表。</p>
+<h3 id="1-收益与限制"><a href="#1-收益与限制" class="headerlink" title="1. 收益与限制"></a>1. 收益与限制</h3><table>
+<thead>
+<tr>
+<th>收益</th>
+<th>机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分区裁剪</td>
+<td>WHERE 含分区条件时只扫相关分区</td>
+</tr>
+<tr>
+<td>数据生命周期管理</td>
+<td>创建、删除分区比逐行 Delete 更适合归档</td>
+</tr>
+<tr>
+<td>分散写入热点</td>
+<td>写入分散到多个物理表，提升自增 ID、时间索引类表的吞吐</td>
+</tr>
+</tbody></table>
+<p>主要限制：单表最多 1024 个分区；Range、List、Hash 要求分区键为 INT 或表达式返回 INT，Key 分区支持其他类型但 BLOB、TEXT 除外；主键和唯一索引列要么不包含分区字段，要么全部包含；分区作用于表的所有数据和索引。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>划分方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Range</td>
+<td>按表达式范围，如 <code>(min,1991)</code>、<code>[1991,1996)</code></td>
+</tr>
+<tr>
+<td>List</td>
+<td>按枚举值列表</td>
+</tr>
+<tr>
+<td>Hash</td>
+<td>表达式结果对分区数取模</td>
+</tr>
+<tr>
+<td>Key</td>
+<td>类似 Hash，但不允许用户自定义表达式，且键类型更宽</td>
+</tr>
+</tbody></table>
+<h3 id="2-查询、插入与删除的实现"><a href="#2-查询、插入与删除的实现" class="headerlink" title="2. 查询、插入与删除的实现"></a>2. 查询、插入与删除的实现</h3><p>分区表查询在逻辑计划阶段把 DataSource 重写为 Union All，每个 Partition ID 对应一个 Table Reader。<code>select * from employees</code> 等价于对四个分区分别扫描再合并。分区裁剪由优化器分析 FROM 和 WHERE，消除不必要的分区。</p>
+<p>插入时，<code>load schema</code> 发现 TableInfo 含 Partition 信息就生成 <code>tables.PartitionedTable</code>，否则生成普通 <code>tables.Table</code>。每个分区有独立 Partition ID，Row&#x2F;Index 编码时使用该 Partition ID：</p>
+<table>
+<thead>
+<tr>
+<th>表类型</th>
+<th>RowKey 编码</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分区表</td>
+<td><code>tablePrefix_rowPrefix_partitionID_rowID</code></td>
+</tr>
+<tr>
+<td>普通表</td>
+<td><code>tablePrefix_rowPrefix_tableID_rowID</code></td>
+</tr>
+</tbody></table>
+<p><code>locatePartition</code> 判断插入哪个分区。Range 分区中，某行不属于任何分区会导致整个事务失败并回滚。分区键为 NULL 时，Range 插到最小分区，List 看是否有 NULL 列表，Hash&#x2F;Key 视 NULL 为 0。</p>
+<p>Drop partition 先找到 Partition ID，构造 StartKey 和 EndKey 删除对应范围的数据，并从 TableInfo 删除 Partition 元信息。不能删除所有分区，最后的分区要用 <code>drop table</code>。</p>
+<h2 id="十四、Hash-Aggregation-与-Prepare-Execute"><a href="#十四、Hash-Aggregation-与-Prepare-Execute" class="headerlink" title="十四、Hash Aggregation 与 Prepare&#x2F;Execute"></a>十四、Hash Aggregation 与 Prepare&#x2F;Execute</h2><h3 id="1-两种聚合算法"><a href="#1-两种聚合算法" class="headerlink" title="1. 两种聚合算法"></a>1. 两种聚合算法</h3><p>第二十二篇文章用 <code>select avg(b) from t group by a</code> 对比 Hash Aggregate 和 Stream Aggregate。两者都要维护 <code>sum</code> 和 <code>count</code> 两个中间结果。</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>前提</th>
+<th>返回时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hash Aggregate</td>
+<td>无输入顺序要求</td>
+<td>处理完所有数据后才能返回</td>
+</tr>
+<tr>
+<td>Stream Aggregate</td>
+<td>输入按 Group By 列有序</td>
+<td>处理完一个 Group 后可立即返回</td>
+</tr>
+</tbody></table>
+<p>Stream Aggregate 对 Limit 友好：上层只需部分结果时可提前中断后续计算。Group By 列有索引时，索引读保证有序，Stream Aggregate 可避免排序。</p>
+<h3 id="2-五种计算模式"><a href="#2-五种计算模式" class="headerlink" title="2. 五种计算模式"></a>2. 五种计算模式</h3><p>为了分布式计算，TiDB 把聚合函数划分为五种模式。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>输入</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CompleteMode</td>
+<td>原始数据</td>
+<td>最终结果</td>
+</tr>
+<tr>
+<td>FinalMode</td>
+<td>中间结果</td>
+<td>最终结果</td>
+</tr>
+<tr>
+<td>Partial1Mode</td>
+<td>原始数据</td>
+<td>中间结果</td>
+</tr>
+<tr>
+<td>Partial2Mode</td>
+<td>中间结果</td>
+<td>进一步聚合的中间结果</td>
+</tr>
+<tr>
+<td>DedupMode</td>
+<td>原始数据</td>
+<td>去重后的原始数据</td>
+</tr>
+</tbody></table>
+<p>典型组合包括 CompleteMode、Partial1Mode -&gt; FinalMode、Partial2Mode -&gt; FinalMode，以及 DISTINCT 不可下推时的 DedupMode -&gt; Partial1Mode -&gt; FinalMode。采用哪种组合、是否下推 TiKV、用 Hash 还是 Stream，都由优化器根据数据分布和代价决定。</p>
+<h3 id="3-并行-Hash-Aggregation"><a href="#3-并行-Hash-Aggregation" class="headerlink" title="3. 并行 Hash Aggregation"></a>3. 并行 Hash Aggregation</h3><p>并行 HashAgg 的线程包括 Main Thread、Data Fetcher、Partial Worker 和 Final Worker。Partial Worker 做预聚合并按 Group 值 shuffle 给对应 Final Worker，Final Worker 合并得到最终结果。并发数由 <code>tidb_hashagg_partial_concurrency</code> 和 <code>tidb_hashagg_final_concurrency</code> 控制，默认都为 4。</p>
+<p>不能并行的情况只有两种：聚合参数含 DISTINCT 且 TiDB 当时未支持 DedupMode，以及 partial 和 final 并发度同时为 1。文章中 TPC-H query-17 的例子显示，单线程 HashAgg 约 17 分 9 秒，并行 16 后约 1 分 4 秒，提升约 16 倍。</p>
+<pre class="mermaid">flowchart TD
+    A[Data Fetcher] --&gt; B[按 batch 读取子节点数据]
+    B --&gt; C[分发给 Partial Workers]
+    C --&gt; D[每个 Partial Worker 预聚合]
+    D --&gt; E[按 Group Key shuffle]
+    E --&gt; F[对应 Final Worker]
+    F --&gt; G[合并最终结果]
+    G --&gt; H[Main Thread 返回]</pre>
+
+<h3 id="4-Prepare-Execute-请求处理"><a href="#4-Prepare-Execute-请求处理" class="headerlink" title="4. Prepare&#x2F;Execute 请求处理"></a>4. Prepare&#x2F;Execute 请求处理</h3><p>第二十三篇文章讲二进制协议和文本协议两种 Prepare 路径。二进制协议使用 <code>COM_STMT_PREPARE</code>、<code>COM_STMT_EXECUTE</code>、<code>COM_STMT_CLOSE</code>。</p>
+<p>Prepare 阶段的主要步骤：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Parser</td>
+<td>文本转 AST</td>
+</tr>
+<tr>
+<td>paramMarkerExtractor</td>
+<td>按出现位置提取 <code>?</code> 并排序</td>
+</tr>
+<tr>
+<td>参数个数检查</td>
+<td>不超过 Uint16 最大值</td>
+</tr>
+<tr>
+<td>Preprocess + LogicPlan</td>
+<td>获取 Prepare 响应需要的列信息</td>
+</tr>
+<tr>
+<td>生成 stmtID</td>
+<td>Session 内递增</td>
+</tr>
+<tr>
+<td>保存 Prepared 映射</td>
+<td>SessionVars.PreparedStmts 供 Execute 使用</td>
+</tr>
+<tr>
+<td>保存 TiDBStatement</td>
+<td>TiDBContext.stmts 保存列类型和 BoundParams</td>
+</tr>
+</tbody></table>
+<p>Execute 时通过 stmtID 找到 <code>ast.Prepared</code>，用 prepared Params 快速填充参数，并检查 Prepare 与 Execute 之间 schema 是否变化。Plan Cache 命中前还要 rebuild range，因为缓存的是带 <code>GetParam</code> 函数的参数无关计划。</p>
+<p>其他命令：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>COM_STMT_SEND_LONG_DATA</td>
+<td>预先分批发送 TEXT&#x2F;BLOB 参数</td>
+</tr>
+<tr>
+<td>COM_STMT_FETCH</td>
+<td>分批拉取大结果集，支持 server side cursor</td>
+</tr>
+<tr>
+<td>COM_STMT_RESET</td>
+<td>主动重置 SEND_LONG_DATA 已追加的参数</td>
+</tr>
+</tbody></table>
+<h3 id="5-Prepared-Plan-Cache"><a href="#5-Prepared-Plan-Cache" class="headerlink" title="5. Prepared Plan Cache"></a>5. Prepared Plan Cache</h3><p>开启 Plan Cache 后，每个 Session 有一个 <code>SimpleLRUCache</code>。缓存 key 由当前 DB、连接 ID、statementID、schemaVersion、snapshotTs、sqlMode、timezone 组成，任一变化都不命中。只有 SELECT、INSERT、UPDATE、DELETE 可能使用 Plan Cache；<code>cacheableChecker</code> 还会排除变量表达式、子查询、<code>order by ?</code>、<code>limit ?,?</code> 和不可缓存函数。</p>
+<p>未命中时，支持缓存的计划把 ParamMarker 重写为带 <code>DeferredExpr</code> 的 <code>GetParam</code> 函数，优化并缓存参数无关计划；执行时再取真实参数。命中后根据当前参数 <code>rebuildRange</code>。</p>
+<p>Prepare 的收益是“一次 Parse、多次使用”，开启 Plan Cache 后还能“一次优化、多次使用”；同时减少网络传输、支持 Binary 协议、降低注入风险，并为 server side cursor 提供基础。</p>
+<h2 id="十五、TiDB-Binlog-源码解析"><a href="#十五、TiDB-Binlog-源码解析" class="headerlink" title="十五、TiDB Binlog 源码解析"></a>十五、TiDB Binlog 源码解析</h2><p>第二十四篇文章只讲 TiDB 端如何向 Pump 输出 Binlog，不展开 Binlog 集群本身。DML 使用类似 Row-based 的 protobuf 格式。</p>
+<h3 id="1-DML-Binlog-的两个阶段"><a href="#1-DML-Binlog-的两个阶段" class="headerlink" title="1. DML Binlog 的两个阶段"></a>1. DML Binlog 的两个阶段</h3><p>Statement 执行阶段，Insert 在未提交前把新增数据记录到 <code>binlog.TableMutation</code>。<code>TableMutation</code> 按表保存 <code>inserted_rows</code>、<code>updated_rows</code>、<code>deleted_rows</code> 和 <code>sequence</code>，sequence 记录变更顺序。Insert 用 <code>RowID + Row-value</code> 编码后追加到 InsertedRows。</p>
+<p>提交阶段分 Prewrite 和 Commit：</p>
+<pre class="mermaid">sequenceDiagram
+    participant S as TiDB Session
+    participant P as Pump
+    participant K as TiKV
+    S-&gt;&gt;S: 构造 PrewriteValue 与 BinlogInfo
+    S-&gt;&gt;K: prewriteKeys
+    S-&gt;&gt;P: prewriteBinlog 并等待完成
+    Note over S,P: 保证提交成功的事务 Pump 至少收到 Prewrite Binlog
+    S-&gt;&gt;K: commitKeys
+    S-&gt;&gt;P: 异步写 Commit 或 Rollback Binlog</pre>
+
+<p>Prewrite Binlog 必须等待写完成再继续提交，保证提交成功的事务 Pump 至少收到 Prewrite Binlog。Commit Binlog 则异步写入，因为 Pump 即使收不到 Commit，也能在超时后根据 Prewrite Binlog 到 TiKV 确认事务状态。</p>
+<h3 id="2-DDL-Binlog-与-Job-状态"><a href="#2-DDL-Binlog-与-Job-状态" class="headerlink" title="2. DDL Binlog 与 Job 状态"></a>2. DDL Binlog 与 Job 状态</h3><p>DDL 的 SQL 事务不影响 DDL 本身，但 DDL Job 的每次状态变更是作为事务提交的。只有 <code>JobStateRollbackDone</code> 和 <code>JobStateDone</code> 会对外发 Binlog；发送前把 <code>JobStateDone</code> 改为 <code>JobStateSynced</code>。</p>
+<p>Job 状态包括 None、Running、Rollingback、RollbackDone、Done、Synced、Cancelling。对 Rollback Binlog，Pump 只应接受 <code>JobStateDone</code> 和 <code>JobStateRollbackDone</code>；对 Commit Binlog，只应接受 <code>JobStateSynced</code> 和 <code>JobStateRollbackDone</code>。最后状态提交失败时，owner 会继续修改同一个 DdlJobId，直到出现 Commit Binlog。</p>
+<h2 id="十六、把源码阅读方法带走"><a href="#十六、把源码阅读方法带走" class="headerlink" title="十六、把源码阅读方法带走"></a>十六、把源码阅读方法带走</h2><p>把 24 篇文章合起来看，作者提供的不是一张静态架构图，而是一套可以迁移到其他大型项目的阅读方法。</p>
+<pre class="mermaid">flowchart TD
+    A[确定目标：功能、性能还是全貌] --&gt; B[按功能定位 package]
+    B --&gt; C[从 main 或协议入口进入]
+    C --&gt; D[沿一条最小 SQL 路径走通]
+    D --&gt; E[标出关键接口与数据结构]
+    E --&gt; F[对关键模块再读优化和错误路径]
+    F --&gt; G[用 EXPLAIN 和测试验证理解]
+    G --&gt; H[写 PR 或补测试固化理解]</pre>
+
+<table>
+<thead>
+<tr>
+<th>阅读目标</th>
+<th>建议入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>了解某一功能</td>
+<td>按模块表定位对应 package</td>
+</tr>
+<tr>
+<td>全面了解源码</td>
+<td>从 <code>tidb-server/main.go</code> 启动流程读起</td>
+</tr>
+<tr>
+<td>理解 SQL 执行</td>
+<td>从 <code>server/clientConn.dispatch</code> 跟到 <code>Session.Execute</code></td>
+</tr>
+<tr>
+<td>理解优化</td>
+<td>从 <code>logicalOptimize</code> 和 <code>dagPhysicalOptimize</code> 进入</td>
+</tr>
+<tr>
+<td>理解存储交互</td>
+<td>从 <code>distsql.SelectDAG</code> 跟到 <code>tikv-client</code></td>
+</tr>
+<tr>
+<td>理解 DDL</td>
+<td>从 <code>ddl_api</code> 的 job 入队跟到 owner worker 执行</td>
+</tr>
+<tr>
+<td>学习系统设计</td>
+<td>看接口分层、错误重试、内存与并发控制</td>
+</tr>
+</tbody></table>
+<p><strong>理解：</strong> 本系列文章最有复用价值的三条线索是：用接口边界隔离复杂度，例如 <code>kv</code>、<code>Client</code>、<code>DistSQL</code>；用状态机和队列把复杂变更拆成可恢复步骤，例如 DDL 和 Binlog；用统计信息和代价模型把“如何取数”交给优化器，而不是让 SQL 文本决定执行方式。</p>
+<h2 id="附：原书-24-篇目索引"><a href="#附：原书-24-篇目索引" class="headerlink" title="附：原书 24 篇目索引"></a>附：原书 24 篇目索引</h2><table>
+<thead>
+<tr>
+<th>篇目</th>
+<th>主题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一</td>
+<td>序</td>
+</tr>
+<tr>
+<td>二</td>
+<td>初识 TiDB 源码</td>
+</tr>
+<tr>
+<td>三</td>
+<td>SQL 的一生</td>
+</tr>
+<tr>
+<td>四</td>
+<td>Insert 语句概览</td>
+</tr>
+<tr>
+<td>五</td>
+<td>TiDB SQL Parser 的实现</td>
+</tr>
+<tr>
+<td>六</td>
+<td>Select 语句概览</td>
+</tr>
+<tr>
+<td>七</td>
+<td>基于规则的优化</td>
+</tr>
+<tr>
+<td>八</td>
+<td>基于代价的优化</td>
+</tr>
+<tr>
+<td>九</td>
+<td>Hash Join</td>
+</tr>
+<tr>
+<td>十</td>
+<td>Chunk 和执行框架简介</td>
+</tr>
+<tr>
+<td>十一</td>
+<td>Index Lookup Join</td>
+</tr>
+<tr>
+<td>十二</td>
+<td>统计信息（上）</td>
+</tr>
+<tr>
+<td>十三</td>
+<td>索引范围计算简介</td>
+</tr>
+<tr>
+<td>十四</td>
+<td>统计信息（下）</td>
+</tr>
+<tr>
+<td>十五</td>
+<td>Sort Merge Join</td>
+</tr>
+<tr>
+<td>十六</td>
+<td>INSERT 语句详解</td>
+</tr>
+<tr>
+<td>十七</td>
+<td>DDL 源码解析</td>
+</tr>
+<tr>
+<td>十八</td>
+<td>tikv-client（上）</td>
+</tr>
+<tr>
+<td>十九</td>
+<td>tikv-client（下）</td>
+</tr>
+<tr>
+<td>二十</td>
+<td>Table Partition</td>
+</tr>
+<tr>
+<td>二十一</td>
+<td>基于规则的优化 II</td>
+</tr>
+<tr>
+<td>二十二</td>
+<td>Hash Aggregation</td>
+</tr>
+<tr>
+<td>二十三</td>
+<td>Prepare&#x2F;Execute 请求处理</td>
+</tr>
+<tr>
+<td>二十四</td>
+<td>TiDB Binlog 源码解析</td>
+</tr>
+</tbody></table>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
+                            分布式系统
+                        </a>
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/'>
+                            数据库
+                        </a>
+                    
+                        <a href='/tags/TiDB/'>
+                            TiDB
+                        </a>
+                    
+                        <a href='/tags/%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/'>
+                            源码阅读
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/zuo-er-ting-feng-deepseek/'>《左耳听风：传奇程序员练级攻略》读书笔记（DeepSeek版）：把技术判断、工程交付与长期选择连成一套练习系统</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/fundamentals-of-software-architecture-deepseek/">《Fundamentals of Software Architecture》读书笔记（DeepSeek版）</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

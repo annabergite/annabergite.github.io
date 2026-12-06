@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《Software Engineering at Google》读书笔记（DeepSeek版）：时间、规模与持续变更" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《Software Engineering at Google》读书笔记（DeepSeek版）：时间、规模与持续变更
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：17.6k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：61分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E9%95%BF%E6%9C%9F%E5%8F%AF%E4%BF%AE%E6%94%B9%E7%9A%84%E8%BD%AF%E4%BB%B6%E5%A6%82%E4%BD%95%E5%BD%A2%E6%88%90"><span class="post-toc-text">一、全书地图：长期可修改的软件如何形成</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BA%8C%E5%8D%81%E4%BA%94%E7%AB%A0%E7%9A%84%E7%9F%A5%E8%AF%86%E4%BD%8D%E7%BD%AE"><span class="post-toc-text">1. 二十五章的知识位置</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%96%87%E5%8C%96%E3%80%81%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7%E6%80%8E%E6%A0%B7%E7%9B%B8%E4%BA%92%E6%94%AF%E6%92%91"><span class="post-toc-text">2. 文化、流程与工具怎样相互支撑</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B%E7%9A%84%E4%B8%89%E4%B8%AA%E5%B0%BA%E5%BA%A6%EF%BC%9A%E6%97%B6%E9%97%B4%E3%80%81%E8%A7%84%E6%A8%A1%E3%80%81%E5%8F%96%E8%88%8D"><span class="post-toc-text">二、软件工程的三个尺度：时间、规模、取舍</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%97%B6%E9%97%B4%EF%BC%9A%E5%8F%AF%E6%8C%81%E7%BB%AD%E6%80%A7%E6%84%8F%E5%91%B3%E7%9D%80%E8%83%BD%E5%9B%9E%E5%BA%94%E5%8F%98%E5%8C%96"><span class="post-toc-text">1. 时间：可持续性意味着能回应变化</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-Hyrum-%E5%AE%9A%E5%BE%8B%EF%BC%9A%E8%A7%82%E5%AF%9F%E5%BE%97%E5%88%B0%E7%9A%84%E8%A1%8C%E4%B8%BA%E5%8F%AF%E8%83%BD%E5%BD%A2%E6%88%90%E4%BE%9D%E8%B5%96"><span class="post-toc-text">2. Hyrum 定律：观察得到的行为可能形成依赖</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%A7%84%E6%A8%A1%EF%BC%9A%E9%87%8D%E5%A4%8D%E4%BB%BB%E5%8A%A1%E7%9A%84%E4%BA%BA%E5%8A%9B%E6%88%90%E6%9C%AC%E5%BF%85%E9%A1%BB%E5%8F%AF%E6%8E%A7"><span class="post-toc-text">3. 规模：重复任务的人力成本必须可控</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%8F%96%E8%88%8D%EF%BC%9A%E5%86%B3%E7%AD%96%E4%BD%BF%E7%94%A8%E5%A4%9A%E7%A7%8D%E8%AF%81%E6%8D%AE%EF%BC%8C%E5%B9%B6%E5%85%81%E8%AE%B8%E4%BF%AE%E6%AD%A3"><span class="post-toc-text">4. 取舍：决策使用多种证据，并允许修正</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%9B%A2%E9%98%9F%E5%8D%8F%E4%BD%9C%E4%B8%8E%E7%9F%A5%E8%AF%86%E5%85%B1%E4%BA%AB"><span class="post-toc-text">三、团队协作与知识共享</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%B0%BD%E6%97%A9%E8%AE%A9%E4%BB%96%E4%BA%BA%E7%9C%8B%E8%A7%81%E5%B7%A5%E4%BD%9C"><span class="post-toc-text">1. 尽早让他人看见工作</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%A4%8D%E7%9B%98%E9%9C%80%E8%A6%81%E7%95%99%E4%B8%8B%E5%AD%A6%E5%88%B0%E4%BB%80%E4%B9%88%E5%92%8C%E6%94%B9%E5%8F%98%E4%BB%80%E4%B9%88"><span class="post-toc-text">2. 复盘需要留下学到什么和改变什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E7%9F%A5%E8%AF%86%E5%85%B1%E4%BA%AB%E7%9A%84%E5%A4%9A%E4%B8%AA%E5%B1%82%E6%AC%A1"><span class="post-toc-text">3. 知识共享的多个层次</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E5%85%AC%E5%B9%B3%E5%B7%A5%E7%A8%8B%EF%BC%9A%E6%89%A9%E5%A4%A7%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E6%89%80%E4%BE%9D%E6%8D%AE%E7%9A%84%E7%BB%8F%E9%AA%8C"><span class="post-toc-text">四、公平工程：扩大产品设计所依据的经验</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E9%A2%86%E5%AF%BC%E5%9B%A2%E9%98%9F%E4%B8%8E%E6%89%A9%E5%B1%95%E9%A2%86%E5%AF%BC%E8%83%BD%E5%8A%9B"><span class="post-toc-text">五、领导团队与扩展领导能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%A2%86%E5%AF%BC%E5%B7%A5%E4%BD%9C%E7%9A%84%E9%87%8D%E5%BF%83"><span class="post-toc-text">1. 领导工作的重心</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%8F%8D%E6%A8%A1%E5%BC%8F%E4%B8%8E%E5%AF%B9%E5%BA%94%E5%8E%9F%E5%88%99"><span class="post-toc-text">2. 反模式与对应原则</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%A7%84%E6%A8%A1%E5%8C%96%E9%A2%86%E5%AF%BC%E7%9A%84%E4%B8%89%E4%B8%AA-Always-Be"><span class="post-toc-text">3. 规模化领导的三个 Always Be</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%B7%A5%E7%A8%8B%E6%95%88%E8%83%BD%EF%BC%9A%E5%85%88%E8%AF%B4%E6%98%8E%E7%9B%AE%E6%A0%87%EF%BC%8C%E5%86%8D%E9%80%89%E6%8B%A9%E6%B5%8B%E9%87%8F"><span class="post-toc-text">六、工程效能：先说明目标，再选择测量</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%E5%80%BC%E5%BE%97%E6%B5%8B%E9%87%8F"><span class="post-toc-text">1. 什么问题值得测量</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-GSM%EF%BC%9A%E7%9B%AE%E6%A0%87%E3%80%81%E4%BF%A1%E5%8F%B7%E3%80%81%E6%8C%87%E6%A0%87"><span class="post-toc-text">2. GSM：目标、信号、指标</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-QUANTS%EF%BC%9A%E6%95%88%E8%83%BD%E7%9A%84%E4%BA%94%E4%B8%AA%E7%BB%B4%E5%BA%A6"><span class="post-toc-text">3. QUANTS：效能的五个维度</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E8%A7%84%E5%88%99%E3%80%81%E4%BB%A3%E7%A0%81%E5%AE%A1%E6%9F%A5%E4%B8%8E%E6%96%87%E6%A1%A3"><span class="post-toc-text">七、规则、代码审查与文档</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E8%A7%84%E5%88%99%E8%A6%81%E6%89%BF%E6%8B%85%E5%BE%97%E8%B5%B7%E8%87%AA%E5%B7%B1%E7%9A%84%E6%88%90%E6%9C%AC"><span class="post-toc-text">1. 规则要承担得起自己的成本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%AE%A1%E6%9F%A5%E4%B8%AD%E7%9A%84%E4%B8%89%E7%B1%BB%E6%89%B9%E5%87%86"><span class="post-toc-text">2. 审查中的三类批准</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%AE%A1%E6%9F%A5%E5%B7%A5%E5%85%B7%E8%A6%81%E8%AE%A9%E4%B8%8B%E4%B8%80%E6%AD%A5%E8%A1%8C%E5%8A%A8%E6%B8%85%E6%A5%9A"><span class="post-toc-text">3. 审查工具要让下一步行动清楚</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E6%96%87%E6%A1%A3%E6%8C%89%E7%94%A8%E9%80%94%E7%BB%84%E7%BB%87%EF%BC%8C%E5%B9%B6%E5%83%8F%E4%BB%A3%E7%A0%81%E4%B8%80%E6%A0%B7%E7%BB%B4%E6%8A%A4"><span class="post-toc-text">4. 文档按用途组织，并像代码一样维护</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E6%B5%8B%E8%AF%95%E6%80%BB%E8%AE%BA%EF%BC%9A%E6%B5%8B%E8%AF%95%E4%BF%9D%E6%8A%A4%E6%8C%81%E7%BB%AD%E4%BF%AE%E6%94%B9%E8%83%BD%E5%8A%9B"><span class="post-toc-text">八、测试总论：测试保护持续修改能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E6%B5%8B%E8%AF%95%E7%9A%84%E6%94%B6%E7%9B%8A%E6%9D%A5%E8%87%AA%E5%8F%8D%E9%A6%88%E5%BE%AA%E7%8E%AF"><span class="post-toc-text">1. 测试的收益来自反馈循环</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%B5%8B%E8%AF%95%E5%A4%A7%E5%B0%8F%E4%B8%8E%E6%B5%8B%E8%AF%95%E8%8C%83%E5%9B%B4%E6%98%AF%E4%B8%A4%E4%B8%AA%E7%BB%B4%E5%BA%A6"><span class="post-toc-text">2. 测试大小与测试范围是两个维度</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%A6%86%E7%9B%96%E7%8E%87%E8%83%BD%E6%8C%87%E5%87%BA%E7%A9%BA%E7%99%BD%EF%BC%8C%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E8%AF%81%E6%98%8E%E6%AD%A3%E7%A1%AE"><span class="post-toc-text">3. 覆盖率能指出空白，不能直接证明正确</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95%EF%BC%9A%E7%A8%B3%E5%AE%9A%E3%80%81%E6%B8%85%E6%99%B0%E3%80%81%E9%9D%A2%E5%90%91%E8%A1%8C%E4%B8%BA"><span class="post-toc-text">九、单元测试：稳定、清晰、面向行为</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%9B%9B%E7%B1%BB%E4%BB%A3%E7%A0%81%E5%8F%98%E5%8C%96%E5%AF%B9%E5%BA%94%E4%B8%8D%E5%90%8C%E6%B5%8B%E8%AF%95%E5%8F%8D%E5%BA%94"><span class="post-toc-text">1. 四类代码变化对应不同测试反应</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%80%9A%E8%BF%87%E5%85%AC%E5%85%B1%E8%BE%B9%E7%95%8C%E9%AA%8C%E8%AF%81%E5%8F%AF%E8%A7%82%E5%AF%9F%E7%BB%93%E6%9E%9C"><span class="post-toc-text">2. 通过公共边界验证可观察结果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E6%B5%8B%E8%AF%95%E8%A6%81%E5%AE%8C%E6%95%B4%E3%80%81%E7%AE%80%E6%B4%81%EF%BC%8C%E5%B9%B6%E8%AE%A9%E5%A4%B1%E8%B4%A5%E5%AE%B9%E6%98%93%E8%A7%A3%E9%87%8A"><span class="post-toc-text">3. 测试要完整、简洁，并让失败容易解释</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E6%B5%8B%E8%AF%95%E6%9B%BF%E8%BA%AB%EF%BC%9A%E7%9C%9F%E5%AE%9E%E6%80%A7%E4%B8%8E%E5%8F%AF%E6%8E%A7%E5%88%B6%E6%80%A7%E4%B9%8B%E9%97%B4%E7%9A%84%E5%8F%96%E8%88%8D"><span class="post-toc-text">十、测试替身：真实性与可控制性之间的取舍</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%85%88%E5%88%A4%E6%96%AD%E7%9C%9F%E5%AE%9E%E5%AE%9E%E7%8E%B0%E6%98%AF%E5%90%A6%E9%80%82%E5%90%88%E6%B5%8B%E8%AF%95"><span class="post-toc-text">1. 先判断真实实现是否适合测试</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E9%AA%8C%E8%AF%81%E5%BF%85%E8%A6%81%E4%BA%A4%E4%BA%92%EF%BC%8C%E9%81%BF%E5%85%8D%E8%BF%87%E5%BA%A6%E6%8C%87%E5%AE%9A"><span class="post-toc-text">2. 验证必要交互，避免过度指定</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%A4%A7%E8%8C%83%E5%9B%B4%E6%B5%8B%E8%AF%95%EF%BC%9A%E9%92%88%E5%AF%B9%E7%9C%9F%E5%AE%9E%E4%BA%A4%E4%BA%92%E8%A1%A5%E8%B6%B3%E8%AF%81%E6%8D%AE"><span class="post-toc-text">十一、大范围测试：针对真实交互补足证据</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%93%AA%E4%BA%9B%E9%A3%8E%E9%99%A9%E4%BC%9A%E6%BC%8F%E8%BF%87%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95"><span class="post-toc-text">1. 哪些风险会漏过单元测试</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%B8%89%E4%B8%AA%E8%AE%BE%E8%AE%A1%E7%BB%84%E6%88%90%E4%B8%8E%E5%9B%9B%E4%B8%AA%E6%89%A7%E8%A1%8C%E9%98%B6%E6%AE%B5"><span class="post-toc-text">2. 三个设计组成与四个执行阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%B8%8D%E5%90%8C%E6%B5%8B%E8%AF%95%E5%9B%9E%E7%AD%94%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">3. 不同测试回答不同问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%BC%83%E7%94%A8%EF%BC%9A%E6%97%A7%E7%B3%BB%E7%BB%9F%E9%80%80%E5%87%BA%E4%B9%9F%E9%9C%80%E8%A6%81%E5%AE%8C%E6%95%B4%E5%B7%A5%E7%A8%8B"><span class="post-toc-text">十二、弃用：旧系统退出也需要完整工程</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%95%BF%E6%9C%9F%E5%B9%B6%E5%AD%98%E4%BC%9A%E6%B6%88%E8%80%97%E7%BB%84%E7%BB%87%E8%83%BD%E5%8A%9B"><span class="post-toc-text">1. 长期并存会消耗组织能力</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E8%AE%BE%E8%AE%A1%E9%98%B6%E6%AE%B5%E5%B0%B1%E8%80%83%E8%99%91%E6%9C%AA%E6%9D%A5%E6%8B%86%E9%99%A4"><span class="post-toc-text">2. 设计阶段就考虑未来拆除</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%B4%9F%E8%B4%A3%E4%BA%BA%E3%80%81%E8%BF%81%E7%A7%BB%E4%B8%8E%E9%98%B2%E6%AD%A2%E5%80%92%E9%80%80"><span class="post-toc-text">3. 负责人、迁移与防止倒退</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E7%89%88%E6%9C%AC%E6%8E%A7%E5%88%B6%EF%BC%9A%E6%9D%83%E5%A8%81%E7%89%88%E6%9C%AC%E3%80%81%E7%9F%AD%E6%9C%9F%E5%88%86%E6%94%AF%E4%B8%8E%E4%B8%80%E8%87%B4%E6%80%A7"><span class="post-toc-text">十三、版本控制：权威版本、短期分支与一致性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%85%88%E5%BB%BA%E7%AB%8B%E5%85%B1%E5%90%8C%E8%AE%A4%E5%8F%AF%E7%9A%84%E4%BA%8B%E5%AE%9E%E6%9D%A5%E6%BA%90"><span class="post-toc-text">1. 先建立共同认可的事实来源</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-One-Version-Rule"><span class="post-toc-text">2. One-Version Rule</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%8D%95%E4%BD%93%E4%BB%93%E5%BA%93%E7%9A%84%E6%94%B6%E7%9B%8A%E4%B8%8E%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">3. 单体仓库的收益与条件</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E4%BB%A3%E7%A0%81%E6%90%9C%E7%B4%A2%EF%BC%9A%E5%A4%A7%E5%9E%8B%E4%BB%A3%E7%A0%81%E5%BA%93%E7%9A%84%E7%90%86%E8%A7%A3%E5%85%A5%E5%8F%A3"><span class="post-toc-text">十四、代码搜索：大型代码库的理解入口</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%9E%84%E5%BB%BA%E7%B3%BB%E7%BB%9F%EF%BC%9A%E6%98%BE%E5%BC%8F%E4%BE%9D%E8%B5%96%E6%94%AF%E6%8C%81%E5%8F%AF%E9%87%8D%E7%8E%B0%E4%B8%8E%E8%A7%84%E6%A8%A1%E5%8C%96"><span class="post-toc-text">十五、构建系统：显式依赖支持可重现与规模化</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%8E%E6%89%A7%E8%A1%8C%E6%AD%A5%E9%AA%A4%E8%BD%AC%E5%90%91%E4%BA%A7%E7%89%A9%E4%B8%8E%E5%85%B3%E7%B3%BB"><span class="post-toc-text">1. 从执行步骤转向产物与关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E7%BB%86%E7%B2%92%E5%BA%A6%E6%A8%A1%E5%9D%97%E4%B8%8E%E5%8F%AF%E8%A7%81%E6%80%A7"><span class="post-toc-text">2. 细粒度模块与可见性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%A4%96%E9%83%A8%E4%BE%9D%E8%B5%96%E4%B9%9F%E8%A6%81%E5%85%B7%E5%A4%87%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="post-toc-text">3. 外部依赖也要具备确定性</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E9%9D%99%E6%80%81%E5%88%86%E6%9E%90%EF%BC%9A%E6%A3%80%E6%9F%A5%E7%BB%93%E6%9E%9C%E8%A6%81%E5%8F%AF%E4%BF%A1%E3%80%81%E6%98%93%E6%87%82%E3%80%81%E5%8F%AF%E5%A4%84%E7%90%86"><span class="post-toc-text">十六、静态分析：检查结果要可信、易懂、可处理</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%B7%A5%E5%85%B7%E9%87%87%E7%94%A8%E5%8F%96%E5%86%B3%E4%BA%8E%E7%9C%9F%E5%AE%9E%E4%BD%93%E9%AA%8C"><span class="post-toc-text">1. 工具采用取决于真实体验</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%B8%8D%E5%90%8C%E6%89%A7%E8%A1%8C%E4%BD%8D%E7%BD%AE%E9%9C%80%E8%A6%81%E4%B8%8D%E5%90%8C%E9%97%A8%E6%A7%9B"><span class="post-toc-text">2. 不同执行位置需要不同门槛</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E4%BE%9D%E8%B5%96%E7%AE%A1%E7%90%86%EF%BC%9A%E7%89%88%E6%9C%AC%E5%8F%B7%E3%80%81%E5%85%BC%E5%AE%B9%E6%89%BF%E8%AF%BA%E4%B8%8E%E5%AE%9E%E9%99%85%E8%AF%81%E6%8D%AE"><span class="post-toc-text">十七、依赖管理：版本号、兼容承诺与实际证据</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BE%9D%E8%B5%96%E9%97%AE%E9%A2%98%E5%8F%91%E7%94%9F%E5%9C%A8%E7%BD%91%E7%BB%9C%E4%B8%AD"><span class="post-toc-text">1. 依赖问题发生在网络中</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%AF%BC%E5%85%A5%E4%BE%9D%E8%B5%96%E6%98%AF%E5%BB%BA%E7%AB%8B%E9%95%BF%E6%9C%9F%E5%85%B3%E7%B3%BB"><span class="post-toc-text">2. 导入依赖是建立长期关系</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%BE%9D%E8%B5%96%E7%AD%96%E7%95%A5%E5%90%84%E8%87%AA%E6%8A%8A%E6%88%90%E6%9C%AC%E6%94%BE%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="post-toc-text">3. 依赖策略各自把成本放在哪里</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-SemVer-%E6%98%AF%E9%A3%8E%E9%99%A9%E4%BF%A1%E6%81%AF%E7%9A%84%E5%8E%8B%E7%BC%A9%E8%A1%A8%E8%BE%BE"><span class="post-toc-text">4. SemVer 是风险信息的压缩表达</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E5%AF%BC%E5%87%BA%E4%BE%9D%E8%B5%96%E5%90%8C%E6%A0%B7%E9%9C%80%E8%A6%81%E6%89%BF%E6%8B%85%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">5. 导出依赖同样需要承担责任</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E5%A4%A7%E8%A7%84%E6%A8%A1%E5%8F%98%E6%9B%B4%EF%BC%9A%E6%8A%8A%E8%B7%A8%E7%BB%84%E7%BB%87%E4%BF%AE%E6%94%B9%E5%8F%98%E6%88%90%E5%8F%AF%E9%87%8D%E5%A4%8D%E8%83%BD%E5%8A%9B"><span class="post-toc-text">十八、大规模变更：把跨组织修改变成可重复能力</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BC%A0%E7%BB%9F%E6%89%8B%E5%B7%A5%E9%87%8D%E6%9E%84%E5%9C%A8%E5%93%AA%E4%BA%9B%E5%9C%B0%E6%96%B9%E5%A4%B1%E6%95%88"><span class="post-toc-text">1. 传统手工重构在哪些地方失效</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-LSC-%E7%9A%84%E5%9B%9B%E4%B8%AA%E9%98%B6%E6%AE%B5"><span class="post-toc-text">2. LSC 的四个阶段</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%E7%9A%84%E5%8F%98%E6%9B%B4%E9%9C%80%E8%A6%81%E4%BE%BF%E4%BA%8E%E9%87%8D%E6%96%B0%E7%94%9F%E6%88%90"><span class="post-toc-text">3. 自动生成的变更需要便于重新生成</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E6%8C%81%E7%BB%AD%E9%9B%86%E6%88%90%EF%BC%9A%E9%85%8D%E7%BD%AE%E5%8F%8D%E9%A6%88%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">十九、持续集成：配置反馈系统</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-CI-%E9%9C%80%E8%A6%81%E5%86%B3%E5%AE%9A%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%BF%90%E8%A1%8C%E5%93%AA%E4%BA%9B%E6%B5%8B%E8%AF%95"><span class="post-toc-text">1. CI 需要决定什么时候运行哪些测试</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%8F%8D%E9%A6%88%E5%BF%85%E9%A1%BB%E5%8F%AF%E8%AE%BF%E9%97%AE%E3%80%81%E5%8F%AF%E6%89%A7%E8%A1%8C"><span class="post-toc-text">2. 反馈必须可访问、可执行</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-Flaky-%E6%B5%8B%E8%AF%95%E4%BC%9A%E6%B6%88%E8%80%97%E5%9B%A2%E9%98%9F%E4%BF%A1%E4%BB%BB"><span class="post-toc-text">3. Flaky 测试会消耗团队信任</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E6%8C%81%E7%BB%AD%E4%BA%A4%E4%BB%98%EF%BC%9A%E6%8B%86%E5%B0%8F%E5%8F%98%E6%9B%B4%E3%80%81%E5%88%86%E7%A6%BB%E5%8F%91%E5%B8%83%E4%B8%8E%E5%8A%9F%E8%83%BD%E5%BC%80%E6%94%BE"><span class="post-toc-text">二十、持续交付：拆小变更、分离发布与功能开放</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E5%9B%A2%E9%98%9F%E4%BA%A4%E4%BB%98%E9%80%9F%E5%BA%A6%E4%BE%9D%E8%B5%96%E5%85%B1%E5%90%8C%E6%9E%B6%E6%9E%84%E5%92%8C%E9%9B%86%E6%88%90%E6%96%B9%E5%BC%8F"><span class="post-toc-text">1. 团队交付速度依赖共同架构和集成方式</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E5%8F%91%E5%B8%83%E5%88%97%E8%BD%A6%E6%8F%90%E4%BE%9B%E5%8F%AF%E9%A2%84%E6%B5%8B%E8%8A%82%E5%A5%8F"><span class="post-toc-text">2. 发布列车提供可预测节奏</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E4%B8%8A%E7%BA%BF%E5%90%8E%E7%9A%84%E4%BB%B7%E5%80%BC%E7%BB%A7%E7%BB%AD%E9%9C%80%E8%A6%81%E9%AA%8C%E8%AF%81"><span class="post-toc-text">3. 上线后的价值继续需要验证</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E8%AE%A1%E7%AE%97%E5%8D%B3%E6%9C%8D%E5%8A%A1%EF%BC%9A%E5%BA%94%E7%94%A8%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83%E5%85%B1%E5%90%8C%E6%BC%94%E8%BF%9B"><span class="post-toc-text">二十一、计算即服务：应用与运行环境共同演进</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E4%BB%8E%E6%89%8B%E5%B7%A5%E7%85%A7%E6%96%99%E6%9C%BA%E5%99%A8%E5%88%B0%E8%87%AA%E5%8A%A8%E8%B0%83%E5%BA%A6%E5%B7%A5%E4%BD%9C%E8%B4%9F%E8%BD%BD"><span class="post-toc-text">1. 从手工照料机器到自动调度工作负载</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E6%8C%89%E4%BC%9A%E5%8F%91%E7%94%9F%E6%95%85%E9%9A%9C%E6%9D%A5%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">2. 按会发生故障来设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E5%AE%B9%E5%99%A8%E6%8A%BD%E8%B1%A1%E4%B9%9F%E4%BC%9A%E4%BA%A7%E7%94%9F%E9%9A%90%E6%80%A7%E4%BE%9D%E8%B5%96"><span class="post-toc-text">3. 容器抽象也会产生隐性依赖</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E9%85%8D%E7%BD%AE%E9%9C%80%E8%A6%81%E6%88%90%E4%B8%BA%E5%8F%97%E7%AE%A1%E7%90%86%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%AF%B9%E8%B1%A1"><span class="post-toc-text">4. 配置需要成为受管理的工程对象</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E9%80%89%E6%8B%A9%E5%B9%B3%E5%8F%B0%E6%97%B6%E6%AF%94%E8%BE%83%E6%8A%BD%E8%B1%A1%E5%B1%82%E7%BA%A7%E4%B8%8E%E7%BB%84%E7%BB%87%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">5. 选择平台时比较抽象层级与组织条件</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E6%8A%8A%E5%85%A8%E4%B9%A6%E8%BF%9E%E8%B5%B7%E6%9D%A5%E7%9A%84%E5%85%AB%E6%9D%A1%E7%9F%A5%E8%AF%86%E9%93%BE"><span class="post-toc-text">二十二、把全书连起来的八条知识链</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-%E9%9A%90%E6%80%A7%E4%BE%9D%E8%B5%96%E8%B4%AF%E7%A9%BF%E6%8E%A5%E5%8F%A3%E3%80%81%E6%9E%84%E5%BB%BA%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="post-toc-text">1. 隐性依赖贯穿接口、构建与运行环境</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-%E4%B8%80%E8%87%B4%E6%80%A7%E6%89%A9%E5%A4%A7%E5%B7%A5%E5%85%B7%E5%92%8C%E4%B8%93%E4%B8%9A%E7%9F%A5%E8%AF%86%E7%9A%84%E6%94%B6%E7%9B%8A"><span class="post-toc-text">2. 一致性扩大工具和专业知识的收益</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-%E8%AF%BB%E8%80%85%E4%BC%98%E5%85%88%E8%B4%AF%E7%A9%BF%E4%BB%A3%E7%A0%81%E3%80%81%E6%B5%8B%E8%AF%95%E5%92%8C%E6%96%87%E6%A1%A3"><span class="post-toc-text">3. 读者优先贯穿代码、测试和文档</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-%E5%B0%8F%E5%8F%98%E6%9B%B4%E8%BF%9E%E6%8E%A5%E5%AE%A1%E6%9F%A5%E3%80%81%E9%9B%86%E6%88%90%E4%B8%8E%E4%BA%A4%E4%BB%98"><span class="post-toc-text">4. 小变更连接审查、集成与交付</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-%E7%9F%A5%E8%AF%86%E5%85%B1%E4%BA%AB%E4%BE%9D%E8%B5%96%E6%BF%80%E5%8A%B1%E4%B8%8E%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="post-toc-text">5. 知识共享依赖激励与工作流</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-%E6%B5%8B%E8%AF%95%E8%AF%81%E6%8D%AE%E8%BF%9E%E6%8E%A5%E4%BE%9D%E8%B5%96%E5%8D%87%E7%BA%A7%E4%B8%8E%E5%85%BC%E5%AE%B9%E5%88%A4%E6%96%AD"><span class="post-toc-text">6. 测试证据连接依赖升级与兼容判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-%E5%BC%83%E7%94%A8%E4%B8%8E%E5%A4%A7%E8%A7%84%E6%A8%A1%E5%8F%98%E6%9B%B4%E4%BD%BF%E9%80%80%E5%87%BA%E8%AE%A1%E5%88%92%E8%83%BD%E5%A4%9F%E5%AE%8C%E6%88%90"><span class="post-toc-text">7. 弃用与大规模变更使退出计划能够完成</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-%E5%8F%AF%E6%8C%81%E7%BB%AD%E6%80%A7%E4%BD%93%E7%8E%B0%E5%9C%A8%E5%8F%8D%E5%A4%8D%E6%94%B9%E5%8F%98%E7%9A%84%E8%83%BD%E5%8A%9B%E4%B8%AD"><span class="post-toc-text">8. 可持续性体现在反复改变的能力中</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%89%E3%80%81%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E5%9B%9E%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">二十三、核心概念回查表</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>《Software Engineering at Google: Lessons Learned from Programming Over Time》，Titus Winters、Tom Manshreck、Hyrum Wright 编，O’Reilly Media，2020。</p>
+<p>本文依据指定的英文 EPUB 整理，核对全书25章的结构与章末总结，围绕关键概念、方法、案例和条件选择性深入核读。以下表格与图示是对原书论述的中文重组；章号和英文小节名用于回查，重排版电子书不使用固定页码。Google 的工具、组织方式和数字均属于书中写作时的经验。</p>
+<p>本书把软件工程放到三个尺度上讨论：**代码需要存在多久，组织和系统会增长多大，为了保持变化能力需要作出哪些取舍。**文化、流程、工具都是这三个问题的组成部分。</p>
+<span id="more"></span>
+
+<h2 id="一、全书地图：长期可修改的软件如何形成"><a href="#一、全书地图：长期可修改的软件如何形成" class="headerlink" title="一、全书地图：长期可修改的软件如何形成"></a>一、全书地图：长期可修改的软件如何形成</h2><h3 id="1-二十五章的知识位置"><a href="#1-二十五章的知识位置" class="headerlink" title="1. 二十五章的知识位置"></a>1. 二十五章的知识位置</h3><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>章节</th>
+<th>核心问题</th>
+<th>形成的认识</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>软件工程的含义</td>
+<td>1 What Is Software Engineering?</td>
+<td>代码需要长期存在时，开发工作会怎样改变？</td>
+<td>时间、规模与取舍共同决定工程实践</td>
+</tr>
+<tr>
+<td>文化</td>
+<td>2 How to Work Well on Teams</td>
+<td>如何减少协作摩擦？</td>
+<td>谦逊、尊重、信任；尽早暴露问题</td>
+</tr>
+<tr>
+<td>文化</td>
+<td>3 Knowledge Sharing</td>
+<td>知识如何越过个人和团队边界？</td>
+<td>心理安全、教学、权威信息源、日常工作中的指导</td>
+</tr>
+<tr>
+<td>文化</td>
+<td>4 Engineering for Equity</td>
+<td>如何发现被默认用户模型遗漏的人？</td>
+<td>扩大经验来源，核查实际产品结果</td>
+</tr>
+<tr>
+<td>文化</td>
+<td>5 How to Lead a Team</td>
+<td>领导者如何帮助团队产生成果？</td>
+<td>服务团队、清除障碍、明确方向、发展成员</td>
+</tr>
+<tr>
+<td>文化</td>
+<td>6 Leading at Scale</td>
+<td>领导职责增长时如何持续运作？</td>
+<td>持续决策、培养独立团队、扩展个人注意力的覆盖范围</td>
+</tr>
+<tr>
+<td>文化</td>
+<td>7 Measuring Engineering Productivity</td>
+<td>什么测量值得做，怎样解释结果？</td>
+<td>GSM 与 QUANTS；把测量连接到行动</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>8 Style Guides and Rules</td>
+<td>哪些一致性值得组织共同承担？</td>
+<td>规则必须证明收益，面向读者并尽量自动执行</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>9 Code Review</td>
+<td>如何让变更被理解、验证和共同维护？</td>
+<td>小变更、清楚说明、必要审批、专业反馈</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>10 Documentation</td>
+<td>文档怎样随代码长期保持有效？</td>
+<td>识别读者和文档用途，进入维护工作流</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>11 Testing Overview</td>
+<td>测试如何支撑安全修改？</td>
+<td>自动化、快速反馈、测试组合与文化改变</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>12 Unit Testing</td>
+<td>怎样降低单元测试本身的维护成本？</td>
+<td>测行为、清楚表达、减少实现耦合</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>13 Test Doubles</td>
+<td>如何替换难以测试的依赖？</td>
+<td>真实实现、fake、stub、交互验证之间的取舍</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>14 Larger Testing</td>
+<td>如何验证单元测试覆盖不到的风险？</td>
+<td>保真度、隔离、数据与结果判定</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>15 Deprecation</td>
+<td>旧系统如何真正退出？</td>
+<td>负责人、迁移、时间表、防止新增旧用法</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>16 Version Control and Branch Management</td>
+<td>如何降低集成与版本选择成本？</td>
+<td>权威版本、One-Version、短期分支和协同开发</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>17 Code Search</td>
+<td>如何让大型代码库可理解？</td>
+<td>找位置、找用法、找原因，兼顾延迟和索引新鲜度</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>18 Build Systems and Build Philosophy</td>
+<td>构建如何摆脱个人机器和手工步骤？</td>
+<td>声明产物与依赖，支持可重现、缓存和分布式执行</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>19 Critique: Google’s Code Review Tool</td>
+<td>审查工具怎样减少协作摩擦？</td>
+<td>集成证据、明确审批状态和下一步行动者</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>20 Static Analysis</td>
+<td>检查规则怎样真正被采用？</td>
+<td>低噪声、可执行修复、融入工作流、开放贡献</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>21 Dependency Management</td>
+<td>如何管理长期依赖关系？</td>
+<td>明确兼容承诺，以实际测试补足版本声明</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>22 Large-Scale Changes</td>
+<td>怎样修改跨越大量团队的代码？</td>
+<td>自动变换、分片、测试、集中协调与收尾</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>23 Continuous Integration</td>
+<td>哪些测试应该在什么时候运行？</td>
+<td>根据反馈速度、可靠性与成本配置测试</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>24 Continuous Delivery</td>
+<td>怎样持续交付并降低发布风险？</td>
+<td>小批量、特性开关、发布列车、分阶段放量</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>25 Compute as a Service</td>
+<td>应用怎样适应托管计算环境？</td>
+<td>自动调度、故障恢复、状态管理与基础设施抽象</td>
+</tr>
+</tbody></table>
+<h3 id="2-文化、流程与工具怎样相互支撑"><a href="#2-文化、流程与工具怎样相互支撑" class="headerlink" title="2. 文化、流程与工具怎样相互支撑"></a>2. 文化、流程与工具怎样相互支撑</h3><pre class="mermaid">flowchart TD
+  A[软件需要长期提供价值] --&gt; B[人员、需求、依赖和环境持续变化]
+  B --&gt; C[保留理解、修改、验证和发布的能力]
+  C --&gt; D[文化：问题与知识可以流动]
+  C --&gt; E[流程：变更有清楚的规则和责任]
+  C --&gt; F[工具：重复工作得到自动化支持]
+  D --&gt; G[知识共享与及时反馈]
+  E --&gt; H[审查、测试与弃用]
+  F --&gt; I[搜索、构建、分析与集成]
+  G --&gt; J[在组织扩大后仍能持续变更]
+  H --&gt; J
+  I --&gt; J</pre>
+
+<p>原书的工具章节始终依赖组织条件：代码能否被他人检索和修改，变更者是否愿意为下游迁移负责，测试失败后是否有人处理，旧系统退出是否得到明确授权。工具的作用要放在这些条件里理解。</p>
+<h2 id="二、软件工程的三个尺度：时间、规模、取舍"><a href="#二、软件工程的三个尺度：时间、规模、取舍" class="headerlink" title="二、软件工程的三个尺度：时间、规模、取舍"></a>二、软件工程的三个尺度：时间、规模、取舍</h2><p>对应第1章。</p>
+<h3 id="1-时间：可持续性意味着能回应变化"><a href="#1-时间：可持续性意味着能回应变化" class="headerlink" title="1. 时间：可持续性意味着能回应变化"></a>1. 时间：可持续性意味着能回应变化</h3><p>代码的寿命指其持续被构建、执行和维护的时间。一次性脚本与存在数十年的基础库具有不同的成本结构：长期代码会经历人员交替、语言升级、依赖变化和产品调整。</p>
+<p>作者把可持续的软件定义为：在预期使用寿命内，组织有能力回应依赖、技术和产品需求的变化。这允许团队判断某次升级暂时没有价值；能力本身需要保留。</p>
+<table>
+<thead>
+<tr>
+<th>长期变化</th>
+<th>会暴露的问题</th>
+<th>书中对应的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原作者离开</td>
+<td>其他人无法解释设计和安全修改代码</td>
+<td>审查、文档、知识共享</td>
+</tr>
+<tr>
+<td>编译器和基础库升级</td>
+<td>大量隐含假设同时失效</td>
+<td>测试、依赖管理、大规模变更</td>
+</tr>
+<tr>
+<td>用户与调用方增多</td>
+<td>本来偶然的行为逐渐成为依赖</td>
+<td>接口约定、兼容管理、迁移</td>
+</tr>
+<tr>
+<td>团队和代码库扩大</td>
+<td>手工协调、逐项目配置的成本累积</td>
+<td>一致性、自动化、集中基础设施</td>
+</tr>
+<tr>
+<td>系统被替代</td>
+<td>新旧方案长期并存</td>
+<td>弃用设计、负责人和迁移工具</td>
+</tr>
+</tbody></table>
+<h3 id="2-Hyrum-定律：观察得到的行为可能形成依赖"><a href="#2-Hyrum-定律：观察得到的行为可能形成依赖" class="headerlink" title="2. Hyrum 定律：观察得到的行为可能形成依赖"></a>2. Hyrum 定律：观察得到的行为可能形成依赖</h3><p>当 API 用户足够多时，即使契约没有保证某种行为，也会有人依赖这种可观察行为。书中的哈希表案例说明：遍历顺序虽然未被承诺，用户仍可能在测试或业务逻辑中依赖它。</p>
+<p>依赖可能附着在返回结果的顺序、错误文本、时延、资源使用方式和异常行为上。提供方只检查文档承诺，无法完整预测下游是否会受影响。</p>
+<pre class="mermaid">flowchart LR
+  A[实现产生可观察行为] --&gt; B[调用方观察到稳定表现]
+  B --&gt; C[调用方代码或测试形成依赖]
+  C --&gt; D[提供方修改实现]
+  D --&gt; E[隐性依赖显现为下游故障]
+  E --&gt; F[通过测试、沟通和迁移处理]</pre>
+
+<p>这一定律说明了持续改变的价值。系统长期不变，会给偶然行为更多固化机会；周期性地进行升级和变更，可以持续检验系统实际具有什么依赖。</p>
+<h3 id="3-规模：重复任务的人力成本必须可控"><a href="#3-规模：重复任务的人力成本必须可控" class="headerlink" title="3. 规模：重复任务的人力成本必须可控"></a>3. 规模：重复任务的人力成本必须可控</h3><p>组织中的低效常以微小成本出现。一次额外等待、一项重复配置、一个必须找特定专家处理的问题，对个人影响有限；当它出现在所有开发者的日常工作中，累计成本会很大。</p>
+<p>第1章要求关注重复工作的人工投入随组织增长的速度，并尽可能利用专业分工和规模经济。第7章讨论的沟通成本则提醒：增加人数会带来额外协调，团队产出不会自动按人数同比增长。</p>
+<p>书中编译器升级案例具有代表性：组织统一推进编译器升级，集中理解和处理兼容问题，可以避免各团队分别研究同一类问题。前提是能看到代码、运行测试，并有跨团队修改的政策支持。</p>
+<h3 id="4-取舍：决策使用多种证据，并允许修正"><a href="#4-取舍：决策使用多种证据，并允许修正" class="headerlink" title="4. 取舍：决策使用多种证据，并允许修正"></a>4. 取舍：决策使用多种证据，并允许修正</h3><p>软件工程决策会同时涉及机器资源、开发者时间、用户体验、维护成本和组织协调。作者指出，现实判断往往混合数据、假设、先例和推理；应尽量提高客观证据的比例，并明确哪些部分仍然是假设。</p>
+<table>
+<thead>
+<tr>
+<th>决策输入</th>
+<th>能提供什么</th>
+<th>需要注意什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据</td>
+<td>已发生的现象和可测成本</td>
+<td>测量范围可能遗漏长期成本</td>
+</tr>
+<tr>
+<td>假设</td>
+<td>暂无充分证据时推进判断</td>
+<td>条件变化后需要复核</td>
+</tr>
+<tr>
+<td>先例</td>
+<td>过去类似问题的经验</td>
+<td>规模、寿命和环境可能不同</td>
+</tr>
+<tr>
+<td>推理</td>
+<td>解释机制、比较替代方案</td>
+<td>论证依赖的前提可能失效</td>
+</tr>
+</tbody></table>
+<p>“向左移动”是本书反复使用的方法：把发现和处理问题的时点提前。在编辑器或审查阶段自动发现的问题，通常比进入集成或生产后再处理更便宜。提前检查也有自己的成本，因此需要结合准确率、执行时间和实际收益选择位置。</p>
+<h2 id="三、团队协作与知识共享"><a href="#三、团队协作与知识共享" class="headerlink" title="三、团队协作与知识共享"></a>三、团队协作与知识共享</h2><p>对应第2—3章。</p>
+<h3 id="1-尽早让他人看见工作"><a href="#1-尽早让他人看见工作" class="headerlink" title="1. 尽早让他人看见工作"></a>1. 尽早让他人看见工作</h3><p>独自完成大量代码后才公开，会同时推迟方向纠正、设计反馈和知识转移。其他人缺少上下文时，后续协作更难；关键知识集中在少数人身上，也会降低团队对人员变化的承受能力。</p>
+<p>书中的“天才神话”讨论个人英雄叙事怎样遮蔽实际协作。复杂软件的成功依赖多人贡献，过分追求个人独占成果，会减少早期反馈和共同理解。</p>
+<table>
+<thead>
+<tr>
+<th>协作支柱</th>
+<th>原书含义</th>
+<th>在日常工作中的表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谦逊 Humility</td>
+<td>接受自己并非全知，能够改进</td>
+<td>承认不懂、接受更合适的方案</td>
+</tr>
+<tr>
+<td>尊重 Respect</td>
+<td>认真对待他人的能力、贡献和感受</td>
+<td>就代码与设计提出具体反馈，避免人身评价</td>
+</tr>
+<tr>
+<td>信任 Trust</td>
+<td>相信他人有能力并愿意做好工作</td>
+<td>在适当范围内交出控制权，允许他人推进</td>
+</tr>
+</tbody></table>
+<p>谦逊、尊重和信任还体现在面对批评时能否把自我价值与某段代码分开，是否愿意受到他人影响，是否能在意见不同时保持耐心。</p>
+<h3 id="2-复盘需要留下学到什么和改变什么"><a href="#2-复盘需要留下学到什么和改变什么" class="headerlink" title="2. 复盘需要留下学到什么和改变什么"></a>2. 复盘需要留下学到什么和改变什么</h3><p>第2章的无责复盘强调根因分析与组织学习。复盘需要写清发生了什么、从中学到了什么、接下来将改变什么，并让记录可访问、改进有人跟进。</p>
+<p>隐藏失败会使后续成员重复经历同样问题。公开失败经验可以扩大一次事件的学习收益。心理安全支持成员尽早提出风险、承认错误和寻求帮助。</p>
+<h3 id="3-知识共享的多个层次"><a href="#3-知识共享的多个层次" class="headerlink" title="3. 知识共享的多个层次"></a>3. 知识共享的多个层次</h3><pre class="mermaid">flowchart TD
+  A[心理安全：可以提问和承认不知道] --&gt; B[提问、导师指导与同伴交流]
+  B --&gt; C[把反复出现的问题写下来]
+  C --&gt; D[团队文档、课程与代码示例]
+  D --&gt; E[组织级权威资料和可发现入口]
+  E --&gt; F[更多人能够独立找到答案]
+  F --&gt; G[教学与文档维护得到认可]
+  G --&gt; B</pre>
+
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适合承载的知识</th>
+<th>长期有效的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>导师指导</td>
+<td>新人工作背景、组织习惯、实践判断</td>
+<td>导师能理解学习者已有经验</td>
+</tr>
+<tr>
+<td>群聊</td>
+<td>即时、局部、短期问题</td>
+<td>重要结论能转入更持久的载体</td>
+</tr>
+<tr>
+<td>邮件列表与问答平台</td>
+<td>面向较广社区的可检索讨论</td>
+<td>问题有上下文，答案可被后来者发现</td>
+</tr>
+<tr>
+<td>Office Hours</td>
+<td>领域专家集中处理共性疑问</td>
+<td>专家时间可预测，降低单次求助门槛</td>
+</tr>
+<tr>
+<td>技术分享与课程</td>
+<td>系统性知识</td>
+<td>内容有持续维护与传播渠道</td>
+</tr>
+<tr>
+<td>文档和 Codelabs</td>
+<td>可重复学习的流程、概念、操作</td>
+<td>入口清楚、步骤可用、责任明确</td>
+</tr>
+<tr>
+<td>代码审查</td>
+<td>具体情境中的设计和语言惯例</td>
+<td>反馈解释原因，帮助作者形成判断</td>
+</tr>
+</tbody></table>
+<p>权威信息源需要比局部资料更高的维护投入，适合覆盖全组织经常使用的知识。Google 的 <code>go/</code> 短链接帮助人们通过可记忆的名称找到这些资料，但入口稳定本身还需要有效内容支撑。</p>
+<p>第3章的 Readability 是一种标准化指导过程，涵盖语言惯例、代码结构、API 设计、库使用、文档和测试。它通过真实代码审查把专家经验扩散到更多开发者；第7章又把它作为需要检验成本与收益的测量对象。</p>
+<h2 id="四、公平工程：扩大产品设计所依据的经验"><a href="#四、公平工程：扩大产品设计所依据的经验" class="headerlink" title="四、公平工程：扩大产品设计所依据的经验"></a>四、公平工程：扩大产品设计所依据的经验</h2><p>对应第4章。</p>
+<p>开发者的经历、使用环境和身体条件会影响他们对“普通用户”的想象。原书认为，偏差普遍存在；如果团队缺少不同经历的参与者，也没有主动了解其他群体，就容易把局部经验带入需求、设计和验证。</p>
+<p>书中列举了不适合女性身体的可穿戴设备，以及对较深肤色用户表现不佳的视频会议软件。这些案例把公平问题连接到具体功能是否能被用户正常使用。</p>
+<table>
+<thead>
+<tr>
+<th>原书方法</th>
+<th>要解决的问题</th>
+<th>关键含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>理解多样性的需要</td>
+<td>团队经验无法覆盖全部用户</td>
+<td>不同经验帮助发现遗漏的需求</td>
+</tr>
+<tr>
+<td>建立跨文化理解能力</td>
+<td>对他人处境缺少背景知识</td>
+<td>保持好奇，主动理解差异与历史背景</td>
+</tr>
+<tr>
+<td>拒绝单一做法</td>
+<td>一个流程对不同群体产生不同影响</td>
+<td>检查谁能进入流程、谁被排除</td>
+</tr>
+<tr>
+<td>挑战既定流程</td>
+<td>习惯做法持续复制旧偏差</td>
+<td>对已有机制进行具体核查和调整</td>
+</tr>
+<tr>
+<td>比较价值观与实际结果</td>
+<td>良好意图与最终效果出现差距</td>
+<td>用用户和员工实际经历检验政策实施</td>
+</tr>
+</tbody></table>
+<p>本章同时关注招聘、包容的工作环境和产品开发。它提醒团队在追求交付速度时评估对不同用户的影响；当某种设计可能伤害部分用户时，需要调整产品和发布决定。</p>
+<h2 id="五、领导团队与扩展领导能力"><a href="#五、领导团队与扩展领导能力" class="headerlink" title="五、领导团队与扩展领导能力"></a>五、领导团队与扩展领导能力</h2><p>对应第5—6章。</p>
+<h3 id="1-领导工作的重心"><a href="#1-领导工作的重心" class="headerlink" title="1. 领导工作的重心"></a>1. 领导工作的重心</h3><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>主要责任</th>
+<th>需要协调的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Engineering Manager</td>
+<td>成员表现、生产力、成长与幸福感，同时满足业务需要</td>
+<td>个人需要与产品目标</td>
+</tr>
+<tr>
+<td>Tech Lead</td>
+<td>技术方向、技术决策与工程执行</td>
+<td>技术方案与交付现实</td>
+</tr>
+<tr>
+<td>Tech Lead Manager</td>
+<td>同时承担技术与人员领导责任</td>
+<td>技术深度、管理投入和有限时间</td>
+</tr>
+</tbody></table>
+<p>服务型领导通过移除障碍、明确目标、协调资源和帮助成员成长来改善团队产出。亲自接管所有难题，会挤压授权和培养成员的机会。</p>
+<p>第5章把团队的聚焦、方向和速度作为领导者持续关注的内容。聚焦决定大家是否在做重要工作，方向决定是否趋近目标，速度决定推进是否有效。</p>
+<h3 id="2-反模式与对应原则"><a href="#2-反模式与对应原则" class="headerlink" title="2. 反模式与对应原则"></a>2. 反模式与对应原则</h3><table>
+<thead>
+<tr>
+<th>反模式</th>
+<th>对团队造成的影响</th>
+<th>书中强调的原则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>招聘只会顺从的人</td>
+<td>缺少质疑和多样化判断</td>
+<td>接受有独立意见和更强能力的成员</td>
+</tr>
+<tr>
+<td>忽略持续未达预期的表现</td>
+<td>问题累积，并影响其他成员</td>
+<td>明确期待、及时反馈、认真处理</td>
+</tr>
+<tr>
+<td>忽略人的问题</td>
+<td>技术工作被关系和情绪问题持续干扰</td>
+<td>关注成员处境和团队互动</td>
+</tr>
+<tr>
+<td>试图成为所有人的朋友</td>
+<td>难以履行反馈和困难决定的责任</td>
+<td>诚实、专业，保持职责清楚</td>
+</tr>
+<tr>
+<td>降低招聘标准</td>
+<td>短期补人留下长期成本</td>
+<td>维护对能力和团队合作的要求</td>
+</tr>
+<tr>
+<td>把成员当孩子</td>
+<td>自主性和信任受损</td>
+<td>给出方向与边界，支持自主行动</td>
+</tr>
+</tbody></table>
+<p>书中还借用自主、精进和目的三个因素说明内在动机：成员需要有行动空间、发展能力的机会，并理解工作为何有意义。不同人的成长需求存在差异，领导者需要分别理解。</p>
+<h3 id="3-规模化领导的三个-Always-Be"><a href="#3-规模化领导的三个-Always-Be" class="headerlink" title="3. 规模化领导的三个 Always Be"></a>3. 规模化领导的三个 Always Be</h3><pre class="mermaid">flowchart TD
+  A[Always Be Deciding] --&gt; B[识别盲区与关键取舍]
+  B --&gt; C[作出决定并根据反馈迭代]
+  D[Always Be Leaving] --&gt; E[划分问题空间并培养负责人]
+  E --&gt; F[团队逐步具备自主解决问题的能力]
+  G[Always Be Scaling] --&gt; H[管理时间、注意力和精力]
+  H --&gt; I[压缩已掌握工作的日常投入]
+  C --&gt; J[承担持续增长的责任]
+  F --&gt; J
+  I --&gt; J</pre>
+
+<p><strong>Always Be Deciding</strong>：模糊问题通常需要在冲突目标之间判断。领导者要识别限制视野的因素，找出关键取舍，作出当下可执行的决定，然后迭代。</p>
+<p><strong>Always Be Leaving</strong>：建设能够在自己不在场时持续运作的团队。方法包括拆分问题空间、委派子问题、培养负责人和持续校正。团队身份最好围绕需要解决的问题建立，例如“为公司提供版本控制能力”；这样更容易随着技术发展尝试新方案。</p>
+<p><strong>Always Be Scaling</strong>：成功往往带来相邻的新责任。组织要持续把已熟悉问题的处理方式压缩得更有效率，领导者也要主动管理精力和优先级，区分紧急与重要事项，并接受有选择地放下一些工作。</p>
+<h2 id="六、工程效能：先说明目标，再选择测量"><a href="#六、工程效能：先说明目标，再选择测量" class="headerlink" title="六、工程效能：先说明目标，再选择测量"></a>六、工程效能：先说明目标，再选择测量</h2><p>对应第7章。</p>
+<h3 id="1-什么问题值得测量"><a href="#1-什么问题值得测量" class="headerlink" title="1. 什么问题值得测量"></a>1. 什么问题值得测量</h3><p>测量、分析和实施改进本身都会消耗资源。开始研究之前，先检查结果能否改变决策：预期是什么，正面结果和负面结果分别会触发什么行动，有没有权力和资源实施改变，结论是否很快会被其他变化冲掉。</p>
+<p>书中 Readability 研究的价值来自一个具体决策：组织是否应该继续承担这项指导过程的成本，以及应如何改进。围绕这一问题收集的数据，才能帮助比较学习、代码质量和处理速度。</p>
+<h3 id="2-GSM：目标、信号、指标"><a href="#2-GSM：目标、信号、指标" class="headerlink" title="2. GSM：目标、信号、指标"></a>2. GSM：目标、信号、指标</h3><pre class="mermaid">flowchart LR
+  A[Goal：想达成或理解的结果] --&gt; B[Signal：达到结果时应出现的现象]
+  B --&gt; C[Metric：可以实际测量的代理]
+  C --&gt; D[检查指标是否代表信号]
+  D --&gt; E[提出改变并跟踪结果]</pre>
+
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>定义</th>
+<th>原书强调的要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Goal</td>
+<td>想要达到的最终结果或性质</td>
+<td>描述目标时先不绑定某个现成数字</td>
+</tr>
+<tr>
+<td>Signal</td>
+<td>如果目标达到，可能观察到的现象</td>
+<td>允许暂时无法直接测量</td>
+</tr>
+<tr>
+<td>Metric</td>
+<td>实际可收集、用于代理信号的数据</td>
+<td>解释代理关系，并验证它是否可靠</td>
+</tr>
+</tbody></table>
+<p>从容易取得的数字开始，很容易产生“路灯效应”：测到了方便测量的东西，却遗漏真正想解决的问题。指标与目标之间需要保留可解释的路径。</p>
+<h3 id="3-QUANTS：效能的五个维度"><a href="#3-QUANTS：效能的五个维度" class="headerlink" title="3. QUANTS：效能的五个维度"></a>3. QUANTS：效能的五个维度</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>关心的内容</th>
+<th>需要防止的遗漏</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Quality</td>
+<td>代码质量、测试、架构对变化和风险的应对</td>
+<td>只关注交付数量</td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>注意力、心流、通知与上下文切换</td>
+<td>把等待和打断当作不可见成本</td>
+</tr>
+<tr>
+<td>Intellectual complexity</td>
+<td>理解任务所需的认知负担、额外复杂度</td>
+<td>工具节省步骤却增加理解难度</td>
+</tr>
+<tr>
+<td>Tempo and velocity</td>
+<td>任务完成和发布的速度</td>
+<td>只看局部步骤的加速</td>
+</tr>
+<tr>
+<td>Satisfaction</td>
+<td>工具体验、工作满意度与疲惫程度</td>
+<td>忽略人的长期使用体验</td>
+</tr>
+</tbody></table>
+<p>这些维度可能相互冲突。删掉代码审查可以减少某段等待，却也可能失去质量控制和知识传播。测量需要覆盖所涉及的取舍；具体研究不必在所有五个维度都设指标。</p>
+<p>问卷和访谈提供的定性信息也属于证据。定性与定量结论相冲突时，需要检查指标是否正确表达了工程师的真实经历。改进最好进入开发者每天使用的工具、流程和激励结构，并持续观察效果。</p>
+<h2 id="七、规则、代码审查与文档"><a href="#七、规则、代码审查与文档" class="headerlink" title="七、规则、代码审查与文档"></a>七、规则、代码审查与文档</h2><p>对应第8—10章；审查工具见第19章。</p>
+<h3 id="1-规则要承担得起自己的成本"><a href="#1-规则要承担得起自己的成本" class="headerlink" title="1. 规则要承担得起自己的成本"></a>1. 规则要承担得起自己的成本</h3><p>所有人学习一条规则、在工作中记住它、评审时执行它、未来维护它，都需要成本。个别人的一次错误未必值得增加全组织规则。</p>
+<table>
+<thead>
+<tr>
+<th>规则原则</th>
+<th>原书理由</th>
+<th>实施含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规则必须物有所值</td>
+<td>学习和执行成本会随人数累积</td>
+<td>关注普遍风险和实际收益</td>
+</tr>
+<tr>
+<td>优化读者体验</td>
+<td>代码被阅读的次数通常远多于编写</td>
+<td>减少难懂和意外的写法</td>
+</tr>
+<tr>
+<td>保持一致性</td>
+<td>一致代码减少重复决策和认知切换</td>
+<td>接受组织共同约定</td>
+</tr>
+<tr>
+<td>避免易错与令人意外的构造</td>
+<td>某些语言能力增加理解和出错风险</td>
+<td>结合实际使用经验设限制</td>
+</tr>
+<tr>
+<td>接受现实约束</td>
+<td>遗留代码、工具和性能可能限制选择</td>
+<td>保留有理由的例外与调整机制</td>
+</tr>
+</tbody></table>
+<p>风格指南、建议性指导和具体项目判断各有位置。代码格式化器和错误检查器可以承担机械执行，减少审查时围绕空格、缩进等事项反复讨论。修改规则也需要观察收益、维护一致性，并考虑既有代码迁移成本。</p>
+<h3 id="2-审查中的三类批准"><a href="#2-审查中的三类批准" class="headerlink" title="2. 审查中的三类批准"></a>2. 审查中的三类批准</h3><table>
+<thead>
+<tr>
+<th>批准</th>
+<th>主要回答的问题</th>
+<th>组织功能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LGTM</td>
+<td>变更是否符合作者说明，是否正确且可理解？</td>
+<td>由另一位工程师检查假设和实现</td>
+</tr>
+<tr>
+<td>代码所有者批准</td>
+<td>变更是否适合进入这一代码区域？</td>
+<td>保持组件责任和局部设计一致性</td>
+</tr>
+<tr>
+<td>Readability</td>
+<td>是否符合相应语言与代码健康要求？</td>
+<td>传播组织级语言实践</td>
+</tr>
+</tbody></table>
+<p>这些资格可以由同一人具备。书中多数变更由一位审查者完成审查；更多审查者带来的新增收益会递减，协调成本会增加。特殊风险和复杂变更仍可能需要不同专长参与。</p>
+<p>小变更有助于审查者建立完整心智模型。好的变更说明需要解释做了什么、为什么做以及必要背景，让未来读历史的人也能理解。行为修改、机械重构和回退具有不同的审查重点。</p>
+<pre class="mermaid">flowchart TD
+  A[作者创建清楚的小变更] --&gt; B[自动分析与测试提供证据]
+  B --&gt; C[请求合适的审查者]
+  C --&gt; D[理解、评论与修改]
+  D --&gt; E{是否具备所需批准}
+  E --&gt;|需要继续处理| D
+  E --&gt;|批准齐备| F[提交变更]
+  F --&gt; G[历史记录保留代码与讨论背景]</pre>
+
+<p>反馈应保持礼貌、专业，解释问题和理由，明确哪些意见属于必要修改、哪些属于偏好。审查同时承担理解检验和知识共享：如果另一位工程师很难理解某段代码，这本身就是需要关注的信号。</p>
+<h3 id="3-审查工具要让下一步行动清楚"><a href="#3-审查工具要让下一步行动清楚" class="headerlink" title="3. 审查工具要让下一步行动清楚"></a>3. 审查工具要让下一步行动清楚</h3><p>第19章介绍 Critique 将差异、交叉引用、静态分析、测试覆盖和审批状态放到同一工作流。其设计原则包括简单、信任、通用交流和工作流整合。</p>
+<p>“Whose turn”功能记录当前需要谁处理变更。这样可以减少作者等审查者、审查者又等作者的停滞。仪表盘与搜索帮助人们找到待处理事项，审批界面说明还缺什么批准、为什么需要它。</p>
+<p>工具还需要支持审查结束后的历史追溯。信任与沟通仍然由团队文化提供，界面负责减少理解状态和转移注意力时的摩擦。</p>
+<h3 id="4-文档按用途组织，并像代码一样维护"><a href="#4-文档按用途组织，并像代码一样维护" class="headerlink" title="4. 文档按用途组织，并像代码一样维护"></a>4. 文档按用途组织，并像代码一样维护</h3><table>
+<thead>
+<tr>
+<th>文档类型</th>
+<th>主要服务的需要</th>
+<th>内容组织重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>参考文档</td>
+<td>查找接口、参数、返回值、限制</td>
+<td>准确、便于检索、覆盖契约</td>
+</tr>
+<tr>
+<td>设计文档</td>
+<td>理解设计、理由和取舍</td>
+<td>问题背景、替代方案、决定依据</td>
+</tr>
+<tr>
+<td>教程</td>
+<td>让学习者完成一个可操作过程</td>
+<td>明确起点，按实际执行顺序提供步骤</td>
+</tr>
+<tr>
+<td>概念文档</td>
+<td>建立某个主题的理解</td>
+<td>概念、关系与必要背景</td>
+</tr>
+<tr>
+<td>入口页</td>
+<td>帮助读者找到下一份资料</td>
+<td>说明主题与路径，提供可靠链接</td>
+</tr>
+</tbody></table>
+<p>一份文档最好有清楚的主要目的。把教程、概念、接口说明和大量链接堆在一页里，会增加读者寻找答案的成本。</p>
+<p>第10章强调文档进入版本控制，具备所有者，随代码变更接受审查，能够跟踪缺陷，并被周期性检查。内部 Wiki 的历史案例说明：很容易创建内容的系统，若缺少责任、维护和可靠入口，也会积累大量失效信息。</p>
+<p>写作时先识别读者已有的知识，再说明谁需要它、解决什么、何时何地适用、为什么要这样做，随后展开如何执行。教程尤其需要明确区分读者要执行的动作与系统会自动发生的行为。</p>
+<h2 id="八、测试总论：测试保护持续修改能力"><a href="#八、测试总论：测试保护持续修改能力" class="headerlink" title="八、测试总论：测试保护持续修改能力"></a>八、测试总论：测试保护持续修改能力</h2><p>对应第11章。</p>
+<h3 id="1-测试的收益来自反馈循环"><a href="#1-测试的收益来自反馈循环" class="headerlink" title="1. 测试的收益来自反馈循环"></a>1. 测试的收益来自反馈循环</h3><p>自动化测试让修改者能够重复检查既有行为，也把预期固化为可执行的资料。持续运行和及时响应失败，才能让测试随代码库增长继续发挥作用。</p>
+<pre class="mermaid">flowchart LR
+  A[编写代码与测试] --&gt; B[自动运行]
+  B --&gt; C[理解结果]
+  C --&gt; D[修复实现或更新合理变化的预期]
+  D --&gt; A</pre>
+
+<p>Google Web Server 的历史案例展示了测试文化怎样逐步建立。培训、Test Certified 和 Testing on the Toilet 等方式让测试知识进入日常工作。组织中的习惯变化需要持续投入和可见收益。</p>
+<p>“Beyoncé Rule”把重要性与测试责任联系起来：如果某种行为重要，就需要用测试表达对它的期待。</p>
+<h3 id="2-测试大小与测试范围是两个维度"><a href="#2-测试大小与测试范围是两个维度" class="headerlink" title="2. 测试大小与测试范围是两个维度"></a>2. 测试大小与测试范围是两个维度</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>衡量的东西</th>
+<th>书中的分类</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Size：大小</td>
+<td>运行方式、允许使用的资源和基础设施</td>
+<td>Small、Medium、Large</td>
+</tr>
+<tr>
+<td>Scope：范围</td>
+<td>想验证多少代码、组件和行为</td>
+<td>单元、集成、系统或端到端等范围</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>大小</th>
+<th>运行约束的核心概括</th>
+<th>对反馈的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Small</td>
+<td>单进程，并对外部资源使用施加严格限制</td>
+<td>通常更快、更确定，更容易重复运行</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>单台机器内运行，可涉及多个进程</td>
+<td>能覆盖更多真实组件交互</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>可以跨机器、跨服务和使用更复杂设施</td>
+<td>能观察更广行为，同时增加时间与不确定性</td>
+</tr>
+</tbody></table>
+<p>一个单元测试可能执行许多依赖代码，但只验证目标对象的一项行为。大量执行代码不自动使它成为大范围测试；采用替身也不自动意味着测试设计合理。</p>
+<h3 id="3-覆盖率能指出空白，不能直接证明正确"><a href="#3-覆盖率能指出空白，不能直接证明正确" class="headerlink" title="3. 覆盖率能指出空白，不能直接证明正确"></a>3. 覆盖率能指出空白，不能直接证明正确</h3><p>代码覆盖率记录哪些代码被执行。执行到了某行，与对这一行产生的结果进行有效断言，具有不同含义。</p>
+<p>书中还指出，固定覆盖率门槛可能从最低要求变为实际目标：开发者达到数字后停止补充真正有价值的测试。大型测试还可能抬高覆盖率，却未针对相关逻辑提供充分验证。解释覆盖率时需要结合测试范围、断言和遗漏风险。</p>
+<p>平衡的测试组合通常包含大量小范围测试和较少的大范围测试。具体组合取决于产品风险、运行成本和反馈需要，不能只靠一个统一比例判断。</p>
+<h2 id="九、单元测试：稳定、清晰、面向行为"><a href="#九、单元测试：稳定、清晰、面向行为" class="headerlink" title="九、单元测试：稳定、清晰、面向行为"></a>九、单元测试：稳定、清晰、面向行为</h2><p>对应第12章。</p>
+<h3 id="1-四类代码变化对应不同测试反应"><a href="#1-四类代码变化对应不同测试反应" class="headerlink" title="1. 四类代码变化对应不同测试反应"></a>1. 四类代码变化对应不同测试反应</h3><table>
+<thead>
+<tr>
+<th>代码变化</th>
+<th>理想的测试反应</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>纯内部重构</td>
+<td>原有测试继续通过，通常无需改动</td>
+<td>对外行为保持一致</td>
+</tr>
+<tr>
+<td>新增行为</td>
+<td>添加新测试，原测试通常保持</td>
+<td>增加对新能力的期待</td>
+</tr>
+<tr>
+<td>修改既有行为</td>
+<td>调整表达旧要求的相关测试</td>
+<td>测试预期随需求改变</td>
+</tr>
+<tr>
+<td>修复缺陷</td>
+<td>增加暴露缺陷的回归测试</td>
+<td>把此前遗漏的预期明确下来</td>
+</tr>
+</tbody></table>
+<p>如果一次保持行为的重构需要大量改测试，就要检查测试是否依赖内部结构，或者变更是否确实改变了行为。</p>
+<h3 id="2-通过公共边界验证可观察结果"><a href="#2-通过公共边界验证可观察结果" class="headerlink" title="2. 通过公共边界验证可观察结果"></a>2. 通过公共边界验证可观察结果</h3><p>“公共 API”指相关单元向使用者提供的稳定入口。只为测试内部私有方法而扩大访问，会让测试绑定到实现布局。</p>
+<p>测试可以针对返回值、对象状态和可观察副作用表达预期。内部函数调用顺序通常更容易随重构变化，需要谨慎验证。</p>
+<h3 id="3-测试要完整、简洁，并让失败容易解释"><a href="#3-测试要完整、简洁，并让失败容易解释" class="headerlink" title="3. 测试要完整、简洁，并让失败容易解释"></a>3. 测试要完整、简洁，并让失败容易解释</h3><table>
+<thead>
+<tr>
+<th>原则</th>
+<th>具体做法</th>
+<th>降低的成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个测试突出一种行为</td>
+<td>围绕行为组织输入、动作与断言</td>
+<td>定位失败原因</td>
+</tr>
+<tr>
+<td>名称说明情境和结果</td>
+<td>标明什么条件下应发生什么</td>
+<td>阅读测试套件</td>
+</tr>
+<tr>
+<td>输入与预期清楚可见</td>
+<td>让读者容易找到理解行为所需信息</td>
+<td>来回跳转和追踪共享变量</td>
+</tr>
+<tr>
+<td>减少测试中的逻辑</td>
+<td>直接给出简单输入和预期，谨慎使用循环、分支和计算</td>
+<td>证明测试本身正确</td>
+</tr>
+<tr>
+<td>失败消息有辨识度</td>
+<td>说明预期、实际与关键背景</td>
+<td>调试失败</td>
+</tr>
+<tr>
+<td>共享结构需服务于可读性</td>
+<td>将确实重复且稳定的准备工作提取成合适的辅助函数</td>
+<td>模板代码与隐蔽依赖</td>
+</tr>
+</tbody></table>
+<p>本章用 DAMP（Descriptive And Meaningful Phrases）描述测试中清楚、有意义的表达。生产代码追求抽象和复用，测试则需要让每个场景易于独立理解。共享变量、统一初始化和通用验证函数的价值，取决于它们是否仍让关键行为显而易见。</p>
+<h2 id="十、测试替身：真实性与可控制性之间的取舍"><a href="#十、测试替身：真实性与可控制性之间的取舍" class="headerlink" title="十、测试替身：真实性与可控制性之间的取舍"></a>十、测试替身：真实性与可控制性之间的取舍</h2><p>对应第13章。</p>
+<h3 id="1-先判断真实实现是否适合测试"><a href="#1-先判断真实实现是否适合测试" class="headerlink" title="1. 先判断真实实现是否适合测试"></a>1. 先判断真实实现是否适合测试</h3><p>真实依赖如果运行快、确定、容易创建，使用它能减少替身与真实行为不一致的风险。运行太慢、需要复杂设施或难以触发目标状态时，才需要考虑替代。</p>
+<pre class="mermaid">flowchart TD
+  A[需要测试带依赖的代码] --&gt; B{真实实现适合当前测试吗}
+  B --&gt;|适合| C[优先使用真实实现]
+  B --&gt;|不适合| D{是否有可靠且适用的 fake}
+  D --&gt;|有| E[使用行为接近真实实现的 fake]
+  D --&gt;|无| F[谨慎设置 stub 或必要的交互验证]
+  E --&gt; G[用更大范围测试检验真实依赖交互]
+  F --&gt; G</pre>
+
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做了什么</th>
+<th>收益</th>
+<th>主要成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>真实实现</td>
+<td>使用生产中同一实现</td>
+<td>保真度高，减少两套行为差异</td>
+<td>可能较慢或难以隔离</td>
+</tr>
+<tr>
+<td>Fake</td>
+<td>用轻量实现模拟 API 行为</td>
+<td>通常有状态、容易操作、可复用</td>
+<td>需要维护与真实实现的行为一致性</td>
+</tr>
+<tr>
+<td>Stubbing</td>
+<td>指定某次调用返回什么或抛出什么</td>
+<td>易于构造特殊输入与错误</td>
+<td>设置容易重复实现细节，且可能不符合真实依赖</td>
+</tr>
+<tr>
+<td>Interaction testing</td>
+<td>验证对依赖的调用与参数</td>
+<td>可检查某些难以从最终状态观察的行为</td>
+<td>容易过度约束调用方式</td>
+</tr>
+</tbody></table>
+<p>书中以内存形式的实现说明 fake。fake 往往值得由依赖提供方维护，并用共同测试验证与真实实现的关键契约一致。</p>
+<h3 id="2-验证必要交互，避免过度指定"><a href="#2-验证必要交互，避免过度指定" class="headerlink" title="2. 验证必要交互，避免过度指定"></a>2. 验证必要交互，避免过度指定</h3><p>第13章区分修改状态的调用与查询调用。若测试已经通过返回值或最终状态验证了行为，再逐一检查查询函数有没有被调用，容易增加与实现细节的绑定。</p>
+<p>书中的问候界面案例中，“显示用户名”“显示早晨问候”“设置图标”可以分别验证。检查用户名的测试无需同时锁定与它无关的文案版本和所有调用。</p>
+<p>保真度始终是替身的重要限制。单元测试中的替身设计再完善，仍需要适当测试真实依赖，特别是配置、网络、序列化和运行时交互。</p>
+<h2 id="十一、大范围测试：针对真实交互补足证据"><a href="#十一、大范围测试：针对真实交互补足证据" class="headerlink" title="十一、大范围测试：针对真实交互补足证据"></a>十一、大范围测试：针对真实交互补足证据</h2><p>对应第14章。</p>
+<h3 id="1-哪些风险会漏过单元测试"><a href="#1-哪些风险会漏过单元测试" class="headerlink" title="1. 哪些风险会漏过单元测试"></a>1. 哪些风险会漏过单元测试</h3><table>
+<thead>
+<tr>
+<th>风险</th>
+<th>漏检机制</th>
+<th>较大范围测试能补充的观察</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>替身不忠实</td>
+<td>替身行为与真实实现不同</td>
+<td>真实组件之间的交互</td>
+</tr>
+<tr>
+<td>配置错误</td>
+<td>单元测试未读取生产式配置</td>
+<td>二进制与配置组合能否启动和运行</td>
+</tr>
+<tr>
+<td>负载问题</td>
+<td>简化测试没有触发资源竞争</td>
+<td>高负载、压力与性能表现</td>
+</tr>
+<tr>
+<td>未预料的输入和副作用</td>
+<td>测试作者只列出已想到的条件</td>
+<td>更接近真实数据和使用路径的行为</td>
+</tr>
+<tr>
+<td>涌现行为</td>
+<td>单个组件正确，组合后出现新现象</td>
+<td>跨组件和系统整体表现</td>
+</tr>
+</tbody></table>
+<p>更高保真度需要更多设施、数据和协调。共享测试环境可能受到其他使用者干扰，外部服务变化可能使结果波动，失败日志也更难归因。因此大范围测试需要明确风险目标和维护责任。</p>
+<h3 id="2-三个设计组成与四个执行阶段"><a href="#2-三个设计组成与四个执行阶段" class="headerlink" title="2. 三个设计组成与四个执行阶段"></a>2. 三个设计组成与四个执行阶段</h3><p><strong>设计组成</strong>包括被测系统 SUT、测试数据和验证方式。<strong>执行阶段</strong>包括取得 SUT、准备数据、执行动作和验证行为。</p>
+<pre class="mermaid">flowchart LR
+  A[取得被测系统 SUT] --&gt; B[准备必要数据]
+  B --&gt; C[执行测试动作或输入流量]
+  C --&gt; D[断言、差异比较或人工判断]
+  D --&gt; E[可理解的结果与明确的维护责任]</pre>
+
+<p>隔离性较好的 SUT 有助于减少外部干扰和稳定复现。测试边界也可以沿问题边界缩小，避免为了验证某个局部风险而每次启动整个系统。记录与重放代理可以在部分情境下提供真实交互样本，但记录也可能陈旧，且不保证包含未来情况。</p>
+<h3 id="3-不同测试回答不同问题"><a href="#3-不同测试回答不同问题" class="headerlink" title="3. 不同测试回答不同问题"></a>3. 不同测试回答不同问题</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>主要观察对象</th>
+<th>解释结果时要注意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一个或多个二进制的功能测试</td>
+<td>可执行产物与真实组件交互</td>
+<td>环境和数据是否代表需要检验的路径</td>
+</tr>
+<tr>
+<td>浏览器和设备测试</td>
+<td>平台、浏览器、设备差异</td>
+<td>设备组合与执行成本</td>
+</tr>
+<tr>
+<td>性能、负载和压力测试</td>
+<td>时延、吞吐、资源与极端负载</td>
+<td>数据及负载模型是否合适</td>
+</tr>
+<tr>
+<td>部署配置测试</td>
+<td>配置和实际程序组合</td>
+<td>配置本身也会改变行为</td>
+</tr>
+<tr>
+<td>探索式测试</td>
+<td>尚未明确列成断言的问题</td>
+<td>依赖探索者经验，不能自动穷尽</td>
+</tr>
+<tr>
+<td>A&#x2F;B Diff 回归测试</td>
+<td>新旧版本对相同输入的差异</td>
+<td>差异可能合理，相同也可能共同出错</td>
+</tr>
+<tr>
+<td>UAT</td>
+<td>用户验收条件</td>
+<td>需要清楚的验收标准</td>
+</tr>
+<tr>
+<td>Prober 与 Canary 分析</td>
+<td>运行环境和有限真实流量中的表现</td>
+<td>只能覆盖探测路径或当前样本</td>
+</tr>
+<tr>
+<td>灾难恢复与混沌工程</td>
+<td>故障下的恢复和韧性</td>
+<td>注入的故障范围与真实故障仍有差异</td>
+</tr>
+<tr>
+<td>用户评估</td>
+<td>实际用户理解和使用产品的情况</td>
+<td>需要合适的参与者和解释方法</td>
+</tr>
+</tbody></table>
+<p>本章的 A&#x2F;B Diff 指新旧系统的差异比较，需结合语境理解，不能直接等同于产品实验中的随机分组。</p>
+<h2 id="十二、弃用：旧系统退出也需要完整工程"><a href="#十二、弃用：旧系统退出也需要完整工程" class="headerlink" title="十二、弃用：旧系统退出也需要完整工程"></a>十二、弃用：旧系统退出也需要完整工程</h2><p>对应第15章。</p>
+<h3 id="1-长期并存会消耗组织能力"><a href="#1-长期并存会消耗组织能力" class="headerlink" title="1. 长期并存会消耗组织能力"></a>1. 长期并存会消耗组织能力</h3><p>新旧系统同时存在，会分散维护资源，使文档、培训、依赖和兼容组合复杂化。旧系统的维护费用往往分散在各个使用团队，因此总体成本不容易被看见。</p>
+<p>弃用还存在激励问题：提供方想关闭旧系统，使用方却需要承担迁移成本；原维护者可能已转向新系统，剩余用户缺少支持。仅发布警告难以解决这些问题。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>典型特征</th>
+<th>可能达到的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建议性弃用 Advisory</td>
+<td>没有明确截止日期，缺少强制机制或专门资源</td>
+<td>传达方向、减少部分使用；难保证迁移完成</td>
+</tr>
+<tr>
+<td>强制性弃用 Compulsory</td>
+<td>组织明确支持退出，有资源、时间安排和执行机制</td>
+<td>可以规划并完成关闭</td>
+</tr>
+</tbody></table>
+<h3 id="2-设计阶段就考虑未来拆除"><a href="#2-设计阶段就考虑未来拆除" class="headerlink" title="2. 设计阶段就考虑未来拆除"></a>2. 设计阶段就考虑未来拆除</h3><p>语言、架构、团队分工和组织政策都会影响未来弃用。书中借核电站退役规划说明：生命周期的结束可以在最初设计时纳入考虑。</p>
+<p>对软件而言，清楚的依赖关系、可迁移的接口和可发现的调用方，都能影响后续拆除难度。原书也承认，在重视新系统上线的组织里，旧系统退出容易得不到足够激励。</p>
+<h3 id="3-负责人、迁移与防止倒退"><a href="#3-负责人、迁移与防止倒退" class="headerlink" title="3. 负责人、迁移与防止倒退"></a>3. 负责人、迁移与防止倒退</h3><pre class="mermaid">flowchart TD
+  A[明确弃用目标、责任人与里程碑] --&gt; B[发现现存使用者]
+  B --&gt; C[准备替代路径和迁移支持]
+  C --&gt; D[执行并跟踪迁移]
+  D --&gt; E[处理剩余用户与困难场景]
+  E --&gt; F[删除旧接口或关闭旧系统]
+  B --&gt; G[通过静态分析和规则限制新增旧用法]
+  G --&gt; D</pre>
+
+<p>集中负责迁移，可以把专业知识用于多个调用方，避免每个团队重复理解同一个变化。发现工具用于识别依赖，迁移工具帮助批量修改，编译器标注和静态分析减少新增旧用法。</p>
+<p>“防止倒退”尤其重要：当团队继续复制旧代码示例、新增旧接口调用时，迁移会不断产生新的尾项。已有用户迁走与阻止新用户进入，需要同时推进。</p>
+<h2 id="十三、版本控制：权威版本、短期分支与一致性"><a href="#十三、版本控制：权威版本、短期分支与一致性" class="headerlink" title="十三、版本控制：权威版本、短期分支与一致性"></a>十三、版本控制：权威版本、短期分支与一致性</h2><p>对应第16章。</p>
+<h3 id="1-先建立共同认可的事实来源"><a href="#1-先建立共同认可的事实来源" class="headerlink" title="1. 先建立共同认可的事实来源"></a>1. 先建立共同认可的事实来源</h3><p>版本控制记录历史、支持协作、帮助回退，但组织仍需明确哪个位置代表权威状态。集中式或分布式工具都不能替代这一政策决定。</p>
+<p>版本控制与依赖管理也相互影响。代码分散在不同仓库时，调用关系和组合版本需要额外管理；在统一协作范围内，更多问题可以通过直接修改源代码和测试处理。</p>
+<h3 id="2-One-Version-Rule"><a href="#2-One-Version-Rule" class="headerlink" title="2. One-Version Rule"></a>2. One-Version Rule</h3><p>书中的规则旨在让开发者添加依赖时，无需在同一组件的多个内部候选版本之间反复选择。这样可以缩小组织需要理解、测试和支持的版本组合。</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>试图减少的成本</th>
+<th>需要配套的能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内部组件沿共同版本推进</td>
+<td>多版本选择与组合爆炸</td>
+<td>可访问代码、测试、协同修改</td>
+</tr>
+<tr>
+<td>尽量减少长期开发分支</td>
+<td>分支差异和延迟集成</td>
+<td>小步开发、频繁集成</td>
+</tr>
+<tr>
+<td>让进行中的改动尽早集成</td>
+<td>工作副本长期偏离共同状态</td>
+<td>合适的拆分与特性控制</td>
+</tr>
+<tr>
+<td>维护必要的发布分支</td>
+<td>已发布版本的修复与维护</td>
+<td>清楚区分开发与发布责任</td>
+</tr>
+</tbody></table>
+<p>长期未提交的本地工作也形成事实上的分叉。等待时间越长，越可能遇到他人已修改相同区域，后续合并和重新验证的难度随之增长。</p>
+<h3 id="3-单体仓库的收益与条件"><a href="#3-单体仓库的收益与条件" class="headerlink" title="3. 单体仓库的收益与条件"></a>3. 单体仓库的收益与条件</h3><p>Monorepo 便于遵守 One-Version，提供全局可见性，帮助开发者寻找用法、统一工具和组织跨组件修改。同时，仓库增长会给存储、操作性能、权限和工具设计带来压力。</p>
+<p>原书明确承认多仓库模式的现实价值。仓库组织应结合协作边界与工具条件判断；统一版本政策、一致的构建和测试能力，对理解其收益尤其重要。</p>
+<h2 id="十四、代码搜索：大型代码库的理解入口"><a href="#十四、代码搜索：大型代码库的理解入口" class="headerlink" title="十四、代码搜索：大型代码库的理解入口"></a>十四、代码搜索：大型代码库的理解入口</h2><p>对应第17章。</p>
+<table>
+<thead>
+<tr>
+<th>搜索问题</th>
+<th>需要的证据</th>
+<th>支持的工程活动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Where：在哪里？</td>
+<td>定义、路径、符号</td>
+<td>找到修改位置</td>
+</tr>
+<tr>
+<td>What：是什么？</td>
+<td>相关实现和命名</td>
+<td>理解组件职责</td>
+</tr>
+<tr>
+<td>How：怎么使用？</td>
+<td>调用点、测试、示例</td>
+<td>学习接口惯例</td>
+</tr>
+<tr>
+<td>Why：为什么这样做？</td>
+<td>历史、变更、讨论</td>
+<td>识别设计约束</td>
+</tr>
+<tr>
+<td>Who &#x2F; When：谁在何时改过？</td>
+<td>作者与版本历史</td>
+<td>找到上下文和相关人员</td>
+</tr>
+</tbody></table>
+<p>全局、零配置的代码视图可以减少每个人先下载和配置巨大代码库的工作。独立 Web 工具还便于整合交叉引用、版本历史和其他开发工具。</p>
+<p>设计上至少存在两种延迟：查询返回所需时间，以及代码修改后进入索引所需时间。前者影响开发者等待，后者影响结果是否反映当前代码。</p>
+<table>
+<thead>
+<tr>
+<th>搜索取舍</th>
+<th>获得的收益</th>
+<th>付出的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>优先当前主干</td>
+<td>结果更贴近日常开发</td>
+<td>历史、分支和工作区仍需其他入口</td>
+</tr>
+<tr>
+<td>排序相关结果</td>
+<td>常见问题能更快找到答案</td>
+<td>低排名结果可能仍然重要</td>
+</tr>
+<tr>
+<td>展示多样化结果</td>
+<td>避免同一语言或结果类型占满页面</td>
+<td>有限空间要在多个类别间分配</td>
+</tr>
+<tr>
+<td>支持子串和正则等表达</td>
+<td>提供更灵活的查询</td>
+<td>索引与查询实现更复杂</td>
+</tr>
+</tbody></table>
+<p>代码搜索对迁移也有直接作用：它可以发现旧 API 调用和模式分布。对需要完成全量修改的任务，必须特别关注搜索是否完整，不能仅满足于相关结果排序。</p>
+<h2 id="十五、构建系统：显式依赖支持可重现与规模化"><a href="#十五、构建系统：显式依赖支持可重现与规模化" class="headerlink" title="十五、构建系统：显式依赖支持可重现与规模化"></a>十五、构建系统：显式依赖支持可重现与规模化</h2><p>对应第18章。</p>
+<h3 id="1-从执行步骤转向产物与关系"><a href="#1-从执行步骤转向产物与关系" class="headerlink" title="1. 从执行步骤转向产物与关系"></a>1. 从执行步骤转向产物与关系</h3><p>当项目变大，单纯调用编译器会扩展为脚本、步骤和先后条件。隐藏环境状态、遗漏依赖和不一致工具版本，使“换台机器构建”逐渐困难。</p>
+<table>
+<thead>
+<tr>
+<th>构建方式</th>
+<th>开发者主要描述</th>
+<th>系统优化的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务式</td>
+<td>按什么步骤执行，哪些任务先运行</td>
+<td>任意脚本副作用和隐藏状态会限制分析</td>
+</tr>
+<tr>
+<td>产物式</td>
+<td>目标产物、输入、依赖和构建规则</td>
+<td>依赖明确后，系统更容易安排执行、复用结果</td>
+</tr>
+</tbody></table>
+<p>原书把产物式构建类比为函数式计算：输入、工具和规则确定后，构建可以理解为数据转换。由此能够更有把握地缓存、并行执行和远程执行。</p>
+<pre class="mermaid">flowchart LR
+  A[源文件] --&gt; D[声明的构建动作]
+  B[显式依赖] --&gt; D
+  C[确定的工具与配置] --&gt; D
+  D --&gt; E[目标产物]
+  D --&gt; F[相同输入复用缓存]
+  D --&gt; G[独立动作并行或远程执行]</pre>
+
+<h3 id="2-细粒度模块与可见性"><a href="#2-细粒度模块与可见性" class="headerlink" title="2. 细粒度模块与可见性"></a>2. 细粒度模块与可见性</h3><p>一个巨大目标容易配置，却使很小的变化也触发很大范围的重建，并限制并行与缓存。极细目标则增加构建描述的维护。书中推荐细粒度组织，并介绍 Java 等具有明确包结构的语言常见的 1:1:1 惯例：每个目录通常包含一个包、一个构建目标和一个 BUILD 文件。包约定较弱的语言可能在一个 BUILD 文件里定义多个目标。</p>
+<p>最小化模块可见性可以限制无意依赖，减少调用方误用内部实现。内部依赖应通过构建系统明确引用，外部依赖则涉及独立版本、下载和长期支持。</p>
+<h3 id="3-外部依赖也要具备确定性"><a href="#3-外部依赖也要具备确定性" class="headerlink" title="3. 外部依赖也要具备确定性"></a>3. 外部依赖也要具备确定性</h3><p>如果同一份构建描述每次自动下载不同的“最新版本”，结果会随时间改变。外部产物的固定标识、可验证内容和组织内可用性，都会影响重现能力。</p>
+<p>书中的中心问题始终是依赖：构建系统需要知道某个产物究竟依赖什么，才能判断哪些步骤必须重做、哪些结果可以安全复用。</p>
+<h2 id="十六、静态分析：检查结果要可信、易懂、可处理"><a href="#十六、静态分析：检查结果要可信、易懂、可处理" class="headerlink" title="十六、静态分析：检查结果要可信、易懂、可处理"></a>十六、静态分析：检查结果要可信、易懂、可处理</h2><p>对应第20章。</p>
+<p>静态分析可以把专家经验自动应用于大量代码，但检查一旦产生过多低价值告警，就会消耗开发者注意力，降低信任。</p>
+<h3 id="1-工具采用取决于真实体验"><a href="#1-工具采用取决于真实体验" class="headerlink" title="1. 工具采用取决于真实体验"></a>1. 工具采用取决于真实体验</h3><table>
+<thead>
+<tr>
+<th>设计要求</th>
+<th>原书关注点</th>
+<th>具体含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可理解</td>
+<td>开发者知道问题是什么</td>
+<td>清楚解释原因与影响</td>
+</tr>
+<tr>
+<td>可行动</td>
+<td>能以合理成本修复</td>
+<td>提供建议、自动修复和适当定位</td>
+</tr>
+<tr>
+<td>有效误报低</td>
+<td>使用者认为告警值得处理</td>
+<td>同时关注逻辑正确性与实际价值</td>
+</tr>
+<tr>
+<td>融入工作流</td>
+<td>在能及时行动时出现</td>
+<td>IDE、审查、提交检查、编译与浏览</td>
+</tr>
+<tr>
+<td>有反馈渠道</td>
+<td>使用者能纠正检查质量</td>
+<td>收集并处理“不有用”等反馈</td>
+</tr>
+<tr>
+<td>允许贡献</td>
+<td>专业知识来自不同团队</td>
+<td>领域专家可加入新的分析</td>
+</tr>
+</tbody></table>
+<p>“有效误报”包括检查在技术上指出了某种模式，但开发者合理地认为它不值得修复的情形。因此仅统计理论检测准确率，未必能说明工具效果。</p>
+<h3 id="2-不同执行位置需要不同门槛"><a href="#2-不同执行位置需要不同门槛" class="headerlink" title="2. 不同执行位置需要不同门槛"></a>2. 不同执行位置需要不同门槛</h3><p>书中的 Tricorder 要求分析容易理解、可行动，并将有效误报控制在较低水平。其准入标准包含低于10%的有效误报要求，这是该平台经验中的具体阈值。</p>
+<p>进入编译器并阻止构建的检查要求更严：要快、可修复、没有有效误报，并聚焦正确性问题。风格建议和不确定提示适合采用相应强度的反馈方式。</p>
+<pre class="mermaid">flowchart TD
+  A[领域专家总结可检测问题] --&gt; B[实现检查并评估可用性]
+  B --&gt; C[在编辑、审查或提交工作流中反馈]
+  C --&gt; D[开发者修复或报告反馈]
+  D --&gt; E[分析维护者调整规则]
+  E --&gt; B</pre>
+
+<p>对已有大量问题的代码库，整合新规则还需要考虑历史存量，否则新工具会一次性制造很大负担。自动修复和大规模变更基础设施能帮助清理旧模式，并防止问题重新进入。</p>
+<h2 id="十七、依赖管理：版本号、兼容承诺与实际证据"><a href="#十七、依赖管理：版本号、兼容承诺与实际证据" class="headerlink" title="十七、依赖管理：版本号、兼容承诺与实际证据"></a>十七、依赖管理：版本号、兼容承诺与实际证据</h2><p>对应第21章。</p>
+<h3 id="1-依赖问题发生在网络中"><a href="#1-依赖问题发生在网络中" class="headerlink" title="1. 依赖问题发生在网络中"></a>1. 依赖问题发生在网络中</h3><p>一个库单独使用正常，不代表整个应用的依赖网络可满足。菱形依赖是典型情形：应用同时依赖两个组件，而它们对共同底层组件提出不兼容要求。</p>
+<pre class="mermaid">flowchart TD
+  A[应用] --&gt; B[组件 B]
+  A --&gt; C[组件 C]
+  B --&gt; D[共同依赖 D：要求一种版本条件]
+  C --&gt; E[共同依赖 D：要求另一种版本条件]
+  D --&gt; F[检查共同版本是否满足两方]
+  E --&gt; F</pre>
+
+<p>冲突也可能来自操作系统、编译器、语言版本和运行环境。这些条件即使没画在依赖图上，仍然会限制兼容组合。</p>
+<h3 id="2-导入依赖是建立长期关系"><a href="#2-导入依赖是建立长期关系" class="headerlink" title="2. 导入依赖是建立长期关系"></a>2. 导入依赖是建立长期关系</h3><table>
+<thead>
+<tr>
+<th>评估方向</th>
+<th>原书建议关注的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>测试证据</td>
+<td>项目是否有可运行测试，测试是否通过？</td>
+</tr>
+<tr>
+<td>提供方</td>
+<td>谁在维护，相关经验和声誉怎样？</td>
+</tr>
+<tr>
+<td>兼容政策</td>
+<td>承诺支持什么用法，承诺覆盖多长时间？</td>
+</tr>
+<tr>
+<td>使用与变化</td>
+<td>项目流行程度如何，多久发生破坏性变化？</td>
+</tr>
+<tr>
+<td>依赖寿命</td>
+<td>本组织预计依赖多久？</td>
+</tr>
+<tr>
+<td>替代成本</td>
+<td>自行实现有多复杂？</td>
+</tr>
+<tr>
+<td>升级责任</td>
+<td>谁负责升级，有什么动力持续更新？</td>
+</tr>
+<tr>
+<td>迁移难度</td>
+<td>预计升级需要多少协调和代码修改？</td>
+</tr>
+</tbody></table>
+<p>兼容包含多个维度。源代码兼容、二进制兼容与行为兼容不能混为一谈。提供方应明确自己保证什么，使用方也要理解承诺的范围与对使用方式的要求。</p>
+<h3 id="3-依赖策略各自把成本放在哪里"><a href="#3-依赖策略各自把成本放在哪里" class="headerlink" title="3. 依赖策略各自把成本放在哪里"></a>3. 依赖策略各自把成本放在哪里</h3><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>主要机制</th>
+<th>长期限制或代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定不变</td>
+<td>依赖一个快照</td>
+<td>技术、安全和产品环境仍会变化，未来升级差距扩大</td>
+</tr>
+<tr>
+<td>语义化版本 SemVer</td>
+<td>用版本变化表达兼容风险</td>
+<td>依赖人对兼容的判断，无法完整表达实际行为</td>
+</tr>
+<tr>
+<td>捆绑发行</td>
+<td>发布一组共同管理的组件版本</td>
+<td>需要承担整组版本的协调与发布</td>
+</tr>
+<tr>
+<td>Live at Head</td>
+<td>协同推进当前代码和测试</td>
+<td>需要代码可见、测试能力与跨团队合作</td>
+</tr>
+<tr>
+<td>最小版本选择 MVS</td>
+<td>对依赖图选择满足要求的最低必要版本组合</td>
+<td>仍依赖声明及测试，不能消除所有兼容问题</td>
+</tr>
+</tbody></table>
+<h3 id="4-SemVer-是风险信息的压缩表达"><a href="#4-SemVer-是风险信息的压缩表达" class="headerlink" title="4. SemVer 是风险信息的压缩表达"></a>4. SemVer 是风险信息的压缩表达</h3><p>语义化版本把提供方对兼容风险的判断压缩为少数数字，包管理器再依据这些声明求解。信息可能在压缩时丢失：保守声明造成原本能工作的组合无法安装；乐观声明则可能允许实际不能共同工作的版本。</p>
+<p>Hyrum 定律进一步说明，即使提供方遵守公开契约，下游仍可能依赖某个未承诺行为。因此版本号需要与真实测试证据一起解释。</p>
+<p>MVS 的讨论强调让使用者取得的组合尽量接近作者开发时实际使用过的组合。图中不同依赖提出要求后，需要综合决定满足全部要求的版本；这并不等于永远固定到所有组件的最旧版本。</p>
+<h3 id="5-导出依赖同样需要承担责任"><a href="#5-导出依赖同样需要承担责任" class="headerlink" title="5. 导出依赖同样需要承担责任"></a>5. 导出依赖同样需要承担责任</h3><p>将内部库公开，会形成外部用户、兼容期待与支持成本。提供稳定承诺会约束内部修改；不给稳定承诺也可能形成事实依赖，并影响使用者信任。书中 <code>gflags</code> 等案例说明，开放源码后的长期关系需要在发布前考虑。</p>
+<h2 id="十八、大规模变更：把跨组织修改变成可重复能力"><a href="#十八、大规模变更：把跨组织修改变成可重复能力" class="headerlink" title="十八、大规模变更：把跨组织修改变成可重复能力"></a>十八、大规模变更：把跨组织修改变成可重复能力</h2><p>对应第22章。</p>
+<h3 id="1-传统手工重构在哪些地方失效"><a href="#1-传统手工重构在哪些地方失效" class="headerlink" title="1. 传统手工重构在哪些地方失效"></a>1. 传统手工重构在哪些地方失效</h3><p>规模扩大后，一次性原子修改会受到提交大小、冲突概率、测试资源和审查协调的限制。代码由不同团队维护，语言和写法不同，迁移过程中又持续有人提交新代码。</p>
+<p>原书用“闹鬼的墓地”描述无人敢碰的遗留系统：它们仍在关键路径上，却因复杂、缺少理解或缺少维护而被冻结。这些区域会阻挡迁移完成，使旧系统一直无法退出。</p>
+<h3 id="2-LSC-的四个阶段"><a href="#2-LSC-的四个阶段" class="headerlink" title="2. LSC 的四个阶段"></a>2. LSC 的四个阶段</h3><pre class="mermaid">flowchart LR
+  A[授权：确认组织支持与变更范围] --&gt; B[创建变更：构造可重复的转换]
+  B --&gt; C[分片管理：测试、审查、提交与重试]
+  C --&gt; D[清理：处理尾项并移除旧机制]</pre>
+
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要工作</th>
+<th>需要的基础</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>授权</td>
+<td>让跨团队修改具有明确依据</td>
+<td>政策、所有者理解、范围清楚</td>
+</tr>
+<tr>
+<td>创建变更</td>
+<td>发现目标代码并批量生成修改</td>
+<td>全局代码视图、可靠转换、语言工具</td>
+</tr>
+<tr>
+<td>分片与提交</td>
+<td>把整体变更拆成可管理单元</td>
+<td>测试、审查路由、冲突处理和提交工具</td>
+</tr>
+<tr>
+<td>清理</td>
+<td>解决遗漏、删除旧接口、避免重新引入</td>
+<td>全量发现、弃用机制和跟踪</td>
+</tr>
+</tbody></table>
+<p>分片意味着迁移期间往往存在新旧形式同时出现的过渡状态，设计需要保证这些中间状态可以成立。机械转换适合集中处理，特殊语义场景仍需识别和单独解决。</p>
+<h3 id="3-自动生成的变更需要便于重新生成"><a href="#3-自动生成的变更需要便于重新生成" class="headerlink" title="3. 自动生成的变更需要便于重新生成"></a>3. 自动生成的变更需要便于重新生成</h3><p>书中的“牛群与宠物”类比用于说明处理方式：手工精雕的单次变更会积累大量个体投入；大规模迁移则需要让分片可以被放弃、回退和重新生成，避免为每个冲突投入大量人工照料。</p>
+<p>测试成本也是规模问题。书中 TAP Train 利用迁移通常语义范围窄、正确率较高的特点，对候选变更先运行抽样测试，再把通过者合并测试受影响集合；出现失败时还需定位原因。它是一种特定条件下的成本优化，完整性依赖后续测试和失败隔离机制。</p>
+<p>持续进行大规模变更还可以让团队熟悉迁移工具和协作规则，使早期技术决定在条件改变后仍有调整空间。</p>
+<h2 id="十九、持续集成：配置反馈系统"><a href="#十九、持续集成：配置反馈系统" class="headerlink" title="十九、持续集成：配置反馈系统"></a>十九、持续集成：配置反馈系统</h2><p>对应第23章。</p>
+<h3 id="1-CI-需要决定什么时候运行哪些测试"><a href="#1-CI-需要决定什么时候运行哪些测试" class="headerlink" title="1. CI 需要决定什么时候运行哪些测试"></a>1. CI 需要决定什么时候运行哪些测试</h3><p>测试数量增长后，每次修改运行全部测试会造成资源和等待成本。提交前测试运行期间，其他人还可能修改共同代码；提交前结果无法穷尽提交后的所有组合。</p>
+<table>
+<thead>
+<tr>
+<th>时点</th>
+<th>优先关注</th>
+<th>可以接受的取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Presubmit：提交前</td>
+<td>快速、可靠、与当前变更相关的检查</td>
+<td>为反馈速度接受一定覆盖损失</td>
+</tr>
+<tr>
+<td>Post-submit：提交后</td>
+<td>更广组合、更慢的测试与集成表现</td>
+<td>可以使用更多时间，但必须处理失败和必要回退</td>
+</tr>
+<tr>
+<td>Release candidate</td>
+<td>候选产物是否满足发布条件</td>
+<td>围绕实际待发布版本判断</td>
+</tr>
+<tr>
+<td>Production testing</td>
+<td>真实部署环境与用户路径</td>
+<td>需要控制风险并解释真实环境信号</td>
+</tr>
+</tbody></table>
+<p>允许一些问题在提交后被发现，前提是后续检查及时、责任明确、可回退。否则提交前省下的时间会转化为持续损坏的共同开发状态。</p>
+<h3 id="2-反馈必须可访问、可执行"><a href="#2-反馈必须可访问、可执行" class="headerlink" title="2. 反馈必须可访问、可执行"></a>2. 反馈必须可访问、可执行</h3><pre class="mermaid">flowchart TD
+  A[变更进入 CI] --&gt; B[选择合适的测试与执行时点]
+  B --&gt; C[运行并收集结果]
+  C --&gt; D{是否出现失败}
+  D --&gt;|没有| E[继续集成或交付]
+  D --&gt;|有| F[区分产品缺陷、测试波动与基础设施故障]
+  F --&gt; G[定位相关变更和责任方]
+  G --&gt; H[修复、回退或维护测试]
+  H --&gt; B</pre>
+
+<p>书中的 Google Takeout 案例依次讨论开发部署经常损坏、日志难懂、失败牵涉大量上游组件，以及保持系统健康。这些问题说明：测试执行只是反馈的一部分，日志、归因、仪表盘、所有权和修复流程都影响实际效果。</p>
+<h3 id="3-Flaky-测试会消耗团队信任"><a href="#3-Flaky-测试会消耗团队信任" class="headerlink" title="3. Flaky 测试会消耗团队信任"></a>3. Flaky 测试会消耗团队信任</h3><p>同样代码有时通过、有时失败，会使开发者反复重试，模糊真实缺陷，增加提交等待。若大量人被与自身修改无关的失败阻塞，成本会迅速放大。</p>
+<p>CI 需要持续减少不稳定性，识别已知失败，提供失败隔离和定位能力，并根据资源约束安排测试。书中尤其强调提交前检查的可靠性，因为它直接影响日常开发的共同路径。</p>
+<h2 id="二十、持续交付：拆小变更、分离发布与功能开放"><a href="#二十、持续交付：拆小变更、分离发布与功能开放" class="headerlink" title="二十、持续交付：拆小变更、分离发布与功能开放"></a>二十、持续交付：拆小变更、分离发布与功能开放</h2><p>对应第24章。</p>
+<h3 id="1-团队交付速度依赖共同架构和集成方式"><a href="#1-团队交付速度依赖共同架构和集成方式" class="headerlink" title="1. 团队交付速度依赖共同架构和集成方式"></a>1. 团队交付速度依赖共同架构和集成方式</h3><p>多个团队持续贡献代码时，模块边界、频繁集成和发布方式共同决定速度。少量团队晚集成的变化，也可能拖累整体发布。</p>
+<p>特性开关让代码进入二进制与功能对用户开放分别控制，便于隔离功能、逐步验证和停止有问题的能力。不同功能应尽可能能够独立评估，减少相互捆绑。</p>
+<pre class="mermaid">flowchart LR
+  A[小步提交与集成] --&gt; B[构建候选产物]
+  B --&gt; C[以开关控制功能]
+  C --&gt; D[有限范围部署和观察]
+  D --&gt; E{满足发布指标与阈值吗}
+  E --&gt;|满足| F[扩大范围]
+  E --&gt;|出现问题| G[关闭功能、修复或回退]
+  F --&gt; H[持续观察用户价值和维护成本]</pre>
+
+<h3 id="2-发布列车提供可预测节奏"><a href="#2-发布列车提供可预测节奏" class="headerlink" title="2. 发布列车提供可预测节奏"></a>2. 发布列车提供可预测节奏</h3><p>Google Search 的发布改进案例说明了两个观念：二进制总会存在需要取舍的问题；错过当次列车的功能通常进入下一班。</p>
+<table>
+<thead>
+<tr>
+<th>发布原则</th>
+<th>解决的问题</th>
+<th>成立条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定节奏</td>
+<td>每次临时协调造成不可预测等待</td>
+<td>发布有稳定流程，下一次机会可预期</td>
+</tr>
+<tr>
+<td>明确截止</td>
+<td>不断加入临时功能破坏候选稳定性</td>
+<td>组织遵守规则，对例外承担真实成本</td>
+</tr>
+<tr>
+<td>使用指标和阈值</td>
+<td>对是否可发布长期争论</td>
+<td>指标能表达用户风险与产品质量</td>
+</tr>
+<tr>
+<td>分阶段放量</td>
+<td>合成环境难覆盖全部设备与用户</td>
+<td>有观察、比较和控制风险的能力</td>
+</tr>
+<tr>
+<td>小批量高频发布</td>
+<td>大量改动一起出现时难定位问题</td>
+<td>配套自动化测试、监控和恢复机制</td>
+</tr>
+</tbody></table>
+<p>“没有完美二进制”要求团队为实际风险作判断。细微显示变化也可能影响可访问性或收入，需要结合用户和产品背景，而非仅凭问题大小的直觉决定。</p>
+<h3 id="3-上线后的价值继续需要验证"><a href="#3-上线后的价值继续需要验证" class="headerlink" title="3. 上线后的价值继续需要验证"></a>3. 上线后的价值继续需要验证</h3><p>本章要求观察功能在真实环境中的使用、成本和用户价值。长期无人使用或收益不足的功能仍会产生维护负担，相关判断会连接到第15章的弃用。</p>
+<p>更快交付的安全性来自小批量、问题可隔离、真实数据反馈和恢复能力。频率只是这一整套机制中的一个结果。</p>
+<h2 id="二十一、计算即服务：应用与运行环境共同演进"><a href="#二十一、计算即服务：应用与运行环境共同演进" class="headerlink" title="二十一、计算即服务：应用与运行环境共同演进"></a>二十一、计算即服务：应用与运行环境共同演进</h2><p>对应第25章。</p>
+<h3 id="1-从手工照料机器到自动调度工作负载"><a href="#1-从手工照料机器到自动调度工作负载" class="headerlink" title="1. 从手工照料机器到自动调度工作负载"></a>1. 从手工照料机器到自动调度工作负载</h3><p>规模化运行会反复遇到安装、配置、容量安排、故障处理和资源利用问题。托管计算平台通过调度、容器化、多租户和自动化，减少应用团队重复处理这些工作。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>平台承担的工作</th>
+<th>应用需要适应的变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自动调度</td>
+<td>把工作放到可用机器上</td>
+<td>实例可能被终止、迁移和重新创建</td>
+</tr>
+<tr>
+<td>容器化</td>
+<td>提供相对标准的运行环境</td>
+<td>仍需理解共享内核和环境限制</td>
+</tr>
+<tr>
+<td>多租户</td>
+<td>提升机器资源利用</td>
+<td>需要处理资源争用与隔离</td>
+</tr>
+<tr>
+<td>调整资源与自动伸缩</td>
+<td>匹配负载和容量</td>
+<td>资源声明、负载和状态设计要合适</td>
+</tr>
+<tr>
+<td>服务发现</td>
+<td>用稳定逻辑名称定位动态实例</td>
+<td>避免依赖固定机器地址</td>
+</tr>
+</tbody></table>
+<h3 id="2-按会发生故障来设计"><a href="#2-按会发生故障来设计" class="headerlink" title="2. 按会发生故障来设计"></a>2. 按会发生故障来设计</h3><p>书中批处理示例把大量文档分散到多台机器处理。在这样的系统里，调度器可能终止并迁移一个工作实例，应用需要能够让其他实例接续或重新执行相应工作。</p>
+<p>持久状态与临时状态的区分至关重要：进程内存和本地磁盘可能随实例消失，必须长期保存的数据需要合适的持久化机制。缓存和临时计算状态则需要允许失效或重建。</p>
+<p>服务发现增加一层间接性，用跨实例重启仍然有效的服务标识定位实际后端。依赖固定主机名的设计，会限制调度器重新安排实例。</p>
+<pre class="mermaid">flowchart TD
+  A[逻辑服务与配置] --&gt; B[调度器选择运行位置]
+  B --&gt; C[创建或替换实例]
+  C --&gt; D[服务发现更新实际地址]
+  D --&gt; E[客户端通过稳定标识访问]
+  C --&gt; F[临时状态可丢失或重建]
+  C --&gt; G[持久状态由适当存储保存]</pre>
+
+<h3 id="3-容器抽象也会产生隐性依赖"><a href="#3-容器抽象也会产生隐性依赖" class="headerlink" title="3. 容器抽象也会产生隐性依赖"></a>3. 容器抽象也会产生隐性依赖</h3><p>Linux 进程 ID 范围的案例再次展示 Hyrum 定律。平台改变一个看似普通的环境条件时，应用中可能存在依赖旧条件的代码。文件系统、资源限制和内核行为都会以可观察方式影响程序。</p>
+<p>因此平台抽象的稳定性需要经过实际使用检验。容器化减少了一些环境差异，同时仍保留许多共享和可观察的底层行为。</p>
+<h3 id="4-配置需要成为受管理的工程对象"><a href="#4-配置需要成为受管理的工程对象" class="headerlink" title="4. 配置需要成为受管理的工程对象"></a>4. 配置需要成为受管理的工程对象</h3><p>把部署参数存在个人记忆或共享说明中，会随时间丢失和失真。专门的配置表达、版本控制和审查，有助于管理服务跨地区、跨环境和跨实例增长后的复杂度。</p>
+<p>配置不仅启动程序，也决定资源、实例关系和运行方式；其生命周期应与代码和部署证据一起理解。</p>
+<h3 id="5-选择平台时比较抽象层级与组织条件"><a href="#5-选择平台时比较抽象层级与组织条件" class="headerlink" title="5. 选择平台时比较抽象层级与组织条件"></a>5. 选择平台时比较抽象层级与组织条件</h3><table>
+<thead>
+<tr>
+<th>取舍</th>
+<th>获得的收益</th>
+<th>需要承担或接受的成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>集中平台</td>
+<td>共用基础能力和运维经验</td>
+<td>需要容纳不同团队的需求</td>
+</tr>
+<tr>
+<td>专门定制</td>
+<td>适配特殊工作负载</td>
+<td>额外开发、维护与重复建设</td>
+</tr>
+<tr>
+<td>更高层级的托管或 Serverless</td>
+<td>平台承担更多运行责任</td>
+<td>约束、平台依赖与调试方式变化</td>
+</tr>
+<tr>
+<td>私有环境</td>
+<td>更直接的控制与定制</td>
+<td>自建和持续运作的投入</td>
+</tr>
+<tr>
+<td>公有服务</td>
+<td>利用服务商的设施与能力</td>
+<td>价格、接口、控制边界和迁移取舍</td>
+</tr>
+</tbody></table>
+<p>书中将平台选择放回时间、规模和取舍：稳定的公共能力可以扩大组织效能，但抽象层级与定制需求之间始终存在具体条件。</p>
+<h2 id="二十二、把全书连起来的八条知识链"><a href="#二十二、把全书连起来的八条知识链" class="headerlink" title="二十二、把全书连起来的八条知识链"></a>二十二、把全书连起来的八条知识链</h2><h3 id="1-隐性依赖贯穿接口、构建与运行环境"><a href="#1-隐性依赖贯穿接口、构建与运行环境" class="headerlink" title="1. 隐性依赖贯穿接口、构建与运行环境"></a>1. 隐性依赖贯穿接口、构建与运行环境</h3><p>第1章的哈希顺序、第21章的兼容承诺、第25章的容器环境都指向同一问题：系统实际依赖面会超过设计者最初写下的契约。持续测试、版本协同和迁移能力使这些依赖可以被发现与处理。</p>
+<h3 id="2-一致性扩大工具和专业知识的收益"><a href="#2-一致性扩大工具和专业知识的收益" class="headerlink" title="2. 一致性扩大工具和专业知识的收益"></a>2. 一致性扩大工具和专业知识的收益</h3><p>风格指南减少读代码时的局部差异；One-Version 减少版本组合；公共构建和计算平台减少重复实现。统一入口也使一项工具改进或规则修复能覆盖更多人。例外需求、历史成本和实际收益决定统一的范围。</p>
+<h3 id="3-读者优先贯穿代码、测试和文档"><a href="#3-读者优先贯穿代码、测试和文档" class="headerlink" title="3. 读者优先贯穿代码、测试和文档"></a>3. 读者优先贯穿代码、测试和文档</h3><p>代码需要审查者理解；测试需要让失败解释容易；文档需要让目标读者完成任务。三者都通过减少后来人的理解成本支持长期维护。</p>
+<h3 id="4-小变更连接审查、集成与交付"><a href="#4-小变更连接审查、集成与交付" class="headerlink" title="4. 小变更连接审查、集成与交付"></a>4. 小变更连接审查、集成与交付</h3><p>小变更更容易建立完整理解、定位回归和控制发布风险。面对全库修改时，大规模变更设施也通过分片保持单次处理的可管理性，并协调整体迁移。</p>
+<h3 id="5-知识共享依赖激励与工作流"><a href="#5-知识共享依赖激励与工作流" class="headerlink" title="5. 知识共享依赖激励与工作流"></a>5. 知识共享依赖激励与工作流</h3><p>心理安全让人愿意求助；导师和审查提供情境化指导；权威文档让经验持续可用；组织认可使教学与维护得到投入。知识进入日常代码工作，才能随着成员和团队增长继续传播。</p>
+<h3 id="6-测试证据连接依赖升级与兼容判断"><a href="#6-测试证据连接依赖升级与兼容判断" class="headerlink" title="6. 测试证据连接依赖升级与兼容判断"></a>6. 测试证据连接依赖升级与兼容判断</h3><p>版本号、文档和规则提供预期，运行真实组合的测试提供观察证据。小测试提高反馈速度，大范围测试补充真实交互，CI 根据成本与风险安排时点。这些能力共同支持基础设施升级。</p>
+<h3 id="7-弃用与大规模变更使退出计划能够完成"><a href="#7-弃用与大规模变更使退出计划能够完成" class="headerlink" title="7. 弃用与大规模变更使退出计划能够完成"></a>7. 弃用与大规模变更使退出计划能够完成</h3><p>弃用负责方向、资源、责任和截止安排；大规模变更负责跨代码库转换和分片推进；静态分析阻止旧用法重新进入。迁移后的清理最终消除双重维护负担。</p>
+<h3 id="8-可持续性体现在反复改变的能力中"><a href="#8-可持续性体现在反复改变的能力中" class="headerlink" title="8. 可持续性体现在反复改变的能力中"></a>8. 可持续性体现在反复改变的能力中</h3><p>升级、重构、迁移和替换都能暴露系统是否仍然可理解、可验证、可协调。组织经常完成这些工作，就能不断检验代码、团队和工具是否适应长期演进。</p>
+<h2 id="二十三、核心概念回查表"><a href="#二十三、核心概念回查表" class="headerlink" title="二十三、核心概念回查表"></a>二十三、核心概念回查表</h2><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>核心含义</th>
+<th>原书位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sustainability</td>
+<td>在预期生命周期内具备回应变化的能力</td>
+<td>1，Time and Change</td>
+</tr>
+<tr>
+<td>Hyrum’s Law</td>
+<td>用户足够多时，可观察行为会形成实际依赖</td>
+<td>1，Hyrum’s Law；21；25</td>
+</tr>
+<tr>
+<td>Shifting Left</td>
+<td>更早发现和处理问题，权衡提前检查的成本</td>
+<td>1，Shifting Left；24</td>
+</tr>
+<tr>
+<td>Psychological Safety</td>
+<td>能够提问、承认不知道并暴露问题</td>
+<td>3，Setting the Stage</td>
+</tr>
+<tr>
+<td>Readability</td>
+<td>通过代码审查传播语言与工程实践的指导过程</td>
+<td>3，Readability；7；9</td>
+</tr>
+<tr>
+<td>Always Be Deciding &#x2F; Leaving &#x2F; Scaling</td>
+<td>决策迭代、团队自主和个人资源管理</td>
+<td>6，三个同名主节</td>
+</tr>
+<tr>
+<td>GSM</td>
+<td>从目标到信号，再到可测代理</td>
+<td>7，Selecting Meaningful Metrics with Goals and Signals</td>
+</tr>
+<tr>
+<td>QUANTS</td>
+<td>质量、注意力、认知复杂度、速度、满意度</td>
+<td>7，Goals</td>
+</tr>
+<tr>
+<td>Optimize for the Reader</td>
+<td>把长期读者的理解成本纳入规则和表达选择</td>
+<td>8，Guiding Principles</td>
+</tr>
+<tr>
+<td>Test Size &#x2F; Scope</td>
+<td>资源与运行约束、验证对象范围两个维度</td>
+<td>11，Designing a Test Suite</td>
+</tr>
+<tr>
+<td>DAMP</td>
+<td>测试表达应具有描述性、意义清楚</td>
+<td>12，Tests and Code Sharing: DAMP, Not DRY</td>
+</tr>
+<tr>
+<td>Fake &#x2F; Stub &#x2F; Interaction Testing</td>
+<td>模拟行为、指定结果、验证调用的不同手段</td>
+<td>13，Test Doubles</td>
+</tr>
+<tr>
+<td>Fidelity</td>
+<td>测试环境或替身与真实情况接近的程度</td>
+<td>13，Fidelity；14，Fidelity</td>
+</tr>
+<tr>
+<td>SUT</td>
+<td>被测系统；大范围测试的重要设计对象</td>
+<td>14，The System Under Test</td>
+</tr>
+<tr>
+<td>Advisory &#x2F; Compulsory Deprecation</td>
+<td>建议退出与具备执行资源和期限的退出</td>
+<td>15，Types of Deprecation</td>
+</tr>
+<tr>
+<td>One-Version Rule</td>
+<td>减少内部组件的可选版本与组合负担</td>
+<td>16，The “One-Version” Rule</td>
+</tr>
+<tr>
+<td>Artifact-Based Builds</td>
+<td>声明产物与依赖，由系统安排构建</td>
+<td>18，Artifact-Based Build Systems</td>
+</tr>
+<tr>
+<td>Effective False Positives</td>
+<td>使用者认为不值得处理的分析结果也计入噪声</td>
+<td>20，Focus on Developer Happiness</td>
+</tr>
+<tr>
+<td>MVS</td>
+<td>尽量选择满足依赖要求的最低必要版本组合</td>
+<td>21，Minimum Version Selection</td>
+</tr>
+<tr>
+<td>LSC</td>
+<td>依靠自动化和协调完成跨越大量代码的大规模修改</td>
+<td>22，The LSC Process</td>
+</tr>
+<tr>
+<td>Presubmit &#x2F; Post-submit</td>
+<td>提交前与提交后，依据速度、可靠性和成本分配检查</td>
+<td>23，Presubmit versus post-submit</td>
+</tr>
+<tr>
+<td>Release Train</td>
+<td>以稳定节奏和截止规则组织发布</td>
+<td>24，Striving for Agility</td>
+</tr>
+<tr>
+<td>CaaS</td>
+<td>用共同计算基础设施管理工作负载</td>
+<td>25，Compute as a Service</td>
+</tr>
+</tbody></table>
+<p>本书各章的结论需要结合其讨论的代码寿命、组织规模、风险和已有工具理解。贯穿全书的工程问题是：<strong>如何让今天形成的软件，在未来仍然能够被理解、验证、修改、交付和替换。</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E6%8A%80%E6%9C%AF%E7%AE%A1%E7%90%86/'>
+                            技术管理
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/'>
+                            软件工程
+                        </a>
+                    
+                        <a href='/tags/%E5%B7%A5%E7%A8%8B%E6%95%88%E8%83%BD/'>
+                            工程效能
+                        </a>
+                    
+                        <a href='/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/'>
+                            自动化测试
+                        </a>
+                    
+                        <a href='/tags/Google/'>
+                            Google
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/self-improvement-101-deepseek/'>《Self-Improvement 101》读书笔记（DeepSeek版）：把成长拆成每日系统</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/liangning-product-thinking-30-deepseek/">《产品思维30讲（梁宁）》读书笔记（DeepSeek版）：同理心、系统能力与确定性依赖</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

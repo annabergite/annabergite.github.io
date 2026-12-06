@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《ZooKeeper：分布式过程协同技术详解》（DeepSeek版）：从共享状态到故障恢复的协调设计" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《ZooKeeper：分布式过程协同技术详解》（DeepSeek版）：从共享状态到故障恢复的协调设计
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：20.9k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：74分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AZooKeeper%EF%BC%9A%E5%88%86%E5%B8%83%E5%BC%8F%E8%BF%87%E7%A8%8B%E5%8D%8F%E5%90%8C%E6%8A%80%E6%9C%AF%E8%AF%A6%E8%A7%A3%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《ZooKeeper：分布式过程协同技术详解》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E6%95%B4%E4%BD%93%E8%AE%A4%E8%AF%86%EF%BC%9AZooKeeper-%E5%88%B0%E5%BA%95%E6%9B%BF%E6%88%91%E4%BB%AC%E6%89%BF%E6%8B%85%E4%BB%80%E4%B9%88"><span class="post-toc-text">一、先建立整体认识：ZooKeeper 到底替我们承担什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%A8%E4%B9%A6%E5%9C%B0%E5%9B%BE%EF%BC%9A%E5%8D%81%E7%AB%A0%E5%90%84%E8%87%AA%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="post-toc-text">二、全书地图：十章各自解决什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E5%8D%8F%E8%B0%83%E9%9A%BE%E9%A2%98%E7%9A%84%E6%A0%B9%E6%BA%90%EF%BC%9A%E6%97%A0%E6%B3%95%E5%8F%AA%E9%9D%A0%E8%B6%85%E6%97%B6%E7%9F%A5%E9%81%93%E5%AF%B9%E6%96%B9%E5%8F%91%E7%94%9F%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">三、协调难题的根源：无法只靠超时知道对方发生了什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%AE%89%E5%85%A8%E6%80%A7%E4%B8%8E%E6%B4%BB%E6%80%A7%E8%A6%81%E5%88%86%E5%BC%80%E9%AA%8C%E6%94%B6"><span class="post-toc-text">安全性与活性要分开验收</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E6%95%B0%E6%8D%AE%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%8A%8A%E8%8A%82%E7%82%B9%E6%A0%91%E5%BD%93%E4%BD%9C%E5%8D%8F%E8%AE%AE%E7%8A%B6%E6%80%81%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%96%87%E4%BB%B6%E7%9B%AE%E5%BD%95"><span class="post-toc-text">四、数据模型：把节点树当作协议状态，而不是文件目录</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E5%85%AD%E4%B8%AA-API-%E5%B7%B2%E7%BB%8F%E8%B6%B3%E5%A4%9F%E7%BB%84%E6%88%90%E5%BE%88%E5%A4%9A%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">4.1 六个 API 已经足够组成很多协议</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E4%B8%A4%E7%BB%84%E5%B1%9E%E6%80%A7%E5%BD%A2%E6%88%90%E7%BB%8F%E5%85%B8%E5%9B%9B%E7%A7%8D%E8%8A%82%E7%82%B9"><span class="post-toc-text">4.2 两组属性形成经典四种节点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-%E4%B8%BB%E4%BB%8E%E5%BA%94%E7%94%A8%E7%9A%84%E7%8A%B6%E6%80%81%E6%A0%91"><span class="post-toc-text">4.3 主从应用的状态树</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E4%BC%9A%E8%AF%9D%EF%BC%9A%E8%BF%9E%E6%8E%A5%E3%80%81%E8%BA%AB%E4%BB%BD%E4%B8%8E%E4%B8%9A%E5%8A%A1%E8%B5%84%E6%A0%BC%E7%9A%84%E4%B8%AD%E9%97%B4%E5%B1%82"><span class="post-toc-text">五、会话：连接、身份与业务资格的中间层</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%B8%89%E5%B1%82%E7%8A%B6%E6%80%81%E4%B8%8D%E8%83%BD%E5%90%88%E5%B9%B6%E6%88%90%E4%B8%80%E4%B8%AA%E5%B8%83%E5%B0%94%E5%80%BC"><span class="post-toc-text">5.1 三层状态不能合并成一个布尔值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E6%96%AD%E8%BF%9E%E6%97%B6%E6%9A%82%E5%81%9C%E4%BB%80%E4%B9%88%EF%BC%8C%E6%81%A2%E5%A4%8D%E6%97%B6%E6%A0%B8%E5%AF%B9%E4%BB%80%E4%B9%88"><span class="post-toc-text">5.2 断连时暂停什么，恢复时核对什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E4%B8%8D%E8%A6%81%E5%9C%A8%E6%AF%8F%E6%AC%A1%E6%96%AD%E8%BF%9E%E6%97%B6%E9%87%8D%E6%96%B0%E5%88%9B%E5%BB%BA%E4%BC%9A%E8%AF%9D"><span class="post-toc-text">5.3 不要在每次断连时重新创建会话</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%86%99%E8%AF%B7%E6%B1%82%E7%9A%84%E7%AC%AC%E4%B8%89%E7%A7%8D%E7%BB%93%E6%9E%9C%EF%BC%9A%E6%97%A2%E4%B8%8D%E6%98%AF%E6%88%90%E5%8A%9F%EF%BC%8C%E4%B9%9F%E4%B8%8D%E6%98%AF%E5%A4%B1%E8%B4%A5"><span class="post-toc-text">六、写请求的第三种结果：既不是成功，也不是失败</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E8%BF%9E%E6%8E%A5%E4%B8%A2%E5%A4%B1%E7%A9%B6%E7%AB%9F%E6%84%8F%E5%91%B3%E7%9D%80%E4%BB%80%E4%B9%88"><span class="post-toc-text">6.1 连接丢失究竟意味着什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E9%87%8D%E8%AF%95%E5%BF%85%E9%A1%BB%E6%8C%89%E6%93%8D%E4%BD%9C%E7%B1%BB%E5%9E%8B%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">6.2 重试必须按操作类型设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E9%A1%BA%E5%BA%8F%E8%8A%82%E7%82%B9%EF%BC%9A%E5%90%8D%E5%AD%97%E5%94%AF%E4%B8%80%E4%B8%8D%E7%AD%89%E4%BA%8E%E4%BB%BB%E5%8A%A1%E5%94%AF%E4%B8%80"><span class="post-toc-text">6.3 顺序节点：名字唯一不等于任务唯一</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81Watch%EF%BC%9A%E7%94%A8%E9%80%9A%E7%9F%A5%E9%A9%B1%E5%8A%A8%E9%87%8D%E6%96%B0%E8%AF%BB%E5%8F%96%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E9%80%90%E6%9D%A1%E6%B6%88%E8%B4%B9%E4%BA%8B%E4%BB%B6"><span class="post-toc-text">七、Watch：用通知驱动重新读取，而不是逐条消费事件</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%B8%80%E6%AC%A1%E6%80%A7-Watch-%E7%9A%84%E6%AD%A3%E7%A1%AE%E9%97%AD%E7%8E%AF"><span class="post-toc-text">7.1 一次性 Watch 的正确闭环</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E4%B8%89%E7%A7%8D%E8%AF%BB%E8%AE%BE%E7%BD%AE%E7%9A%84-Watch-%E4%B8%8D%E4%B8%80%E6%A0%B7"><span class="post-toc-text">7.2 三种读设置的 Watch 不一样</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-%E5%B0%91%E4%BA%86%E4%BA%8B%E4%BB%B6%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BB%8D%E5%8F%AF%E8%83%BD%E5%BE%97%E5%88%B0%E6%AD%A3%E7%A1%AE%E7%BB%93%E6%9E%9C"><span class="post-toc-text">7.3 少了事件，为什么仍可能得到正确结果</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E7%BC%93%E5%AD%98%E5%BA%94%E5%BD%93%E6%98%AF%E5%8F%AF%E9%87%8D%E5%BB%BA%E7%9A%84%E8%A7%86%E5%9B%BE"><span class="post-toc-text">7.4 缓存应当是可重建的视图</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E9%A1%BA%E5%BA%8F%EF%BC%9A%E5%BF%85%E9%A1%BB%E8%AF%B4%E6%B8%85%E6%A5%9A%E4%BD%A0%E9%9C%80%E8%A6%81%E7%9A%84%E6%98%AF%E5%93%AA%E4%B8%80%E7%A7%8D%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">八、顺序：必须说清楚你需要的是哪一种顺序</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E5%90%8C%E4%B8%80%E5%8E%86%E5%8F%B2%E3%80%81%E4%B8%8D%E5%90%8C%E5%89%8D%E7%BC%80"><span class="post-toc-text">8.1 同一历史、不同前缀</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-%E9%9A%90%E8%97%8F%E9%80%9A%E9%81%93%EF%BC%9A%E5%85%88%E6%94%B6%E5%88%B0%E2%80%9C%E6%94%B9%E5%A5%BD%E4%BA%86%E2%80%9D%EF%BC%8C%E5%86%8D%E8%AF%BB%E5%88%B0%E6%97%A7%E5%80%BC"><span class="post-toc-text">8.2 隐藏通道：先收到“改好了”，再读到旧值</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E9%87%8D%E8%AF%95%E4%BC%9A%E6%94%B9%E5%8F%98%E4%BD%A0%E4%BB%A5%E4%B8%BA%E7%9A%84%E4%B8%9A%E5%8A%A1%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">8.3 重试会改变你以为的业务顺序</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81multi-%E4%B8%8E%E7%89%88%E6%9C%AC%E6%A3%80%E6%9F%A5%EF%BC%9A%E7%94%A8%E5%8E%9F%E5%AD%90%E8%BD%AC%E6%8D%A2%E7%BB%B4%E6%8A%A4%E4%B8%9A%E5%8A%A1%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="post-toc-text">九、multi 与版本检查：用原子转换维护业务不变量</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E5%85%88%E5%86%99%E4%B8%8D%E5%8F%98%E9%87%8F%EF%BC%8C%E5%86%8D%E7%BB%84%E5%90%88-API"><span class="post-toc-text">9.1 先写不变量，再组合 API</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E6%95%B0%E6%8D%AE%E7%89%88%E6%9C%AC%E6%98%AF%E4%B9%90%E8%A7%82%E9%94%81%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%85%A8%E5%B1%80%E6%97%B6%E9%97%B4"><span class="post-toc-text">9.2 数据版本是乐观锁，不是全局时间</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-ABA%EF%BC%9A%E5%90%8C%E4%B8%80%E8%B7%AF%E5%BE%84%E3%80%81%E5%90%8C%E4%B8%80%E7%89%88%E6%9C%AC%EF%BC%8C%E5%8F%AF%E8%83%BD%E5%B7%B2%E7%BB%8F%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E8%8A%82%E7%82%B9"><span class="post-toc-text">9.3 ABA：同一路径、同一版本，可能已经不是同一个节点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-multi-%E6%B2%A1%E6%9C%89%E6%8A%8A%E6%95%B0%E6%8D%AE%E5%BA%93%E5%92%8C%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97%E5%8C%85%E8%BF%9B%E5%8E%BB"><span class="post-toc-text">9.4 multi 没有把数据库和消息队列包进去</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%A4%96%E9%83%A8%E8%B5%84%E6%BA%90-fencing%EF%BC%9A%E6%9C%AC%E4%B9%A6%E6%9C%80%E5%80%BC%E5%BE%97%E5%8F%8D%E5%A4%8D%E8%AF%BB%E7%9A%84%E4%B8%80%E8%8A%82"><span class="post-toc-text">十、外部资源 fencing：本书最值得反复读的一节</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%89%E4%B8%B4%E6%97%B6%E8%8A%82%E7%82%B9%E4%BB%8D%E5%8F%AF%E8%83%BD%E5%87%BA%E7%8E%B0%E4%B8%A4%E4%B8%AA%E5%86%99%E5%85%A5%E8%80%85"><span class="post-toc-text">10.1 为什么有临时节点仍可能出现两个写入者</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-2-%E9%9A%94%E7%A6%BB%E4%BB%A4%E7%89%8C%E8%A6%81%E7%94%B1%E8%B5%84%E6%BA%90%E7%AB%AF%E6%89%A7%E8%A1%8C"><span class="post-toc-text">10.2 隔离令牌要由资源端执行</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#10-3-fencing-%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%BB%86%E8%8A%82"><span class="post-toc-text">10.3 fencing 的两个细节</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E9%94%81%E4%B8%8E%E9%80%89%E4%B8%BE%EF%BC%9A%E5%8F%AA%E7%9B%91%E5%90%AC%E5%89%8D%E9%A9%B1%EF%BC%8C%E9%99%8D%E4%BD%8E%E7%BE%8A%E7%BE%A4%E6%95%88%E5%BA%94"><span class="post-toc-text">十一、锁与选举：只监听前驱，降低羊群效应</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-1-%E5%9B%BA%E5%AE%9A%E8%8A%82%E7%82%B9%E7%AB%9E%E4%BA%89%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BC%9A%E5%BD%A2%E6%88%90%E5%B0%96%E5%B3%B0"><span class="post-toc-text">11.1 固定节点竞争为什么会形成尖峰</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#11-2-%E5%89%8D%E9%A9%B1%E6%B6%88%E5%A4%B1%E7%9A%84%E7%AB%9E%E4%BA%89%E7%AA%97%E5%8F%A3"><span class="post-toc-text">11.2 前驱消失的竞争窗口</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%81%A2%E5%A4%8D%E5%8D%8F%E8%AE%AE%EF%BC%9A%E4%BB%8E%E6%9D%83%E5%A8%81%E7%8A%B6%E6%80%81%E9%87%8D%E5%BB%BA%E8%B4%A3%E4%BB%BB%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E4%BB%8E%E6%97%A7%E5%86%85%E5%AD%98%E7%BB%A7%E7%BB%AD"><span class="post-toc-text">十二、恢复协议：从权威状态重建责任，而不是从旧内存继续</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E4%B8%BB%E8%8A%82%E7%82%B9%E6%81%A2%E5%A4%8D%E7%9A%84%E6%AD%A3%E7%A1%AE%E8%B5%B7%E7%82%B9"><span class="post-toc-text">12.1 主节点恢复的正确起点</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E6%81%A2%E5%A4%8D%E4%B8%8D%E6%98%AF%E5%8F%AA%E6%9C%89%E2%80%9CWorker-%E6%B2%A1%E4%BA%86%E2%80%9D%E4%B8%80%E7%A7%8D%E6%83%85%E5%86%B5"><span class="post-toc-text">12.2 恢复不是只有“Worker 没了”一种情况</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E4%B8%8D%E8%A6%81%E6%89%BF%E8%AF%BA%E7%AC%BC%E7%BB%9F%E7%9A%84%E2%80%9C%E6%81%B0%E5%A5%BD%E4%B8%80%E6%AC%A1%E2%80%9D"><span class="post-toc-text">12.3 不要承诺笼统的“恰好一次”</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81ACL%EF%BC%9A%E6%9D%83%E9%99%90%E7%94%B1%E5%88%9B%E5%BB%BA%E5%8D%8F%E8%AE%AE%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86%E5%86%B3%E5%AE%9A"><span class="post-toc-text">十三、ACL：权限由创建协议的一部分决定</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BA%BF%E7%A8%8B%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%9C%89%E5%BA%8F%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E5%BA%94%E7%94%A8%E5%A4%84%E7%90%86%E6%9C%89%E5%BA%8F"><span class="post-toc-text">十四、客户端线程模型：服务端有序，不代表应用处理有序</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-1-Java%EF%BC%9A%E6%8A%8A%E5%9B%9E%E8%B0%83%E5%BD%93%E4%BD%9C%E5%8D%8F%E8%B0%83%E9%80%9A%E9%81%93"><span class="post-toc-text">14.1 Java：把回调当作协调通道</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#14-2-C%EF%BC%9A%E5%8D%95%E7%BA%BF%E7%A8%8B%E5%BA%93%E6%8A%8A%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF%E8%B4%A3%E4%BB%BB%E4%BA%A4%E7%BB%99%E5%BA%94%E7%94%A8"><span class="post-toc-text">14.2 C：单线程库把事件循环责任交给应用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81Curator%EF%BC%9A%E7%94%A8%E6%88%90%E7%86%9F-recipes-%E5%87%8F%E5%B0%91%E5%8D%8F%E8%AE%AE%E4%BB%A3%E7%A0%81%EF%BC%8C%E9%80%90%E9%A1%B9%E7%A1%AE%E8%AE%A4%E8%AF%AD%E4%B9%89"><span class="post-toc-text">十五、Curator：用成熟 recipes 减少协议代码，逐项确认语义</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-1-%E8%BF%9E%E6%8E%A5%E7%8A%B6%E6%80%81%E4%BB%8D%E9%9C%80%E8%A6%81%E4%B8%9A%E5%8A%A1%E8%A7%A3%E9%87%8A"><span class="post-toc-text">15.1 连接状态仍需要业务解释</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#15-2-%E8%87%AA%E5%8A%A8%E9%87%8D%E8%AF%95%E5%B9%B6%E6%B2%A1%E6%9C%89%E6%94%B9%E5%8F%98%E4%B8%89%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">15.2 自动重试并没有改变三件事</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E5%86%85%E9%83%A8%E5%8E%9F%E7%90%86%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%86%99%E5%85%A5%E4%BA%86%E4%BB%80%E4%B9%88%E2%80%9D%E5%88%B0%E2%80%9C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E6%81%A2%E5%A4%8D%E2%80%9D"><span class="post-toc-text">十六、内部原理：从“写入了什么”到“为什么能恢复”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-1-%E8%AF%B7%E6%B1%82%E4%B8%8E%E4%BA%8B%E5%8A%A1%E4%B8%8D%E6%98%AF%E5%90%8C%E4%B8%80%E4%B8%AA%E4%B8%9C%E8%A5%BF"><span class="post-toc-text">16.1 请求与事务不是同一个东西</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-2-zxid%E3%80%81%E7%89%88%E6%9C%AC%E5%8F%B7%E3%80%81%E4%BC%9A%E8%AF%9D-ID-%E5%90%84%E6%9C%89%E7%94%A8%E9%80%94"><span class="post-toc-text">16.2 zxid、版本号、会话 ID 各有用途</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-3-%E5%86%99%E5%85%A5%E7%9A%84%E4%B8%BB%E8%A6%81%E8%B7%AF%E5%BE%84"><span class="post-toc-text">16.3 写入的主要路径</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-4-%E4%BB%B2%E8%A3%81%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E7%BB%B4%E6%8C%81%E4%B8%80%E6%9D%A1%E6%9D%83%E5%A8%81%E5%8E%86%E5%8F%B2"><span class="post-toc-text">16.4 仲裁为什么能维持一条权威历史</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-5-%E9%80%89%E5%87%BA-Leader-%E4%BB%A5%E5%90%8E%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E4%B8%8D%E8%83%BD%E7%AB%8B%E5%88%BB%E6%8E%A5%E6%96%B0%E5%86%99"><span class="post-toc-text">16.5 选出 Leader 以后为什么还不能立刻接新写</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-6-Observer%EF%BC%9A%E6%89%A9%E5%B1%95%E8%AF%BB%E6%9C%8D%E5%8A%A1%EF%BC%8C%E4%B8%8D%E5%A2%9E%E5%8A%A0%E6%8A%95%E7%A5%A8%E5%AE%B9%E9%94%99%E6%95%B0"><span class="post-toc-text">16.6 Observer：扩展读服务，不增加投票容错数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#16-7-%E4%BC%9A%E8%AF%9D%E3%80%81Watch%E3%80%81%E5%BA%8F%E5%88%97%E5%8C%96%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B9%9F%E6%98%AF%E5%86%85%E9%83%A8%E5%8E%9F%E7%90%86%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">16.7 会话、Watch、序列化为什么也是内部原理的一部分</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E6%97%A5%E5%BF%97%E4%B8%8E%E5%BF%AB%E7%85%A7%EF%BC%9A%E5%BF%AB%E7%85%A7%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E5%AD%A4%E7%AB%8B%E7%9A%84%E6%97%B6%E9%97%B4%E7%82%B9%E7%9C%9F%E7%9B%B8"><span class="post-toc-text">十七、日志与快照：快照不是一个孤立的时间点真相</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-1-%E4%BA%8B%E5%8A%A1%E6%97%A5%E5%BF%97%E5%9C%A8%E5%86%99%E5%85%A5%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84%E4%B8%8A"><span class="post-toc-text">17.1 事务日志在写入关键路径上</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-2-%E6%A8%A1%E7%B3%8A%E5%BF%AB%E7%85%A7%E5%A6%82%E4%BD%95%E6%81%A2%E5%A4%8D%E6%AD%A3%E7%A1%AE%E7%8A%B6%E6%80%81"><span class="post-toc-text">17.2 模糊快照如何恢复正确状态</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-3-%E4%BB%8E-Leader-%E5%90%8C%E6%AD%A5%E4%B8%8E%E6%9C%AC%E5%9C%B0%E6%81%A2%E5%A4%8D%E8%A6%81%E5%8C%BA%E5%88%86"><span class="post-toc-text">17.3 从 Leader 同步与本地恢复要区分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#17-4-%E5%A4%87%E4%BB%BD%E4%B8%8D%E5%8F%AA%E6%9C%89%E4%B8%9A%E5%8A%A1%E6%95%B0%E6%8D%AE%EF%BC%9A%E5%88%AB%E4%B8%A2%E6%8E%89%E5%B7%B2%E7%BB%8F%E4%BD%9C%E5%87%BA%E7%9A%84%E5%8D%8F%E8%AE%AE%E6%89%BF%E8%AF%BA"><span class="post-toc-text">17.4 备份不只有业务数据：别丢掉已经作出的协议承诺</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AB%E3%80%81%E8%BF%90%E8%A1%8C%E4%B8%8E%E9%83%A8%E7%BD%B2%EF%BC%9A%E8%BF%90%E7%BB%B4%E5%8A%A8%E4%BD%9C%E4%B9%9F%E6%98%AF%E5%8D%8F%E8%AE%AE%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86"><span class="post-toc-text">十八、运行与部署：运维动作也是协议的一部分</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-1-%E5%8F%82%E6%95%B0%E8%A6%81%E5%85%B3%E8%81%94%E6%95%85%E9%9A%9C%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">18.1 参数要关联故障模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-2-%E5%85%88%E6%8C%89%E6%95%85%E9%9A%9C%E5%9F%9F%E7%AE%97%E4%BB%B2%E8%A3%81%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E6%9C%BA%E5%99%A8%E6%95%B0"><span class="post-toc-text">18.2 先按故障域算仲裁，再决定机器数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-3-%E9%9B%86%E7%BE%A4%E6%88%90%E5%91%98%E5%8F%98%E6%9B%B4%E4%B8%8D%E8%83%BD%E5%8F%AA%E5%BD%93%E6%88%90%E6%94%B9%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="post-toc-text">18.3 集群成员变更不能只当成改配置文件</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-4-%E6%95%B0%E6%8D%AE%E9%87%8F%E9%99%90%E5%88%B6%E4%B8%8D%E4%BB%85%E6%98%AF%E5%8D%95%E4%B8%AA%E8%8A%82%E7%82%B9%E7%9A%84%E5%A4%A7%E5%B0%8F"><span class="post-toc-text">18.4 数据量限制不仅是单个节点的大小</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-5-chroot%E3%80%81ACL%E3%80%81%E9%85%8D%E9%A2%9D%E5%90%84%E8%87%AA%E8%A7%A3%E5%86%B3%E4%B8%8D%E5%90%8C%E9%97%AE%E9%A2%98"><span class="post-toc-text">18.5 chroot、ACL、配额各自解决不同问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-6-%E7%9B%91%E6%8E%A7%E8%A6%81%E5%90%8C%E6%97%B6%E8%A6%86%E7%9B%96%E6%9C%8D%E5%8A%A1%E4%B8%8E%E4%B8%9A%E5%8A%A1"><span class="post-toc-text">18.6 监控要同时覆盖服务与业务</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#18-7-%E5%B5%8C%E5%85%A5%E5%BC%8F%E8%BF%90%E8%A1%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AF%E8%83%BD%E5%89%8A%E5%BC%B1%E9%AB%98%E5%8F%AF%E7%94%A8"><span class="post-toc-text">18.7 嵌入式运行为什么可能削弱高可用</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E8%B4%AF%E7%A9%BF%E5%AE%9E%E8%B7%B5%EF%BC%9A%E6%8A%8A%E4%B9%A6%E4%B8%AD%E4%B8%BB%E4%BB%8E%E6%A8%A1%E5%9E%8B%E7%94%A8%E4%BA%8E%E6%8A%A5%E8%A1%A8%E5%AF%BC%E5%87%BA"><span class="post-toc-text">十九、贯穿实践：把书中主从模型用于报表导出</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-1-%E5%85%88%E6%8A%8A%E8%81%8C%E8%B4%A3%E5%88%86%E6%B8%85"><span class="post-toc-text">19.1 先把职责分清</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-2-%E4%B8%80%E6%9D%A1%E4%BB%BB%E5%8A%A1%E7%9A%84%E6%9C%80%E5%B0%8F%E7%8A%B6%E6%80%81%E8%BF%87%E7%A8%8B"><span class="post-toc-text">19.2 一条任务的最小状态过程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-3-%E4%B8%89%E7%A7%8D%E6%A0%87%E8%AF%86%E5%90%84%E7%AE%A1%E4%B8%80%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">19.3 三种标识各管一件事</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#19-4-%E6%9C%80%E9%9C%80%E8%A6%81%E9%AA%8C%E8%AF%81%E7%9A%84%E4%BA%94%E4%B8%AA%E7%AA%97%E5%8F%A3"><span class="post-toc-text">19.4 最需要验证的五个窗口</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">二十、常见误区速查表</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%80%E3%80%81%E4%BB%8E%E8%AF%BB%E6%87%82%E5%88%B0%E4%BC%9A%E7%94%A8%EF%BC%9A%E5%85%AB%E4%B8%AA%E6%9C%89%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E7%9A%84%E7%BB%83%E4%B9%A0"><span class="post-toc-text">二十一、从读懂到会用：八个有验收标准的练习</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%BA%8C%E3%80%81%E5%9B%9B%E5%BC%A0%E5%8F%AF%E7%9B%B4%E6%8E%A5%E7%94%A8%E4%BA%8E%E8%AE%BE%E8%AE%A1%E8%AF%84%E5%AE%A1%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%A1"><span class="post-toc-text">二十二、四张可直接用于设计评审的工作卡</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87-A%EF%BC%9A%E5%8D%8F%E8%B0%83%E7%8A%B6%E6%80%81%E8%AE%BE%E8%AE%A1"><span class="post-toc-text">卡片 A：协调状态设计</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87-B%EF%BC%9A%E8%B5%84%E6%A0%BC%E4%B8%8E%E5%89%AF%E4%BD%9C%E7%94%A8"><span class="post-toc-text">卡片 B：资格与副作用</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87-C%EF%BC%9AWatch-%E4%B8%8E%E7%BC%93%E5%AD%98"><span class="post-toc-text">卡片 C：Watch 与缓存</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%A1%E7%89%87-D%EF%BC%9A%E8%BF%90%E8%A1%8C%E4%B8%8E%E6%81%A2%E5%A4%8D"><span class="post-toc-text">卡片 D：运行与恢复</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E4%B8%89%E3%80%81%E5%8E%9F%E4%B9%A6%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95%EF%BC%9A%E6%8C%89%E9%97%AE%E9%A2%98%E6%89%BE%E7%AB%A0%E8%8A%82"><span class="post-toc-text">二十三、原书回查索引：按问题找章节</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E5%8D%81%E5%9B%9B%E3%80%81%E8%AF%BB%E5%AE%8C%E5%90%8E%E7%9C%9F%E6%AD%A3%E5%BA%94%E8%AF%A5%E8%83%BD%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">二十四、读完后真正应该能回答的问题</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《ZooKeeper：分布式过程协同技术详解》读书笔记（DeepSeek版）"><a href="#《ZooKeeper：分布式过程协同技术详解》读书笔记（DeepSeek版）" class="headerlink" title="《ZooKeeper：分布式过程协同技术详解》读书笔记（DeepSeek版）"></a>《ZooKeeper：分布式过程协同技术详解》读书笔记（DeepSeek版）</h1><blockquote>
+<p><strong>书籍</strong>：Flavio Junqueira、Benjamin Reed 著，谢超、周贵卿译，机械工业出版社，2016 年中文版。英文名 <em>ZooKeeper: Distributed Process Coordination</em>。</p>
+<p><strong>来源与范围</strong>：依据用户提供的本地 EPUB，提取其 93 个阅读顺序文档，核对三部分、十章目录，重点核读数据模型、Java 主从案例、Watch、故障处理、使用陷阱、Curator、Zab、存储与运维内容。本文以问题和机制重组知识，不照抄原书代码，也不把示例视为可直接上线的实现。EPUB 没有稳定纸书页码，文末按原书节号提供回查索引。</p>
+<p><strong>版本边界</strong>：原书 10.3 节明确使用“目前最新版本为 3.4.5”的写作语境。本文解释原书中的经典 API 与设计，不提供当前版本安装指南；Curator 类名、重配置操作、配额行为、默认值和监控命令均应结合实际部署版本重新核对。原书的 Watch 指经典的一次性 Watch。</p>
+<p><strong>标记约定</strong>：**【书中】<strong>表示原书转述与归纳；</strong>【推演】**表示由原书机制推出的工程分析、自拟案例或检查表。图表为本文重绘。文中的“应用主节点 Master”与“ZooKeeper 服务端 Leader”是两种不同角色。</p>
+<p><strong>原稿保留</strong>：当前博客已有本书读书笔记，本篇按要求独立新建。“DeepSeek版”是本篇的文件与版本标识，不表示对实际生成模型的声明。</p>
+</blockquote>
+<h2 id="一、先建立整体认识：ZooKeeper-到底替我们承担什么"><a href="#一、先建立整体认识：ZooKeeper-到底替我们承担什么" class="headerlink" title="一、先建立整体认识：ZooKeeper 到底替我们承担什么"></a>一、先建立整体认识：ZooKeeper 到底替我们承担什么</h2><p><strong>【书中：1.1—1.4、2.1】</strong> 本书的核心不是教人多记几个 API，而是把分布式协作拆成两部分：让各进程对少量关键共享状态形成有序认识；让应用根据这些状态决定自己的行为。</p>
+<p>例如一个任务系统，真正的业务是导出报表、处理图片或计算账单；协调问题则是：谁有资格分配任务，哪些 Worker 可用，任务由谁负责，某个参与者失效以后由谁接手。ZooKeeper 主要处理后面这些问题。</p>
+<table>
+<thead>
+<tr>
+<th>业务问题</th>
+<th>协调状态</th>
+<th>ZooKeeper 能提供的基础</th>
+<th>应用仍需解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>选出调度主节点</td>
+<td>当前资格归属</td>
+<td>临时节点、创建互斥、顺序节点</td>
+<td>旧主的外部写入隔离</td>
+</tr>
+<tr>
+<td>发现 Worker</td>
+<td>成员注册表</td>
+<td>临时节点、子节点监听</td>
+<td>Worker 的业务健康度与容量</td>
+</tr>
+<tr>
+<td>分配任务</td>
+<td>待分配与已分配记录</td>
+<td>持久节点、条件操作、multi</td>
+<td>重复执行、业务重试、结果对账</td>
+</tr>
+<tr>
+<td>传播配置</td>
+<td>配置内容与有效版本</td>
+<td>有序写入、Watch、版本检查</td>
+<td>配置语义、客户端加载与回滚</td>
+</tr>
+<tr>
+<td>协作恢复</td>
+<td>权威状态与进度</td>
+<td>可恢复的共享状态</td>
+<td>重建本地视图、识别未完成操作</td>
+</tr>
+</tbody></table>
+<p><strong>值得先记住的十条判断：</strong></p>
+<ol>
+<li><strong>临时节点表示会话资格，不能精确表示进程生死。</strong> 进程活着也可能失去会话；进程已经死亡，节点也可能尚未超时删除。</li>
+<li><strong>断连后的写结果可能未知。</strong> 收到连接丢失异常，不能直接推断写入失败。</li>
+<li><strong>Watch 通知提示你重读状态，不替你保存全部变化历史。</strong> 一次通知可以对应多次变化。</li>
+<li><strong>全局有序写入，不代表所有普通读都返回全局最新值。</strong> 副本可以处于同一历史的不同位置。</li>
+<li><strong>在 ZooKeeper 中选出唯一负责人，不等于旧负责人无法修改外部系统。</strong> 外部资源需要自己执行 fencing。</li>
+<li><strong>版本检查用于防止并发覆盖，无法单独识别删除重建。</strong> 同名路径的新节点可能再次拥有旧版本号。</li>
+<li><strong>multi 只保证 ZooKeeper 内部一组操作的原子性。</strong> 数据库更新、发消息和调用第三方接口不在里面。</li>
+<li><strong>恢复的第一件事是重新确认事实与资格。</strong> 本地缓存、旧回调、旧任务都可能已经过时。</li>
+<li><strong>封装库减少控制流负担，业务不变量仍由应用负责。</strong> 自动重试不能自动创造幂等性。</li>
+<li><strong>协议、线程、磁盘、部署共同构成正确性。</strong> 任意一层处理错误，都可能破坏上层承诺。</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    A[业务需要多进程协作] --&gt; B[定义不能被破坏的不变量]
+    B --&gt; C[设计少量权威共享状态]
+    C --&gt; D[用节点与原子操作表达状态转换]
+    D --&gt; E[读取并监听状态]
+    E --&gt; F[在连接和会话变化后重新确认]
+    F --&gt; G[隔离旧资格并去重外部副作用]
+    G --&gt; H[故障注入与恢复验证]
+    H --&gt; B</pre>
+
+<span id="more"></span>
+
+<h2 id="二、全书地图：十章各自解决什么"><a href="#二、全书地图：十章各自解决什么" class="headerlink" title="二、全书地图：十章各自解决什么"></a>二、全书地图：十章各自解决什么</h2><table>
+<thead>
+<tr>
+<th>原书章节</th>
+<th>核心问题</th>
+<th>应掌握的知识</th>
+<th>实践中的价值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第 1 章：简介</td>
+<td>协同为什么难</td>
+<td>协作、竞争、局部故障、异步通信</td>
+<td>明确系统假设与责任边界</td>
+</tr>
+<tr>
+<td>第 2 章：了解 ZooKeeper</td>
+<td>少量 API 如何组成协调机制</td>
+<td>znode、会话、监视、版本、集群</td>
+<td>给业务设计共享状态模型</td>
+</tr>
+<tr>
+<td>第 3 章：使用 API</td>
+<td>怎样实现主从应用</td>
+<td>建立会话、竞选、注册、提交任务</td>
+<td>识别成功、冲突、未知结果分支</td>
+</tr>
+<tr>
+<td>第 4 章：处理状态变化</td>
+<td>怎样让客户端跟上状态</td>
+<td>单次 Watch、缓存、multi、顺序、羊群效应</td>
+<td>做事件驱动的协调与收敛</td>
+</tr>
+<tr>
+<td>第 5 章：故障处理</td>
+<td>出错后能否安全继续</td>
+<td>连接丢失、会话过期、外部隔离</td>
+<td>设计恢复状态机</td>
+</tr>
+<tr>
+<td>第 6 章：注意事项</td>
+<td>哪些边界最容易遗漏</td>
+<td>ACL、恢复、版本重置、sync、线程顺序、大小限制</td>
+<td>避免隐藏的正确性漏洞</td>
+</tr>
+<tr>
+<td>第 7 章：C 客户端</td>
+<td>换一种语言后哪些问题不变</td>
+<td>句柄、回调、事件循环、单线程与多线程</td>
+<td>理解客户端线程模型</td>
+</tr>
+<tr>
+<td>第 8 章：Curator</td>
+<td>如何减少重复的协议代码</td>
+<td>重试、监听器、连接状态、保护创建、recipes</td>
+<td>选用封装并明确其保证</td>
+</tr>
+<tr>
+<td>第 9 章：内部原理</td>
+<td>外部行为由什么机制支撑</td>
+<td>请求与事务、选举、Zab、日志、快照、客户端</td>
+<td>从实现机制推导故障边界</td>
+</tr>
+<tr>
+<td>第 10 章：运行 ZooKeeper</td>
+<td>如何维持可靠服务</td>
+<td>配置、仲裁、成员变更、多租户、监控</td>
+<td>把运维动作纳入正确性设计</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】适合后端开发的阅读顺序</strong>：先用第 2 章建立模型，再把第 3—6 章作为一个整体阅读；第 8 章用于理解工程封装，第 9—10 章用于解释性能和故障。第 7 章即使不写 C，也值得读线程与事件循环部分。</p>
+<h2 id="三、协调难题的根源：无法只靠超时知道对方发生了什么"><a href="#三、协调难题的根源：无法只靠超时知道对方发生了什么" class="headerlink" title="三、协调难题的根源：无法只靠超时知道对方发生了什么"></a>三、协调难题的根源：无法只靠超时知道对方发生了什么</h2><p><strong>【书中：1.3、5.1、5.3】</strong> 分布式系统会出现局部故障：一部分进程正常运行，一部分崩溃，一部分只是暂时失联或暂停。对其他进程而言，这些现象常常无法立即区分。</p>
+<table>
+<thead>
+<tr>
+<th>观测现象</th>
+<th>可能原因</th>
+<th>贸然作出的判断</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>心跳没到</td>
+<td>进程死了、网络故障、线程停顿</td>
+<td>对方一定已经停止运行</td>
+<td>旧主恢复后与新主同时写外部资源</td>
+</tr>
+<tr>
+<td>写请求没响应</td>
+<td>请求没到、已经执行但响应丢失</td>
+<td>操作肯定没成功</td>
+<td>重复创建、重复扣款或重复执行</td>
+</tr>
+<tr>
+<td>节点还存在</td>
+<td>会话有效、还未完成过期处理</td>
+<td>对应业务服务肯定健康</td>
+<td>把任务分给无法处理业务的实例</td>
+</tr>
+<tr>
+<td>重连成功</td>
+<td>原会话恢复，或需要重新建立资格</td>
+<td>所有旧状态都能继续用</td>
+<td>带着过期缓存或旧领导权继续工作</td>
+</tr>
+</tbody></table>
+<p>书中引用 FLP 与 CAP，是为了提醒读者不要把系统目标设成“所有故障下都能立即、正确地继续”。</p>
+<p><strong>【推演：准确理解这些约束】</strong> FLP 针对完全异步模型中的确定性共识，在可能有进程崩溃时，不能保证所有执行都终止，并不表示工程系统无法达成共识。CAP 所讨论的可用性也不是日常统计的年度在线率；发生分区时，不能同时要求所有非故障节点都响应、又保证相关的强一致性语义。对本书更有用的结论是：不确定时需要明确哪些动作停止、哪些读可以降级、怎样恢复。</p>
+<h3 id="安全性与活性要分开验收"><a href="#安全性与活性要分开验收" class="headerlink" title="安全性与活性要分开验收"></a>安全性与活性要分开验收</h3><p><strong>【书中：4.7】</strong> 安全性回答“坏事不会发生”，活性回答“好事最终会发生”。这两个目标不同，不能互相代替。</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>任务系统例子</th>
+<th>只关注另一侧会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>安全性</td>
+<td>不允许旧主覆盖新主的结果</td>
+<td>一直推进，但推进出了错误数据</td>
+</tr>
+<tr>
+<td>活性</td>
+<td>Worker 恢复后积压任务最终能被接管</td>
+<td>永远不出错，却永远不处理任务</td>
+</tr>
+<tr>
+<td>安全性</td>
+<td>不把一组配置的半成品发布出去</td>
+<td>系统正常运行，却按互相冲突的配置处理</td>
+</tr>
+<tr>
+<td>活性</td>
+<td>锁持有者失效后等待者最终获得锁</td>
+<td>锁很安全，却长期无人可用</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】设计评审应同时问：系统如何拒绝不该发生的动作，以及拒绝以后靠什么重新取得进展。</strong></p>
+<h2 id="四、数据模型：把节点树当作协议状态，而不是文件目录"><a href="#四、数据模型：把节点树当作协议状态，而不是文件目录" class="headerlink" title="四、数据模型：把节点树当作协议状态，而不是文件目录"></a>四、数据模型：把节点树当作协议状态，而不是文件目录</h2><h3 id="4-1-六个-API-已经足够组成很多协议"><a href="#4-1-六个-API-已经足够组成很多协议" class="headerlink" title="4.1 六个 API 已经足够组成很多协议"></a>4.1 六个 API 已经足够组成很多协议</h3><p><strong>【书中：2.1、4.5】</strong> ZooKeeper 没有为每一种业务内置一个专门原语，而是提供少量操作，让应用组合成锁、选举、成员发现等 recipes。</p>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>作用</th>
+<th>典型用途</th>
+<th>必须考虑的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>create</code></td>
+<td>创建路径并保存字节数据</td>
+<td>注册成员、争夺资格、提交任务</td>
+<td>路径冲突、父节点缺失、结果未知</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td>删除节点，可带数据版本条件</td>
+<td>释放资格、清理完成记录</td>
+<td>节点非空、被他人修改、删除重建</td>
+</tr>
+<tr>
+<td><code>exists</code></td>
+<td>检查是否存在并可设置 Watch</td>
+<td>等待创建、等待删除</td>
+<td>不存在时也可用来监听后续创建</td>
+</tr>
+<tr>
+<td><code>getData</code></td>
+<td>获取完整数据并可设置 Watch</td>
+<td>配置、元数据、归属信息</td>
+<td>数据不是任意时刻的全局最新值</td>
+</tr>
+<tr>
+<td><code>setData</code></td>
+<td>替换完整数据，可带版本条件</td>
+<td>乐观并发控制、发布新状态</td>
+<td>旧版本拒绝、重试覆盖、新节点身份</td>
+</tr>
+<tr>
+<td><code>getChildren</code></td>
+<td>获取直接子节点列表并可设置 Watch</td>
+<td>成员与任务发现</td>
+<td>列表不是完整子树快照，不应假定返回顺序</td>
+</tr>
+<tr>
+<td><code>multi</code></td>
+<td>原子执行一组受支持的操作</td>
+<td>转移任务、维护多个状态间的不变量</td>
+<td>不跨外部系统，不自动消除未知结果</td>
+</tr>
+</tbody></table>
+<p>znode 的数据是字节数组，数据含义、序列化格式和 schema 由应用定义。读写是整个数据字段的读取或替换，不能把它当作支持局部读写的大文件。</p>
+<h3 id="4-2-两组属性形成经典四种节点"><a href="#4-2-两组属性形成经典四种节点" class="headerlink" title="4.2 两组属性形成经典四种节点"></a>4.2 两组属性形成经典四种节点</h3><p><strong>【书中：2.1.2】</strong> 持久性决定节点是否随会话结束而删除；顺序性决定创建时是否追加序号。</p>
+<table>
+<thead>
+<tr>
+<th>经典类型</th>
+<th>生命周期</th>
+<th>名称</th>
+<th>合适的职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>持久节点</td>
+<td>显式删除前保留</td>
+<td>指定路径</td>
+<td>配置、目录、任务记录、分配记录</td>
+</tr>
+<tr>
+<td>临时节点</td>
+<td>依附创建它的会话</td>
+<td>指定路径</td>
+<td>当前成员、单一主节点资格</td>
+</tr>
+<tr>
+<td>持久顺序节点</td>
+<td>显式删除前保留</td>
+<td>指定前缀加序号</td>
+<td>有序任务记录</td>
+</tr>
+<tr>
+<td>临时顺序节点</td>
+<td>依附创建它的会话</td>
+<td>指定前缀加序号</td>
+<td>选举候选者、锁等待队列</td>
+</tr>
+</tbody></table>
+<p>临时节点不能有子节点。ZooKeeper 服务器与客户端连接短暂中断，不等于马上删除临时节点；核心条件是会话结束或被判定过期。</p>
+<p><strong>【推演】选择类型时应先问：“创建者退出以后，这条信息应该继续存在吗？”</strong></p>
+<ul>
+<li>Worker 当前在线资格应该消失，所以使用临时节点。</li>
+<li>Worker 接到的任务不应跟着它失联而丢失，所以任务及责任记录通常使用持久节点。</li>
+<li>“目前谁有资格做事”和“已经承诺做什么事”应当分开建模。</li>
+</ul>
+<h3 id="4-3-主从应用的状态树"><a href="#4-3-主从应用的状态树" class="headerlink" title="4.3 主从应用的状态树"></a>4.3 主从应用的状态树</h3><p><strong>【书中：2.4、3—4 章】</strong> 本书贯穿使用 Master 分配任务、Worker 执行任务、Client 提交并查看结果的例子。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">/</span><br><span class="line">├── master                    当前应用主节点的资格，临时</span><br><span class="line">├── workers                   成员目录，持久</span><br><span class="line">│   ├── worker-A              A 的会话资格，临时</span><br><span class="line">│   └── worker-B              B 的会话资格，临时</span><br><span class="line">├── tasks                     待分配任务目录，持久</span><br><span class="line">│   └── task-0000000042        任务元数据，持久顺序</span><br><span class="line">├── assign                    分配目录，持久</span><br><span class="line">│   └── worker-A</span><br><span class="line">│       └── task-0000000042    分配给 A 的任务记录，持久</span><br><span class="line">└── status                    结果通知目录，持久</span><br><span class="line">    └── task-0000000042        完成状态</span><br></pre></td></tr></table></figure>
+
+<p>这里是根据书中案例重组的示意树，目录初始化、结果路径与业务清理规则需要由实现明确。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>谁主要写</th>
+<th>谁主要读或监听</th>
+<th>需要维持的不变量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/master</code></td>
+<td>参与竞选的 Master</td>
+<td>备用 Master、管理端</td>
+<td>合法资格只有一个，身份可验证</td>
+</tr>
+<tr>
+<td><code>/workers</code></td>
+<td>Worker 注册和会话清理</td>
+<td>Master</td>
+<td>成员变化最终进入调度视图</td>
+</tr>
+<tr>
+<td><code>/tasks</code></td>
+<td>Client 提交、Master 接管</td>
+<td>Master</td>
+<td>已接收任务在分配前不能丢失</td>
+</tr>
+<tr>
+<td><code>/assign/&lt;worker&gt;</code></td>
+<td>Master 分配与恢复</td>
+<td>对应 Worker</td>
+<td>任务交接可恢复，不出现永久责任空洞</td>
+</tr>
+<tr>
+<td><code>/status</code></td>
+<td>Worker 或结果处理者</td>
+<td>Client、对账端</td>
+<td>完成定义清楚，状态与副作用可对账</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】这棵树最有价值的地方，是让责任转移有可恢复的记录。</strong> 在进程内保存一份待执行列表很简单，但进程一死，别人就不知道它承诺过什么；把关键责任记录放到持久共享状态中，新的参与者才有接管依据。</p>
+<h2 id="五、会话：连接、身份与业务资格的中间层"><a href="#五、会话：连接、身份与业务资格的中间层" class="headerlink" title="五、会话：连接、身份与业务资格的中间层"></a>五、会话：连接、身份与业务资格的中间层</h2><h3 id="5-1-三层状态不能合并成一个布尔值"><a href="#5-1-三层状态不能合并成一个布尔值" class="headerlink" title="5.1 三层状态不能合并成一个布尔值"></a>5.1 三层状态不能合并成一个布尔值</h3><p><strong>【书中：2.2、3.2、5.1—5.2、6.2】</strong> 客户端对象围绕会话工作。建立对象与完成连接是不同过程；短暂断连时客户端库会尝试重连，并可能继续使用原会话。会话过期后，原会话的资格无法通过重连恢复。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>说明</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网络连接</td>
+<td>当前是否有可用通信通道</td>
+<td>“TCP 连上了，所以我还是主节点”</td>
+</tr>
+<tr>
+<td>ZooKeeper 会话</td>
+<td>临时节点、Watch、身份与顺序所依附的上下文</td>
+<td>“进程还活着，所以会话不可能失效”</td>
+</tr>
+<tr>
+<td>业务资格</td>
+<td>是否仍拥有锁、领导权、某项任务责任</td>
+<td>“会话恢复了，所以所有旧工作都能继续”</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】应用状态机应当比 SDK 状态更严格。</strong> SDK 报告连接恢复后，还需要确认本轮会话、候选节点、当前主身份和缓存是否支持继续工作。</p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Connecting
+    Connecting --&gt; Verifying: 连接建立
+    Verifying --&gt; Active: 资格和状态校验完成
+    Active --&gt; Suspended: 连接丢失
+    Suspended --&gt; Verifying: 连接恢复
+    Suspended --&gt; Invalid: 会话过期或认证失败
+    Verifying --&gt; Invalid: 原资格已失效
+    Invalid --&gt; Connecting: 清理旧上下文并创建新会话
+    Active --&gt; Closed: 主动关闭
+    Invalid --&gt; Closed: 无法安全恢复
+    Closed --&gt; [*]</pre>
+
+<p>这是应用层设计示意，不是 ZooKeeper 或 Curator 官方枚举的完整状态机。</p>
+<h3 id="5-2-断连时暂停什么，恢复时核对什么"><a href="#5-2-断连时暂停什么，恢复时核对什么" class="headerlink" title="5.2 断连时暂停什么，恢复时核对什么"></a>5.2 断连时暂停什么，恢复时核对什么</h3><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>【书中】语义</th>
+<th>【推演】应用动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Disconnected</code></td>
+<td>暂时无法获知权威状态</td>
+<td>暂停依赖独占资格的新动作，保留必要上下文</td>
+</tr>
+<tr>
+<td><code>SyncConnected</code></td>
+<td>又能与服务通信</td>
+<td>消除未决写结果，刷新状态，确认资格后恢复</td>
+</tr>
+<tr>
+<td><code>Expired</code></td>
+<td>旧会话不可继续</td>
+<td>使旧资格、旧回调、旧缓存失效，重新加入协议</td>
+</tr>
+<tr>
+<td><code>AuthFailed</code></td>
+<td>认证失败，不能按原会话继续</td>
+<td>终止相关工作并处理认证配置</td>
+</tr>
+<tr>
+<td>只读连接</td>
+<td>能读局部状态，但可能与可写仲裁分区隔离</td>
+<td>限定为明确允许旧数据的查询，不据此取得独占资格</td>
+</tr>
+</tbody></table>
+<p>不能等到收到过期事件才指望旧主停止所有危险动作。进程可能因长 GC 暂停而无法及时处理事件；旧请求也可能已经进入网络。暂停动作是本地防线，资源端隔离是另一个必要层次。</p>
+<h3 id="5-3-不要在每次断连时重新创建会话"><a href="#5-3-不要在每次断连时重新创建会话" class="headerlink" title="5.3 不要在每次断连时重新创建会话"></a>5.3 不要在每次断连时重新创建会话</h3><p><strong>【书中：5.1】</strong> 原书举了 90 个客户端连接 3 台服务端的例子：一台服务端失效，若约 30 个客户端都关闭并重新建立会话，原本可以由客户端库完成的小范围重连，会变成一批业务进程重新注册、重新选举、等待旧会话过期的大范围恢复。</p>
+<p><strong>【推演】“重启一下”会放大协调服务故障。</strong> 正确做法是为可恢复故障保留恢复路径，为不可恢复故障建立重建路径；两条路径的职责不同。</p>
+<h2 id="六、写请求的第三种结果：既不是成功，也不是失败"><a href="#六、写请求的第三种结果：既不是成功，也不是失败" class="headerlink" title="六、写请求的第三种结果：既不是成功，也不是失败"></a>六、写请求的第三种结果：既不是成功，也不是失败</h2><h3 id="6-1-连接丢失究竟意味着什么"><a href="#6-1-连接丢失究竟意味着什么" class="headerlink" title="6.1 连接丢失究竟意味着什么"></a>6.1 连接丢失究竟意味着什么</h3><p><strong>【书中：3.3、3.5、5.1】</strong> 客户端提交写请求后，如果没有收到明确响应，可能发生下面任意一种情况：</p>
+<pre class="mermaid">flowchart TD
+    A[客户端提交写请求] --&gt; B{连接丢失时请求进度}
+    B --&gt; C[尚未到达服务器]
+    B --&gt; D[已到达但尚未确定提交]
+    B --&gt; E[已经提交但响应丢失]
+    C --&gt; F[客户端只观察到结果未知]
+    D --&gt; F
+    E --&gt; F
+    F --&gt; G[重连后按操作身份与权威状态消歧]
+    G --&gt; H[决定接受结果或安全重试]</pre>
+
+<p><strong>异常描述的是客户端的知识状态，不必然描述服务端执行状态。</strong> 这句话适用于 ZooKeeper，也适用于远程支付、数据库提交和发消息。</p>
+<h3 id="6-2-重试必须按操作类型设计"><a href="#6-2-重试必须按操作类型设计" class="headerlink" title="6.2 重试必须按操作类型设计"></a>6.2 重试必须按操作类型设计</h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>不安全的重试方式</th>
+<th>更合理的恢复依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建固定路径的主节点资格</td>
+<td>一见 <code>NODEEXISTS</code> 就认为自己成功</td>
+<td>校验节点中的候选者身份及所属会话</td>
+</tr>
+<tr>
+<td>创建顺序任务节点</td>
+<td>再创建一次，接受新路径</td>
+<td>用每次逻辑提交的唯一标识找回先前创建</td>
+</tr>
+<tr>
+<td><code>setData</code> 更新配置</td>
+<td>不带条件反复覆盖</td>
+<td>版本条件、期望内容、逻辑操作标识与后续更新关系</td>
+</tr>
+<tr>
+<td>删除节点</td>
+<td>无条件反复删同一路径</td>
+<td>判断目标节点实例及版本，避免删除后来者</td>
+</tr>
+<tr>
+<td><code>multi</code> 转移任务</td>
+<td>超时就整组再执行</td>
+<td>从任务标识与交接后的状态消歧</td>
+</tr>
+</tbody></table>
+<p><strong>【书中：3.3】</strong> 主节点竞选可通过创建固定的临时节点实现：成功就是获得资格；节点已存在就是已有竞争者；连接丢失则应检查该节点究竟属于谁。这里的 <code>NODEEXISTS</code> 只证明路径存在，单独看它无法证明“我创建成功”。</p>
+<p><strong>【推演】候选者标识应当区分进程实例和会话轮次。</strong> 同一个机器名、相同 PID、重复使用的静态实例名，可能不足以证明当前进程就是创建者。</p>
+<h3 id="6-3-顺序节点：名字唯一不等于任务唯一"><a href="#6-3-顺序节点：名字唯一不等于任务唯一" class="headerlink" title="6.3 顺序节点：名字唯一不等于任务唯一"></a>6.3 顺序节点：名字唯一不等于任务唯一</h3><p><strong>【书中：3.5、8.5】</strong> 顺序节点的最终路径由服务端生成。如果第一次创建成功而响应丢失，客户端再发一次创建，可能得到另一条合法路径，造成同一任务重复入队。</p>
+<table>
+<thead>
+<tr>
+<th>标识</th>
+<th>解决什么问题</th>
+<th>不能替代什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>节点顺序号</td>
+<td>确定节点路径及队列次序</td>
+<td>不能判断两条记录是否同一逻辑任务</td>
+</tr>
+<tr>
+<td>每次提交的 requestId</td>
+<td>找回未知结果，识别同一次提交</td>
+<td>不能保证 Worker 只执行一次</td>
+</tr>
+<tr>
+<td>taskId 或业务幂等键</td>
+<td>表示同一业务工作</td>
+<td>不能证明当前 Worker 拥有执行资格</td>
+</tr>
+<tr>
+<td>assignmentId &#x2F; 执行轮次</td>
+<td>区分重分配前后的责任</td>
+<td>不能独自阻止外部系统接受重复副作用</td>
+</tr>
+<tr>
+<td>sessionId</td>
+<td>标识会话上下文</td>
+<td>同一会话能提交多项任务，不能当每项任务的唯一 ID</td>
+</tr>
+</tbody></table>
+<p>原书提到把唯一标识编码到节点名中，并在重试前查找。<strong>【推演】实际设计应使用每次逻辑提交唯一的标识，而不是仅用一个所有任务共享的会话 ID。</strong></p>
+<p>此外，“查不到所以再创建”必须嵌入完整的恢复协议：确认当前可用连接与会话，避免并发重复重试，明确查找的可见性，并使用成熟的保护创建机制。仅凭任意一次普通读查不到，并不足以对所有未知结果作证明。</p>
+<h2 id="七、Watch：用通知驱动重新读取，而不是逐条消费事件"><a href="#七、Watch：用通知驱动重新读取，而不是逐条消费事件" class="headerlink" title="七、Watch：用通知驱动重新读取，而不是逐条消费事件"></a>七、Watch：用通知驱动重新读取，而不是逐条消费事件</h2><h3 id="7-1-一次性-Watch-的正确闭环"><a href="#7-1-一次性-Watch-的正确闭环" class="headerlink" title="7.1 一次性 Watch 的正确闭环"></a>7.1 一次性 Watch 的正确闭环</h3><p><strong>【书中：2.1.3、4.1—4.4】</strong> 读操作可以同时设置 Watch。匹配的变化触发一次通知后，若要继续感知变化，应用要再次读取并设置 Watch。</p>
+<pre class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant Z as ZooKeeper
+    C-&gt;&gt;Z: getChildren 并设置 Watch
+    Z--&gt;&gt;C: 当前任务列表
+    Note over C: 根据列表与本地进度做差异处理
+    Z--&gt;&gt;C: 子节点变化通知
+    Note over Z: 此后还可能发生多次变化
+    C-&gt;&gt;Z: 再次 getChildren 并设置 Watch
+    Z--&gt;&gt;C: 此时的任务列表
+    Note over C: 重新计算需要处理的任务</pre>
+
+<p>重要的是读和设置 Watch 在同一读请求内完成。不要先普通读取，再用另一次独立操作“开始监听”，以免人为制造空窗。</p>
+<h3 id="7-2-三种读设置的-Watch-不一样"><a href="#7-2-三种读设置的-Watch-不一样" class="headerlink" title="7.2 三种读设置的 Watch 不一样"></a>7.2 三种读设置的 Watch 不一样</h3><table>
+<thead>
+<tr>
+<th>读取方式</th>
+<th>主要观察</th>
+<th>常见触发</th>
+<th>不应误以为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>exists(path, watch)</code></td>
+<td>节点存在性及相关数据变化</td>
+<td>创建、删除、数据变化</td>
+<td>只能对已存在节点设置</td>
+</tr>
+<tr>
+<td><code>getData(path, watch)</code></td>
+<td>已存在节点的数据及删除</td>
+<td>数据变化、删除</td>
+<td>节点不存在时也能成功读取</td>
+</tr>
+<tr>
+<td><code>getChildren(path, watch)</code></td>
+<td>直接子节点集合</td>
+<td>子节点创建、删除，父节点删除</td>
+<td>子节点数据改变也一定触发父目录列表变化</td>
+</tr>
+</tbody></table>
+<p>监听 <code>/workers</code> 可以发现成员增加与移除，但若 Worker 把忙闲状态写在 <code>/workers/worker-A</code> 的数据中，父目录的子节点 Watch 不等于对该数据设置了 Watch。</p>
+<h3 id="7-3-少了事件，为什么仍可能得到正确结果"><a href="#7-3-少了事件，为什么仍可能得到正确结果" class="headerlink" title="7.3 少了事件，为什么仍可能得到正确结果"></a>7.3 少了事件，为什么仍可能得到正确结果</h3><p><strong>【书中：4.1】</strong> 假设从节点收到一次“有任务变化”的通知，重新读取时发现三个待执行任务。它不必收到三条通知才能处理这三个任务，因为待处理工作的事实已经保存在共享状态里。</p>
+<table>
+<thead>
+<tr>
+<th>业务所需</th>
+<th>一次性 Watch 是否足够</th>
+<th>设计依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最终知道当前有哪些 Worker</td>
+<td>可作为驱动机制</td>
+<td>重新读取成员集合并收敛</td>
+</tr>
+<tr>
+<td>最终处理持久保留的所有待办任务</td>
+<td>可作为发现机制</td>
+<td>任务有记录，完成前不被随意删除</td>
+</tr>
+<tr>
+<td>精确统计发生过多少次配置修改</td>
+<td>不够</td>
+<td>需要另存变更历史</td>
+</tr>
+<tr>
+<td>保证依次处理所有中间值</td>
+<td>不够</td>
+<td>需要有序的持久事件记录</td>
+</tr>
+<tr>
+<td>断线期间也收到实时通知</td>
+<td>不具备这一条件</td>
+<td>恢复后重新确认状态</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】如果一个变化只短暂存在，消失后没有留下任何记录，Watch 不能替你事后还原它。</strong> 例如断线期间某节点创建又删除，不能期待恢复后收到完整的创建、删除历史。</p>
+<h3 id="7-4-缓存应当是可重建的视图"><a href="#7-4-缓存应当是可重建的视图" class="headerlink" title="7.4 缓存应当是可重建的视图"></a>7.4 缓存应当是可重建的视图</h3><p><strong>【书中：4.6、8.6】</strong> 使用 Watch 维护本地缓存，能减少重复读取；缓存会有传播延迟，不应被当作与服务端同步更新的复制品。</p>
+<p><strong>【推演】缓存处理分成四步：读取完整事实、计算差异、提交本地新视图、据此驱动动作。</strong> 一旦连接状态使视图不可信，就应暂停相关动作并重新读取。若多个刷新任务并发执行，还要防止旧刷新结果覆盖新结果。</p>
+<table>
+<thead>
+<tr>
+<th>本地状态</th>
+<th>可以缓存的内容</th>
+<th>安全使用条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>成员列表</td>
+<td>Worker ID、最近读取的状态</td>
+<td>调度前能容忍成员在下一刻变化，执行端有拒绝机制</td>
+</tr>
+<tr>
+<td>配置</td>
+<td>明确版本的一组配置</td>
+<td>对旧版本允许范围有约定，发布不会混装</td>
+</tr>
+<tr>
+<td>主身份</td>
+<td>最近确认的主节点标识</td>
+<td>只作路由提示，不作为持有独占资格的证明</td>
+</tr>
+<tr>
+<td>已发现任务</td>
+<td>待处理 taskId 集合</td>
+<td>重复发现可去重，遗漏能通过重读补回</td>
+</tr>
+</tbody></table>
+<h2 id="八、顺序：必须说清楚你需要的是哪一种顺序"><a href="#八、顺序：必须说清楚你需要的是哪一种顺序" class="headerlink" title="八、顺序：必须说清楚你需要的是哪一种顺序"></a>八、顺序：必须说清楚你需要的是哪一种顺序</h2><h3 id="8-1-同一历史、不同前缀"><a href="#8-1-同一历史、不同前缀" class="headerlink" title="8.1 同一历史、不同前缀"></a>8.1 同一历史、不同前缀</h3><p><strong>【书中：4.7、9.1】</strong> ZooKeeper 服务端按相同顺序应用状态更新，但各副本不必同时到达同一个位置。</p>
+<pre class="mermaid">flowchart LR
+    A[已确定的写入顺序] --&gt; B[事务 1]
+    B --&gt; C[事务 2]
+    C --&gt; D[事务 3]
+    D --&gt; E[事务 4]
+    C -.-&gt; F[某副本目前应用到这里]
+    E -.-&gt; G[另一副本目前应用到这里]</pre>
+
+<p>这意味着普通读可以看到较旧的状态，不能把“ZooKeeper 有一致性保证”简单展开为“所有节点每次都读到最新值”。</p>
+<table>
+<thead>
+<tr>
+<th>顺序层次</th>
+<th>书中可依赖的方向</th>
+<th>应用要补的条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全局状态更新顺序</td>
+<td>副本对更新先后达成一致</td>
+<td>不要求副本在同一时刻追上</td>
+</tr>
+<tr>
+<td>同一会话请求顺序</td>
+<td>客户端提交有顺序上下文</td>
+<td>并发线程要先明确逻辑提交关系</td>
+</tr>
+<tr>
+<td>Watch 与状态观察</td>
+<td>通知与相关更新的观察存在排序保证</td>
+<td>业务线程不能把旧通知和新结果乱序应用</td>
+</tr>
+<tr>
+<td>业务动作顺序</td>
+<td>不由服务端直接保证</td>
+<td>必要依赖通过确认、条件更新或事务表达</td>
+</tr>
+</tbody></table>
+<h3 id="8-2-隐藏通道：先收到“改好了”，再读到旧值"><a href="#8-2-隐藏通道：先收到“改好了”，再读到旧值" class="headerlink" title="8.2 隐藏通道：先收到“改好了”，再读到旧值"></a>8.2 隐藏通道：先收到“改好了”，再读到旧值</h3><p><strong>【书中：4.7.2、6.4】</strong> 客户端 A 写入成功后，通过 TCP、HTTP 或别的系统告诉客户端 B“配置已经更新”。B 立即从自己连接的 ZooKeeper 副本读取，但该副本尚未应用相应事务，于是读到旧值。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 客户端 A
+    participant Z1 as 较新副本
+    participant B as 客户端 B
+    participant Z2 as 较慢副本
+    A-&gt;&gt;Z1: 更新配置
+    Z1--&gt;&gt;A: 写成功
+    A--&gt;&gt;B: 通过外部通道告知已更新
+    B-&gt;&gt;Z2: 普通读取
+    Z2--&gt;&gt;B: 可能仍为旧值
+    B-&gt;&gt;Z2: 发起 sync
+    Z2--&gt;&gt;B: 返回同步结果
+    B-&gt;&gt;Z2: 检查成功后再读取</pre>
+
+<p>书中建议尽量用 ZooKeeper 自身的 Watch 传播相关状态；确实存在带外通信时，介绍了 <code>sync</code> 后再读的模式。</p>
+<p><strong>版本边界不能省略</strong>：原书 6.4 节同时说明，当时 <code>sync</code> 不经过普通更新操作的完整管道，并讨论了旧 Leader 与新 Leader 切换期间的极端边界。因此，不能把书中方案升级为一个不受版本与实现约束的“万能线性一致读”承诺。实际代码还要检查异步 <code>sync</code> 结果，不能失败后照样继续依赖新鲜性。</p>
+<h3 id="8-3-重试会改变你以为的业务顺序"><a href="#8-3-重试会改变你以为的业务顺序" class="headerlink" title="8.3 重试会改变你以为的业务顺序"></a>8.3 重试会改变你以为的业务顺序</h3><p><strong>【书中：6.5】</strong> 假设应用先提交 Op1，再提交 Op2；Op1 因连接问题没有完成，Op2 后来成功，应用重试 Op1，最终业务成功顺序可能变成 Op2、Op1。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>危险假设</th>
+<th>合理的表达方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建目录后创建子节点</td>
+<td>只要先调用就一定先完成</td>
+<td>等前置操作确认，或用适用的事务组合</td>
+</tr>
+<tr>
+<td>设置状态后发布完成标志</td>
+<td>SDK 会替我维护逻辑依赖</td>
+<td>将依赖串联，并处理前置结果未知</td>
+</tr>
+<tr>
+<td>多线程同步调用</td>
+<td>线程按服务端顺序恢复执行</td>
+<td>自行控制共享状态的应用顺序</td>
+</tr>
+<tr>
+<td>异步回调里混入同步调用</td>
+<td>回调结果顺序等于业务完成顺序</td>
+<td>分清提交、响应、回调执行、业务处理四条时间线</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】必须保持先后的操作，应把依赖写进协议，而不是寄希望于“通常先发就先做完”。</strong></p>
+<h2 id="九、multi-与版本检查：用原子转换维护业务不变量"><a href="#九、multi-与版本检查：用原子转换维护业务不变量" class="headerlink" title="九、multi 与版本检查：用原子转换维护业务不变量"></a>九、multi 与版本检查：用原子转换维护业务不变量</h2><h3 id="9-1-先写不变量，再组合-API"><a href="#9-1-先写不变量，再组合-API" class="headerlink" title="9.1 先写不变量，再组合 API"></a>9.1 先写不变量，再组合 API</h3><p><strong>【书中：4.5】</strong> <code>multi</code> 可以把多个 ZooKeeper 操作原子执行：全部成功，或不生效。任务从待分配区转入分配区，正适合用这个能力解释。</p>
+<p>如果分两步做，存在两种问题：</p>
+<table>
+<thead>
+<tr>
+<th>操作顺序</th>
+<th>两步中间崩溃</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>先删待分配，再建分配记录</td>
+<td>删除后尚未创建</td>
+<td>任务可能从共享责任记录中消失</td>
+</tr>
+<tr>
+<td>先建分配记录，再删待分配</td>
+<td>创建后尚未删除</td>
+<td>两个位置同时包含任务，恢复时必须识别重复</td>
+</tr>
+<tr>
+<td>multi 内完成创建与删除</td>
+<td>对外原子地观察这次交接</td>
+<td>共享状态不存在半次交接</td>
+</tr>
+</tbody></table>
+<p><strong>【推演】若不变量是“任务交接不能出现无记录的责任空洞”，就将创建分配记录与删除待分配记录放在同一事务。</strong> 需要时加入版本检查与权威控制记录的条件，保证本次转换仍基于当前状态。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">multi:</span><br><span class="line">  check  协调控制记录仍为预期版本</span><br><span class="line">  create /assign/worker-A/task-42  &#123;taskId, assignmentId, ...&#125;</span><br><span class="line">  delete /tasks/task-42           读取时的数据版本</span><br></pre></td></tr></table></figure>
+
+<p>这是操作意图示例，不是可直接运行的 API 代码。控制记录应如何防止删除重建，需要与身份设计一起确定。</p>
+<pre class="mermaid">flowchart LR
+    A[任务存在于待分配区] --&gt; B{原子交接}
+    B --&gt;|全部成功| C[分配记录存在且待分配记录删除]
+    B --&gt;|条件不满足| D[原状态保留]
+    B --&gt;|响应丢失| E[客户端结果未知]
+    E --&gt; F[读取任务与交接标识消歧]</pre>
+
+<h3 id="9-2-数据版本是乐观锁，不是全局时间"><a href="#9-2-数据版本是乐观锁，不是全局时间" class="headerlink" title="9.2 数据版本是乐观锁，不是全局时间"></a>9.2 数据版本是乐观锁，不是全局时间</h3><p><strong>【书中：2.1.4、6.3】</strong> 客户端读取数据及其版本，基于这个版本调用 <code>setData</code> 或 <code>delete</code>，如果别人已修改数据，就因版本不匹配而失败。</p>
+<table>
+<thead>
+<tr>
+<th>情形</th>
+<th>正确反应</th>
+<th>错误反应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个客户端基于同一版本修改</td>
+<td>冲突者重读并重新计算</td>
+<td>拿旧计算结果换个新版本号强写</td>
+</tr>
+<tr>
+<td>删除前节点内容被修改</td>
+<td>重新判断删除意图是否仍成立</td>
+<td>为了成功改成忽略版本</td>
+</tr>
+<tr>
+<td>版本一致但节点被删除重建</td>
+<td>检查节点身份与生命周期设计</td>
+<td>认为版本一致就代表同一个对象</td>
+</tr>
+</tbody></table>
+<h3 id="9-3-ABA：同一路径、同一版本，可能已经不是同一个节点"><a href="#9-3-ABA：同一路径、同一版本，可能已经不是同一个节点" class="headerlink" title="9.3 ABA：同一路径、同一版本，可能已经不是同一个节点"></a>9.3 ABA：同一路径、同一版本，可能已经不是同一个节点</h3><p><strong>【书中：6.3】</strong> <code>/z</code> 被删除后又创建，版本号会重置。旧请求原本针对旧节点，却可能碰上版本号相同的新节点。</p>
+<pre class="mermaid">sequenceDiagram
+    participant A as 客户端 A
+    participant Z as ZooKeeper
+    participant B as 客户端 B
+    A-&gt;&gt;Z: 读取 /z 的数据和 version 0
+    B-&gt;&gt;Z: 删除旧 /z
+    B-&gt;&gt;Z: 创建新 /z，version 又为 0
+    A-&gt;&gt;Z: 按 version 0 更新 /z
+    Note over A,Z: 版本可匹配，目标却已经换了身份</pre>
+
+<p><strong>【推演】更稳妥的思路是避免复用承载身份的路径，或在持久控制记录中保存并以版本条件推进 generation。</strong> 单纯先检查 <code>czxid</code> 再写，仍可能在检查与写入之间发生替换；常规版本条件也不是对 <code>czxid</code> 的原子比较。身份判断必须和不可分割的更新约束一起设计。</p>
+<h3 id="9-4-multi-没有把数据库和消息队列包进去"><a href="#9-4-multi-没有把数据库和消息队列包进去" class="headerlink" title="9.4 multi 没有把数据库和消息队列包进去"></a>9.4 multi 没有把数据库和消息队列包进去</h3><p>假设任务完成涉及三步：更新数据库、发布通知、在 ZooKeeper 写完成状态。即使 ZooKeeper 的状态转换使用 <code>multi</code>，这三步仍不是一个跨系统事务。</p>
+<p><strong>【推演】因此需要分别回答：</strong></p>
+<ul>
+<li>数据库提交成功、完成状态没写成时，重试如何避免重复业务结果？</li>
+<li>完成状态写成功、客户端未收到时，如何避免重复提交？</li>
+<li>消息已发、确认丢失时，消费者如何去重？</li>
+<li>一条结果究竟以数据库还是 ZooKeeper 作为最终事实来源？</li>
+</ul>
+<p>这些问题的答案可能是业务幂等键、数据库唯一约束、本地事务内记录待发送事件、结果查询和对账。选择依赖具体业务；ZooKeeper 的原子操作不会自动替你完成。</p>
+<h2 id="十、外部资源-fencing：本书最值得反复读的一节"><a href="#十、外部资源-fencing：本书最值得反复读的一节" class="headerlink" title="十、外部资源 fencing：本书最值得反复读的一节"></a>十、外部资源 fencing：本书最值得反复读的一节</h2><h3 id="10-1-为什么有临时节点仍可能出现两个写入者"><a href="#10-1-为什么有临时节点仍可能出现两个写入者" class="headerlink" title="10.1 为什么有临时节点仍可能出现两个写入者"></a>10.1 为什么有临时节点仍可能出现两个写入者</h3><p><strong>【书中：5.3】</strong> 旧主由于 GC、主机过载或线程调度暂停，无法及时发送心跳。服务端判定会话过期，删除主节点临时节点；新主获得资格并开始写外部资源。随后旧主恢复，先执行积压的外部写，再处理会话失效通知。</p>
+<pre class="mermaid">sequenceDiagram
+    participant O as 旧主
+    participant Z as ZooKeeper
+    participant N as 新主
+    participant R as 外部资源
+    O-&gt;&gt;Z: 已获得主资格
+    Note over O: 长暂停，无法及时处理会话事件
+    Z-&gt;&gt;Z: 旧会话过期并删除资格节点
+    N-&gt;&gt;Z: 获得新主资格
+    N-&gt;&gt;R: 写入新状态
+    Note over O: 恢复运行，仍持有旧本地判断
+    O-&gt;&gt;R: 发送积压的旧写入
+    R--&gt;&gt;O: 若无隔离，可能接受
+    Z--&gt;&gt;O: 随后才处理到过期通知</pre>
+
+<p><strong>关键不是 ZooKeeper 选错了主，而是外部资源没有识别请求属于哪一轮资格。</strong> ZooKeeper 没有替外部数据库、文件系统或设备自动验证权限轮次。</p>
+<h3 id="10-2-隔离令牌要由资源端执行"><a href="#10-2-隔离令牌要由资源端执行" class="headerlink" title="10.2 隔离令牌要由资源端执行"></a>10.2 隔离令牌要由资源端执行</h3><p><strong>【书中：5.3】</strong> 原书给出用主资格节点创建事务的 <code>czxid</code> 作为隔离令牌的方案。新资格的令牌比旧资格更大；请求携带令牌，外部资源持久保存已经接受的最大令牌，拒绝更旧的请求。</p>
+<table>
+<thead>
+<tr>
+<th>必要条件</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>令牌来自资格授予的顺序</td>
+<td>不能由客户端本地随意产生一个数字</td>
+</tr>
+<tr>
+<td>新一轮资格必须使用更新的令牌</td>
+<td>否则无法区分旧主与新主</td>
+</tr>
+<tr>
+<td>每条相关写入携带令牌</td>
+<td>只在首次连接校验可能被绕过</td>
+</tr>
+<tr>
+<td>资源端原子地比较并执行写入</td>
+<td>“先查最大值，再另发写入”会留下竞争窗口</td>
+</tr>
+<tr>
+<td>资源端持久保存最大令牌</td>
+<td>重启后不能忘记已经接受的新轮次</td>
+</tr>
+<tr>
+<td>比较的作用域与独占资源一致</td>
+<td>不同分片、账户或任务不能混用错误的最大值</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[请求携带资格令牌 token] --&gt; B{token 小于已接受最大值吗}
+    B --&gt;|是| C[拒绝过期资格]
+    B --&gt;|否| D[原子推进令牌记录并执行受保护操作]
+    D --&gt; E[持久化操作结果]</pre>
+
+<h3 id="10-3-fencing-的两个细节"><a href="#10-3-fencing-的两个细节" class="headerlink" title="10.3 fencing 的两个细节"></a>10.3 fencing 的两个细节</h3><p><strong>【推演】第一，fencing 通常在新令牌被资源端接受后，才能拒绝旧令牌。</strong> 如果新主刚在 ZooKeeper 中取得资格、还没把新令牌推进到资源端，不能凭空认为资源端已经知道它。把“取得资格”和“在资源端激活新一轮资格”分成明确阶段，才能准确描述保护从何时生效。</p>
+<p><strong>第二，fencing 不等于幂等。</strong> 同一合法轮次发出两次相同扣款请求，令牌可能完全相同；令牌校验都通过，业务仍可能重复。需要独立的业务幂等键。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>由什么机制处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>旧主在新轮次已经激活后写入</td>
+<td>资源端 fencing</td>
+</tr>
+<tr>
+<td>当前主因重试执行相同业务两次</td>
+<td>业务幂等、去重约束</td>
+</tr>
+<tr>
+<td>主节点资格切换时任务无人接手</td>
+<td>恢复与重分配协议</td>
+</tr>
+<tr>
+<td>外部系统根本不支持条件写</td>
+<td>需要调整接入方式、代理或业务协议，不能只靠客户端锁</td>
+</tr>
+</tbody></table>
+<p>此外，若 ZooKeeper 历史被整体重置、迁移或从旧备份恢复，令牌顺序的适用范围需要重新论证。不能把一个集群生命周期内的单调性，无条件当作所有灾难恢复场景中的永久单调性。</p>
+<h2 id="十一、锁与选举：只监听前驱，降低羊群效应"><a href="#十一、锁与选举：只监听前驱，降低羊群效应" class="headerlink" title="十一、锁与选举：只监听前驱，降低羊群效应"></a>十一、锁与选举：只监听前驱，降低羊群效应</h2><h3 id="11-1-固定节点竞争为什么会形成尖峰"><a href="#11-1-固定节点竞争为什么会形成尖峰" class="headerlink" title="11.1 固定节点竞争为什么会形成尖峰"></a>11.1 固定节点竞争为什么会形成尖峰</h3><p><strong>【书中：4.8】</strong> 若 1000 个竞争者都监听同一个 <code>/lock</code>，持有者释放后，所有人同时收到通知并争抢，最后仍只有一个成功。一次释放触发了一批没有必要的请求。</p>
+<p>顺序节点方案让每个竞争者创建自己的临时顺序节点。序号最小者持锁，其余参与者监听自己的直接前驱。</p>
+<pre class="mermaid">flowchart LR
+    A[lock-001 持有锁] --&gt; B[lock-002 监听 001]
+    B --&gt; C[lock-003 监听 002]
+    C --&gt; D[lock-004 监听 003]
+    A -.释放后主要唤醒.-&gt; B</pre>
+
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>应做什么</th>
+<th>容易漏掉的分支</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建候选节点</td>
+<td>临时顺序节点，带逻辑创建标识</td>
+<td>结果未知时找回原节点，避免重复排队</td>
+</tr>
+<tr>
+<td>获取候选集合</td>
+<td>解析并排序有效候选节点</td>
+<td>不能假设 <code>getChildren</code> 已按序号排序</td>
+</tr>
+<tr>
+<td>判断最小者</td>
+<td>自己最小时获得资格</td>
+<td>会话变化后旧节点不再证明新资格</td>
+</tr>
+<tr>
+<td>监听前驱</td>
+<td>用 <code>exists</code> 读取并设置 Watch</td>
+<td>前驱已经消失时立即重新计算</td>
+</tr>
+<tr>
+<td>收到通知</td>
+<td>重读候选集合并重新判断</td>
+<td>通知本身不是获得锁的授权</td>
+</tr>
+<tr>
+<td>会话失效</td>
+<td>终止旧资格对应的动作</td>
+<td>外部资源仍需 fencing</td>
+</tr>
+</tbody></table>
+<h3 id="11-2-前驱消失的竞争窗口"><a href="#11-2-前驱消失的竞争窗口" class="headerlink" title="11.2 前驱消失的竞争窗口"></a>11.2 前驱消失的竞争窗口</h3><p><strong>【推演】</strong> 客户端列出节点后，尚未设置 Watch，前驱可能已经被删除。正确流程不是无条件开始等待，而是：对前驱执行 <code>exists</code> 并设置 Watch；若返回不存在，立即重读队列。否则可能错过唯一一次唤醒，损害活性。</p>
+<p>避免羊群效应减少的是不必要的唤醒与争抢，不表示所有 Watch 都应该改成链式监听。配置更新本就可能需要通知所有订阅者，这时应控制规模、刷新并发和业务负载。</p>
+<h2 id="十二、恢复协议：从权威状态重建责任，而不是从旧内存继续"><a href="#十二、恢复协议：从权威状态重建责任，而不是从旧内存继续" class="headerlink" title="十二、恢复协议：从权威状态重建责任，而不是从旧内存继续"></a>十二、恢复协议：从权威状态重建责任，而不是从旧内存继续</h2><h3 id="12-1-主节点恢复的正确起点"><a href="#12-1-主节点恢复的正确起点" class="headerlink" title="12.1 主节点恢复的正确起点"></a>12.1 主节点恢复的正确起点</h3><p><strong>【书中：4.4、5.2、6.2、8.6】</strong> 进程重新运行，不等于恢复原来的领导权。旧主失联时，备用主可能已经接管、重新分配任务并完成部分工作。恢复者需要以 ZooKeeper 中的当前状态为依据。</p>
+<pre class="mermaid">flowchart TD
+    A[进程恢复或会话重建] --&gt; B[使旧资格和旧异步上下文失效]
+    B --&gt; C[重新参与资格获取]
+    C --&gt; D{是否成为当前主}
+    D --&gt;|否| E[监听并等待]
+    D --&gt;|是| F[读取成员 待分配 分配与结果状态]
+    F --&gt; G[识别孤儿任务和未决交接]
+    G --&gt; H[按条件操作修复责任记录]
+    H --&gt; I[激活外部资源资格后恢复调度]</pre>
+
+<h3 id="12-2-恢复不是只有“Worker-没了”一种情况"><a href="#12-2-恢复不是只有“Worker-没了”一种情况" class="headerlink" title="12.2 恢复不是只有“Worker 没了”一种情况"></a>12.2 恢复不是只有“Worker 没了”一种情况</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>应查什么</th>
+<th>恢复方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Master 创建分配记录后崩溃</td>
+<td>分配记录、待分配记录、任务 ID</td>
+<td>消除重复或补全交接，优先设计成原子转换</td>
+</tr>
+<tr>
+<td>Worker 会话过期</td>
+<td>当前成员、旧分配、完成结果</td>
+<td>重分配未完成任务，隔离旧执行轮次</td>
+</tr>
+<tr>
+<td>Worker 完成业务后未能写状态</td>
+<td>数据库业务结果、幂等键</td>
+<td>识别已完成事实，补结果记录</td>
+</tr>
+<tr>
+<td>没有任何可用 Worker</td>
+<td>持久待办、后续成员变化</td>
+<td>保留任务，成员恢复后重新触发调度</td>
+</tr>
+<tr>
+<td>旧回调晚于新会话到达</td>
+<td>回调绑定的会话与 generation</td>
+<td>丢弃旧轮次结果，防止污染当前状态</td>
+</tr>
+<tr>
+<td>Client 不知道提交是否成功</td>
+<td>提交标识、任务记录</td>
+<td>找回已有任务，或安全补交</td>
+</tr>
+</tbody></table>
+<p>原书 Curator 例子明确简化了“当前没有 Worker”的处理。<strong>【推演】真实实现若只在任务新增时触发分配，零 Worker 时跳过后就可能让任务永久滞留。成员新增也应触发对持久待办的重新扫描。</strong></p>
+<h3 id="12-3-不要承诺笼统的“恰好一次”"><a href="#12-3-不要承诺笼统的“恰好一次”" class="headerlink" title="12.3 不要承诺笼统的“恰好一次”"></a>12.3 不要承诺笼统的“恰好一次”</h3><p><strong>【书中：3.5；推演：下表】</strong> 任务唯一入队、唯一分配、唯一执行、唯一业务副作用是不同承诺。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>可能出现的重复</th>
+<th>防线</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提交</td>
+<td>请求重试生成多个顺序节点</td>
+<td>提交标识、保护创建、找回未知结果</td>
+</tr>
+<tr>
+<td>分配</td>
+<td>主切换后重复交接</td>
+<td>原子转换、条件检查、分配轮次</td>
+</tr>
+<tr>
+<td>执行</td>
+<td>Worker 完成后未确认，被重新执行</td>
+<td>可重入执行、业务结果查询</td>
+</tr>
+<tr>
+<td>副作用</td>
+<td>重复扣费、重复发送、重复通知</td>
+<td>业务唯一约束、幂等接口、去重存储</td>
+</tr>
+<tr>
+<td>结果记录</td>
+<td>已完成却没能更新 ZooKeeper</td>
+<td>最终结果权威源、补偿与对账</td>
+</tr>
+</tbody></table>
+<p>应当具体承诺“一个业务幂等键最多形成一份已提交结果”，而不是从“用了分布式锁”跳到“任务绝不会重复执行”。</p>
+<h2 id="十三、ACL：权限由创建协议的一部分决定"><a href="#十三、ACL：权限由创建协议的一部分决定" class="headerlink" title="十三、ACL：权限由创建协议的一部分决定"></a>十三、ACL：权限由创建协议的一部分决定</h2><p><strong>【书中：6.1】</strong> 每次创建 znode 都需要指定 ACL，子节点不会自动继承父节点 ACL。访问控制针对节点检查；会访问某个子节点，不等于必须拥有所有祖先节点的数据读取权限。</p>
+<table>
+<thead>
+<tr>
+<th>权限</th>
+<th>典型含义</th>
+<th>容易理解错的地方</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>READ</td>
+<td>读取节点数据、列出子节点</td>
+<td>不能据此假定能修改内容</td>
+</tr>
+<tr>
+<td>WRITE</td>
+<td>修改节点数据</td>
+<td>不等于能创建或删除子节点</td>
+</tr>
+<tr>
+<td>CREATE</td>
+<td>在该节点下创建子节点</td>
+<td>检查的是父节点上的创建权限</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>删除该节点下的子节点</td>
+<td>删除子节点时涉及父节点的权限</td>
+</tr>
+<tr>
+<td>ADMIN</td>
+<td>修改该节点 ACL</td>
+<td>需要明确管理身份，避免授予业务公共身份</td>
+</tr>
+</tbody></table>
+<p>书中讨论了开放身份、IP、摘要认证、SASL 等方式。教程频繁使用 <code>OPEN_ACL_UNSAFE</code> 是为了展示控制流；这不构成多租户隔离设计。</p>
+<p><strong>【推演】权限应按“谁能改变哪一条责任记录”设计。</strong></p>
+<table>
+<thead>
+<tr>
+<th>身份</th>
+<th>应有能力示例</th>
+<th>不应顺手授予</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>提交方</td>
+<td>提交自己的任务、读自己的结果</td>
+<td>改写主身份或删除任意分配</td>
+</tr>
+<tr>
+<td>Worker</td>
+<td>注册实例、读分配、提交对应结果</td>
+<td>任意重分配全部任务</td>
+</tr>
+<tr>
+<td>Master</td>
+<td>分配与恢复任务</td>
+<td>无必要的 ACL 管理权限</td>
+</tr>
+<tr>
+<td>运维管理方</td>
+<td>管理命名空间、认证与诊断</td>
+<td>通过应用公共凭据暴露管理权限</td>
+</tr>
+</tbody></table>
+<p>需要特别检查动态创建路径的每一个分支：主节点创建了安全的根目录，不代表后来创建的任务、状态和临时节点就自动安全。</p>
+<h2 id="十四、客户端线程模型：服务端有序，不代表应用处理有序"><a href="#十四、客户端线程模型：服务端有序，不代表应用处理有序" class="headerlink" title="十四、客户端线程模型：服务端有序，不代表应用处理有序"></a>十四、客户端线程模型：服务端有序，不代表应用处理有序</h2><h3 id="14-1-Java：把回调当作协调通道"><a href="#14-1-Java：把回调当作协调通道" class="headerlink" title="14.1 Java：把回调当作协调通道"></a>14.1 Java：把回调当作协调通道</h3><p><strong>【书中：3.2、6.5、9.9】</strong> Java 客户端内部区分通信线程和事件分发线程。应用的 Watch 与异步回调处理，不应成为一个长时间执行的业务工作台。</p>
+<table>
+<thead>
+<tr>
+<th>回调里的行为</th>
+<th>风险</th>
+<th>【推演】处理原则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行长 SQL、文件 I&#x2F;O 或远程调用</td>
+<td>阻塞后续事件处理</td>
+<td>回调只保存必要上下文并调度工作</td>
+</tr>
+<tr>
+<td>等待另一个依赖同一事件线程的回调</td>
+<td>形成死锁</td>
+<td>不在分发线程内做这种等待</td>
+</tr>
+<tr>
+<td>混合异步回调与同步调用</td>
+<td>应用观察顺序变复杂</td>
+<td>明确依赖，在单独的协调执行器串行推进</td>
+</tr>
+<tr>
+<td>投递到无界线程池</td>
+<td>积压与失控并发</td>
+<td>有界队列、合并刷新、背压</td>
+</tr>
+<tr>
+<td>将旧轮次回调直接应用到新状态</td>
+<td>失效资格污染当前状态</td>
+<td>回调携带会话轮次并验证</td>
+</tr>
+</tbody></table>
+<p>把工作转交线程池只解决“不阻塞当前分发”，还要解决线程池中的顺序、取消和旧结果覆盖问题。它不会自动保持原事件处理顺序。</p>
+<h3 id="14-2-C：单线程库把事件循环责任交给应用"><a href="#14-2-C：单线程库把事件循环责任交给应用" class="headerlink" title="14.2 C：单线程库把事件循环责任交给应用"></a>14.2 C：单线程库把事件循环责任交给应用</h3><p><strong>【书中：7.2—7.6】</strong> 多线程客户端把 I&#x2F;O 与完成函数处理放到相应线程；单线程客户端需要应用自己驱动事件循环，包括通过 <code>zookeeper_interest</code> 获得兴趣事件，再用 <code>zookeeper_process</code> 处理事件。</p>
+<table>
+<thead>
+<tr>
+<th>客户端方式</th>
+<th>应用额外承担</th>
+<th>长阻塞的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C 单线程</td>
+<td>驱动事件循环、读写就绪、超时</td>
+<td>可能同时影响 I&#x2F;O、心跳与回调，导致会话过期</td>
+</tr>
+<tr>
+<td>C 多线程</td>
+<td>正确处理共享状态与完成回调</td>
+<td>长回调仍妨碍完成处理，I&#x2F;O 线程职责相对分离</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>正确使用事件线程、应用线程与同步方式</td>
+<td>回调堆积可延迟应用对资格变化的反应</td>
+</tr>
+</tbody></table>
+<p><strong>可迁移的知识</strong>：选择 SDK 时不只看 API 是否好写，还要问清“谁发心跳、谁收响应、谁执行回调、回调阻塞会拖住谁”。</p>
+<h2 id="十五、Curator：用成熟-recipes-减少协议代码，逐项确认语义"><a href="#十五、Curator：用成熟-recipes-减少协议代码，逐项确认语义" class="headerlink" title="十五、Curator：用成熟 recipes 减少协议代码，逐项确认语义"></a>十五、Curator：用成熟 recipes 减少协议代码，逐项确认语义</h2><p><strong>【书中：8.1—8.6】</strong> Curator 提供客户端生命周期管理、重试策略、流畅 API、监听器和常见 recipes，减少每个应用重复处理连接丢失的负担。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>书中解决的问题</th>
+<th>应用仍需明确</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重试策略</td>
+<td>可恢复连接故障的重复处理</td>
+<td>哪些操作可重试，重试总时长是否符合业务</td>
+</tr>
+<tr>
+<td><code>withProtection</code></td>
+<td>顺序创建成功但响应丢失</td>
+<td>逻辑创建身份与找到旧节点后的处理</td>
+</tr>
+<tr>
+<td><code>guaranteed</code> 删除</td>
+<td>删除遇到连接问题后继续尝试</td>
+<td>生命周期限制与同名节点复用风险</td>
+</tr>
+<tr>
+<td><code>LeaderLatch</code></td>
+<td>多参与者中争夺领导资格</td>
+<td>获得与丢失资格时停止、恢复什么</td>
+</tr>
+<tr>
+<td><code>LeaderSelector</code></td>
+<td>用领导期间的工作流程组织应用</td>
+<td>工作取消、资格丢失与外部隔离</td>
+</tr>
+<tr>
+<td>子节点缓存</td>
+<td>在本地维护子节点视图</td>
+<td>初次加载、断线、延迟与重建</td>
+</tr>
+</tbody></table>
+<p>这些名称与行为来自书中版本，不能据此判断某类在当前依赖版本中是否仍推荐使用。</p>
+<h3 id="15-1-连接状态仍需要业务解释"><a href="#15-1-连接状态仍需要业务解释" class="headerlink" title="15.1 连接状态仍需要业务解释"></a>15.1 连接状态仍需要业务解释</h3><p><strong>【书中：8.4】</strong> Curator 抽象出 <code>SUSPENDED</code>、<code>LOST</code>、<code>RECONNECTED</code>、<code>READ_ONLY</code> 等状态。原书建议在不确定期间暂停主节点操作。</p>
+<table>
+<thead>
+<tr>
+<th>状态含义</th>
+<th>【推演】业务处理方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>暂停连接，资格存在不确定性</td>
+<td>停止新的独占动作，等待状态确认</td>
+</tr>
+<tr>
+<td>已失去原资格上下文</td>
+<td>丢弃旧工作资格，重新加入</td>
+</tr>
+<tr>
+<td>恢复连接</td>
+<td>重读状态并由 recipe&#x2F;协议重新确认身份</td>
+</tr>
+<tr>
+<td>仅可只读</td>
+<td>只执行明确允许旧视图的查询</td>
+</tr>
+</tbody></table>
+<p>不要仅靠枚举名称推导全部语义；具体何时判定 <code>LOST</code>、recipe 如何取消工作，需要结合所用版本和配置验证。</p>
+<h3 id="15-2-自动重试并没有改变三件事"><a href="#15-2-自动重试并没有改变三件事" class="headerlink" title="15.2 自动重试并没有改变三件事"></a>15.2 自动重试并没有改变三件事</h3><p><strong>【推演】</strong> 第一，外部副作用仍可能重复；第二，资源端仍要拒绝旧资格；第三，旧请求在完成以前，后续业务是否可以继续，需要应用定义。封装库可以替你重试 API，不能替你判断一个业务动作是否还值得执行。</p>
+<h2 id="十六、内部原理：从“写入了什么”到“为什么能恢复”"><a href="#十六、内部原理：从“写入了什么”到“为什么能恢复”" class="headerlink" title="十六、内部原理：从“写入了什么”到“为什么能恢复”"></a>十六、内部原理：从“写入了什么”到“为什么能恢复”</h2><h3 id="16-1-请求与事务不是同一个东西"><a href="#16-1-请求与事务不是同一个东西" class="headerlink" title="16.1 请求与事务不是同一个东西"></a>16.1 请求与事务不是同一个东西</h3><p><strong>【书中：9.1】</strong> 客户端请求描述“希望做什么”，事务描述“为了该请求，状态要精确变成什么”。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>例子</th>
+<th>设计意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求</td>
+<td>把 <code>/z</code> 的内容改成新值</td>
+<td>是来自客户端的操作意图</td>
+</tr>
+<tr>
+<td>事务</td>
+<td>写入指定数据，并将版本设为确定的新值</td>
+<td>不同副本按同一确定结果应用</td>
+</tr>
+<tr>
+<td>请求重试</td>
+<td>客户端重新提交相同调用</td>
+<td>可能产生另一笔事务</td>
+</tr>
+<tr>
+<td>事务重放</td>
+<td>恢复时再次应用确定的状态变更</td>
+<td>需与顺序和幂等恢复机制配合</td>
+</tr>
+</tbody></table>
+<p>书中用“递增 i”和“将 i 设置为 11”说明区别：前者重复执行会继续增加，后者描述确定结果。ZooKeeper 内部事务便于重放，不意味着业务客户端的每次重试天然幂等。</p>
+<h3 id="16-2-zxid、版本号、会话-ID-各有用途"><a href="#16-2-zxid、版本号、会话-ID-各有用途" class="headerlink" title="16.2 zxid、版本号、会话 ID 各有用途"></a>16.2 zxid、版本号、会话 ID 各有用途</h3><p><strong>【书中：2.1、9.1、5.3】</strong></p>
+<table>
+<thead>
+<tr>
+<th>标识</th>
+<th>作用域</th>
+<th>用途</th>
+<th>常见误用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>zxid</td>
+<td>ZooKeeper 事务历史</td>
+<td>排序状态变更、恢复与同步</td>
+<td>当成客户端会话 ID</td>
+</tr>
+<tr>
+<td><code>czxid</code></td>
+<td>某个节点的创建事务</td>
+<td>辨识创建历史、构造资格隔离令牌</td>
+<td>当成所有节点的当前数据版本</td>
+</tr>
+<tr>
+<td><code>mzxid</code></td>
+<td>节点最近数据修改事务</td>
+<td>定位修改历史</td>
+<td>当作每次业务执行的幂等键</td>
+</tr>
+<tr>
+<td>数据 version</td>
+<td>某个节点实例</td>
+<td>条件写与删除</td>
+<td>当作不会重置的全局递增序号</td>
+</tr>
+<tr>
+<td>sessionId</td>
+<td>某个客户端会话</td>
+<td>会话身份与恢复</td>
+<td>当作所有请求各自的唯一身份</td>
+</tr>
+</tbody></table>
+<p>原书 9.1 节中文文本出现将 zxid 称作“会话 ID”的表述；结合该节“为事务分配标识符”的上下文，应理解为<strong>事务标识符</strong>，不要与 sessionId 混淆。</p>
+<p>zxid 是 64 位标识，书中按高 32 位 epoch 与低 32 位 counter 解释。epoch 表示领导历史轮次，不是墙上时钟意义上的时间戳；它帮助区分不同领导轮次的事务。</p>
+<h3 id="16-3-写入的主要路径"><a href="#16-3-写入的主要路径" class="headerlink" title="16.3 写入的主要路径"></a>16.3 写入的主要路径</h3><p><strong>【书中：9.1、9.3、9.5—9.6】</strong> 读请求通常由所连接服务器本地处理；更新请求由 Leader 排序为事务，并通过广播协议复制。</p>
+<pre class="mermaid">sequenceDiagram
+    participant C as 客户端
+    participant F as 接入 Follower
+    participant L as ZooKeeper Leader
+    participant Q as 其他投票参与者
+    C-&gt;&gt;F: 写请求
+    F-&gt;&gt;L: 转发请求
+    L-&gt;&gt;L: 形成确定事务并分配 zxid
+    L-&gt;&gt;Q: 广播提议
+    Note over L,Q: 参与者持久化事务日志
+    Q--&gt;&gt;L: 确认
+    L-&gt;&gt;L: 达到仲裁条件
+    L-&gt;&gt;Q: 广播提交
+    L--&gt;&gt;F: 提交并按序应用
+    F--&gt;&gt;C: 返回处理结果</pre>
+
+<p>图为概念路径，省略了请求处理器细节与部分参与者消息。应记住的是：<strong>对写入的确认、持久化、仲裁和状态应用有明确关系，不能把“一个副本收到了请求”当成“系统已经提交”。</strong></p>
+<h3 id="16-4-仲裁为什么能维持一条权威历史"><a href="#16-4-仲裁为什么能维持一条权威历史" class="headerlink" title="16.4 仲裁为什么能维持一条权威历史"></a>16.4 仲裁为什么能维持一条权威历史</h3><p><strong>【书中：2.2、9.2—9.3】</strong> 核心是合法仲裁集合之间必须相交。以普通多数派为例：5 台投票节点需要 3 台形成多数，任意两个 3 节点集合至少共享 1 台。新旧权威历史需要经过共同参与者连接起来。</p>
+<table>
+<thead>
+<tr>
+<th>投票节点数</th>
+<th>普通多数派</th>
+<th>可容忍的节点失效数</th>
+<th>额外提醒</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>无节点容错</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>常见的小规模仲裁示例</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+<td>相比 3 台没有增加这一容错数</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>2</td>
+<td>增加容错也增加资源与协议开销</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4</td>
+<td>2</td>
+<td>相比 5 台没有增加这一容错数</td>
+</tr>
+<tr>
+<td>7</td>
+<td>4</td>
+<td>3</td>
+<td>不能由此直接推出写性能更高</td>
+</tr>
+</tbody></table>
+<p>失效数按普通多数派计算，不适用于书中的所有分组、加权仲裁配置。Observer 不计入这张表的投票总数。</p>
+<h3 id="16-5-选出-Leader-以后为什么还不能立刻接新写"><a href="#16-5-选出-Leader-以后为什么还不能立刻接新写" class="headerlink" title="16.5 选出 Leader 以后为什么还不能立刻接新写"></a>16.5 选出 Leader 以后为什么还不能立刻接新写</h3><p><strong>【书中：9.2—9.3】</strong> Leader 不只需要赢得支持，还要与仲裁成员确立新的 epoch、整理并同步历史，保留必须延续的事务，让参与者进入相容状态，再广播新事务。</p>
+<pre class="mermaid">flowchart LR
+    A[故障或失去当前 Leader] --&gt; B[选举候选者]
+    B --&gt; C[建立新的领导轮次]
+    C --&gt; D[同步并收敛已有历史]
+    D --&gt; E[得到足够参与者确认]
+    E --&gt; F[正常广播新事务]</pre>
+
+<p>本书重点是 ZooKeeper 的 <strong>Zab 状态更新广播协议</strong>，不宜把它简单改写成“用了某个通用算法名称，所以所有边界都已经解释清楚”。真正需要理解的是新主如何延续历史，以及旧主为何不能继续独立推进一条被仲裁认可的新历史。</p>
+<p>客户端没有收到响应的事务，在切换后可能最终存在，也可能没有成为最终历史的一部分。<strong>协议保障历史安全，不会替失去响应的客户端补上一份确定的知识。</strong></p>
+<h3 id="16-6-Observer：扩展读服务，不增加投票容错数"><a href="#16-6-Observer：扩展读服务，不增加投票容错数" class="headerlink" title="16.6 Observer：扩展读服务，不增加投票容错数"></a>16.6 Observer：扩展读服务，不增加投票容错数</h3><p><strong>【书中：9.4、10.2.3】</strong> Observer 学习已提交事务，不参与领导选举和写提议仲裁。普通 Follower 接收提议与提交消息，Observer 可通过包含事务内容的 <code>INFORM</code> 消息获知提交。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>参与投票</th>
+<th>可服务读</th>
+<th>写请求职责</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Leader</td>
+<td>是</td>
+<td>依配置而定</td>
+<td>排序与协调提交</td>
+<td>维护写入顺序</td>
+</tr>
+<tr>
+<td>Follower</td>
+<td>是</td>
+<td>是</td>
+<td>转发写、参与复制确认</td>
+<td>形成仲裁与读服务</td>
+</tr>
+<tr>
+<td>Observer</td>
+<td>否</td>
+<td>是</td>
+<td>转发写、学习已提交状态</td>
+<td>扩展读连接，分离部分跨地域开销</td>
+</tr>
+</tbody></table>
+<p>增加 Observer 仍有网络、CPU、内存与同步开销。把投票节点放在一个机房、Observer 放在其他机房，可能改善写路径延迟，却不会让这个系统自动具备投票机房整体失效后的写可用性。</p>
+<h3 id="16-7-会话、Watch、序列化为什么也是内部原理的一部分"><a href="#16-7-会话、Watch、序列化为什么也是内部原理的一部分" class="headerlink" title="16.7 会话、Watch、序列化为什么也是内部原理的一部分"></a>16.7 会话、Watch、序列化为什么也是内部原理的一部分</h3><p><strong>【书中：9.7—9.10】</strong> 在原书的仲裁模式中，Leader 维护会话跟踪，Follower 汇报会话活跃情况；新的请求与显式心跳都能更新活跃时间。会话过期由按时间分桶的队列批量处理，减少逐个精细扫描的成本。</p>
+<p><strong>【推演】因此不能把“配置了 10 秒超时”解释成“第 10.000 秒所有客户端都已得知节点被删除”。</strong> 服务端过期检查、删除事务处理、网络传播、应用线程调度是不同阶段；客户端应根据资格协议行事，不能凭本地秒表推断整个系统已经完成交接。</p>
+<table>
+<thead>
+<tr>
+<th>内部机制</th>
+<th>书中描述</th>
+<th>对应用的启发</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>会话过期分桶</td>
+<td>按时间范围组织待过期会话</td>
+<td>超时是故障判定机制，不是精确的全球同步时刻</td>
+</tr>
+<tr>
+<td>Watch 管理器</td>
+<td>服务端内存记录数据与子节点监视点</td>
+<td>Watch 不能代替持久任务记录</td>
+</tr>
+<tr>
+<td>Watch 重设</td>
+<td>客户端保留信息并在重连后重新同步</td>
+<td>连接恢复涉及状态重建，仍需重读业务事实</td>
+</tr>
+<tr>
+<td><code>ClientCnxn</code></td>
+<td>管理服务器列表与连接切换</td>
+<td>SDK 的重连不等于应用资格已经恢复</td>
+</tr>
+<tr>
+<td>Jute</td>
+<td>定义内部通信与事务记录格式</td>
+<td>内部协议格式与应用保存在 znode 中的数据格式是两层</td>
+</tr>
+</tbody></table>
+<p>Jute 的存在不要求业务也使用 Jute。应用仍需自己选择序列化格式、处理 schema 演进，并避免新旧客户端对同一份配置作不同解释。</p>
+<h2 id="十七、日志与快照：快照不是一个孤立的时间点真相"><a href="#十七、日志与快照：快照不是一个孤立的时间点真相" class="headerlink" title="十七、日志与快照：快照不是一个孤立的时间点真相"></a>十七、日志与快照：快照不是一个孤立的时间点真相</h2><h3 id="17-1-事务日志在写入关键路径上"><a href="#17-1-事务日志在写入关键路径上" class="headerlink" title="17.1 事务日志在写入关键路径上"></a>17.1 事务日志在写入关键路径上</h3><p><strong>【书中：9.6】</strong> 事务持久化采用追加日志；组提交把多个事务合并到一次刷盘中，文件预分配减少扩展文件时的额外开销。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>目的</th>
+<th>工程含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>追加事务日志</td>
+<td>保存可重放历史</td>
+<td>写盘延迟直接影响更新延迟</td>
+</tr>
+<tr>
+<td>组提交</td>
+<td>分摊持久化成本</td>
+<td>不等于为了凑批量可以无限等待</td>
+</tr>
+<tr>
+<td>文件预分配</td>
+<td>减少分配磁盘块的干扰</td>
+<td>关注日志设备的尾延迟与空间</td>
+</tr>
+<tr>
+<td>独立日志设备</td>
+<td>减少与快照或其他 I&#x2F;O 竞争</td>
+<td>需要实际确认底层存储是否真正隔离</td>
+</tr>
+<tr>
+<td>有效持久化保证</td>
+<td>避免确认后掉电丢失</td>
+<td>要结合设备缓存与掉电保护理解刷盘</td>
+</tr>
+</tbody></table>
+<p>原书针对当时硬件讨论了磁盘写缓存。<strong>【推演】应保留的原则是确认持久化语义真的成立，不能机械套用“所有现代设备都必须按同一方式关闭缓存”的操作建议。</strong></p>
+<h3 id="17-2-模糊快照如何恢复正确状态"><a href="#17-2-模糊快照如何恢复正确状态" class="headerlink" title="17.2 模糊快照如何恢复正确状态"></a>17.2 模糊快照如何恢复正确状态</h3><p><strong>【书中：9.6.2】</strong> ZooKeeper 可以在继续处理事务时序列化数据树，所以一次快照可能包含不同时间读取的节点值，不对应真实历史上的某一瞬间。它称为模糊快照。</p>
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>操作</th>
+<th>快照中已收集内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>t0</td>
+<td><code>/a=1</code>，<code>/b=1</code>，开始快照</td>
+<td>空</td>
+</tr>
+<tr>
+<td>t1</td>
+<td>序列化 <code>/a</code></td>
+<td><code>/a=1</code></td>
+</tr>
+<tr>
+<td>t2</td>
+<td>事务 T1 将 <code>/a</code> 改为 2</td>
+<td><code>/a=1</code></td>
+</tr>
+<tr>
+<td>t3</td>
+<td>事务 T2 将 <code>/b</code> 改为 2</td>
+<td><code>/a=1</code></td>
+</tr>
+<tr>
+<td>t4</td>
+<td>序列化 <code>/b</code></td>
+<td><code>/a=1</code>，<code>/b=2</code></td>
+</tr>
+</tbody></table>
+<p>真实历史为 <code>(1,1) → (2,1) → (2,2)</code>，快照中的 <code>(1,2)</code> 从未同时存在。恢复时，从快照关联的起点重放必要事务，得到 <code>(2,2)</code>。精确的事务内容与按序重放机制让这件事可行。</p>
+<pre class="mermaid">flowchart LR
+    A[有效快照及其历史标记] --&gt; C[按序重放所需事务]
+    B[与快照匹配的事务日志] --&gt; C
+    C --&gt; D[恢复数据树与会话等状态]
+    D --&gt; E[加入集群并完成同步]</pre>
+
+<p><strong>【推演】备份不能只问“有没有一个快照文件”。</strong> 应确认快照与日志是否配套、恢复能否重建所需历史、恢复后客户端资格如何处理，并用隔离恢复演练验证。</p>
+<h3 id="17-3-从-Leader-同步与本地恢复要区分"><a href="#17-3-从-Leader-同步与本地恢复要区分" class="headerlink" title="17.3 从 Leader 同步与本地恢复要区分"></a>17.3 从 Leader 同步与本地恢复要区分</h3><p><strong>【书中：9.3、9.6】</strong> 新加入或落后的 Follower，可以通过补发缺失历史进行 <code>DIFF</code> 同步；落后较大时可能需要 <code>SNAP</code>。不要因为两者都涉及快照与日志，就把节点本地启动恢复与集群间同步视作完全相同的流程。</p>
+<p>同步的数据量和网络时间会影响恢复时长，也解释了为什么数据树规模、快照大小与初始化超时不能分开考虑。</p>
+<h3 id="17-4-备份不只有业务数据：别丢掉已经作出的协议承诺"><a href="#17-4-备份不只有业务数据：别丢掉已经作出的协议承诺" class="headerlink" title="17.4 备份不只有业务数据：别丢掉已经作出的协议承诺"></a>17.4 备份不只有业务数据：别丢掉已经作出的协议承诺</h3><p><strong>【书中：10.6】</strong> 原书还特别说明了 <code>acceptedEpoch</code> 与 <code>currentEpoch</code> 两个小文件的重要性。它们不存应用数据，却记录服务端已经接受及当前处理的领导轮次，涉及历史一致性；原始数据文件备份不能因为文件小、看不懂就遗漏它们。</p>
+<table>
+<thead>
+<tr>
+<th>文件或材料</th>
+<th>作用</th>
+<th>恢复时要问的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>log.*</code></td>
+<td>事务历史，后缀标识文件起始 zxid</td>
+<td>是否包含快照重放需要的完整区间</td>
+</tr>
+<tr>
+<td><code>snapshot.*</code></td>
+<td>数据树等状态的模糊快照</td>
+<td>是否有效，并有相应日志支撑</td>
+</tr>
+<tr>
+<td><code>acceptedEpoch</code> &#x2F; <code>currentEpoch</code></td>
+<td>已接受与当前领导轮次信息</td>
+<td>是否与恢复材料属于相容的历史</td>
+</tr>
+<tr>
+<td>配置、身份与认证资料</td>
+<td>正确加入目标集群和提供服务</td>
+<td>是否匹配实际成员、路径与运行环境</td>
+</tr>
+</tbody></table>
+<p>书中警告，把一个正常集群中的服务器随意回滚到旧备份，可能使它忘记之前已经认可的历史，违反原有承诺；这与“数据全毁后按明确方案重建集群”不是同一个问题。<strong>【推演】不能把清空目录、替换旧快照、强行启动节点作为通用修复手段。</strong> 恢复应针对部署版本制定并演练，明确哪些节点仍保存权威历史。</p>
+<p>诊断“节点怎么不见了”时，事务日志可以帮助确认变更历史，快照可辅助观察节点元数据；普通读请求本身并不作为状态变更事务记入这类日志。历史文件的格式化工具是诊断手段，不能把它们误当成完整业务审计系统。</p>
+<h2 id="十八、运行与部署：运维动作也是协议的一部分"><a href="#十八、运行与部署：运维动作也是协议的一部分" class="headerlink" title="十八、运行与部署：运维动作也是协议的一部分"></a>十八、运行与部署：运维动作也是协议的一部分</h2><h3 id="18-1-参数要关联故障模型"><a href="#18-1-参数要关联故障模型" class="headerlink" title="18.1 参数要关联故障模型"></a>18.1 参数要关联故障模型</h3><p><strong>【书中：10.1】</strong> 原书列出大量参数。比记住当时默认值更有用的是知道参数控制哪种等待，以及调大、调小各付出什么代价。</p>
+<table>
+<thead>
+<tr>
+<th>参数或配置方向</th>
+<th>控制什么</th>
+<th>太紧的风险</th>
+<th>太松的风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tickTime</code></td>
+<td>服务器内部若干超时与心跳的时间基准</td>
+<td>偶发调度或网络延迟更易影响稳定性</td>
+<td>故障感知与部分恢复周期被拉长</td>
+</tr>
+<tr>
+<td>会话超时及服务端允许范围</td>
+<td>客户端资格失效的容忍窗口</td>
+<td>长 GC 或网络抖动导致资格频繁丢失</td>
+<td>失联成员与锁资格保留更久</td>
+</tr>
+<tr>
+<td><code>initLimit</code></td>
+<td>学习者初始化与同步等待</td>
+<td>大快照、慢网络时难以加入</td>
+<td>对失败初始化等待太久</td>
+</tr>
+<tr>
+<td><code>syncLimit</code></td>
+<td>正常运行时 Leader 与 Follower 的同步容忍</td>
+<td>暂时抖动导致成员被放弃</td>
+<td>容忍长时间落后，影响故障反应</td>
+</tr>
+<tr>
+<td><code>dataDir</code> &#x2F; <code>dataLogDir</code></td>
+<td>快照与事务日志的落盘位置</td>
+<td>资源不足、I&#x2F;O 竞争</td>
+<td>单纯加目录不能消除底层设备共享</td>
+</tr>
+<tr>
+<td>连接与请求限制</td>
+<td>控制资源占用与峰值</td>
+<td>合法流量被拒绝或恢复困难</td>
+<td>一个应用可能拖垮共享集群</td>
+</tr>
+</tbody></table>
+<p><code>syncLimit</code> 是集群同步相关配置，与客户端 <code>sync(path)</code> 方法不是同一个概念。</p>
+<h3 id="18-2-先按故障域算仲裁，再决定机器数"><a href="#18-2-先按故障域算仲裁，再决定机器数" class="headerlink" title="18.2 先按故障域算仲裁，再决定机器数"></a>18.2 先按故障域算仲裁，再决定机器数</h3><p><strong>【书中：10.2】</strong> 多台服务端若共享同一故障域，节点数并不能完整表达容错能力。</p>
+<table>
+<thead>
+<tr>
+<th>普通多数派部署</th>
+<th>单机失效</th>
+<th>整个机房失效</th>
+<th>应得到的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3 台，全部在 A</td>
+<td>余 2 台可成多数</td>
+<td>A 故障则不可用</td>
+<td>有单机容错，没有机房容错</td>
+</tr>
+<tr>
+<td>3 台，A 两台、B 一台</td>
+<td>通常仍可成多数</td>
+<td>A 故障只余 1 台</td>
+<td>主故障域不对称</td>
+</tr>
+<tr>
+<td>6 台，A 三台、B 三台</td>
+<td>可容忍部分单机失效</td>
+<td>任一机房故障只余 3 台，不足 4</td>
+<td>两地均不能独自提供写服务</td>
+</tr>
+<tr>
+<td>5 台，跨 3 个故障域分为 2&#x2F;2&#x2F;1</td>
+<td>可容忍 2 台失效</td>
+<td>任一域故障仍至少余 3 台</td>
+<td>仍需权衡跨域延迟与相关故障</td>
+</tr>
+</tbody></table>
+<p>这些是普通多数派下的算例，不是脱离环境的部署建议。书中的分组和加权仲裁可表达不同偏好，但必须重新论证所有合法仲裁集合的相交性与故障覆盖。</p>
+<h3 id="18-3-集群成员变更不能只当成改配置文件"><a href="#18-3-集群成员变更不能只当成改配置文件" class="headerlink" title="18.3 集群成员变更不能只当成改配置文件"></a>18.3 集群成员变更不能只当成改配置文件</h3><p><strong>【书中：10.3】</strong> 原书在 3.4.5 语境中讨论静态配置变更，并介绍未来动态重配置方向。这里最该保留的知识是：成员集合会改变法定人数，变更期间不能让互不相交的配置各自认为自己有权推进历史。</p>
+<p><strong>【推演】上线前至少应明确：当前版本支持的成员变更协议、每一步的有效配置、客户端如何获知新服务器、失败时如何回退、是否仍保留仲裁。</strong> 不能把书中的历史操作步骤直接当作现有生产集群的扩缩容命令。</p>
+<p>连接串只应包含同一个集群的服务器。把两个独立集群的地址混在一起，不会自动实现灾备，会使客户端连接到不同权威状态。</p>
+<h3 id="18-4-数据量限制不仅是单个节点的大小"><a href="#18-4-数据量限制不仅是单个节点的大小" class="headerlink" title="18.4 数据量限制不仅是单个节点的大小"></a>18.4 数据量限制不仅是单个节点的大小</h3><p><strong>【书中：6.6、10.4】</strong> 原书以默认约 1 MB 的传输限制说明应保存少量元数据，而不是大对象。大量子节点的名字列表也可能使 <code>getChildren</code> 响应过大。</p>
+<table>
+<thead>
+<tr>
+<th>负载模式</th>
+<th>问题</th>
+<th>【推演】设计方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单节点大 JSON 或二进制对象</td>
+<td>整体读写、序列化与管道停顿</td>
+<td>保存引用与少量必要元数据</td>
+</tr>
+<tr>
+<td>一个目录下海量任务</td>
+<td>子节点列表巨大、全量扫描昂贵</td>
+<td>分区组织，设置容量和清理规则</td>
+</tr>
+<tr>
+<td>海量 Watch</td>
+<td>服务端内存、重注册与通知开销</td>
+<td>只监听必要路径，合并刷新</td>
+</tr>
+<tr>
+<td>高变更频率的热点节点</td>
+<td>写入和通知形成尖峰</td>
+<td>降低协调粒度，避免逐条业务事件上报</td>
+</tr>
+<tr>
+<td>无期限保留结果</td>
+<td>内存与恢复时间持续增长</td>
+<td>明确结果权威源及保留、归档策略</td>
+</tr>
+</tbody></table>
+<p>“限制了子节点数量”不等于存在一个由 1 MB 直接换算的固定最大子节点个数；路径名长度与响应编码等因素也有影响。</p>
+<p>原书的配额超限主要产生警告，并不阻断操作；这属于书中版本行为。不能把“配了配额”直接当作资源用量已经被硬隔离。</p>
+<h3 id="18-5-chroot、ACL、配额各自解决不同问题"><a href="#18-5-chroot、ACL、配额各自解决不同问题" class="headerlink" title="18.5 chroot、ACL、配额各自解决不同问题"></a>18.5 chroot、ACL、配额各自解决不同问题</h3><p><strong>【书中：10.3—10.5】</strong> 连接串可以带路径，例如让应用把 <code>/app/export</code> 当作自己的根。这个路径应预先存在。</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>解决的问题</th>
+<th>不能据此声称</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>chroot 路径</td>
+<td>应用命名空间前缀</td>
+<td>已建立安全边界或资源隔离</td>
+</tr>
+<tr>
+<td>ACL</td>
+<td>哪个身份能访问哪个节点</td>
+<td>CPU、网络、内存已按租户隔离</td>
+</tr>
+<tr>
+<td>配额与用量观察</td>
+<td>使用量统计、告警或相应版本约束</td>
+<td>所有负载都会被自动限流</td>
+</tr>
+<tr>
+<td>独立集群</td>
+<td>更强的故障与资源隔离</td>
+<td>无需运维成本与容量规划</td>
+</tr>
+</tbody></table>
+<p>共享集群可以摊薄成本，但一个应用处理断连不当造成的重试风暴，也可能影响其他应用。多租户的故障边界需要从客户端行为一直看到服务端资源。</p>
+<h3 id="18-6-监控要同时覆盖服务与业务"><a href="#18-6-监控要同时覆盖服务与业务" class="headerlink" title="18.6 监控要同时覆盖服务与业务"></a>18.6 监控要同时覆盖服务与业务</h3><p><strong>【书中：10.7—10.9】</strong> 四字母命令、JMX 和工具能观察服务端状态。原书出现的命令是否启用、如何开放，应以部署版本为准。</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>观察内容</th>
+<th>为什么需要</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>服务角色与仲裁</td>
+<td>Leader&#x2F;Follower 状态、选举变化、投票节点存活</td>
+<td>知道是否还能安全写入</td>
+</tr>
+<tr>
+<td>服务请求</td>
+<td>延迟、待处理请求、连接数、请求变化</td>
+<td>发现拥塞与重试放大</td>
+</tr>
+<tr>
+<td>存储与进程</td>
+<td>日志盘延迟、空间、GC、内存</td>
+<td>解释尾延迟与会话抖动</td>
+</tr>
+<tr>
+<td>协调对象</td>
+<td>会话过期、Watch、节点数量、热点目录</td>
+<td>发现协议负载不合理</td>
+</tr>
+<tr>
+<td>应用资格</td>
+<td>主切换次数、暂停时长、资格重建失败</td>
+<td>观察协调影响是否传到业务</td>
+</tr>
+<tr>
+<td>业务结果</td>
+<td>待办年龄、重复执行、fencing 拒绝、对账差异</td>
+<td>防止“ZooKeeper 健康，业务却错误”</td>
+</tr>
+</tbody></table>
+<p>单台服务端能响应存活检查，只能证明它活着；不能证明整个集群有仲裁，也不能证明任务系统能继续推进。</p>
+<h3 id="18-7-嵌入式运行为什么可能削弱高可用"><a href="#18-7-嵌入式运行为什么可能削弱高可用" class="headerlink" title="18.7 嵌入式运行为什么可能削弱高可用"></a>18.7 嵌入式运行为什么可能削弱高可用</h3><p><strong>【书中：6.7】</strong> 把 ZooKeeper 服务端嵌入业务进程，看起来能隐藏一个依赖，却会让两者共享生命周期：业务退出导致协调节点退出，协调节点故障又可能影响业务。故障发生时，底层日志与运维问题也不会因为“嵌入”就消失。</p>
+<p><strong>【推演】依赖隐藏应与故障隔离分开考虑。</strong> 测试中使用嵌入式实例可以简化环境，但不能由此推断生产也适合相同部署。尤其不能让全部业务实例同时发布、重启时，顺便带走维持仲裁所需的全部协调节点。</p>
+<h2 id="十九、贯穿实践：把书中主从模型用于报表导出"><a href="#十九、贯穿实践：把书中主从模型用于报表导出" class="headerlink" title="十九、贯穿实践：把书中主从模型用于报表导出"></a>十九、贯穿实践：把书中主从模型用于报表导出</h2><p><strong>【推演】以下为自拟工程案例，用于把书中机制串起来，不是原书提供的成品方案。</strong> 假设多台 Java 实例协调导出任务，数据库保存任务与业务结果，对象存储保存导出文件，ZooKeeper 保存执行资格与调度所需的少量元数据。</p>
+<h3 id="19-1-先把职责分清"><a href="#19-1-先把职责分清" class="headerlink" title="19.1 先把职责分清"></a>19.1 先把职责分清</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>权威内容</th>
+<th>明确的责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务数据库</td>
+<td>用户请求、taskId、结果、业务状态</td>
+<td>对同一请求幂等受理，保存可查询事实</td>
+</tr>
+<tr>
+<td>ZooKeeper</td>
+<td>主资格、Worker 成员、调度提示或分配元数据</td>
+<td>协调谁可以做什么，推动参与者发现工作</td>
+</tr>
+<tr>
+<td>Worker</td>
+<td>具体计算及暂存过程</td>
+<td>能处理取消、重入与资格变化</td>
+</tr>
+<tr>
+<td>结果提交接口</td>
+<td>最终文件引用与完成条件</td>
+<td>原子校验轮次和业务唯一性</td>
+</tr>
+<tr>
+<td>对账任务</td>
+<td>数据库与协调状态的差异</td>
+<td>找回未入调度、已完成未通知等情况</td>
+</tr>
+</tbody></table>
+<p><strong>不要仅把数据库与 ZooKeeper 的两次写并排放进一个方法，就当作它们已经一致。</strong> 若数据库创建任务后、提交协调记录前崩溃，应有持久待发送记录或对账扫描把任务重新发现。</p>
+<h3 id="19-2-一条任务的最小状态过程"><a href="#19-2-一条任务的最小状态过程" class="headerlink" title="19.2 一条任务的最小状态过程"></a>19.2 一条任务的最小状态过程</h3><pre class="mermaid">stateDiagram-v2
+    [*] --&gt; Accepted
+    Accepted --&gt; Pending: 持久受理并等待调度
+    Pending --&gt; Assigned: 当前调度主完成交接
+    Assigned --&gt; Running: Worker 确认当前分配轮次
+    Running --&gt; Committing: 计算完成并请求提交结果
+    Committing --&gt; Completed: 权威存储校验并提交
+    Assigned --&gt; Pending: Worker 失效后恢复
+    Running --&gt; Pending: 原执行资格失效并需重试
+    Committing --&gt; Completed: 重试查询发现已提交
+    Completed --&gt; [*]</pre>
+
+<p>状态图表达逻辑过程，不要求所有状态都分别建成 znode。数据库状态与协调提示要有清楚的映射，不能存在两个互不解释的“最终完成状态”。</p>
+<h3 id="19-3-三种标识各管一件事"><a href="#19-3-三种标识各管一件事" class="headerlink" title="19.3 三种标识各管一件事"></a>19.3 三种标识各管一件事</h3><table>
+<thead>
+<tr>
+<th>标识</th>
+<th>例子</th>
+<th>被谁检查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求幂等键</td>
+<td>同一用户本次导出请求的唯一键</td>
+<td>受理接口、数据库唯一约束</td>
+</tr>
+<tr>
+<td>调度主资格令牌</td>
+<td>当前主节点创建资格时的顺序标识</td>
+<td>分配控制或受保护的调度写入端</td>
+</tr>
+<tr>
+<td>任务执行轮次</td>
+<td>task-42 的第 7 次合法分配</td>
+<td>Worker 与最终结果提交端</td>
+</tr>
+</tbody></table>
+<p><strong>主节点令牌不能单独解决同一主节点任期内的 Worker 重分配。</strong> A 执行到一半失联，同一 Master 把任务转给 B，两个 Worker 看到的 Master 令牌可能相同。结果提交端还需要区分该任务当前的执行轮次。</p>
+<p><strong>【推演】一种表达方式</strong>：在任务权威记录中保存当前 <code>assignmentId</code>；提交结果时，在同一个数据库事务中校验它仍匹配且任务未完成，再写结果引用。资格轮次的激活、旧轮次结果的拒绝、同轮次重试的幂等，应由明确的事务约束实现。</p>
+<p>如果对象存储无法校验执行轮次，可以让每轮 Worker 写不同的临时对象路径，再由受保护的数据库提交操作决定哪个对象引用成为正式结果。旧 Worker 留下的临时文件可以清理，但不允许它覆盖新结果的权威引用。</p>
+<h3 id="19-4-最需要验证的五个窗口"><a href="#19-4-最需要验证的五个窗口" class="headerlink" title="19.4 最需要验证的五个窗口"></a>19.4 最需要验证的五个窗口</h3><table>
+<thead>
+<tr>
+<th>故障窗口</th>
+<th>风险</th>
+<th>应能证明的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>受理已提交，调度提示未创建</td>
+<td>用户任务永久沉底</td>
+<td>对账或持久发送机制最终把任务送入调度</td>
+</tr>
+<tr>
+<td>分配事务已提交，响应丢失</td>
+<td>主节点重复分配</td>
+<td>根据 taskId 与 assignmentId 消歧</td>
+</tr>
+<tr>
+<td>Worker 已提交结果，完成通知丢失</td>
+<td>任务再次执行或生成两份正式结果</td>
+<td>重试查询同一权威结果，唯一约束仍成立</td>
+</tr>
+<tr>
+<td>旧 Worker 暂停，新 Worker 接管</td>
+<td>旧结果覆盖新结果</td>
+<td>资源端拒绝旧 assignmentId</td>
+</tr>
+<tr>
+<td>新主接管时没有可用 Worker</td>
+<td>恢复以后仍不处理</td>
+<td>新成员事件触发待办重扫</td>
+</tr>
+</tbody></table>
+<p>这个案例说明，从本书获得的最有价值能力是定义资格、责任、提交与恢复的边界，而不只是把某一段业务代码套进分布式锁。</p>
+<h2 id="二十、常见误区速查表"><a href="#二十、常见误区速查表" class="headerlink" title="二十、常见误区速查表"></a>二十、常见误区速查表</h2><table>
+<thead>
+<tr>
+<th>说法</th>
+<th>为什么不完整或不成立</th>
+<th>更准确的判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>临时节点一消失，原进程就死了</td>
+<td>也可能只是会话过期</td>
+<td>原会话资格已经失效</td>
+</tr>
+<tr>
+<td>进程没死，所以临时节点一定还在</td>
+<td>长暂停或网络问题可导致过期</td>
+<td>活进程仍可能丢失资格</td>
+</tr>
+<tr>
+<td>连接丢失说明写失败</td>
+<td>可能已提交而响应丢失</td>
+<td>结果未知，需要消歧</td>
+</tr>
+<tr>
+<td>收到 Watch 就知道变更后的新值</td>
+<td>通知不包含完整状态，也可能合并变化</td>
+<td>重读当前事实并重新监听</td>
+</tr>
+<tr>
+<td>Watch 能记录所有中间变化</td>
+<td>一次性与断线语义不支持这种历史承诺</td>
+<td>事件历史应持久保存</td>
+</tr>
+<tr>
+<td>所有读都是最新读</td>
+<td>副本应用更新存在延迟</td>
+<td>分清顺序、新鲜性与带外因果</td>
+</tr>
+<tr>
+<td><code>sync</code> 后永远线性一致</td>
+<td>原书自己讨论了实现边界</td>
+<td>结合版本和正确性要求核对</td>
+</tr>
+<tr>
+<td>版本相同就是同一个节点</td>
+<td>删除重建会重置版本</td>
+<td>路径身份与数据版本分开</td>
+</tr>
+<tr>
+<td>有锁就不会有并发外部写</td>
+<td>旧主可能恢复后写入</td>
+<td>资源端隔离旧资格</td>
+</tr>
+<tr>
+<td>fencing 能防重复扣款</td>
+<td>同一合法令牌可发两次相同请求</td>
+<td>fencing 与幂等分别处理</td>
+</tr>
+<tr>
+<td>multi 实现跨系统事务</td>
+<td>原子范围只在 ZooKeeper</td>
+<td>外部提交需要额外协议</td>
+</tr>
+<tr>
+<td>Curator 自动重试就不用考虑幂等</td>
+<td>重试不理解业务副作用</td>
+<td>指定操作身份与结果权威源</td>
+</tr>
+<tr>
+<td>添加服务端一定提升写吞吐</td>
+<td>投票参与者增加也带来协调成本</td>
+<td>区分读扩展、容错和写路径</td>
+</tr>
+<tr>
+<td>三台机器一定高可用</td>
+<td>可能位于同一故障域</td>
+<td>计算仲裁与故障域的关系</td>
+</tr>
+<tr>
+<td>chroot 可以防止租户互相影响</td>
+<td>主要改变路径视图</td>
+<td>权限与资源隔离另外设计</td>
+</tr>
+<tr>
+<td>一个快照足够做可靠备份</td>
+<td>快照可能需要配套日志重放</td>
+<td>验证完整恢复链路</td>
+</tr>
+</tbody></table>
+<h2 id="二十一、从读懂到会用：八个有验收标准的练习"><a href="#二十一、从读懂到会用：八个有验收标准的练习" class="headerlink" title="二十一、从读懂到会用：八个有验收标准的练习"></a>二十一、从读懂到会用：八个有验收标准的练习</h2><p><strong>【推演】这些是建议的验证实验，本文没有运行 ZooKeeper、Java&#x2F;C 工程或真实故障注入。</strong> 不要用“正常情况执行成功”代替对故障路径的验证。</p>
+<table>
+<thead>
+<tr>
+<th>练习</th>
+<th>故障或并发条件</th>
+<th>应观察什么</th>
+<th>通过标准</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 固定路径竞选</td>
+<td>创建请求后切断响应通道</td>
+<td>创建者身份、session、主资格</td>
+<td>未得到响应的候选者不会误认资格或盲目覆盖</td>
+</tr>
+<tr>
+<td>2. 顺序创建保护</td>
+<td>创建成功而客户端未知</td>
+<td>逻辑 requestId 对应多少节点</td>
+<td>能找回原创建，单次提交不产生无控制的重复节点</td>
+</tr>
+<tr>
+<td>3. Watch 收敛</td>
+<td>连续修改多次，刻意推迟回调</td>
+<td>通知数与最终状态</td>
+<td>不依赖通知计数，最终视图与权威状态相符</td>
+</tr>
+<tr>
+<td>4. 前驱监听竞争</td>
+<td>列表读取后立即删除前驱</td>
+<td>等待者是否重算</td>
+<td>不因前驱已消失而永久等待</td>
+</tr>
+<tr>
+<td>5. 原子任务交接</td>
+<td>交接时终止 Master</td>
+<td>待分配与分配记录</td>
+<td>不出现持久责任空洞，未知结果可消歧</td>
+</tr>
+<tr>
+<td>6. 长暂停旧主</td>
+<td>暂停旧主超过会话超时，新主写后恢复旧主</td>
+<td>旧 token 请求与资源端日志</td>
+<td>新轮次激活后旧写被拒绝</td>
+</tr>
+<tr>
+<td>7. ABA</td>
+<td>读取版本后删除并重建同名节点</td>
+<td>旧更新是否命中新对象</td>
+<td>身份设计能防止旧意图污染新实例</td>
+</tr>
+<tr>
+<td>8. 完成结果丢确认</td>
+<td>业务已提交，阻断完成通知</td>
+<td>业务唯一键、重试结果</td>
+<td>至多一份正式结果，状态最终可对账</td>
+</tr>
+</tbody></table>
+<p>建议按“提出不变量 → 构造故障窗口 → 记录服务端事实与客户端认知 → 验证恢复”执行。要专门记录客户端不知道什么，因为很多错误恰好发生在把未知当成失败的那一步。</p>
+<h2 id="二十二、四张可直接用于设计评审的工作卡"><a href="#二十二、四张可直接用于设计评审的工作卡" class="headerlink" title="二十二、四张可直接用于设计评审的工作卡"></a>二十二、四张可直接用于设计评审的工作卡</h2><h3 id="卡片-A：协调状态设计"><a href="#卡片-A：协调状态设计" class="headerlink" title="卡片 A：协调状态设计"></a>卡片 A：协调状态设计</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>应填写的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>这个协议保护什么</td>
+<td>具体不变量，而非“保证高可用”</td>
+</tr>
+<tr>
+<td>权威事实在哪里</td>
+<td>ZooKeeper、数据库、外部资源各保存什么</td>
+</tr>
+<tr>
+<td>路径生命周期是什么</td>
+<td>持久、临时、是否复用、谁负责删除</td>
+</tr>
+<tr>
+<td>身份如何区分</td>
+<td>进程实例、会话、请求、任务、分配轮次</td>
+</tr>
+<tr>
+<td>哪些动作必须原子</td>
+<td>交接、条件检查、完成提交</td>
+</tr>
+<tr>
+<td>哪些结果可能未知</td>
+<td>每个写操作的消歧依据</td>
+</tr>
+</tbody></table>
+<h3 id="卡片-B：资格与副作用"><a href="#卡片-B：资格与副作用" class="headerlink" title="卡片 B：资格与副作用"></a>卡片 B：资格与副作用</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>应填写的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>资格如何授予</td>
+<td>节点或 recipe，成功的判定条件</td>
+</tr>
+<tr>
+<td>失去连接后怎么做</td>
+<td>暂停动作、缓存有效范围、等待上限</td>
+</tr>
+<tr>
+<td>会话过期后怎么做</td>
+<td>取消旧任务、失效旧回调、重新加入</td>
+</tr>
+<tr>
+<td>外部资源如何拒绝旧资格</td>
+<td>token 来源、作用域、原子比较、持久化</td>
+</tr>
+<tr>
+<td>同轮次重复请求如何去重</td>
+<td>幂等键、唯一约束、结果查询</td>
+</tr>
+<tr>
+<td>新资格何时真正生效</td>
+<td>资源端完成新轮次激活的确认条件</td>
+</tr>
+</tbody></table>
+<h3 id="卡片-C：Watch-与缓存"><a href="#卡片-C：Watch-与缓存" class="headerlink" title="卡片 C：Watch 与缓存"></a>卡片 C：Watch 与缓存</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>应填写的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>需要当前状态还是每次事件</td>
+<td>若要完整历史，持久日志在哪里</td>
+</tr>
+<tr>
+<td>读与 Watch 是否在同一请求</td>
+<td>三种读分别监听什么</td>
+</tr>
+<tr>
+<td>通知后如何处理</td>
+<td>重读、重设、差异计算、去重</td>
+</tr>
+<tr>
+<td>断线与重连如何恢复</td>
+<td>暂停范围、初始全量加载、何时可信</td>
+</tr>
+<tr>
+<td>并发刷新如何防止回退</td>
+<td>generation、串行执行、旧结果丢弃</td>
+</tr>
+<tr>
+<td>高峰如何控制</td>
+<td>热点、Watch 数、刷新合并、队列容量</td>
+</tr>
+</tbody></table>
+<h3 id="卡片-D：运行与恢复"><a href="#卡片-D：运行与恢复" class="headerlink" title="卡片 D：运行与恢复"></a>卡片 D：运行与恢复</h3><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>应填写的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仲裁如何计算</td>
+<td>投票成员、故障域、最坏组合</td>
+</tr>
+<tr>
+<td>成员变更怎么做</td>
+<td>对应版本协议、每一步有效配置、回退</td>
+</tr>
+<tr>
+<td>恢复需要什么</td>
+<td>快照、日志、配置、认证与完整性校验</td>
+</tr>
+<tr>
+<td>数据会增长到哪里</td>
+<td>节点数、最大子节点响应、保留期限</td>
+</tr>
+<tr>
+<td>怎么知道业务正在停滞</td>
+<td>任务年龄、重试数、拒绝旧令牌、差异数</td>
+</tr>
+<tr>
+<td>哪些故障演练通过了</td>
+<td>断连、长暂停、未知结果、恢复与结果去重</td>
+</tr>
+</tbody></table>
+<h2 id="二十三、原书回查索引：按问题找章节"><a href="#二十三、原书回查索引：按问题找章节" class="headerlink" title="二十三、原书回查索引：按问题找章节"></a>二十三、原书回查索引：按问题找章节</h2><p>EPUB 无统一页码，下表中的“节号”比随设备变化的阅读页数更适合回查。电子书内部文件对应此次提取的源文档，便于定位；它们不是博客需要依赖的附件。</p>
+<table>
+<thead>
+<tr>
+<th>想重新确认的问题</th>
+<th>原书节号</th>
+<th>EPUB 内文档</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>协调用途、分布式故障假设</td>
+<td>1.1—1.4</td>
+<td><code>text00007.html</code>—<code>text00010.html</code></td>
+</tr>
+<tr>
+<td>六个基础 API、节点类型、版本</td>
+<td>2.1</td>
+<td><code>text00012.html</code></td>
+</tr>
+<tr>
+<td>仲裁与会话的基础概念</td>
+<td>2.2</td>
+<td><code>text00013.html</code></td>
+</tr>
+<tr>
+<td>CLI 主从模型</td>
+<td>2.4</td>
+<td><code>text00015.html</code></td>
+</tr>
+<tr>
+<td>Java 会话建立</td>
+<td>3.2</td>
+<td><code>text00020.html</code></td>
+</tr>
+<tr>
+<td>主节点竞选的未知结果处理</td>
+<td>3.3</td>
+<td><code>text00021.html</code></td>
+</tr>
+<tr>
+<td>顺序任务节点与重复提交</td>
+<td>3.5</td>
+<td><code>text00023.html</code></td>
+</tr>
+<tr>
+<td>Watch 单次性、设置与事件</td>
+<td>4.1—4.3</td>
+<td><code>text00027.html</code>—<code>text00029.html</code></td>
+</tr>
+<tr>
+<td>主从状态变化与恢复任务</td>
+<td>4.4</td>
+<td><code>text00030.html</code></td>
+</tr>
+<tr>
+<td>multi 原子转换</td>
+<td>4.5</td>
+<td><code>text00031.html</code></td>
+</tr>
+<tr>
+<td>Watch 与本地缓存</td>
+<td>4.6</td>
+<td><code>text00032.html</code></td>
+</tr>
+<tr>
+<td>读写、通知顺序、隐藏通道</td>
+<td>4.7</td>
+<td><code>text00033.html</code></td>
+</tr>
+<tr>
+<td>羊群效应与前驱监听</td>
+<td>4.8</td>
+<td><code>text00034.html</code></td>
+</tr>
+<tr>
+<td>断连、结果未知与会话过期</td>
+<td>5.1—5.2</td>
+<td><code>text00037.html</code>—<code>text00038.html</code></td>
+</tr>
+<tr>
+<td>长暂停、旧主与外部 fencing</td>
+<td>5.3</td>
+<td><code>text00039.html</code></td>
+</tr>
+<tr>
+<td>ACL 的节点级规则</td>
+<td>6.1</td>
+<td><code>text00042.html</code></td>
+</tr>
+<tr>
+<td>恢复会话与重建事实</td>
+<td>6.2</td>
+<td><code>text00043.html</code></td>
+</tr>
+<tr>
+<td>删除重建后版本重置</td>
+<td>6.3</td>
+<td><code>text00044.html</code></td>
+</tr>
+<tr>
+<td>sync 的用途与当时实现边界</td>
+<td>6.4</td>
+<td><code>text00045.html</code></td>
+</tr>
+<tr>
+<td>重试、多线程与混合调用顺序</td>
+<td>6.5</td>
+<td><code>text00046.html</code></td>
+</tr>
+<tr>
+<td>大数据与大量子节点限制</td>
+<td>6.6</td>
+<td><code>text00047.html</code></td>
+</tr>
+<tr>
+<td>嵌入式服务与故障耦合</td>
+<td>6.7</td>
+<td><code>text00048.html</code></td>
+</tr>
+<tr>
+<td>C 会话、任务与事件循环</td>
+<td>7.2—7.6</td>
+<td><code>text00052.html</code>—<code>text00056.html</code></td>
+</tr>
+<tr>
+<td>Curator 状态转换与边界</td>
+<td>8.4—8.5</td>
+<td><code>text00062.html</code>—<code>text00063.html</code></td>
+</tr>
+<tr>
+<td>领导与缓存 recipes、零 Worker 简化</td>
+<td>8.6</td>
+<td><code>text00064.html</code></td>
+</tr>
+<tr>
+<td>请求、事务、zxid</td>
+<td>9.1</td>
+<td><code>text00068.html</code></td>
+</tr>
+<tr>
+<td>选举与 Zab</td>
+<td>9.2—9.3</td>
+<td><code>text00069.html</code>—<code>text00070.html</code></td>
+</tr>
+<tr>
+<td>Observer</td>
+<td>9.4</td>
+<td><code>text00071.html</code></td>
+</tr>
+<tr>
+<td>请求处理器与持久化、模糊快照</td>
+<td>9.5—9.6</td>
+<td><code>text00072.html</code>—<code>text00073.html</code></td>
+</tr>
+<tr>
+<td>服务端会话、Watch、客户端线程</td>
+<td>9.7—9.9</td>
+<td><code>text00074.html</code>—<code>text00076.html</code></td>
+</tr>
+<tr>
+<td>序列化</td>
+<td>9.10</td>
+<td><code>text00077.html</code></td>
+</tr>
+<tr>
+<td>参数、仲裁部署与成员变更</td>
+<td>10.1—10.3</td>
+<td><code>text00080.html</code>—<code>text00082.html</code></td>
+</tr>
+<tr>
+<td>配额、多租户、文件布局</td>
+<td>10.4—10.6</td>
+<td><code>text00083.html</code>—<code>text00085.html</code></td>
+</tr>
+<tr>
+<td>四字母命令、JMX 与工具</td>
+<td>10.7—10.9</td>
+<td><code>text00086.html</code>—<code>text00088.html</code></td>
+</tr>
+</tbody></table>
+<h2 id="二十四、读完后真正应该能回答的问题"><a href="#二十四、读完后真正应该能回答的问题" class="headerlink" title="二十四、读完后真正应该能回答的问题"></a>二十四、读完后真正应该能回答的问题</h2><ol>
+<li>一项状态为什么放在 ZooKeeper，而不是数据库、消息队列或本地内存？它为哪个不变量服务？</li>
+<li>每个写请求在结果未知时，靠什么证明成功、失败，或者仍需继续等待？</li>
+<li>当会话失效但业务线程仍在运行时，哪一道机制会拒绝它的旧写入？</li>
+<li>Watch 漏掉中间事件以后，系统能否从持久状态重新发现全部需要完成的工作？</li>
+<li>主节点切换、Worker 重分配、业务重试分别使用什么身份，哪些身份不能互相替代？</li>
+<li>一个节点删除重建后，旧请求会不会误操作新对象？</li>
+<li>哪些步骤只有提交顺序，哪些步骤需要成功依赖，哪些步骤必须成为原子转换？</li>
+<li>从快照恢复、从失联恢复、从零 Worker 恢复时，系统如何重新取得进展？</li>
+<li>哪些安全保证由 ZooKeeper 提供，哪些由资源端、数据库约束和业务对账提供？</li>
+<li>这些保证在哪个故障窗口中实际验证过，尚有哪些条件只是设计假设？</li>
+</ol>
+<p>能够用自己的系统回答这些问题，才算把本书里的协调原语，转化成了可解释、可恢复、可验证的工程协议。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                        <a href='/tags/%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F/'>
+                            分布式系统
+                        </a>
+                    
+                        <a href='/tags/Java/'>
+                            Java
+                        </a>
+                    
+                        <a href='/tags/ZooKeeper/'>
+                            ZooKeeper
+                        </a>
+                    
+                        <a href='/tags/%E4%B8%80%E8%87%B4%E6%80%A7/'>
+                            一致性
+                        </a>
+                    
+                        <a href='/tags/%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D/'>
+                            故障恢复
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+        <div class="post-copyright">
+            <p>本文采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+        </div>
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/advanced-go-programming-deepseek/'>《Go语言高级编程》读书笔记（DeepSeek版）</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/rocketmq-in-action-deepseek/">《RocketMQ实战》读书笔记（DeepSeek版）：11章知识地图与消息链路机制</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

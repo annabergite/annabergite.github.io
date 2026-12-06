@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）：事务调度、隔离级别与 PostgreSQL/InnoDB 实现对照" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）：事务调度、隔离级别与 PostgreSQL/InnoDB 实现对照
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-06</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：5k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：18分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BA%8B%E5%8A%A1%E5%A4%84%E7%90%86%E7%9A%84%E8%89%BA%E6%9C%AF%EF%BC%9A%E4%BA%8B%E5%8A%A1%E7%AE%A1%E7%90%86%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0%EF%BC%88DeepSeek%E7%89%88%EF%BC%89"><span class="post-toc-text">《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%A8%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%9D%90%E6%A0%87"><span class="post-toc-text">一、全书知识坐标</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-1-%E5%9B%9B%E7%AF%87%E8%A7%A3%E5%86%B3%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">1.1 四篇解决的问题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#1-2-%E8%B4%AF%E7%A9%BF%E5%85%A8%E4%B9%A6%E7%9A%84%E4%BA%94%E4%B8%AA%E5%88%A4%E6%96%AD"><span class="post-toc-text">1.2 贯穿全书的五个判断</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%BC%82%E5%B8%B8%E7%8E%B0%E8%B1%A1%EF%BC%9A%E4%BB%8E%E4%B8%9A%E5%8A%A1%E4%BA%8B%E5%AE%9E%E5%8F%8D%E6%8E%A8%E8%A6%81%E4%BF%9D%E6%8A%A4%E4%BB%80%E4%B9%88"><span class="post-toc-text">二、异常现象：从业务事实反推要保护什么</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E5%85%AD%E7%B1%BB%E5%BC%82%E5%B8%B8%E7%9A%84%E6%9C%80%E5%B0%8F%E5%AE%9A%E4%B9%89"><span class="post-toc-text">2.1 六类异常的最小定义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-%E4%B8%89%E7%A7%8D%E8%AF%BB%E5%BC%82%E5%B8%B8%E8%A6%81%E5%88%86%E6%B8%85%E6%93%8D%E4%BD%9C%E4%B8%BB%E4%BD%93"><span class="post-toc-text">2.2 三种读异常要分清操作主体</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E4%BA%8B%E5%8A%A1%E6%80%A7%E8%B4%A8%E4%B8%8E%E8%B0%83%E5%BA%A6%E6%AD%A3%E7%A1%AE%E6%80%A7"><span class="post-toc-text">三、事务性质与调度正确性</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-ACID-%E4%B8%8D%E6%98%AF%E5%9B%9B%E4%B8%AA%E5%B9%B6%E5%88%97%E5%8F%A3%E5%8F%B7"><span class="post-toc-text">3.1 ACID 不是四个并列口号</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E4%BA%8B%E5%8A%A1%E5%B1%9E%E6%80%A7%E7%94%B1%E6%9D%BE%E5%88%B0%E4%B8%A5"><span class="post-toc-text">3.2 事务属性由松到严</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E4%B8%8E%E5%BF%AB%E7%85%A7%E9%9A%94%E7%A6%BB"><span class="post-toc-text">四、隔离级别与快照隔离</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-SQL-%E5%9B%9B%E7%A7%8D%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB"><span class="post-toc-text">4.1 SQL 四种隔离级别</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E5%BF%AB%E7%85%A7%E9%9A%94%E7%A6%BB%E4%B8%8D%E6%98%AF-SQL-%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB"><span class="post-toc-text">4.2 快照隔离不是 SQL 隔离级别</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6%E6%8A%80%E6%9C%AF%E6%AF%94%E8%BE%83"><span class="post-toc-text">五、并发控制技术比较</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E4%BA%94%E7%A7%8D%E6%9C%BA%E5%88%B6%E4%B8%80%E8%A7%88"><span class="post-toc-text">5.1 五种机制一览</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-SSI-%E7%9A%84%E4%BE%9D%E8%B5%96%E4%B8%8E%E7%AE%97%E6%B3%95"><span class="post-toc-text">5.2 SSI 的依赖与算法</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%9B%9B%E4%B8%AA%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E8%A1%8C%E4%B8%BA%E5%B7%AE%E5%BC%82"><span class="post-toc-text">六、四个数据库的行为差异</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-ACID-%E5%AE%9E%E7%8E%B0%E6%8A%80%E6%9C%AF%E5%AF%B9%E7%85%A7"><span class="post-toc-text">6.1 ACID 实现技术对照</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E4%B8%8E%E5%BC%82%E5%B8%B8%E5%B9%B6%E9%9D%9E%E5%AE%8C%E5%85%A8%E5%AF%B9%E5%BA%94"><span class="post-toc-text">6.2 隔离级别与异常并非完全对应</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-3-%E6%97%A5%E5%B8%B8%E8%AF%AD%E4%B9%89%E5%B7%AE%E5%BC%82"><span class="post-toc-text">6.3 日常语义差异</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81PostgreSQL-%E5%AE%9E%E7%8E%B0%EF%BC%9A%E7%8A%B6%E6%80%81%E6%9C%BA%E3%80%81%E9%94%81%E4%B8%8E-MVCC"><span class="post-toc-text">七、PostgreSQL 实现：状态机、锁与 MVCC</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E4%BA%8B%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="post-toc-text">7.1 事务状态机</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E6%8F%90%E4%BA%A4%E4%B8%8E%E5%9B%9E%E6%BB%9A%E7%9A%84%E5%B1%82%E6%AC%A1"><span class="post-toc-text">7.2 提交与回滚的层次</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-3-MVCC-%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%A4%E6%96%AD"><span class="post-toc-text">7.3 MVCC 可见性判断</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-4-%E5%A4%9A%E7%89%88%E6%9C%AC%E4%B8%8E-HOT"><span class="post-toc-text">7.4 多版本与 HOT</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-5-SSI-%E8%90%BD%E5%9C%B0"><span class="post-toc-text">7.5 SSI 落地</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81InnoDB-%E5%AE%9E%E7%8E%B0%EF%BC%9A%E7%8A%B6%E6%80%81%E6%9C%BA%E3%80%81%E8%AE%B0%E5%BD%95%E9%94%81%E3%80%81MDL-%E4%B8%8E-MVCC"><span class="post-toc-text">八、InnoDB 实现：状态机、记录锁、MDL 与 MVCC</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-1-%E4%BA%8B%E5%8A%A1%E7%8A%B6%E6%80%81%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="post-toc-text">8.1 事务状态与数据结构</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-2-Mini-Transaction"><span class="post-toc-text">8.2 Mini-Transaction</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-3-%E8%AE%B0%E5%BD%95%E9%94%81%E4%B8%8E%E7%B4%A2%E5%BC%95%E7%BB%84%E7%BB%87%E8%A1%A8"><span class="post-toc-text">8.3 记录锁与索引组织表</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-4-%E6%98%BE%E5%BC%8F%E9%94%81%E4%B8%8E%E9%9A%90%E5%BC%8F%E9%94%81"><span class="post-toc-text">8.4 显式锁与隐式锁</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-5-MDL-%E5%85%83%E6%95%B0%E6%8D%AE%E9%94%81"><span class="post-toc-text">8.5 MDL 元数据锁</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-6-MVCC-%E7%9A%84-Read-View-%E4%B8%8E-UNDO"><span class="post-toc-text">8.6 MVCC 的 Read View 与 UNDO</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-7-%E4%B8%80%E8%87%B4%E6%80%A7%E8%AF%BB%E4%B8%8E%E5%8D%8A%E4%B8%80%E8%87%B4%E6%80%A7%E8%AF%BB"><span class="post-toc-text">8.7 一致性读与半一致性读</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#8-8-%E5%85%B3%E4%BA%8E%E2%80%9CInnoDB-%E4%B8%8D%E7%AC%A6%E5%90%88-WAL%E2%80%9D%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="post-toc-text">8.8 关于“InnoDB 不符合 WAL”的边界</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E9%99%84%E5%BD%95%EF%BC%9ATDSQL-%E7%9A%84%E5%85%B3%E9%94%AE%E4%BF%A1%E6%81%AF"><span class="post-toc-text">九、附录：TDSQL 的关键信息</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81%E5%B7%A5%E7%A8%8B%E5%B8%88%E8%90%BD%E5%9C%B0%E6%A3%80%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">十、工程师落地检查表</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%AB%A0%E8%8A%82%E5%9B%9E%E6%9F%A5%E7%B4%A2%E5%BC%95"><span class="post-toc-text">章节回查索引</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）"><a href="#《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）" class="headerlink" title="《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）"></a>《数据库事务处理的艺术：事务管理与并发控制》读书笔记（DeepSeek版）</h1><p>事务处理真正要回答的不是“有没有加事务”，而是四个问题：<strong>哪些状态必须一起成立、谁能读到中间状态、冲突靠等待还是回滚解决、失败之后系统凭什么还能恢复。</strong> 本书的价值在于把这些问题拆成“异常现象、调度性质、隔离级别、并发控制机制、具体数据库实现”五层来谈。</p>
+<p>本笔记依据用户指定的本地 EPUB 整理。书为李海翔《数据库事务处理的艺术：事务管理与并发控制》，机械工业出版社，ISBN 978-7-111-58235-9。原书以 PostgreSQL 9.6.1、MySQL 5.7.17 为主要源码基线，共四篇十二章，外加 TDSQL 附录。文中的结构体、函数名和产品行为均指该版本，不表示现行版本。</p>
+<p>整理范围：按 OPF spine 解包 93 个正文文档，逐章提取目录、章首与章末小结，并回读关键机制和源码片段。文中图表是对原书关系的重新表达，不是原图复刻。已有同书普通笔记予以保留，本篇独立成稿。</p>
+<span id="more"></span>
+
+<h2 id="一、全书知识坐标"><a href="#一、全书知识坐标" class="headerlink" title="一、全书知识坐标"></a>一、全书知识坐标</h2><h3 id="1-1-四篇解决的问题"><a href="#1-1-四篇解决的问题" class="headerlink" title="1.1 四篇解决的问题"></a>1.1 四篇解决的问题</h3><table>
+<thead>
+<tr>
+<th>篇</th>
+<th>章</th>
+<th>核心问题</th>
+<th>阅读后应能回答</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础理论</td>
+<td>1 事务原理</td>
+<td>数据库为什么需要事务，并发会带来哪些异常</td>
+<td>异常是谁观察到的，发生在哪个事务</td>
+</tr>
+<tr>
+<td>基础理论</td>
+<td>2 事务管理与并发控制</td>
+<td>隔离级别、快照隔离、2PL、TO、OCC、MVCC、SSI 如何取舍</td>
+<td>一种机制解决了哪些冲突，又留下了什么</td>
+</tr>
+<tr>
+<td>应用实例</td>
+<td>3—6 章</td>
+<td>Informix、PostgreSQL、InnoDB、Oracle 如何落地</td>
+<td>同名隔离级别是否意味着相同行为</td>
+</tr>
+<tr>
+<td>源码分析</td>
+<td>7—9 章 PostgreSQL</td>
+<td>事务状态机、锁、MVCC、SSI 如何实现</td>
+<td>提交是什么、可见性如何判断、SIREAD 为何不阻塞</td>
+</tr>
+<tr>
+<td>源码分析</td>
+<td>10—12 章 InnoDB</td>
+<td>事务结构、记录锁、MDL、Read View、UNDO&#x2F;PURGE 如何协作</td>
+<td>锁加在哪里、版本存哪里、为什么长事务影响清理</td>
+</tr>
+<tr>
+<td>附录</td>
+<td>TDSQL</td>
+<td>基于 MySQL 的分布式数据库如何组合一致性、扩展与运维</td>
+<td>Raft、强同步、Auto Sharding、2PC 的定位</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A["业务不变量与约束"] --&gt; B["事务边界：哪些操作必须共同成功或失败"]
+    B --&gt; C["并发异常：脏写、脏读、不可重复读、幻读、丢失更新、写偏序"]
+    C --&gt; D["隔离级别与调度性质"]
+    D --&gt; E["并发控制机制"]
+    E --&gt; F["具体产品实现：锁、快照、undo、日志"]
+    F --&gt; G["故障恢复与运维代价"]
+    G --&gt; A</pre>
+
+<h3 id="1-2-贯穿全书的五个判断"><a href="#1-2-贯穿全书的五个判断" class="headerlink" title="1.2 贯穿全书的五个判断"></a>1.2 贯穿全书的五个判断</h3><ol>
+<li>异常现象总有一个观察主体。三种读异常发生在“主事务”的读操作上，而不是写在另一个事务上。</li>
+<li>隔离级别最初以封锁技术为背景定义，不能直接套到 MVCC 和快照隔离上。</li>
+<li>MVCC 不是一个隔离级别，而是一组机制：多版本、快照、可见性判断、写冲突处理，需要配套说明。</li>
+<li>锁的名字不等于锁的对象和生命周期。同一 SQL 在不同隔离级别、不同数据库里的加锁范围可以完全不同。</li>
+<li>“提交”是一段过程。用户事务、mini-transaction、内存提交、日志落盘完成，是不同层次的“完成”。</li>
+</ol>
+<h2 id="二、异常现象：从业务事实反推要保护什么"><a href="#二、异常现象：从业务事实反推要保护什么" class="headerlink" title="二、异常现象：从业务事实反推要保护什么"></a>二、异常现象：从业务事实反推要保护什么</h2><h3 id="2-1-六类异常的最小定义"><a href="#2-1-六类异常的最小定义" class="headerlink" title="2.1 六类异常的最小定义"></a>2.1 六类异常的最小定义</h3><table>
+<thead>
+<tr>
+<th>异常</th>
+<th>最小关系</th>
+<th>观察位置</th>
+<th>能造成什么后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>脏写</td>
+<td>T2 覆盖 T1 未提交的写，T1 回滚时破坏 T2 的修改</td>
+<td>写操作</td>
+<td>回滚边界失效，两个写都被污染</td>
+</tr>
+<tr>
+<td>脏读</td>
+<td>T2 读到 T1 未提交的写，随后 T1 回滚</td>
+<td>T2 的读</td>
+<td>业务基于不存在的结果做决定</td>
+</tr>
+<tr>
+<td>不可重复读</td>
+<td>T1 重读同一行，看到 T2 已提交的修改或删除</td>
+<td>T1 的读</td>
+<td>同一事务内前后事实不一致</td>
+</tr>
+<tr>
+<td>幻读</td>
+<td>T1 重读同一谓词，结果集合因插入或更新而改变</td>
+<td>T1 的读</td>
+<td>范围统计、名额、聚合结果漂移</td>
+</tr>
+<tr>
+<td>丢失更新</td>
+<td>两个事务基于旧值写同一对象，后提交覆盖先提交</td>
+<td>写操作</td>
+<td>两次操作只生效一次</td>
+</tr>
+<tr>
+<td>写偏序</td>
+<td>事务读关联对象、写不同对象，共同违反约束</td>
+<td>提交结果</td>
+<td>值班表两人同时离岗这类全局约束失效</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A["并发操作"] --&gt; B["读写同一对象"]
+    B --&gt; C["锁定、版本或回滚"]
+    A --&gt; D["读关联对象、写不同对象"]
+    D --&gt; E["快照隔离可能漏过"]
+    E --&gt; F["需要 SSI 检测依赖环"]</pre>
+
+<h3 id="2-2-三种读异常要分清操作主体"><a href="#2-2-三种读异常要分清操作主体" class="headerlink" title="2.2 三种读异常要分清操作主体"></a>2.2 三种读异常要分清操作主体</h3><p>原书特意把 SQL 标准表格重画成“主事务 T1”视角：异常必须发生在 T1 的读上。工程意义是，你只能在自己事务里设置隔离级别，不能去设置别人的事务，所以要按“本事务需要抵御什么”选择级别。</p>
+<table>
+<thead>
+<tr>
+<th>异常</th>
+<th>主事务 T1 的动作</th>
+<th>其他事务 T2 的动作</th>
+<th>T2 的写可以是</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>脏读</td>
+<td>读</td>
+<td>先写后回滚</td>
+<td>UPDATE 或 INSERT，不能是 DELETE</td>
+</tr>
+<tr>
+<td>不可重复读</td>
+<td>先读后重读</td>
+<td>UPDATE 或 DELETE 已存在的行</td>
+<td>不能是 INSERT</td>
+</tr>
+<tr>
+<td>幻读</td>
+<td>按条件读两次</td>
+<td>INSERT 或 UPDATE 使新行满足条件</td>
+<td>INSERT 或 UPDATE</td>
+</tr>
+</tbody></table>
+<h2 id="三、事务性质与调度正确性"><a href="#三、事务性质与调度正确性" class="headerlink" title="三、事务性质与调度正确性"></a>三、事务性质与调度正确性</h2><h3 id="3-1-ACID-不是四个并列口号"><a href="#3-1-ACID-不是四个并列口号" class="headerlink" title="3.1 ACID 不是四个并列口号"></a>3.1 ACID 不是四个并列口号</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>本书强调的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原子性 A</td>
+<td>要么全部成功要么全部无效，但“一损俱损”不等于“一荣俱荣”</td>
+</tr>
+<tr>
+<td>一致性 C</td>
+<td>数据库层面保证约束、级联、触发器规则不破；业务算法错误不归数据库证明</td>
+</tr>
+<tr>
+<td>隔离性 I</td>
+<td>并发结果要等价于某种串行执行，不等价于物理上真的串行</td>
+</tr>
+<tr>
+<td>持久性 D</td>
+<td>只对已提交事务负责，需要日志先于数据可见或先于数据落盘</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-事务属性由松到严"><a href="#3-2-事务属性由松到严" class="headerlink" title="3.2 事务属性由松到严"></a>3.2 事务属性由松到严</h3><table>
+<thead>
+<tr>
+<th>属性</th>
+<th>定义要点</th>
+<th>与上一个属性的差异</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可恢复性</td>
+<td>已提交事务不能读过被回滚事务写的数据</td>
+<td>允许某些级联回滚</td>
+</tr>
+<tr>
+<td>避免级联回滚 ACA</td>
+<td>不读未提交数据，避免一个回滚拖垮一串</td>
+<td>比可恢复性更严</td>
+</tr>
+<tr>
+<td>严格性</td>
+<td>先写事务的提交或中止必须先于其他冲突操作</td>
+<td>控制提交&#x2F;中止顺序</td>
+</tr>
+<tr>
+<td>冲突可串行化</td>
+<td>并发调度冲突等价于某个串行调度</td>
+<td>保证并发顺序不破坏一致性</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart LR
+    A["所有调度"] --&gt; B["可恢复"]
+    B --&gt; C["避免级联回滚"]
+    C --&gt; D["严格"]
+    D --&gt; E["冲突可串行化"]
+    E --&gt; F["串行"]</pre>
+
+<h2 id="四、隔离级别与快照隔离"><a href="#四、隔离级别与快照隔离" class="headerlink" title="四、隔离级别与快照隔离"></a>四、隔离级别与快照隔离</h2><h3 id="4-1-SQL-四种隔离级别"><a href="#4-1-SQL-四种隔离级别" class="headerlink" title="4.1 SQL 四种隔离级别"></a>4.1 SQL 四种隔离级别</h3><table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>允许的读异常</th>
+<th>基本实现思路</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>READ UNCOMMITTED</td>
+<td>脏读、不可重复读、幻读</td>
+<td>读锁很快释放，基本只防脏写</td>
+</tr>
+<tr>
+<td>READ COMMITTED</td>
+<td>不可重复读、幻读</td>
+<td>只读已提交；写锁到提交，读锁&#x2F;范围锁及时释放</td>
+</tr>
+<tr>
+<td>REPEATABLE READ</td>
+<td>通常只允许幻读</td>
+<td>读锁持有到提交，范围处理决定能否防幻读</td>
+</tr>
+<tr>
+<td>SERIALIZABLE</td>
+<td>三类读异常都不允许</td>
+<td>锁粒度、范围锁或 SSI 确保可串行化</td>
+</tr>
+</tbody></table>
+<h3 id="4-2-快照隔离不是-SQL-隔离级别"><a href="#4-2-快照隔离不是-SQL-隔离级别" class="headerlink" title="4.2 快照隔离不是 SQL 隔离级别"></a>4.2 快照隔离不是 SQL 隔离级别</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>快照隔离 SI</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读一致性</td>
+<td>事务内所有读使用同一个一致性快照</td>
+</tr>
+<tr>
+<td>读写阻塞</td>
+<td>读不阻塞写，写不阻塞读</td>
+</tr>
+<tr>
+<td>写写冲突</td>
+<td>通常 first-committer-wins 或 first-writer-wins</td>
+</tr>
+<tr>
+<td>未解决问题</td>
+<td>写偏序，因为各事务在不同版本上判断约束</td>
+</tr>
+<tr>
+<td>典型产品</td>
+<td>PostgreSQL 的 transaction snapshot、InnoDB 的 read view、Oracle 的一致性读</td>
+</tr>
+</tbody></table>
+<h2 id="五、并发控制技术比较"><a href="#五、并发控制技术比较" class="headerlink" title="五、并发控制技术比较"></a>五、并发控制技术比较</h2><h3 id="5-1-五种机制一览"><a href="#5-1-五种机制一览" class="headerlink" title="5.1 五种机制一览"></a>5.1 五种机制一览</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>冲突处理</th>
+<th>主要代价</th>
+<th>是否天然防死锁</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2PL</td>
+<td>加锁等待</td>
+<td>等待、死锁、锁管理</td>
+<td>否，需要检测</td>
+</tr>
+<tr>
+<td>S2PL</td>
+<td>排他锁到事务提交才释放</td>
+<td>等待更久，但避免级联回滚</td>
+<td>否</td>
+</tr>
+<tr>
+<td>SS2PL</td>
+<td>所有锁提交后才释放</td>
+<td>并发度进一步下降，但满足严格性</td>
+<td>否</td>
+</tr>
+<tr>
+<td>时间戳排序 TO</td>
+<td>违反时间戳顺序的读写被回滚重来</td>
+<td>回滚、饥饿风险</td>
+<td>是</td>
+</tr>
+<tr>
+<td>有效性检查 OCC</td>
+<td>先读本地副本，验证阶段检查冲突</td>
+<td>冲突时浪费前期工作</td>
+<td>是</td>
+</tr>
+<tr>
+<td>MVCC</td>
+<td>读旧版本，写写仍冲突</td>
+<td>版本存储、undo&#x2F;清理、可见性判断</td>
+<td>视组合机制而定</td>
+</tr>
+<tr>
+<td>SSI</td>
+<td>在 SI 上加依赖跟踪，破坏危险环</td>
+<td>记录 SIREAD、误判回滚</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A["并发冲突"] --&gt; B{"冲突何时处理"}
+    B --&gt;|"提前阻塞"| C["2PL / S2PL / SS2PL"]
+    B --&gt;|"发生时回滚"| D["时间戳排序"]
+    B --&gt;|"提交前验证"| E["OCC"]
+    C --&gt; F["MVCC 可解除读与写互斥"]
+    D --&gt; G["多版本时间戳排序"]
+    E --&gt; H["读阶段与验证阶段"]
+    F --&gt; I["SSI 补上写偏序检测"]</pre>
+
+<h3 id="5-2-SSI-的依赖与算法"><a href="#5-2-SSI-的依赖与算法" class="headerlink" title="5.2 SSI 的依赖与算法"></a>5.2 SSI 的依赖与算法</h3><p>SSI 的核心不是精确画出完整依赖环，而是动态维护两个布尔值：<code>inConflict</code> 表示有 rw-dependency 指向自己，<code>outConflict</code> 表示自己指向其他事务。读写操作通过 <code>SIREAD</code> 锁留下“谁读过什么版本”的证据；提交时若两者同时为真，说明出现了相邻危险边，回滚当前事务。</p>
+<table>
+<thead>
+<tr>
+<th>依赖</th>
+<th>含义</th>
+<th>边方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>wr-dependency</td>
+<td>T1 写版本，T2 读该版本</td>
+<td>T1 → T2</td>
+</tr>
+<tr>
+<td>ww-dependency</td>
+<td>T1 写版本，T2 替换该版本</td>
+<td>T1 → T2</td>
+</tr>
+<tr>
+<td>rw-dependency</td>
+<td>T2 读旧版本，T1 写新版本</td>
+<td>T1 → T2，即读写反向依赖</td>
+</tr>
+</tbody></table>
+<h2 id="六、四个数据库的行为差异"><a href="#六、四个数据库的行为差异" class="headerlink" title="六、四个数据库的行为差异"></a>六、四个数据库的行为差异</h2><h3 id="6-1-ACID-实现技术对照"><a href="#6-1-ACID-实现技术对照" class="headerlink" title="6.1 ACID 实现技术对照"></a>6.1 ACID 实现技术对照</h3><table>
+<thead>
+<tr>
+<th>数据库</th>
+<th>主要并发控制</th>
+<th>原子性</th>
+<th>持久性&#x2F;一致性辅助</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Informix</td>
+<td>SS2PL 为主</td>
+<td>事务模型 + UNDO + WAL</td>
+<td>逻辑日志、锁表、主动长事务处理</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>MVCC 为主，封锁为辅</td>
+<td>状态机 + WAL + clog</td>
+<td>WAL、VACUUM、HOT、SSI 谓词锁</td>
+</tr>
+<tr>
+<td>InnoDB</td>
+<td>封锁为主，MVCC 为辅</td>
+<td>回滚段 + WAL&#x2F;UNDO</td>
+<td>REDO、UNDO、doublewrite、PURGE</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>SS2PL + 快照式 MVCC</td>
+<td>回滚段 + WAL</td>
+<td>ITL、事务表、UNDO Segment、SCN</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-隔离级别与异常并非完全对应"><a href="#6-2-隔离级别与异常并非完全对应" class="headerlink" title="6.2 隔离级别与异常并非完全对应"></a>6.2 隔离级别与异常并非完全对应</h3><table>
+<thead>
+<tr>
+<th>数据库</th>
+<th>支持级别</th>
+<th>与 SQL 标准的显著差异</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Informix</td>
+<td>Dirty Read、Committed Read、Cursor Stability、Repeatable Read</td>
+<td>没有 Serializable 名称；其 Repeatable Read 通过范围或页锁实际接近可串行化</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>READ UNCOMMITTED、READ COMMITTED、REPEATABLE READ、SERIALIZABLE</td>
+<td>READ UNCOMMITTED 语法存在但 MVCC 天然避免脏读；SERIALIZABLE 用 SSI</td>
+</tr>
+<tr>
+<td>InnoDB</td>
+<td>READ UNCOMMITTED、READ COMMITTED、REPEATABLE READ、SERIALIZABLE</td>
+<td>RR 通过 Next-Key Lock 防幻读；SERIALIZABLE 使普通 SELECT 也走加锁读</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>READ COMMITTED、SERIALIZABLE，另有 READ ONLY</td>
+<td>无 READ UNCOMMITTED&#x2F;REPEATABLE READ；SERIALIZABLE 实际是快照隔离，仍可能写偏序或 ORA-01555</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-日常语义差异"><a href="#6-3-日常语义差异" class="headerlink" title="6.3 日常语义差异"></a>6.3 日常语义差异</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>PostgreSQL</th>
+<th>InnoDB</th>
+<th>Informix</th>
+<th>Oracle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事务中一条 SQL 失败</td>
+<td>整个事务进入 aborted，必须回滚</td>
+<td>通常只回滚当前语句，其他成功语句仍可提交</td>
+<td>通常局部回滚，仍可继续</td>
+<td>单条失败后事务未必整体失效</td>
+</tr>
+<tr>
+<td>事务中执行 DDL</td>
+<td>DDL 随事务一起提交或回滚</td>
+<td>DDL 隐式提交之前的语句</td>
+<td>依赖日志模式</td>
+<td>DDL 前自动 COMMIT</td>
+</tr>
+<tr>
+<td>保存点回滚</td>
+<td>局部回滚</td>
+<td>局部回滚</td>
+<td>局部回滚，可与分布式语句配合</td>
+<td>局部回滚</td>
+</tr>
+<tr>
+<td>只读事务</td>
+<td>READ ONLY&#x2F;DEFERRABLE，SSI 可优化</td>
+<td>READ ONLY，靠 MVCC</td>
+<td>无 MVCC 意义上的全程无锁只读</td>
+<td>READ ONLY 快照</td>
+</tr>
+<tr>
+<td>写偏序</td>
+<td>SERIALIZABLE 可消除</td>
+<td>SERIALIZABLE 可消除</td>
+<td>RR 已接近消除</td>
+<td>未真正消除</td>
+</tr>
+</tbody></table>
+<h2 id="七、PostgreSQL-实现：状态机、锁与-MVCC"><a href="#七、PostgreSQL-实现：状态机、锁与-MVCC" class="headerlink" title="七、PostgreSQL 实现：状态机、锁与 MVCC"></a>七、PostgreSQL 实现：状态机、锁与 MVCC</h2><h3 id="7-1-事务状态机"><a href="#7-1-事务状态机" class="headerlink" title="7.1 事务状态机"></a>7.1 事务状态机</h3><p>PostgreSQL 同时维护用户可见事务状态 <code>TransState</code> 和事务块状态 <code>TBlockState</code>。后者更细，是语句执行、错误处理、保存点和并行执行共同使用的有限状态自动机。</p>
+<table>
+<thead>
+<tr>
+<th>TransState</th>
+<th>含义</th>
+<th>TBlockState 典型值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TRANS_START</td>
+<td>事务启动</td>
+<td>TBLOCK_STARTED &#x2F; TBLOCK_BEGIN</td>
+</tr>
+<tr>
+<td>TRANS_INPROGRESS</td>
+<td>正常运行</td>
+<td>TBLOCK_INPROGRESS</td>
+</tr>
+<tr>
+<td>TRANS_COMMIT</td>
+<td>提交中</td>
+<td>TBLOCK_END</td>
+</tr>
+<tr>
+<td>TRANS_ABORT</td>
+<td>回滚中</td>
+<td>TBLOCK_ABORT &#x2F; TBLOCK_ABORT_PENDING</td>
+</tr>
+<tr>
+<td>TRANS_PREPARE</td>
+<td>2PC 准备阶段</td>
+<td>TBLOCK_PREPARE</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; DEFAULT
+    DEFAULT --&gt; START: BEGIN
+    START --&gt; INPROGRESS
+    INPROGRESS --&gt; COMMIT: COMMIT
+    INPROGRESS --&gt; ABORT: ROLLBACK 或错误
+    COMMIT --&gt; DEFAULT
+    ABORT --&gt; DEFAULT
+    INPROGRESS --&gt; PREPARE: PREPARE TRANSACTION
+    PREPARE --&gt; DEFAULT: COMMIT/ROLLBACK PREPARED</pre>
+
+<h3 id="7-2-提交与回滚的层次"><a href="#7-2-提交与回滚的层次" class="headerlink" title="7.2 提交与回滚的层次"></a>7.2 提交与回滚的层次</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>提交时的工作</th>
+<th>回滚时的工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>状态切换</td>
+<td><code>s-&gt;state = TRANS_COMMIT</code></td>
+<td><code>s-&gt;state = TRANS_ABORT</code></td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>RecordTransactionCommit()</code> 写提交记录并刷 WAL</td>
+<td><code>RecordTransactionAbort()</code> 写中止记录</td>
+</tr>
+<tr>
+<td>状态落位</td>
+<td><code>TransactionIdCommitTree()</code> 写 clog</td>
+<td><code>TransactionIdAbortTree()</code> 写 clog</td>
+</tr>
+<tr>
+<td>资源释放</td>
+<td>先释放对外可见资源，再放锁，最后清本进程资源</td>
+<td>释放 LWLock、清理等待、释放锁和内存</td>
+</tr>
+</tbody></table>
+<p>关键点：PostgreSQL 的 DML 元组锁在语句结束时就可能释放，不等到事务结束；SS2PL 主要落在元数据和 DDL 类锁上。这与“PostgreSQL 完全遵守 SS2PL”的粗浅说法不同。</p>
+<h3 id="7-3-MVCC-可见性判断"><a href="#7-3-MVCC-可见性判断" class="headerlink" title="7.3 MVCC 可见性判断"></a>7.3 MVCC 可见性判断</h3><p>元组头用 <code>xmin/xmax/cmin/cmax</code> 和 <code>t_ctid</code> 记录生命周期。可见性不是只看“是否提交”，还要看它与快照区间的相对位置，以及本事务内部命令顺序。</p>
+<table>
+<thead>
+<tr>
+<th>判断路径</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>xmin</code> 未提交且属于本事务</td>
+<td>结合 <code>cmin</code> 与快照 <code>curcid</code> 判断本事务内是否可见</td>
+</tr>
+<tr>
+<td><code>xmin</code> 未提交且属于其他事务</td>
+<td>在快照活动集合内则不可见；已提交则可见；回滚则不可见</td>
+</tr>
+<tr>
+<td><code>xmin</code> 已提交</td>
+<td>再检查 <code>xmax</code>：无删除则可见，有删除则按快照和事务状态判断</td>
+</tr>
+<tr>
+<td><code>xmax</code> 只锁不删</td>
+<td>老版本仍可见</td>
+</tr>
+</tbody></table>
+<h3 id="7-4-多版本与-HOT"><a href="#7-4-多版本与-HOT" class="headerlink" title="7.4 多版本与 HOT"></a>7.4 多版本与 HOT</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>PostgreSQL 做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>版本链</td>
+<td>旧版本 <code>t_ctid</code> 指向新版本，最后一个版本指向自己</td>
+</tr>
+<tr>
+<td>更新实现</td>
+<td>旧版本逻辑删除、新版本物理插入</td>
+</tr>
+<tr>
+<td>HOT 条件</td>
+<td>索引键未改变，且新旧版本在同一页面</td>
+</tr>
+<tr>
+<td>HOT 收益</td>
+<td>不产生新索引项，减少索引膨胀</td>
+</tr>
+<tr>
+<td>清理</td>
+<td>VACUUM 扫描并回收无用版本</td>
+</tr>
+</tbody></table>
+<h3 id="7-5-SSI-落地"><a href="#7-5-SSI-落地" class="headerlink" title="7.5 SSI 落地"></a>7.5 SSI 落地</h3><p>PostgreSQL 的 <code>SIREAD</code> 谓词锁不阻塞任何普通锁，更像“读证据”。它记录在 relation、page、tuple 等层级。可串行化快照获取时，还会为只读事务标记所有可能的并发读写冲突；<code>PreCommit_CheckForSerializationFailure()</code> 在提交前检查危险结构。</p>
+<h2 id="八、InnoDB-实现：状态机、记录锁、MDL-与-MVCC"><a href="#八、InnoDB-实现：状态机、记录锁、MDL-与-MVCC" class="headerlink" title="八、InnoDB 实现：状态机、记录锁、MDL 与 MVCC"></a>八、InnoDB 实现：状态机、记录锁、MDL 与 MVCC</h2><h3 id="8-1-事务状态与数据结构"><a href="#8-1-事务状态与数据结构" class="headerlink" title="8.1 事务状态与数据结构"></a>8.1 事务状态与数据结构</h3><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TRX_STATE_NOT_STARTED</td>
+<td>未开始</td>
+</tr>
+<tr>
+<td>TRX_STATE_FORCED_ROLLBACK</td>
+<td>上一事务已被回滚，等同未开始但带标记</td>
+</tr>
+<tr>
+<td>TRX_STATE_ACTIVE</td>
+<td>正在执行</td>
+</tr>
+<tr>
+<td>TRX_STATE_PREPARED</td>
+<td>XA&#x2F;2PC 的第一阶段</td>
+</tr>
+<tr>
+<td>TRX_STATE_COMMITTED_IN_MEMORY</td>
+<td>内存提交完成，数据对其他事务可见</td>
+</tr>
+</tbody></table>
+<p><code>trx_t</code> 同时连接 <code>read_view</code>、锁列表、隔离级别、undo 记录号和回滚段。<code>trx_rsegs_t</code> 区分需要恢复的系统&#x2F;undo 表空间和不需要恢复的临时表空间。</p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --&gt; NOT_STARTED
+    NOT_STARTED --&gt; ACTIVE: 开始事务
+    ACTIVE --&gt; COMMITTED_IN_MEMORY: 内存提交
+    COMMITTED_IN_MEMORY --&gt; NOT_STARTED
+    ACTIVE --&gt; FORCED_ROLLBACK: 回滚
+    FORCED_ROLLBACK --&gt; NOT_STARTED
+    ACTIVE --&gt; PREPARED: XA PREPARE
+    PREPARED --&gt; COMMITTED_IN_MEMORY: XA COMMIT</pre>
+
+<h3 id="8-2-Mini-Transaction"><a href="#8-2-Mini-Transaction" class="headerlink" title="8.2 Mini-Transaction"></a>8.2 Mini-Transaction</h3><p>Mini-Transaction 不是业务事务，而是保证页面级物理一致性的单位。它记录页面修改到 mtr 日志，管理 latch，再在提交时写入 redo buffer。它解决“断页”问题，不负责用户级并发语义。</p>
+<h3 id="8-3-记录锁与索引组织表"><a href="#8-3-记录锁与索引组织表" class="headerlink" title="8.3 记录锁与索引组织表"></a>8.3 记录锁与索引组织表</h3><p>InnoDB 的记录锁加在索引记录上，不是物理行上。因此访问不同行但使用相同索引键也可能冲突。记录锁种类围绕间隙展开。</p>
+<table>
+<thead>
+<tr>
+<th>锁种类</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Record Lock</td>
+<td>锁索引记录</td>
+</tr>
+<tr>
+<td>Gap Lock</td>
+<td>锁记录之前的间隙，阻止插入</td>
+</tr>
+<tr>
+<td>Next-Key Lock</td>
+<td>记录锁 + 前间隙，RR 防幻读</td>
+</tr>
+<tr>
+<td>Insert Intention Lock</td>
+<td>同一间隙内不冲突的插入可以并发</td>
+</tr>
+<tr>
+<td>Predicate Lock</td>
+<td>空间索引 MBR 上的谓词锁</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>普通 SELECT</th>
+<th>UPDATE&#x2F;DELETE&#x2F;SELECT FOR UPDATE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>READ COMMITTED</td>
+<td>一致性无锁读，每次语句新快照</td>
+<td>记录锁或 LOCK_REC_NOT_GAP，间隙锁受限</td>
+</tr>
+<tr>
+<td>REPEATABLE READ</td>
+<td>一致性无锁读，事务内同一快照</td>
+<td>默认 Next-Key Lock，防幻读</td>
+</tr>
+<tr>
+<td>SERIALIZABLE</td>
+<td>普通 SELECT 也加共享 Next-Key Lock</td>
+<td>排他 Next-Key Lock</td>
+</tr>
+</tbody></table>
+<h3 id="8-4-显式锁与隐式锁"><a href="#8-4-显式锁与隐式锁" class="headerlink" title="8.4 显式锁与隐式锁"></a>8.4 显式锁与隐式锁</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显式锁</td>
+<td>真正进入锁表；用于 LOCK TABLES 等</td>
+</tr>
+<tr>
+<td>隐式锁</td>
+<td>逻辑存在但不在锁表，靠记录上的 <code>trx_id</code> 判断</td>
+</tr>
+<tr>
+<td>隐式锁范围</td>
+<td>必定是排他，只锁记录不锁间隙</td>
+</tr>
+<tr>
+<td>转换</td>
+<td>冲突发生时由 <code>lock_rec_convert_impl_to_expl()</code> 转显式</td>
+</tr>
+</tbody></table>
+<h3 id="8-5-MDL-元数据锁"><a href="#8-5-MDL-元数据锁" class="headerlink" title="8.5 MDL 元数据锁"></a>8.5 MDL 元数据锁</h3><p>MySQL Server 层用 MDL 保护表、库、表空间、函数、存储过程等元数据，InnoDB 层才有记录锁。MDL 粒度远多于简单的 S&#x2F;X。</p>
+<table>
+<thead>
+<tr>
+<th>锁类型</th>
+<th>典型语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MDL_INTENTION_EXCLUSIVE</td>
+<td>范围对象上的意向排他</td>
+</tr>
+<tr>
+<td>MDL_SHARED_READ</td>
+<td>SELECT、子查询等读数据意向</td>
+</tr>
+<tr>
+<td>MDL_SHARED_WRITE</td>
+<td>INSERT&#x2F;UPDATE&#x2F;DELETE 写数据意向</td>
+</tr>
+<tr>
+<td>MDL_SHARED_UPGRADABLE</td>
+<td>ALTER TABLE 早期阶段</td>
+</tr>
+<tr>
+<td>MDL_SHARED_NO_WRITE</td>
+<td>允许读，阻止写</td>
+</tr>
+<tr>
+<td>MDL_SHARED_NO_READ_WRITE</td>
+<td>只允许少数元数据读</td>
+</tr>
+<tr>
+<td>MDL_EXCLUSIVE</td>
+<td>CREATE&#x2F;DROP&#x2F;RENAME 及 DDL 关键阶段</td>
+</tr>
+</tbody></table>
+<h3 id="8-6-MVCC-的-Read-View-与-UNDO"><a href="#8-6-MVCC-的-Read-View-与-UNDO" class="headerlink" title="8.6 MVCC 的 Read View 与 UNDO"></a>8.6 MVCC 的 Read View 与 UNDO</h3><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>InnoDB 做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>快照边界</td>
+<td><code>m_up_limit_id</code> 与 <code>m_low_limit_id</code>，中间是活动读写事务集合</td>
+</tr>
+<tr>
+<td>可见性</td>
+<td>小于下界或本事务创建则可见；大于上界不可见；在集合内不可见</td>
+</tr>
+<tr>
+<td>旧版本来源</td>
+<td>UNDO 日志，记录 <code>DATA_TRX_ID</code> 与 <code>DATA_ROLL_PTR</code></td>
+</tr>
+<tr>
+<td>版本链</td>
+<td>索引记录为头，沿 ROLL_PTR 向更旧版本回溯</td>
+</tr>
+<tr>
+<td>清理</td>
+<td>PURGE 线程克隆最老活跃视图，只清该视图之前提交的版本</td>
+</tr>
+<tr>
+<td>长事务影响</td>
+<td>最老活跃事务拖住可清理起点</td>
+</tr>
+</tbody></table>
+<h3 id="8-7-一致性读与半一致性读"><a href="#8-7-一致性读与半一致性读" class="headerlink" title="8.7 一致性读与半一致性读"></a>8.7 一致性读与半一致性读</h3><table>
+<thead>
+<tr>
+<th>读类型</th>
+<th>是否加锁</th>
+<th>快照范围</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一致性读</td>
+<td>不加锁</td>
+<td>RR 为事务级，RC 为语句级</td>
+<td>普通 SELECT</td>
+</tr>
+<tr>
+<td>半一致性读</td>
+<td>先读不加锁，匹配后再锁</td>
+<td>RC 或 <code>innodb_locks_unsafe_for_binlog</code></td>
+<td>UPDATE 先过滤再等待</td>
+</tr>
+</tbody></table>
+<h3 id="8-8-关于“InnoDB-不符合-WAL”的边界"><a href="#8-8-关于“InnoDB-不符合-WAL”的边界" class="headerlink" title="8.8 关于“InnoDB 不符合 WAL”的边界"></a>8.8 关于“InnoDB 不符合 WAL”的边界</h3><p>原书用代码说明：InnoDB 先把事务置为 <code>TRX_STATE_COMMITTED_IN_MEMORY</code>，随后释放锁，之后才有日志落盘机会。从“修改对其他事务可见应先于日志落盘”这个严格定义看，这不满足传统 WAL；但 InnoDB 的注释解释了崩溃窗口如何被 LSN 顺序兜住：读到该提交的后续写事务会获得更大的 LSN，若日志未落盘，恢复时后续事务也无法提交。阅读时应区分“内存提交”和“持久提交”，不要简单断言 InnoDB 破坏一致性。</p>
+<h2 id="九、附录：TDSQL-的关键信息"><a href="#九、附录：TDSQL-的关键信息" class="headerlink" title="九、附录：TDSQL 的关键信息"></a>九、附录：TDSQL 的关键信息</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>书中描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定位</td>
+<td>腾讯金融云基于 MySQL 的分布式数据库</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>基于 Raft 的强同步，故障自动切换，目标是数据零丢失</td>
+</tr>
+<tr>
+<td>部署</td>
+<td>支持两地三中心、多地多中心等</td>
+</tr>
+<tr>
+<td>扩展</td>
+<td>Auto Sharding 在线扩容</td>
+</tr>
+<tr>
+<td>事务</td>
+<td>提供 2PC 分布式事务</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>书载 TPS 可达原生 MySQL 185% 左右，数字为成书时口径</td>
+</tr>
+</tbody></table>
+<h2 id="十、工程师落地检查表"><a href="#十、工程师落地检查表" class="headerlink" title="十、工程师落地检查表"></a>十、工程师落地检查表</h2><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>先问什么</th>
+<th>再做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>扣库存</td>
+<td>条件判断与扣减是否在同一受保护动作内</td>
+<td>使用 <code>UPDATE ... SET stock = stock - 1 WHERE stock &gt; 0</code>，以返回行数判断</td>
+</tr>
+<tr>
+<td>跨行总额控制</td>
+<td>约束跨多行，单行锁能保护吗</td>
+<td>使用聚合约束、显式锁或可串行化，再做并发实验</td>
+</tr>
+<tr>
+<td>先查后改</td>
+<td>普通 SELECT 是否加锁</td>
+<td>明确是快照读还是当前读，避免用旧值覆盖</td>
+</tr>
+<tr>
+<td>长事务</td>
+<td>长在哪里：锁、undo、日志还是应用等待</td>
+<td>先缩小事务边界，再考虑隔离级别</td>
+</tr>
+<tr>
+<td>DDL</td>
+<td>是否会隐式提交或卷入 MDL 等待</td>
+<td>按产品语义核对 DDL 前后语句的提交边界</td>
+</tr>
+<tr>
+<td>只读报表</td>
+<td>是否需要一致性快照</td>
+<td>用 RR 快照、READ ONLY 或可延迟事务</td>
+</tr>
+</tbody></table>
+<h2 id="章节回查索引"><a href="#章节回查索引" class="headerlink" title="章节回查索引"></a>章节回查索引</h2><table>
+<thead>
+<tr>
+<th>主题</th>
+<th>章节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>六类异常与主体视角</td>
+<td>1.1.3—1.1.7</td>
+</tr>
+<tr>
+<td>ACID 与事务属性</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>隔离级别、快照隔离、可见性</td>
+<td>2.1</td>
+</tr>
+<tr>
+<td>2PL、TO、OCC、MVCC、SSI</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>长事务、保存点、XA</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>Informix 封锁与日志模式</td>
+<td>3</td>
+</tr>
+<tr>
+<td>PostgreSQL 锁操作示例</td>
+<td>4</td>
+</tr>
+<tr>
+<td>InnoDB 记录锁与隔离级别</td>
+<td>5、11</td>
+</tr>
+<tr>
+<td>Oracle 的 ITL、UNDO、MVCC</td>
+<td>6</td>
+</tr>
+<tr>
+<td>PostgreSQL 状态机、提交回滚</td>
+<td>7</td>
+</tr>
+<tr>
+<td>PostgreSQL 锁与死锁</td>
+<td>8</td>
+</tr>
+<tr>
+<td>PostgreSQL MVCC 与 SSI</td>
+<td>9</td>
+</tr>
+<tr>
+<td>InnoDB 事务与 Mini-Transaction</td>
+<td>10</td>
+</tr>
+<tr>
+<td>InnoDB MDL 与记录锁</td>
+<td>11</td>
+</tr>
+<tr>
+<td>InnoDB Read View、UNDO、PURGE</td>
+<td>12</td>
+</tr>
+</tbody></table>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-06</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/'>
+                            数据库
+                        </a>
+                    
+                        <a href='/tags/%E4%BA%8B%E5%8A%A1/'>
+                            事务
+                        </a>
+                    
+                        <a href='/tags/MySQL/'>
+                            MySQL
+                        </a>
+                    
+                        <a href='/tags/InnoDB/'>
+                            InnoDB
+                        </a>
+                    
+                        <a href='/tags/PostgreSQL/'>
+                            PostgreSQL
+                        </a>
+                    
+                        <a href='/tags/%E5%B9%B6%E5%8F%91%E6%8E%A7%E5%88%B6/'>
+                            并发控制
+                        </a>
+                    
+                        <a href='/tags/MVCC/'>
+                            MVCC
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/linux-vbird-basic-4th-deepseek/'>阅读笔记——《鸟哥的 Linux 私房菜：基础学习篇（第四版）》读书笔记（DeepSeek版）：从分层模型到可恢复运维</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/java-core-36-deepseek/">《Java核心技术36讲》读书笔记（DeepSeek版）：语言、集合、并发与 JVM 的机制脉络</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
