@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《人人都该懂的克隆技术》读书笔记：多利证明了什么，为什么克隆猫连花纹都不一样" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《人人都该懂的克隆技术》读书笔记：多利证明了什么，为什么克隆猫连花纹都不一样
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-13</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：7.2k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：24分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E6%8A%8A%E2%80%9C%E5%A4%8D%E5%88%B6%E2%80%9D%E6%8B%86%E6%88%90%E5%87%A0%E4%B8%AA%E5%8F%AF%E4%BB%A5%E5%88%86%E5%88%AB%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">一、把“复制”拆成几个可以分别回答的问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%A4%9A%E5%88%A9%E5%9B%9E%E7%AD%94%E4%BA%86%E4%B8%80%E4%B8%AA%E5%9B%B0%E6%89%B0%E5%8F%91%E8%82%B2%E7%94%9F%E7%89%A9%E5%AD%A6%E5%BE%88%E4%B9%85%E7%9A%84%E9%97%AE%E9%A2%98"><span class="post-toc-text">二、多利回答了一个困扰发育生物学很久的问题</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88-1-277-%E5%92%8C-8-10-%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E6%AF%94%E8%BE%83"><span class="post-toc-text">三、为什么 1&#x2F;277 和 8&#x2F;10 不能直接比较</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E5%90%8C%E6%A0%B7%E6%98%AF%E5%85%8B%E9%9A%86%E5%8A%A8%E7%89%A9%EF%BC%8C%E4%B9%B0%E6%96%B9%E7%A9%B6%E7%AB%9F%E7%9C%8B%E4%B8%AD%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">四、同样是克隆动物，买方究竟看中了什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E6%B2%BB%E7%96%97%E6%80%A7%E5%85%8B%E9%9A%86%E7%9A%84%E6%AF%8F%E4%B8%80%E9%A1%B9%E6%89%BF%E8%AF%BA%EF%BC%8C%E9%83%BD%E9%9C%80%E8%A6%81%E5%8D%95%E7%8B%AC%E7%9A%84%E8%AF%81%E6%8D%AE"><span class="post-toc-text">五、治疗性克隆的每一项承诺，都需要单独的证据</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%A4%E7%BB%84%E5%B0%8F%E9%BC%A0%E7%A0%94%E7%A9%B6%E7%9A%84%E7%BB%93%E6%9E%9C%EF%BC%8C%E6%81%B0%E5%A5%BD%E4%B8%8D%E8%83%BD%E4%BA%92%E7%9B%B8%E4%BB%A3%E6%9B%BF"><span class="post-toc-text">两组小鼠研究的结果，恰好不能互相代替</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E9%BB%84%E7%A6%B9%E9%94%A1%E4%BA%8B%E4%BB%B6%E4%B8%AD%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%AE%A1%E6%9F%A5%E9%97%AE%E9%A2%98"><span class="post-toc-text">黄禹锡事件中的两个审查问题</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E5%81%87%E8%AE%BE%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98%E8%A7%A3%E5%86%B3%E4%BA%86%EF%BC%8C%E5%93%AA%E4%BA%9B%E4%BC%A6%E7%90%86%E4%BA%89%E8%AE%AE%E8%BF%98%E4%BC%9A%E7%95%99%E4%B8%8B%E6%9D%A5"><span class="post-toc-text">六、假设安全问题解决了，哪些伦理争议还会留下来</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E8%AF%BB%E4%B8%80%E6%9D%A1%E2%80%9C%E5%85%81%E8%AE%B8%E5%85%8B%E9%9A%86%E2%80%9D%E7%9A%84%E6%96%B0%E9%97%BB%EF%BC%8C%E9%9C%80%E8%A6%81%E8%A1%A5%E9%BD%90%E5%93%AA%E4%BA%9B%E6%9D%A1%E4%BB%B6"><span class="post-toc-text">七、读一条“允许克隆”的新闻，需要补齐哪些条件</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E8%8E%B1%E6%96%87%E7%9A%84%E6%9C%AA%E6%9D%A5%E8%AE%BE%E6%83%B3%E9%87%8C%EF%BC%8C%E5%93%AA%E4%B8%80%E6%AD%A5%E6%9C%80%E9%9A%BE%E7%94%BB%E7%95%8C%E7%BA%BF"><span class="post-toc-text">八、莱文的未来设想里，哪一步最难画界线</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%90%88%E4%B8%8A%E4%B9%A6%E5%90%8E%E7%9A%84%E4%BA%94%E9%81%93%E5%A4%8D%E4%B9%A0%E9%A2%98"><span class="post-toc-text">合上书后的五道复习题</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>多利的代孕母亲是黑面羊，多利却顶着一张白脸。亚伦·莱文在第 3 章把母女俩的照片放在一起，白脸是追查多利身世的一条线索。翻到第 4 章，世界上第一只克隆猫 CC 和提供细胞的玳瑁猫长得很不一样。这回，外貌差异怎么又不妨碍它成为克隆猫了？</p>
+<p>羊的脸色帮助人们在几个可能的来源之间作初步判断，猫的每一块毛色落在什么地方，却还取决于发育中的随机事件。两张照片放在一起，正好提醒我们追问一句，<strong>在眼前这个例子里，遗传信息究竟能把结果限定到多细？</strong></p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>版本与范围</strong>　亚伦·莱文（Aaron D. Levine），《人人都该懂的克隆技术》，英文原著 <em>Cloning: A Beginner’s Guide</em> 版权年为 2007 年，中文版纸书出版于 2019 年 4 月。本文据十册合集 EPUB 中本册 <code>Text/part0114.xhtml</code> 至 <code>part0127.xhtml</code>，正文为 <code>part0118</code> 至 <code>part0125</code> 的第 1—8 章。按章和小节回查。研究进展、政策与市场判断均保留原书年代，文中另标读书推演。</p>
+</blockquote>
+<h2 id="一、把“复制”拆成几个可以分别回答的问题"><a href="#一、把“复制”拆成几个可以分别回答的问题" class="headerlink" title="一、把“复制”拆成几个可以分别回答的问题"></a>一、把“复制”拆成几个可以分别回答的问题</h2><p><strong>回查第 1 章“先天与后天之争”、第 2 章“孟德尔的花园”“真核细胞”、第 4 章克隆宠物一节。</strong></p>
+<p>莱文从无性繁殖讲起。通常的有性生殖使后代获得双亲遗传信息的新组合。书中着重讨论的体细胞核移植，则让新个体的核遗传信息主要来自一个已有个体。自然界中便于理解这种相似程度的参照是同卵双生子。再给这对双胞胎加上几十年的出生间隔，就能看出电影里让两个成年人物同时登场的情节省略了多少东西。</p>
+<table>
+<thead>
+<tr>
+<th>所谓“相同”落在哪一层</th>
+<th>书中的例子</th>
+<th>还要知道什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核 DNA 的来源</td>
+<td>多利与供体细胞的 DNA 指纹高度吻合</td>
+<td>外貌只能提示来源，还要看遗传证据</td>
+</tr>
+<tr>
+<td>细胞内全部遗传信息</td>
+<td>线粒体也有自己的 DNA，主要随卵细胞的细胞质而来</td>
+<td>核来源相同，线粒体来源仍可能不同</td>
+</tr>
+<tr>
+<td>某个组织使用哪些基因</td>
+<td>乳腺细胞和早期胚胎承担的功能不同</td>
+<td>保存一段信息和在恰当时间使用它是两种能力</td>
+</tr>
+<tr>
+<td>外貌细节</td>
+<td>CC 的玳瑁花纹与供体猫不同</td>
+<td>发育中的随机性会影响图案如何分布</td>
+</tr>
+<tr>
+<td>年龄、记忆与关系</td>
+<td>人们希望找回死去的宠物或亲人</td>
+<td>新个体要经历自己的童年，双方过去共同经历的事不会随 DNA 传递</td>
+</tr>
+</tbody></table>
+<p>第 2 章借孟德尔解释为什么看到的性状会少于背后的遗传组合。以书里的一对显隐性性状为例，第二代外表约为 3∶1。把显性那一组继续分辨，会发现一部分能稳定传下这个性状，另一些的后代又会出现隐性性状。按遗传组合分，比例约为 1∶2∶1。<strong>两种不同组合可以呈现同一种外表。</strong> 到了 CC 这里，问题又反过来了，近乎相同的核遗传信息也容得下两套花纹。</p>
+<p>书里从染色体讲到 DNA 双链，再讲到蛋白质，分别在回答三个问题。遗传因子随什么结构传递？碱基互补怎样让信息在细胞分裂时得以保存？信息又如何影响细胞的实际工作？第三问需要补上基因表达调控。即使许多细胞都保存着某种蛋白质的编码信息，也只有部分细胞在特定时期大量生产它。</p>
+<pre class="mermaid">flowchart TD
+    A[核 DNA 的序列] --&gt; B[细胞可以使用的遗传信息]
+    B --&gt; C[特定时间和组织中的基因表达]
+    D[分化历史与表观遗传状态] --&gt; C
+    C --&gt; E[蛋白质与细胞功能]
+    E --&gt; F[组织发育和可观察性状]
+    G[发育中的随机差异] --&gt; F
+    H[营养及生长环境] --&gt; F
+    F --&gt; I[个体随时间形成的表现]
+    J[学习和生活经历] --&gt; I</pre>
+
+<h2 id="二、多利回答了一个困扰发育生物学很久的问题"><a href="#二、多利回答了一个困扰发育生物学很久的问题" class="headerlink" title="二、多利回答了一个困扰发育生物学很久的问题"></a>二、多利回答了一个困扰发育生物学很久的问题</h2><p><strong>回查第 2 章“哺乳动物的发育”、第 3 章“种质论”至“多利诞生”，尤其是表 3-1、图 3-3 和“科学家如何分辨克隆的真假？”</strong></p>
+<p>从一个受精卵到一只羊，既要增加细胞数目，又要产生不同分工。早期卵裂后，细胞逐渐紧密结合，形成桑葚胚，随后出现囊胚。此时内部的细胞团与外层细胞已有不同去向，后者参与形成支持胚胎发育的结构。再往后，不同组织间的差异越来越明显。</p>
+<p>魏斯曼的种质论给出过一种很直观的解释。假如每次分工都伴随一部分遗传材料丢失，专门承担某种功能的细胞就只剩完成本职工作所需的那部分信息。这样一来，成年动物的普通组织细胞核应当已经缺少形成完整个体所需的内容。</p>
+<p>另一种解释认为，大部分信息仍在，细胞在发育过程中逐渐形成相对稳定的表达状态。要让一个已经专门化的细胞核重新支持早期发育，许多基因的活动时间和强弱都得重新安排。书中所谓的<strong>重编程</strong>，说的就是这种状态转换。</p>
+<table>
+<thead>
+<tr>
+<th>历史关口</th>
+<th>当时能从观察中得出什么</th>
+<th>仍然悬着的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>斯佩曼在 1938 年提出核移植设想</td>
+<td>可以把“成熟细胞还剩多少遗传信息”变成能由发育结果检验的问题</td>
+<td>发育失败时，怎样区分信息丢失和表达状态未能改变？</td>
+</tr>
+<tr>
+<td>蛙类研究</td>
+<td>早期胚胎细胞核能支持完整发育，一些分化细胞核也能支持发育到蝌蚪阶段</td>
+<td>蝌蚪、成蛙、具有生育力的成蛙是三个不同终点</td>
+</tr>
+<tr>
+<td>早期小鼠克隆争议</td>
+<td>一项引人注目的成功报告遭遇记录和重复性方面的质疑</td>
+<td>一篇论文的可信度与整个设想的可行性要分开审查</td>
+</tr>
+<tr>
+<td>畜牧业关心的克隆牛</td>
+<td>复制优良牲畜的潜在收益，让农业研究者有理由继续投入</td>
+<td>来自早期胚胎的成功经验能否延伸到成年动物？</td>
+</tr>
+<tr>
+<td>梅根和莫拉格</td>
+<td>研究者从已经分化的细胞获得了存活的羊，最初出生的五只中有三只很早夭折</td>
+<td>分化的细胞与取自成年动物组织的细胞仍有区别</td>
+</tr>
+<tr>
+<td>多利于 1996 年出生，1997 年公开报道</td>
+<td>核供体取自一只六岁母羊的乳腺组织，成年动物组织来源的细胞核也能支持完整发育</td>
+<td>单例无法确定各种细胞的成功机会，更无法说明长期安全性</td>
+</tr>
+</tbody></table>
+<p>这里有一处值得细读的证据差别。黑面代孕母羊生下白面羊羔，让人想到白面的芬恩多赛特供体羊。DNA 指纹比毛色更有说服力。按书中转述的估计，其他来源碰巧具有同样指纹的概率约为二十亿分之一。但同一只羊体内许多细胞本来就共享这样的指纹。<strong>确认来自哪只羊，和确认来自那只羊乳腺组织中哪一种分化程度的细胞，需要不同的证据。</strong></p>
+<p><strong>读书推演。</strong> 假设每个成年组织细胞核都已经不可逆地丢失必要信息，那么一个来源可靠的成功案例就足以动摇这个全称判断。反过来，一百次失败也很难单独证明信息已经丢失，因为表达状态未能正确转换也会造成失败。这正是多利作为科学发现分量很重、作为商业可靠性证明又很有限的原因。</p>
+<h2 id="三、为什么-1-277-和-8-10-不能直接比较"><a href="#三、为什么-1-277-和-8-10-不能直接比较" class="headerlink" title="三、为什么 1&#x2F;277 和 8&#x2F;10 不能直接比较"></a>三、为什么 1&#x2F;277 和 8&#x2F;10 不能直接比较</h2><p><strong>回查第 4 章“1998年的喜讯”“多利引发的健康隐忧”和专栏“表观遗传和克隆”。</strong></p>
+<p>多利的 277 个起点里，只有 29 个发育到了书中统计的桑葚胚或囊胚阶段。余下的损失还包括着床失败和自然流产。到妊娠检查时只见一头母羊怀孕，最终出生一只羊羔。把另外 276 个起点想象成 276 只已经长成却有严重缺陷的羊，会完全误读动物经历了什么。</p>
+<pre class="mermaid">flowchart LR
+    A[最初统计的 277 个重构细胞] --&gt; B[29 个到达所计早期胚胎阶段]
+    A --&gt; C[248 个未到达该阶段]
+    B --&gt; D[最终出生 1 只多利]
+    B --&gt; E[其余 28 个未带来活产]
+    D --&gt; F[出生后的健康另行观察]</pre>
+
+<table>
+<thead>
+<tr>
+<th>书中案例</th>
+<th>从哪里开始数</th>
+<th>数到什么结果</th>
+<th>这组数字适合回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多利</td>
+<td>最初的 277 个重构细胞</td>
+<td>1 只羊羔，约 0.36%</td>
+<td>从最早统计点到出生的总比例</td>
+</tr>
+<tr>
+<td>同一批多利数据</td>
+<td>已到达上述阶段的 29 个胚胎</td>
+<td>1 只羊羔，约 3.45%</td>
+<td>已通过早期筛选，后来还有多少损失？</td>
+</tr>
+<tr>
+<td>1998 年奇贝利团队的转基因牛</td>
+<td>最初的 276 个融合细胞</td>
+<td>3 头健康牛犊，约 1.09%</td>
+<td>同时获得存活个体和预期基因表达有多难？</td>
+</tr>
+<tr>
+<td>同年日本团队的牛</td>
+<td>已移入代孕母体的 10 个囊胚</td>
+<td>8 个发育为幼体</td>
+<td>进到较晚统计起点的这批胚胎表现如何？</td>
+</tr>
+</tbody></table>
+<p>前三行的百分数按书中计数换算。把多利的前后两段乘起来，<code>29/277 × 1/29 = 1/277</code>。日本团队那一行缺了前半段的信息。即使补齐，物种、供体来源和健康观察期限也可能不同。</p>
+<p>莱文用表观遗传解释损失可能集中出现的原因。成熟细胞已有一套适合原来组织的表达状态。若一些基因在发育早期仍沿用旧状态，另一些又在错误的时间活跃，多个组织之间的协调就可能出问题。书中提到克隆鼠与普通鼠之间的基因表达、DNA 甲基化及基因印记差异。印记尤其值得记住，有些基因的两份拷贝会因分别来自父方或母方而表现出不同的活性。只核对碱基序列，会漏掉这一层差异。</p>
+<p>这也解释了作者为什么另看克隆动物经有性生殖产生的后代。一些表达状态会在代际间重新设定，亲代的异常未必照样出现。后代健康与亲代曾经历较高发育风险可以同时成立。</p>
+<p>多利后来的关节炎和导致它在 2003 年被安乐死的严重肺病，引出了早衰疑问。读这一段要保留两个方向的谨慎。单只羊患病不足以锁定病因，而只跟踪平安度过出生头几天的个体，又会漏掉早期死亡。作者对幸存动物健康状况的相对乐观，带有明确的幸存条件。</p>
+<h2 id="四、同样是克隆动物，买方究竟看中了什么"><a href="#四、同样是克隆动物，买方究竟看中了什么" class="headerlink" title="四、同样是克隆动物，买方究竟看中了什么"></a>四、同样是克隆动物，买方究竟看中了什么</h2><p><strong>回查第 3 章“强强联合”、第 4 章两节“克隆技术应用”和第 8 章食品、药用动物两节。</strong></p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>书中案例与预期价值</th>
+<th>容易漏算的限制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>濒危动物保护</td>
+<td>白肢野牛“诺亚”的核 DNA 来自白肢野牛，线粒体 DNA 来自家牛</td>
+<td>诺亚出生两天后因严重感染死亡，书中保留了对死因与克隆关系的疑问</td>
+</tr>
+<tr>
+<td>宠物服务</td>
+<td>CC 让人看到复制一只猫的遗传背景有可能成为商品</td>
+<td>花纹、性情和共同生活史都关系到主人是否觉得“它回来了”。书中那家公司在 2006 年底前后退出市场</td>
+</tr>
+<tr>
+<td>畜牧育种</td>
+<td>一头成年牲畜的产奶、肉质等表现已经可以观察，保留这个个体的遗传组合有经济价值</td>
+<td>生长环境仍影响产量。繁殖者还要计算早期损失和代孕动物承担的负担</td>
+</tr>
+<tr>
+<td>药用动物</td>
+<td>罗斯林团队后来获得了乳汁中含有药用蛋白的羊</td>
+<td>蛋白质的生产、提纯、质量与药用价值分别需要判断</td>
+</tr>
+<tr>
+<td>跨物种器官移植</td>
+<td>作者讨论把动物器官作为潜在供给来源</td>
+<td>器官大小合适也解决不了免疫识别差异，供给数量只是其中一个问题</td>
+</tr>
+</tbody></table>
+<p>第 3 章的商业动机把两种常被混用的技术连了起来。<strong>转基因</strong>回答希望动物具备什么新的遗传特征。<strong>克隆</strong>回答已经有了某个有价值的遗传组合，怎样使更多个体保有它。奇贝利团队看到牛犊表达了导入的基因，所提供的证据比“出生了三头牛”多一层。反过来，多利本身的科学价值并不依赖它能生产药物。</p>
+<p>第 8 章用牛乳中的胰岛素设想说明规模经济。假如一种高价值蛋白可以随着日常产奶获得，新增产量所需的成本结构就会发生变化。作者把注意力引向从乳汁中提纯产品的费用。这里的关键假设是，前期投入已有去处，后续生产才可能显得便宜。</p>
+<p><strong>读书推演。</strong> 同样增加十只动物，在牧场可能意味着增加优良种畜，在保护区却可能只增加了同一个遗传来源的代表数。若保护目标是恢复能长期繁衍的种群，统计时还应另列独立遗传来源、繁殖状况和栖息环境。把头数当成唯一成绩，会高估克隆对保护工作的贡献。</p>
+<h2 id="五、治疗性克隆的每一项承诺，都需要单独的证据"><a href="#五、治疗性克隆的每一项承诺，都需要单独的证据" class="headerlink" title="五、治疗性克隆的每一项承诺，都需要单独的证据"></a>五、治疗性克隆的每一项承诺，都需要单独的证据</h2><p><strong>回查第 5 章图 5-1、“免疫排异”、免疫缺陷小鼠与帕金森小鼠两节，以及章末黄禹锡事件。</strong></p>
+<p>生殖性克隆以一个新个体的出生为目标。治疗性克隆的研究目标是得到与特定个体核遗传背景相符的胚胎干细胞系。名字里的“治疗”很容易让人提前想象患者康复的场面，实际研究在距离临床很远的地方就可能产生价值。</p>
+<p>干细胞有两项值得分开记的能力。一项是自我更新，让细胞群延续下去。另一项是分化，产生承担不同工作的细胞。成年组织中负责日常补充的干细胞通常有较明确的分工范围。书中关注的胚胎干细胞与囊胚内细胞团有关，能形成多种身体组织。能形成许多细胞类型，与能独立支持一个完整个体的发育，含义不同。</p>
+<p>书中当时常见的人类胚胎干细胞研究材料来自生育治疗后剩余的胚胎。由这些材料建立细胞系，已经可以研究人类细胞怎样分化。若研究者关心某一患者特有的遗传背景，就还得回答该细胞系与患者究竟有何关系。</p>
+<pre class="mermaid">flowchart TD
+    A[具有特定遗传背景的细胞系] --&gt; B[疾病研究]
+    A --&gt; C[细胞替代治疗设想]
+    B --&gt; D[患病相关细胞何时开始出现异常]
+    B --&gt; E[不同遗传背景下表现是否相同]
+    C --&gt; F[所需细胞能否承担目标功能]
+    C --&gt; G[受体是否耐受这些细胞]
+    C --&gt; H[功能改善能否维持且风险可接受]
+    F --&gt; I[共同决定治疗价值]
+    G --&gt; I
+    H --&gt; I</pre>
+
+<p>作者把糖尿病和肌萎缩侧索硬化列为当时研究者关注的目标。设想一种疾病在患者出现症状之前已经悄悄改变某类细胞，直接观察病人时往往只看到后果。带有患者遗传背景的细胞模型，有望把观察时间往前移。这个用途即便没有发生任何患者移植，也有独立价值。</p>
+<h3 id="两组小鼠研究的结果，恰好不能互相代替"><a href="#两组小鼠研究的结果，恰好不能互相代替" class="headerlink" title="两组小鼠研究的结果，恰好不能互相代替"></a>两组小鼠研究的结果，恰好不能互相代替</h3><p>移植最直观的障碍是免疫系统会识别异己成分。排异可以迅速而强烈，也可能持续而缓慢。患者与移植物的遗传背景越接近，研究者越有理由期待减少某些不匹配。第 5 章最有价值的细节，是这项期待在小鼠身上遇到了意外。</p>
+<table>
+<thead>
+<tr>
+<th>研究</th>
+<th>问题与对照思路</th>
+<th>观察结果</th>
+<th>结论止于何处</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Rag2</code> 缺陷小鼠</td>
+<td>先区分细胞中的遗传缺陷能否得到纠正，再看已有免疫缺陷的受体能否获益</td>
+<td>研究者有证据表明纠正后的细胞能支持正常免疫功能，但在患病受体中最初仍遇到排斥，最终免疫功能只小幅改善</td>
+<td>恢复细胞的潜能、让受体接纳细胞、恢复整个系统的功能，是三个不同结果</td>
+</tr>
+<tr>
+<td>帕金森病小鼠模型</td>
+<td>对照组也经历移植，所用细胞与多巴胺神经元无关，借此区分一般手术影响和特定细胞的贡献</td>
+<td>接受多巴胺神经元的组在运动和患侧爪子使用等测试中表现更好</td>
+<td>行为改善为特定功能获益提供证据，尚不足以推出人类患者能长期获益</td>
+</tr>
+</tbody></table>
+<p>第一项研究还有一个逻辑难点。患者的遗传背景可能同时包含两类信息，一类有助于免疫匹配，另一类恰好与致病缺陷有关。照原样保留患者的全部遗传特点，也会把后一个问题带进来。第二项研究则把“好转”落实为可比较的行为，尤其是患侧爪子的使用情况。只看到细胞存在，离证明动物能更好地使用肢体还有距离。</p>
+<h3 id="黄禹锡事件中的两个审查问题"><a href="#黄禹锡事件中的两个审查问题" class="headerlink" title="黄禹锡事件中的两个审查问题"></a>黄禹锡事件中的两个审查问题</h3><p>2004 年，黄禹锡团队在《科学》上宣称从 30 个克隆人类胚胎中的一个建立了人类胚胎干细胞系。随后又报告患者相关的细胞系。书中追述了两条先后汇合的质疑。</p>
+<ul>
+<li><strong>捐献是否出于自由意愿？</strong> 实验室的年轻研究人员也是卵子提供者。导师与学生、上级与下属之间的权力差距，使拒绝捐献可能带来职业顾虑。有偿取得卵子的事实与早先的公开说法也出现冲突。</li>
+<li><strong>细胞系的身份是否经得起核对？</strong> 有细胞系的基因与声称的组织来源不符。调查委员会最终认定团队篡改了 2004 年和 2005 年两篇论文的数据，未能按其声称的方式建立这些细胞系。</li>
+</ul>
+<p>把这件事和多利的 DNA 指纹放在一起看，才能体会来源证据的重要性。即使眼前确有一群具备干细胞特征的细胞，研究者仍须解释它来自哪里、与哪位患者相符。即使来源吻合，捐献者是否真正有权拒绝也仍需独立审查。</p>
+<h2 id="六、假设安全问题解决了，哪些伦理争议还会留下来"><a href="#六、假设安全问题解决了，哪些伦理争议还会留下来" class="headerlink" title="六、假设安全问题解决了，哪些伦理争议还会留下来"></a>六、假设安全问题解决了，哪些伦理争议还会留下来</h2><p><strong>回查第 6 章“迷雾中的克隆人”“克隆人的困扰”“定义人的起点”和“卵子风波”。</strong></p>
+<p>克劳耐得公司声称一个叫“夏娃”的克隆女婴已经出生。按莱文写作时掌握的材料，连这个婴儿是否确实存在都缺乏足够证明。公众争论可以由一次发布会引爆，科学判断却要等到可核实的证据出现。第 3 章引发轰动的克隆人故事和第 5 章的论文丑闻，都在提醒读者区分新闻影响与证据强度。</p>
+<p>书中反对人类生殖性克隆的近期理由集中在安全。失败妊娠、发育异常和新生个体的痛苦会落到具体的人身上。主张生育自主的一方则追问，面对无法生育的人，政府凭什么永久排除一种可能的生育选择？其中一个分歧在于，眼下因风险过高而限制，与认定无论风险多低都应禁止，需要不同的理由。</p>
+<table>
+<thead>
+<tr>
+<th>家庭提出的愿望</th>
+<th>支持者看重的利益</th>
+<th>即使安全性改善也要回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>让无法生育的家庭拥有遗传上相关的孩子</td>
+<td>生育选择与家庭隐私</td>
+<td>遗传上近似某位家长迟生的同卵手足，家庭如何说明亲缘与抚养关系？</td>
+</tr>
+<tr>
+<td>再拥有一个与早夭孩子相似的孩子</td>
+<td>缓解丧失，延续家庭联系</td>
+<td>新孩子能否拒绝扮演逝者，选择不同的爱好和生活？</td>
+</tr>
+<tr>
+<td>为患病手足寻找适配组织</td>
+<td>可能挽救现有孩子的生命</td>
+<td>当捐献会损害新孩子的利益时，谁替他拒绝？</td>
+</tr>
+<tr>
+<td>复制某位杰出人物</td>
+<td>希望保留被珍视的特质</td>
+<td>谁定义优秀，谁承受达不到预期的压力，选择权是否会集中于少数人？</td>
+</tr>
+</tbody></table>
+<p><strong>读书推演。</strong> 身份认同问题有个看似矛盾的地方。相信基因决定一切的人会高估复制人生的可能性，这种误解本身却可能产生真实伤害。父母越相信孩子理应重复另一个人的道路，孩子偏离那条道路时就越容易被当成失败品。澄清遗传学事实能削弱这种期待，保护孩子的自主空间还需要家庭作出承诺。</p>
+<p>治疗性克隆另有两重争议。有人把受精视为获得完整道德地位的时点，有人重视着床、神经系统发育、可观察的胎动或出生。发育生物学能描述这些事件，却无法仅凭排列顺序决定哪一步赋予怎样的权利。即便双方同意早期胚胎可以用于某些研究，卵子提供者承担的身体风险、经济诱因与拒绝权仍然存在。</p>
+<h2 id="七、读一条“允许克隆”的新闻，需要补齐哪些条件"><a href="#七、读一条“允许克隆”的新闻，需要补齐哪些条件" class="headerlink" title="七、读一条“允许克隆”的新闻，需要补齐哪些条件"></a>七、读一条“允许克隆”的新闻，需要补齐哪些条件</h2><p><strong>回查第 7 章美国、英国、联合国、知识产权及科研人员迁徙各节。以下只概括书中历史案例。</strong></p>
+<table>
+<thead>
+<tr>
+<th>原书案例</th>
+<th>实际决定了什么</th>
+<th>容易引起的误读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>美国联邦资金政策</td>
+<td>书中讨论以 2001 年 8 月 9 日为界，哪些既有胚胎干细胞系可获联邦资金支持</td>
+<td>把联邦经费资格理解成境内所有研究是否合法</td>
+</tr>
+<tr>
+<td>加利福尼亚州</td>
+<td>2004 年 11 月，选民公投批准为干细胞研究提供 30 亿美元经费</td>
+<td>把州的投资意愿当成全国已有统一意见</td>
+</tr>
+<tr>
+<td>英国</td>
+<td>人类受孕与胚胎学管理局（HFEA）负责审批和监督特定目的的胚胎研究</td>
+<td>把有条件许可理解成研究者可以自行决定一切</td>
+</tr>
+<tr>
+<td>联合国</td>
+<td>2005 年 3 月，相关宣言以 84 票支持、34 票反对、37 票弃权通过，各方对涵盖范围存在分歧</td>
+<td>把宣言表决等同于各国已经实施相同禁令</td>
+</tr>
+<tr>
+<td>专利制度</td>
+<td>各地对可授予专利的对象及其边界有差异，影响使用技术的成本</td>
+<td>把拥有排他性权利理解成已获得研究或治疗许可</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    A[一项克隆相关研究] --&gt; B{研究目的是什么}
+    B --&gt; C[生殖与个体出生]
+    B --&gt; D[疾病研究与细胞系]
+    C --&gt; E[当地规则是否允许该目的]
+    D --&gt; E
+    E --&gt; F[材料来源和项目审批条件]
+    G[公共资金的资格限制] --&gt; H[实际可用的经费]
+    I[专利许可与使用成本] --&gt; J[机构承担的成本]
+    F --&gt; K[研究机构选择在哪里开展工作]
+    H --&gt; K
+    J --&gt; K</pre>
+
+<p>作者关心的后果之一是科学家和机构的地点选择。某地不给经费，别处可能主动提供支持。即使研究在两个地方都获准，知识产权成本也会影响企业选址。书中同时提醒，新闻会集中报道少数知名学者的迁移，普通研究人员的流动却不容易完整统计。几个醒目的跳槽故事，无法量出整个学科迁移的规模。</p>
+<p>第 7 章结尾还有一个反向影响。围绕胚胎道德地位的争论，促使研究者寻找能否保全胚胎发育潜力、能否减少对胚胎依赖的替代思路。若反对理由是损害胚胎，减少损害就可能改变判断。若反对理由是为科研目的创造某类生命材料，争论仍会延续。评估一个技术替代方案，得先说清它回应了哪一条异议。</p>
+<h2 id="八、莱文的未来设想里，哪一步最难画界线"><a href="#八、莱文的未来设想里，哪一步最难画界线" class="headerlink" title="八、莱文的未来设想里，哪一步最难画界线"></a>八、莱文的未来设想里，哪一步最难画界线</h2><p><strong>回查第 8 章“自由市场的强力驱动”“终极变局”和末节。</strong></p>
+<p>莱文把农业、药用蛋白和医学研究放在同一章，是因为三者各有愿意付费的人。牧场关心优良性状能带来多少收益，药企关心单位合格产品的成本，医学研究者关心能否看到过去难以观察的疾病过程。三者取得收益的时间不同。疾病模型可能已经帮助解释病因，个体化细胞替代治疗却仍须面对功能、排异与安全问题。</p>
+<p>原书推想得最远的是种系基因工程。克隆着重保留已有遗传组合，种系改造关心某种改变能否传给后代。作者设想，两者可能在同一项未来计划中相遇。动机最初可能是避免严重遗传疾病，随后延伸到降低患病倾向，再到视力、肌肉力量、记忆力或身高。</p>
+<p>这条界线为什么难画？以视力为例，避免失明、恢复通常视力、获得超常视觉，分别落在许多人直觉中的不同区域。可如果每次只比前一个目标多改善一点，哪一次开始要换一套理由？一旦改变可以遗传，作决定的人和长久承受结果的人还可能隔着几代。莱文把这些写成社会选择的难题，读时应保留它们的假设性质。</p>
+<h2 id="合上书后的五道复习题"><a href="#合上书后的五道复习题" class="headerlink" title="合上书后的五道复习题"></a>合上书后的五道复习题</h2><p>以下是依照原书案例整理的自测，右栏是读书推演。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>回答时至少要说到的两点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>多利和 CC 的外貌证据为什么不矛盾？</td>
+<td>品种特征能提示可能的来源，花纹细节还有发育随机性。来源判断要看 DNA 证据。</td>
+</tr>
+<tr>
+<td>多利只有一个成功案例，为什么仍能改变理论？</td>
+<td>必要信息一律丢失的假说经不起可靠反例。估算成功率与长期风险则需要更多可比较的样本。</td>
+</tr>
+<tr>
+<td>怎样同时理解早期损失大、幸存动物较健康？</td>
+<td>先找各自的分母，再问统计从哪天开始、追踪到哪天结束。</td>
+</tr>
+<tr>
+<td>患者匹配的细胞为何还可能治疗失败？</td>
+<td>致病遗传缺陷可能仍在，免疫耐受和组织功能也要分别验证。回看两组小鼠研究。</td>
+</tr>
+<tr>
+<td>看到“某国放开克隆”时先问什么？</td>
+<td>问生殖或研究目的、材料来源、许可机关、资金适用范围及政策日期。专利权另看。</td>
+</tr>
+</tbody></table>
+<p>读完最值得记住的，还是那只花纹不同的猫。对研究者，核遗传来源相符已经回答了一个很难的问题。对花钱想找回旧日伙伴的主人，恰恰是那些没有随核 DNA 一起回来的细节，构成了他想念的那只猫。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-13</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E4%BA%9A%E4%BC%A6%C2%B7%E8%8E%B1%E6%96%87/'>
+                            亚伦·莱文
+                        </a>
+                    
+                        <a href='/tags/%E5%85%8B%E9%9A%86%E6%8A%80%E6%9C%AF/'>
+                            克隆技术
+                        </a>
+                    
+                        <a href='/tags/%E5%8F%91%E8%82%B2%E7%94%9F%E7%89%A9%E5%AD%A6/'>
+                            发育生物学
+                        </a>
+                    
+                        <a href='/tags/%E8%A1%A8%E8%A7%82%E9%81%97%E4%BC%A0%E5%AD%A6/'>
+                            表观遗传学
+                        </a>
+                    
+                        <a href='/tags/%E8%83%9A%E8%83%8E%E5%B9%B2%E7%BB%86%E8%83%9E/'>
+                            胚胎干细胞
+                        </a>
+                    
+                        <a href='/tags/%E7%94%9F%E5%91%BD%E4%BC%A6%E7%90%86/'>
+                            生命伦理
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/job-change/'>《跳槽圣经》读书笔记：如果离开公司，谁还愿意找你做事？</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/solo-business-49/">单干：成为超级个体的49个关键动作——读书笔记</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

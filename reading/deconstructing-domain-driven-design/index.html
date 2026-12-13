@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《解构领域驱动设计》读书笔记：从作者点击发布到订阅者收到通知" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《解构领域驱动设计》读书笔记：从作者点击发布到订阅者收到通知
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-13</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：7.7k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：26分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E4%B8%80%E4%B8%AA%E8%AE%BE%E8%AE%A1%E5%86%B3%E5%AE%9A%E7%A9%B6%E7%AB%9F%E5%9C%A8%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E5%9B%B0%E9%9A%BE"><span class="post-toc-text">一、一个设计决定究竟在解决什么困难</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%BC%A0%E9%80%B8%E7%9A%84%E7%BB%9F%E4%B8%80%E8%BF%87%E7%A8%8B%E6%80%8E%E6%A0%B7%E8%AF%BB"><span class="post-toc-text">张逸的统一过程怎样读</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E8%AE%A9%E5%90%8C%E4%B8%80%E4%B8%AA%E8%AF%8D%E7%AE%97%E5%87%BA%E5%90%8C%E4%B8%80%E4%B8%AA%E6%95%B0"><span class="post-toc-text">二、先让同一个词算出同一个数</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%BB%9F%E4%B8%80%E8%AF%AD%E8%A8%80%E7%9A%84%E6%9C%80%E4%BD%8E%E6%A3%80%E9%AA%8C%E6%98%AF%E8%83%BD%E7%AE%97%E5%AF%B9%E8%B4%A6"><span class="post-toc-text">统一语言的最低检验是能算对账</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%84%BF%E6%99%AF%E4%BC%9A%E6%94%B9%E5%8F%98%E9%9C%80%E6%B1%82%E6%B8%85%E5%8D%95"><span class="post-toc-text">愿景会改变需求清单</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%80%8E%E6%A0%B7%E4%BB%8E%E4%B8%80%E6%9D%A1%E6%B5%81%E7%A8%8B%E4%B8%AD%E5%88%87%E5%87%BA%E4%B8%9A%E5%8A%A1%E6%9C%8D%E5%8A%A1"><span class="post-toc-text">怎样从一条流程中切出业务服务</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E4%BB%8E%E4%B8%80%E6%AC%A1%E5%8F%91%E5%B8%83%E6%8E%A8%E5%AF%BC%E5%87%BA%E4%B8%89%E6%96%B9%E5%8D%8F%E4%BD%9C"><span class="post-toc-text">三、从一次发布推导出三方协作</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%8A%8A%E7%AC%AC-11-%E7%AB%A0%E7%9A%84%E5%8F%91%E5%B8%83%E8%A7%84%E7%BA%A6%E6%8C%89%E5%86%B3%E5%AE%9A%E6%9D%83%E9%87%8D%E6%8E%92"><span class="post-toc-text">把第 11 章的发布规约按决定权重排</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E8%87%AA%E6%B2%BB%E5%8F%AF%E4%BB%A5%E4%BB%8E%E4%B8%A4%E4%B8%AA%E5%8F%98%E5%8C%96%E6%96%B9%E5%90%91%E6%A3%80%E6%9F%A5"><span class="post-toc-text">自治可以从两个变化方向检查</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E8%B0%83%E7%94%A8%E7%AE%AD%E5%A4%B4%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%B8%B8%E6%96%B9%E5%90%91%E4%B8%BA%E4%BB%80%E4%B9%88%E7%9B%B8%E5%8F%8D"><span class="post-toc-text">调用箭头与上下游方向为什么相反</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BB%8E%E9%81%97%E6%BC%8F%E7%9A%84%E5%90%8D%E8%AF%8D%E8%BF%BD%E5%88%B0%E9%81%97%E6%BC%8F%E7%9A%84%E8%B4%A3%E4%BB%BB"><span class="post-toc-text">四、从遗漏的名词追到遗漏的责任</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E7%AC%94%E9%80%80%E6%AC%BE%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E8%BF%99%E4%B9%88%E5%A4%9A%E8%AE%B0%E5%BD%95"><span class="post-toc-text">一笔退款为什么需要这么多记录</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%89%E4%B8%AA%E5%B8%B8%E6%B7%B7%E7%9A%84%E5%88%A4%E6%96%AD"><span class="post-toc-text">三个常混的判断</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E6%8A%8A%E8%A7%84%E5%88%99%E6%94%BE%E5%88%B0%E8%83%BD%E7%8B%AC%E7%AB%8B%E9%AA%8C%E8%AF%81%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="post-toc-text">五、把规则放到能独立验证的地方</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E8%96%AA%E8%B5%84%E6%A1%88%E4%BE%8B%E5%85%88%E6%B5%8B%E6%94%AF%E4%BB%98%E6%97%A5%EF%BC%8C%E5%86%8D%E6%B5%8B%E9%87%91%E9%A2%9D"><span class="post-toc-text">薪资案例先测支付日，再测金额</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%B5%8B%E8%AF%95%E5%A6%82%E4%BD%95%E5%8F%8D%E8%BF%87%E6%9D%A5%E6%A3%80%E6%9F%A5%E6%9E%B6%E6%9E%84"><span class="post-toc-text">测试如何反过来检查架构</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E8%BE%B9%E7%95%8C%E5%AE%9A%E4%B8%8B%E6%9D%A5%E4%BB%A5%E5%90%8E%EF%BC%8C%E8%BF%98%E5%89%A9%E5%93%AA%E4%BA%9B%E9%80%89%E6%8B%A9"><span class="post-toc-text">六、边界定下来以后，还剩哪些选择</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%9B%9B%E4%BB%BD%E9%99%84%E5%BD%95%EF%BC%8C%E5%90%84%E8%A7%A3%E5%86%B3%E4%B8%80%E6%AC%A1%E5%8F%96%E8%88%8D"><span class="post-toc-text">四份附录，各解决一次取舍</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E5%90%88%E4%B8%8A%E4%B9%A6%EF%BC%8C%E7%94%A8%E4%B8%80%E6%AC%A1%E9%9C%80%E6%B1%82%E5%8F%98%E5%8C%96%E8%87%AA%E6%B5%8B"><span class="post-toc-text">七、合上书，用一次需求变化自测</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>作者点击一次「发布」，平台要检查标题、审核内容、改变作品状态，还要通知订阅者。数起来有四步。站在作者面前，平台承诺完成几件事？站在开发团队里，这些事又该归谁管？</p>
+<p>张逸在第 6 章把这次交互算作<strong>一个业务服务</strong>，到第 11 章却画出了<strong>三个限界上下文</strong>。两次计数各有依据。把两章连起来读，才看得出需求分析如何影响接口设计，也看得出一句「发布成功」还留下了哪些验收问题。</p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>底本与范围</strong>　张逸著，人民邮电出版社，2021 年 7 月，ISBN 9787115566232。依据单行本 EPUB 第 1—20 章可见正文分章选读，重点读第 3—6、9—11、14—19 章，另参照附录 A—D。这个版本有缺文，多处停在引图句，例如第 9 章止于图 9-9 前，第 12 章止于图 12-6 前，第 15、16、17 章分别只读到 15.4.3、16.2.1、17.3.2 的部分内容。目录另列的聚合协作、服务驱动设计详解和薪资案例后续等不算已读。以下按章节回查，图表为笔记重组，另作的计算、测试与判断标明为推演。</p>
+</blockquote>
+<h2 id="一、一个设计决定究竟在解决什么困难"><a href="#一、一个设计决定究竟在解决什么困难" class="headerlink" title="一、一个设计决定究竟在解决什么困难"></a>一、一个设计决定究竟在解决什么困难</h2><p><strong>回查 1.2—1.3、2.1—2.3、3.1—3.2。</strong> 作者把软件复杂度放在人能否理解现状、能否预测未来这两个问题下讨论。前一个问题有规模和结构两面。代码少，依赖关系仍可能很难解释。项目已经分层，若每一层都能作同一种业务决定，读者还是要追遍调用链才能找到规则。</p>
+<p>预测的困难在教育产品的 UI 引擎案例里很具体。作者为设想中的扩展引入抽象，额外的概念立刻成了团队的学习负担，预想的变化却没有发生。另一个极端是设计不足，下一次真实变化会迫使多处一起改。两边的代价发生在不同时间，不能靠「多留几个接口」同时消掉。</p>
+<p>第 2 章的项目管理例子提供了更可靠的抽象起点。不同开发流程都要制订计划，有的按阶段安排，有的按发布安排。先规定阶段必须包含发布，碰到反过来组织工作的流程就很难办。继续往下问，活动落实到具体任务时，才有计划与实际起止时间、工作量、优先级和承担人。<strong>共同使用一个词，和共同遵守一组约束，是两种强度的证据。</strong></p>
+<h3 id="张逸的统一过程怎样读"><a href="#张逸的统一过程怎样读" class="headerlink" title="张逸的统一过程怎样读"></a>张逸的统一过程怎样读</h3><p>作者认为，模式能描述一项设计，初学者仍会困惑于何时使用、从哪里取得输入、怎样知道已经做够。他把阶段放在时间轴上，把工作流放在另一轴上。阶段标出当前要做成的决定，工作流可以跨阶段重复，投入比重随之改变。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要工作</th>
+<th>可以交给下一步的证据</th>
+<th>复习时反问（推演）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全局分析</td>
+<td>先定价值需求，再梳理业务需求</td>
+<td>全局分析规格说明书，业务服务是需求单元</td>
+<td>每一项功能都找得到请求者和收益吗？</td>
+</tr>
+<tr>
+<td>架构映射</td>
+<td>从组织、业务、系统三个层次安排边界</td>
+<td>战略设计方案，含系统关系、上下文协作和服务契约</td>
+<td>谁有权决定一次请求能否成功？</td>
+</tr>
+<tr>
+<td>领域建模</td>
+<td>共同分析概念，设计对象协作，编写并验证实现</td>
+<td>规约和概念图、聚合类图与序列、产品代码与测试代码</td>
+<td>哪个测试能证明这个概念确实改变了行为？</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">flowchart TD
+    Value[利益相关者与系统愿景] --&gt; Scope[系统范围]
+    Scope --&gt; System[系统上下文与伴生系统]
+    Scope --&gt; Flow[业务流程与场景]
+    Flow --&gt; Service[角色发起的业务服务]
+    Service --&gt; Spec[触发条件、基本流程、替代流程、验收标准]
+    System --&gt; Context[限界上下文]
+    Service --&gt; Context
+    Spec --&gt; Sequence[服务序列与契约]
+    Context --&gt; Sequence
+    Sequence --&gt; Model[聚合与协作对象]
+    Spec --&gt; Tests[可验证的业务分支]
+    Model --&gt; Tests
+    Tests -.发现未说明的规则.-&gt; Spec</pre>
+
+<p>图中的反馈箭头是我的读法。第 13 章给出了实际的交叠点，先启阶段做架构映射时，某些核心业务服务已经需要细化规约。否则根本看不到谁得向谁请求帮助。把所有规约拖到编码前一天才写，边界划分便少了一份重要依据。</p>
+<h2 id="二、先让同一个词算出同一个数"><a href="#二、先让同一个词算出同一个数" class="headerlink" title="二、先让同一个词算出同一个数"></a>二、先让同一个词算出同一个数</h2><p><strong>回查 4.1—4.3、5.1—5.4、6.1—6.2、20.3。</strong> 全局分析的五问各有落点。谁关心结果，找利益相关者。为什么值得做，写系统愿景。做到哪里，定系统范围。什么时候发生，梳理业务流程。具体提供什么，列业务服务。实现技术暂时留到后面。</p>
+<h3 id="统一语言的最低检验是能算对账"><a href="#统一语言的最低检验是能算对账" class="headerlink" title="统一语言的最低检验是能算对账"></a>统一语言的最低检验是能算对账</h3><p>第 4 章的 CZ5724 从北京经武汉到广州。北京到武汉有 105 人，北京到广州有 14 人，武汉到广州有 83 人。问题出在中间这 14 人身上。他们买了一段起讫行程，却占用了两个航段的运力。</p>
+<table>
+<thead>
+<tr>
+<th>统计口径</th>
+<th align="right">北京到武汉</th>
+<th align="right">北京到广州</th>
+<th align="right">武汉到广州</th>
+<th align="right">合计（按原书数字复算）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>城市对，按旅客起讫地</td>
+<td align="right">105</td>
+<td align="right">14</td>
+<td align="right">83</td>
+<td align="right">202</td>
+</tr>
+<tr>
+<td>航段，按每次起降间承载人数</td>
+<td align="right">119</td>
+<td align="right">无直飞航段</td>
+<td align="right">97</td>
+<td align="right">216</td>
+</tr>
+</tbody></table>
+<p><strong>推演。</strong> 两个总数相差 14，恰是经停旅客多计的一段。若测试数据只有直飞，两个错误地共用实现的指标也会全部通过。编术语表时，给每个容易混淆的词配一个让两种算法产生不同结果的例子，比再加一栏英文缩写更有用。</p>
+<h3 id="愿景会改变需求清单"><a href="#愿景会改变需求清单" class="headerlink" title="愿景会改变需求清单"></a>愿景会改变需求清单</h3><p>文学平台在画商业模式画布时，起初遗漏了知名作家。讨论收入、影响力和品牌后，才想到邀请他们入驻，继而发现作家协会可能成为合作方。客户细分和重要合作之间有反馈，按表格顺序填完一轮并不能保证找全参与者。</p>
+<p>第 20 章的内部系统 EAS 也漏过人，漏的是集团决策者。客户需要 20 名不同层次的 Java 开发人员，市场部门签约前得知道能否配齐。人员够，要核算成本。人员不够，就得从储备中找人或提前招聘。只听每天录入考勤的人，很容易把产品做成员工台账，管理层最急的供需判断仍然要靠临时打电话。</p>
+<p>这里还可以看出支持者与受益者的区别。能给系统提供资源、推动交付的人，与使用结果做决定的人可能重合，也可能分开。内部产品没有直接销售收入，仍可沿着成本控制和交付支持追问价值。</p>
+<h3 id="怎样从一条流程中切出业务服务"><a href="#怎样从一条流程中切出业务服务" class="headerlink" title="怎样从一条流程中切出业务服务"></a>怎样从一条流程中切出业务服务</h3><p>第 6 章先按时间和阶段目标划出场景，再对场景里的活动做三项检查。角色能从中取得什么价值？谁发起请求？这次交互能否完整结束？角色可以是用户、按条件定时触发的策略，也可以是外部伴生系统。</p>
+<table>
+<thead>
+<tr>
+<th>候选活动</th>
+<th>原书用来判断的事实</th>
+<th>归类</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>加入购物车、付款</td>
+<td>加完商品后接个电话就离开，前一动作仍然成立</td>
+<td>两次可分别完成的交互</td>
+</tr>
+<tr>
+<td>算总价、算折扣、增加积分</td>
+<td>收银员执行收款时连续完成这些动作</td>
+<td>收款内部的步骤</td>
+</tr>
+<tr>
+<td>提交订单、验证订单</td>
+<td>顾客要提交订单，订单有效时可能根本察觉不到验证</td>
+<td>前者是业务服务，后者是步骤</td>
+</tr>
+<tr>
+<td>发布作品、检查违规、发送通知</td>
+<td>作者发起发布，平台为兑现发布承诺才执行其余动作</td>
+<td>一项面向作者的服务，内部有多方协作</td>
+</tr>
+</tbody></table>
+<p><strong>推演。</strong> 如果编辑能独立发起「预审」，收到审核意见后自行决定要不要发布，那么预审便有自己的发起者、结果和结束点。原先的内部检查可能被新业务服务复用。一个动词属于哪一层，取决于当时的交互约定。</p>
+<h2 id="三、从一次发布推导出三方协作"><a href="#三、从一次发布推导出三方协作" class="headerlink" title="三、从一次发布推导出三方协作"></a>三、从一次发布推导出三方协作</h2><p><strong>回查 7.1—7.3、8.1—8.3、9.2、10.1—10.4、11.1—11.3。</strong> 同构系统的思路可以沿三层图来读。组织级先把目标系统当成整体，标出谁在外面与它协作。业务级把相关知识和能力放进限界上下文。再看系统分层、团队如何承接这些职责。团队若按技术层分开，改一次完整业务可能要在多组之间排队，沟通成本也是设计代价。</p>
+<p>第 8 章网上书店的业务序列图只要求说明顾客、书店和伴生系统各自做什么。到了第 11 章，服务序列图才打开目标系统，追踪内部上下文怎样接力。两张图可以画同一笔请求，但观察尺度不同。</p>
+<h3 id="把第-11-章的发布规约按决定权重排"><a href="#把第-11-章的发布规约按决定权重排" class="headerlink" title="把第 11 章的发布规约按决定权重排"></a>把第 11 章的发布规约按决定权重排</h3><table>
+<thead>
+<tr>
+<th>决定</th>
+<th>掌握知识的一方</th>
+<th>失败或成功时可观察的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题、类型、正文是否满足发布标准</td>
+<td>作品上下文</td>
+<td>缺项或格式不对时提示未达标准</td>
+</tr>
+<tr>
+<td>内容能否通过违规检查</td>
+<td>合规上下文</td>
+<td>违规时阻止发布，给出相应提示</td>
+</tr>
+<tr>
+<td>能否把作品改为已发布</td>
+<td>作品上下文</td>
+<td>失败要说明原因，成功后订阅者可阅读</td>
+</tr>
+<tr>
+<td>谁订阅了作品</td>
+<td>作品上下文</td>
+<td>决定通知对象，订阅知识仍留在作品一侧</td>
+</tr>
+<tr>
+<td>怎样送达站内通知</td>
+<td>通知上下文</td>
+<td>订阅者收到发布通知</td>
+</tr>
+</tbody></table>
+<pre class="mermaid">sequenceDiagram
+    actor Author as 作者
+    participant Work as 作品上下文
+    participant Review as 合规上下文
+    participant Bus as 事件总线
+    participant Notice as 通知上下文
+    Author-&gt;&gt;Work: 请求发布
+    Work-&gt;&gt;Work: 检查标题、类型和正文
+    alt 不符合发布标准
+        Work--&gt;&gt;Author: 提示未达标准
+    else 基本属性合格
+        Work-&gt;&gt;Review: 检查内容
+        Review--&gt;&gt;Work: 返回检查结果
+        alt 内容违规
+            Work--&gt;&gt;Author: 禁止发布
+        else 合规
+            Work-&gt;&gt;Work: 执行发布
+            alt 发布失败
+                Work--&gt;&gt;Author: 说明失败原因
+            else 发布成功
+                Work-&gt;&gt;Bus: 发布应用事件
+                Bus--&gt;&gt;Notice: 投递已订阅的事件
+                Notice-&gt;&gt;Notice: 发送站内通知
+            end
+        end
+    end</pre>
+
+<p>第 6 章的一次完整交互对应一个面向角色的入口。第 11 章把入口细化为 <code>LiteratureController.publish</code>，内部还需要 <code>CensorshipResource.censor</code>。前者是命令，后者在书中列为查询。通知可以异步，合规结果却是继续发布的前提。<strong>验收标准列的是要兑现的结果，序列图还得交代哪些结果必须先取得。</strong></p>
+<p><strong>按规约推演的验收题。</strong> 标题最多 50 个字符，书中特别约定汉字按两个字符计，只允许汉字、英文字符和数字。25 个汉字恰好达到上限，再添一个数字就超限。24 个汉字加两个数字仍合格，若把数字换成标点，长度合格也要拒绝。把长度和字符种类拆开测，失败时才能知道坏了哪条规则。</p>
+<p>还有一个规约没有直接回答的问题。作品已经可读，通知尚未送达，这时作者看到什么？若允许异步，验收时要分开观察作品状态和通知结果，还要约定等多久才算未送达。这里是从书中异步方案引出的待确认项，原例没有给时限。</p>
+<h3 id="自治可以从两个变化方向检查"><a href="#自治可以从两个变化方向检查" class="headerlink" title="自治可以从两个变化方向检查"></a>自治可以从两个变化方向检查</h3><p>第 9 章用供应链的 <code>Product</code> 说明，采购关心进价、最小起订量和供货周期，运输关心长宽高。把两边所有属性放进一个类，很容易让每一方都得理解另一方的变化。对同一件实物，各方可以分别掌握履职所需的知识。</p>
+<table>
+<thead>
+<tr>
+<th>自治要素</th>
+<th>在发布案例中的检查（推演）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最小完备</td>
+<td>作品一侧能判断标题是否合格，又无须保存全套合规规则</td>
+</tr>
+<tr>
+<td>自我履行</td>
+<td>作品自己决定状态转换，通知方不直接修改作品状态</td>
+</tr>
+<tr>
+<td>稳定空间</td>
+<td>合规方更换响应格式，作品一侧能否把变化挡在适配器里？</td>
+</tr>
+<tr>
+<td>独立进化</td>
+<td>作品内部重组订阅关系，通知方是否仍能按原契约工作？</td>
+</tr>
+</tbody></table>
+<p>后两项很容易背反。稳定空间看外部变化传进来多远，靠抽象隔开外部依赖。独立进化看内部变化传出去多远，靠封装收住内部细节。</p>
+<h3 id="调用箭头与上下游方向为什么相反"><a href="#调用箭头与上下游方向为什么相反" class="headerlink" title="调用箭头与上下游方向为什么相反"></a>调用箭头与上下游方向为什么相反</h3><p>第 10 章中，订单向库存请求检查和锁定。库存改变接口，订单需要适应，所以库存是上游。判断上下游要追知识和变化的影响方向。还有一种误判来自业务叙述中的主语，顾客提交订单，并不能据此推出一个「客户上下文」正在调用订单，实际调用方可以是前端界面。</p>
+<pre class="mermaid">flowchart LR
+    Order[订单领域模型] --&gt; Port[订单定义的库存端口]
+    Adapter[下游防腐层中的适配器] --&gt;|实现| Port
+    Adapter --&gt;|按发布语言发出请求| Inventory[上游库存开放主机服务]
+    Inventory -.响应格式变化先影响.-&gt; Adapter
+    Adapter --&gt;|转换成本地概念| Order</pre>
+
+<table>
+<thead>
+<tr>
+<th>第 10 章的两类模式</th>
+<th>需要决定的事</th>
+<th>容易忽略的代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开放主机服务、发布语言</td>
+<td>上游提供哪些稳定能力，双方按什么结构解释消息</td>
+<td>开放接口仍要维护消息含义</td>
+</tr>
+<tr>
+<td>防腐层</td>
+<td>下游在哪里把外部术语翻译为自己的概念</td>
+<td>翻译代码也要随外部契约更新</td>
+</tr>
+<tr>
+<td>共享内核</td>
+<td>哪一小块模型双方愿意共同维护</td>
+<td>修改共享部分需要协调</td>
+</tr>
+<tr>
+<td>合作者、客户方与供应方</td>
+<td>双方共同推进，还是由供应方把客户诉求纳入安排</td>
+<td>技术接口本身不能保证协作优先级</td>
+</tr>
+<tr>
+<td>发布者与订阅者、遵奉者、分离方式</td>
+<td>订阅事实、接受上游模型，或干脆各自实现</td>
+<td>分别要考虑事件含义、下游自主性、重复建设</td>
+</tr>
+</tbody></table>
+<p>第 11 章再从转账举例说明契约的分寸。消费者有义务提供有效的源账户、目标账户和金额，提供者有义务告知结果。既然提供者能自己取得账户资料，消费者提供两个标识和金额就够了。把整个账户传过去，会让调用方承担更多构造和理解对象的工作。</p>
+<h2 id="四、从遗漏的名词追到遗漏的责任"><a href="#四、从遗漏的名词追到遗漏的责任" class="headerlink" title="四、从遗漏的名词追到遗漏的责任"></a>四、从遗漏的名词追到遗漏的责任</h2><p><strong>回查 13.1—13.3、14.1—14.4、15.2—15.4。</strong> 轨道交通线网图保留换乘和站序，容许地理比例失真。领域模型也有用途。挑选概念时，最有用的问题是少了它会导致什么判断做不出来。</p>
+<p>第 14 章的快速建模法先从规约提取名词，再看动词产生了哪些必须保留的事实，接着归纳抽象、确定关系。第二步特别容易误读。此时还没到把动词写成类方法的时候，重点是找出某个时刻或时段产生的过程数据，即时标对象。</p>
+<h3 id="一笔退款为什么需要这么多记录"><a href="#一笔退款为什么需要这么多记录" class="headerlink" title="一笔退款为什么需要这么多记录"></a>一笔退款为什么需要这么多记录</h3><table>
+<thead>
+<tr>
+<th>原书订票时间线</th>
+<th>模型中出现的事实</th>
+<th>缺少时回答不了的问题（推演）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6 月 6 日 16:30 登录</td>
+<td>本例未把登录请求列为业务过程数据</td>
+<td>登录本身能证明买了票吗？</td>
+</tr>
+<tr>
+<td>16:40 提交并支付</td>
+<td>订单、支付凭证、航班预订</td>
+<td>旅客付了什么钱，取得什么权益？</td>
+</tr>
+<tr>
+<td>17:00 订票成功</td>
+<td>通知之外还有结算所需的交易记录</td>
+<td>发过通知能否证明账已结清？</td>
+</tr>
+<tr>
+<td>18:20 取消并申请退款</td>
+<td>订单变化、退款请求</td>
+<td>谁提出了哪一笔退款要求？</td>
+</tr>
+<tr>
+<td>18:22 管理员审核并发起退款</td>
+<td>审核记录、退款记录</td>
+<td>谁批准，批准后是否开始执行？</td>
+</tr>
+<tr>
+<td>18:23 取消成功</td>
+<td>订单状态变化</td>
+<td>出行权益是否还有效？</td>
+</tr>
+<tr>
+<td>6 月 7 日 18:30 退款成功</td>
+<td>与支付中介之间的交易</td>
+<td>钱实际何时退成？</td>
+</tr>
+</tbody></table>
+<p>这张表解释了为何单独一个 <code>status</code> 很难承担所有解释责任。6 日 18:23 到 7 日 18:30，取消已经成立，退款交易还没有成功。把两件事压成「已取消」会失去账务信息，压成「退款中」又很难直接表达旅客权益。</p>
+<pre class="mermaid">flowchart TD
+    Action[从业务规约中找动词] --&gt; Moment[定位发生时刻或持续时段]
+    Moment --&gt; Loss{丢失这个事实会影响管理、权益或账务吗？}
+    Loss --&gt;|会| Record[补入时标对象]
+    Loss --&gt;|本场景不会| Skip[暂不作为领域过程数据]
+    Record --&gt; Check{名词模型已表达吗？}
+    Check --&gt;|已表达| Refine[核对关系与时间含义]
+    Check --&gt;|遗漏| Add[补上概念并回查相关角色]
+    Add --&gt; Refine</pre>
+
+<p>书中借阅产生借阅记录，取款产生交易，薪资支付也能找出名词扫描漏掉的支付记录。验证订单只产生眼前要用的结果，在该例中便跳过。<strong>推演。</strong> 若后来要向审计人员证明某时按哪版规则检查过，就应重新评估验证记录。领域模型里没有某个对象，也不能据此推断技术日志应当删掉。</p>
+<h3 id="三个常混的判断"><a href="#三个常混的判断" class="headerlink" title="三个常混的判断"></a>三个常混的判断</h3><table>
+<thead>
+<tr>
+<th>判断</th>
+<th>书中例子</th>
+<th>真正需要追问的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实体与值对象</td>
+<td>员工忘打卡，申诉后旷工状态被改正</td>
+<td>修改后仍要认作同一条出勤记录吗？若要，就需要稳定身份</td>
+</tr>
+<tr>
+<td>值对象与内建类型</td>
+<td>结算周期 <code>Period</code> 用起止日期表达，能按年月构造</td>
+<td>多处都要维护同一种合法性与计算规则吗？若要，可把行为收回概念内部</td>
+</tr>
+<tr>
+<td>对象包含与 DDD 聚合</td>
+<td>一个账户有关联的多笔交易，书中把账户和交易划为不同聚合</td>
+<td>哪些对象必须由同一个边界维护不变量和一致性？</td>
+</tr>
+</tbody></table>
+<p>实体允许属性变化，身份连续。值对象按值判断相等，采用不可变设计时，变化通过产生新值表达。两者的差异也关系到生命周期，是否必须找回当初那个对象，能否用等值对象替换。数据库恰好有主键，并不能替业务回答出勤纠错的问题。</p>
+<p>聚合把复杂对象图收成一个对外可用的整体，由根实体对外承担访问职责。账户能导航到交易，只能说明对象之间有关系。若据此把所有历史交易都纳入每次账户变动，设计者还欠一个解释，究竟哪条业务规则要求它们一起保持一致？</p>
+<h2 id="五、把规则放到能独立验证的地方"><a href="#五、把规则放到能独立验证的地方" class="headerlink" title="五、把规则放到能独立验证的地方"></a>五、把规则放到能独立验证的地方</h2><p><strong>回查 12.1、16.1、17.1—17.3、19.2—19.3。</strong> 第 12 章从六边形架构讲起，结合第 16 章角色构造型和第 19 章资源库例子，可以把菱形对称架构读成两次隔离。北向隔离外部请求如何进入，南向隔离内部能力如何取得外部资源。两头都要转换信息，领域对象才不用同时理解网络消息和数据库结构。</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>书中职责</th>
+<th>把职责放错后会怎样（推演）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>北向远程服务、消息对象与装配器</td>
+<td>接受外部请求，转换消息与领域信息</td>
+<td>更换传输格式时要改工资计算</td>
+</tr>
+<tr>
+<td>应用服务</td>
+<td>组织一次用例，委派给领域服务和聚合</td>
+<td>每增一个入口就得抄一份加班规则</td>
+</tr>
+<tr>
+<td>聚合内的实体、值对象</td>
+<td>持有信息，完成依靠这些信息就能做出的判断</td>
+<td>对象只剩取值方法，规则散到调用者手中</td>
+</tr>
+<tr>
+<td>领域服务</td>
+<td>承担单个聚合无法自然负责的领域行为，必要时协调聚合与端口</td>
+<td>聚合为取得外部资料而直接依赖数据库</td>
+</tr>
+<tr>
+<td>工厂</td>
+<td>组装内部关系，交付可用的聚合</td>
+<td>每个调用者都得知道怎样拼装内部成员</td>
+</tr>
+<tr>
+<td>南向端口与适配器</td>
+<td>内部声明所需能力，外部实现具体访问</td>
+<td>更换存储方案会牵连领域规则</td>
+</tr>
+</tbody></table>
+<p><strong>应用服务和领域服务都可能协调，差别在哪里？</strong> 应用服务掌握一次用例要委派哪些工作。领域层若需要依据业务知识决定多个对象如何配合，作者允许领域服务承担这部分判断。信息已在一个对象手上、行为又只依赖这些信息时，优先让它自己做。这个分配顺序给「信息专家」原则加上了可检查的依据。</p>
+<h3 id="薪资案例先测支付日，再测金额"><a href="#薪资案例先测支付日，再测金额" class="headerlink" title="薪资案例先测支付日，再测金额"></a>薪资案例先测支付日，再测金额</h3><p>第 17 章把发薪拆成判断日期、按雇员种类计算、向账户转账、发送工资条等工作。非支付日直接退出。支付失败要解释原因并发邮件给财务人员。把失败分支写在计算公式旁边，才看得出工资算对只是服务验收的一部分。</p>
+<table>
+<thead>
+<tr>
+<th>雇员</th>
+<th>支付日</th>
+<th>规则与容易漏掉的边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>钟点工</td>
+<td>每周五</td>
+<td>未交卡按未工作，一张卡工时为 1—12 小时，每天超过 8 小时的部分按 1.5 倍</td>
+</tr>
+<tr>
+<td>月薪雇员</td>
+<td>每月最后一个工作日</td>
+<td>旷工扣日薪，迟到或早退扣日薪的 20%</td>
+</tr>
+<tr>
+<td>销售人员</td>
+<td>隔周周五</td>
+<td>依据销售凭条算酬金，缺凭条时酬金为零</td>
+</tr>
+</tbody></table>
+<p><strong>推演一组能区分错误实现的测试。</strong> 设时薪为 100，比较两个都报了 16 小时的工作周期，只看其中两天，其余天均未工作。</p>
+<table>
+<thead>
+<tr>
+<th align="right">第一天</th>
+<th align="right">第二天</th>
+<th>按日计算</th>
+<th align="right">两天合计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">8</td>
+<td align="right">8</td>
+<td>800 加 800</td>
+<td align="right">1600</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td align="right">6</td>
+<td>800 加 300，再加 600</td>
+<td align="right">1700</td>
+</tr>
+<tr>
+<td align="right">12</td>
+<td align="right">4</td>
+<td>800 加 600，再加 400</td>
+<td align="right">1800</td>
+</tr>
+</tbody></table>
+<p>先把周期内所有小时加总，就永远算不出这三种结果。每天的分布是计算所需的领域信息。再补两对边界，未提交与提交 0 小时要区分，前者有缺省规则，后者违反卡片下限。12 小时和 13 小时也要分开，后者不能靠多付加班费变成合法输入。隔周支付则还需要一个参照周，不能仅凭当天是周五下结论。</p>
+<h3 id="测试如何反过来检查架构"><a href="#测试如何反过来检查架构" class="headerlink" title="测试如何反过来检查架构"></a>测试如何反过来检查架构</h3><pre class="mermaid">flowchart TD
+    Payroll[发薪业务服务] --&gt; Calendar[是否到支付日]
+    Calendar --&gt;|否| Stop[退出]
+    Calendar --&gt;|是| Compute[按雇员规则计算薪资]
+    Compute --&gt; Transfer[通过端口发起转账]
+    Transfer --&gt;|成功| Slip[通知雇员并发送工资条]
+    Transfer --&gt;|失败| Finance[给出原因并通知财务]
+    Unit[固定日期和工时的单元测试] -.验证.-&gt; Compute
+    Stub[替换端口的协作测试] -.验证结果分支.-&gt; Transfer
+    Integration[真实适配器的集成测试] -.验证技术连接.-&gt; Transfer</pre>
+
+<p>图中测试分配是据第 17、19 章推演。书里把服务驱动设计的任务拆解与测试驱动开发接起来，先从外向内找职责，再用小步的测试、开发、重构检验分配。一个测试只验证一个明确分支，固定时间等条件，避免不同用例共享可变状态。简单设计的次序也有意义，先通过测试，再消除重复、表达意图，满足这些以后才谈减少不必要的设计元素。</p>
+<p>第 19 章有个比目录分层更具体的检验。提交工时卡时，领域服务根据 <code>EmployeeId</code> 从资源库重建 <code>HourlyEmployee</code>，再由雇员对象处理提交。书中 ORM 示例把重建对象附着到持久化上下文，框架可以跟踪变更。单元测试可以模拟资源库，却无法证明真实映射会保留这次修改。资源库实现需要另做集成测试。</p>
+<p><strong>推演。</strong> 集成测试保存后，换一个持久化上下文重新读取，再检查工时卡。若一直检查手中那个对象，即使根本没有写进数据库，也可能得到正确结果。</p>
+<p>同一章的 <code>Period</code> 还有另一层意义。它参与薪资结算，持有日期并封装行为，却可以在计算时临时产生，无须单独管理身份和持久化。领域模型比数据库映射的集合更丰富。设计时先问「计算需要什么概念」，之后再问「下一次操作需要找回什么」。</p>
+<h2 id="六、边界定下来以后，还剩哪些选择"><a href="#六、边界定下来以后，还剩哪些选择" class="headerlink" title="六、边界定下来以后，还剩哪些选择"></a>六、边界定下来以后，还剩哪些选择</h2><p><strong>回查 18.1—18.2、19.1—19.3、20.1—20.3、附录 A—D。</strong> 限界上下文明确了模型和知识的边界，部署方式仍要根据质量属性选择。第 18 章给出的谨慎做法是，微服务边界还看不清时，先让较粗的服务容纳多个有明确代码边界的上下文，内部采用进程内通信。</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>能得到什么</th>
+<th>还要承担什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同进程，按上下文控制代码访问</td>
+<td>减少远程通信和服务管理工作</td>
+<td>需要纪律约束直接引用对方内部对象的便利</td>
+</tr>
+<tr>
+<td>分进程、共享数据库</td>
+<td>比较容易利用数据库保持一致性</td>
+<td>危机上下文直接读用户表时，用户表结构也成了隐含契约</td>
+</tr>
+<tr>
+<td>进程和数据都隔开</td>
+<td>内部表结构有更大的独立变化空间</td>
+<td>跨边界取数、一致性和通信失败都要处理</td>
+</tr>
+</tbody></table>
+<p>第 19 章把这个问题往前推了一步。几个领域对象即使技术上能映射到同一张表，将来若按不同边界迁移，数据拆分的成本仍在。术语也有类似问题，团队都用 <code>VO</code>，却有人指展示对象，有人指值对象，设计讨论便会把两个层次混在一起。业务词典之外，设计术语也需要明确含义。</p>
+<h3 id="四份附录，各解决一次取舍"><a href="#四份附录，各解决一次取舍" class="headerlink" title="四份附录，各解决一次取舍"></a>四份附录，各解决一次取舍</h3><ul>
+<li><strong>附录 A，何时值得引入对象模型。</strong> 好友邀请例子展示了按请求组织的事务脚本。逻辑简单时，顺序读下来很直接。若多项服务反复取出同一批数据、各自执行近似规则，就该检查能否把行为交回掌握信息的对象。对象模型的收益来自规则有了明确归属。</li>
+<li><strong>附录 B，流程暂时说不清怎么办。</strong> 事件风暴先把已经发生的事按时间排开，标记争议和角色，暂缓追问所有起因。商品加入购物车、订单已支付、订单商品已打包，三个关键事件把全景切成商品、订单、库存、物流四段。阶段给出候选边界，仍要回到能力和知识检查自治。</li>
+<li><strong>附录 C，谁来保证设计能够执行。</strong> 同一阶段分业务、技术、管理三个角度。全局分析时，技术人员还要梳理风险、假设、问题、依赖，即 RAID，并确认质量属性。架构映射时再把物理边界和团队组织放进来。业务服务可以成为迭代中的用户故事。</li>
+<li><strong>附录 D，文档写到哪里。</strong> 全局分析保留价值需求和业务需求。架构方案记录系统协作、业务组件、应用组件和子领域。契约既写提供者、消费者、操作类型与对应业务服务，也写幂等性、同步或异步、性能和兼容性等约束。用这些字段回看发布案例，就会发现通知时限尚待澄清。</li>
+</ul>
+<h2 id="七、合上书，用一次需求变化自测"><a href="#七、合上书，用一次需求变化自测" class="headerlink" title="七、合上书，用一次需求变化自测"></a>七、合上书，用一次需求变化自测</h2><p><strong>以下是综合推演。</strong> 假设文学平台新增要求，作者能在发布前单独送审，审核通过后仍可改正文。哪几处设计要重新讨论？</p>
+<ol>
+<li><strong>业务服务。</strong> 送审后作者可以离开，审核结果本身有价值。把送审和发布分开描述，各自写出触发者、结果和失败路径。</li>
+<li><strong>统一语言。</strong> 「作品通过审核」可能过于宽泛。先请业务方确认，审核针对整部作品、某次提交，还是某个内容版本。</li>
+<li><strong>过程数据。</strong> 若平台需要解释某次发布依据哪次审核，单一的通过标记就不够。需要能关联审核对象、结果与当时内容的记录。</li>
+<li><strong>上下文契约。</strong> 作品方掌握当前内容，合规方掌握审核结论。双方至少要能指认同一份送审内容。由哪一方判定旧结论可否沿用，必须有明确约定。</li>
+<li><strong>验收。</strong> 若业务确认改正文就须重审，最有辨别力的例子是甲版已通过、乙版修改后沿用甲版结论。此时应拒绝发布乙版，也不应发出乙版已发布的通知。另测甲版未改时可正常发布，防止把所有请求都拒绝的实现误当成正确。</li>
+</ol>
+<p>回看第 20 章的四项能力，需求分析决定能否发现「送审」已成为独立目标，领域建模决定能否表达版本和审核的关系，架构设计决定谁掌握哪项事实，敏捷迭代决定团队能否用一组小而明确的例子验证变更。整本书最值得带进评审会的问题是，<strong>当业务人员说「已经通过了」时，我们能不能指出，究竟是哪一份内容、在哪一次审核中通过了？</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-13</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84/'>
+                            软件架构
+                        </a>
+                    
+                        <a href='/tags/%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90/'>
+                            需求分析
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E9%A9%B1%E5%8A%A8%E8%AE%BE%E8%AE%A1/'>
+                            领域驱动设计
+                        </a>
+                    
+                        <a href='/tags/%E9%A2%86%E5%9F%9F%E5%BB%BA%E6%A8%A1/'>
+                            领域建模
+                        </a>
+                    
+                        <a href='/tags/%E5%BC%A0%E9%80%B8/'>
+                            张逸
+                        </a>
+                    
+                        <a href='/tags/%E6%B5%8B%E8%AF%95%E9%A9%B1%E5%8A%A8%E5%BC%80%E5%8F%91/'>
+                            测试驱动开发
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/underlying-logic/'>《底层逻辑》读书笔记：分粥的人为什么要最后拿碗</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/steal-like-an-artist/">《偷师学艺》读书笔记：模仿到哪一步，才会长出自己的风格？</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

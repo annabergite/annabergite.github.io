@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《软件设计的哲学》读书笔记：按一次退格键，几个模块得知道它的含义？" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《软件设计的哲学》读书笔记：按一次退格键，几个模块得知道它的含义？
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-13</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：7.8k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：26分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E6%94%B9%E4%B8%80%E5%A4%84%E9%A2%9C%E8%89%B2%EF%BC%8C%E6%80%8E%E6%A0%B7%E7%9F%A5%E9%81%93%E8%87%AA%E5%B7%B1%E6%94%B9%E5%85%A8%E4%BA%86"><span class="post-toc-text">一、改一处颜色，怎样知道自己改全了</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E6%A8%A1%E5%9D%97%E6%9C%89%E5%A4%9A%E6%B7%B1%EF%BC%8C%E5%8F%96%E5%86%B3%E4%BA%8E%E4%BD%BF%E7%94%A8%E8%80%85%E5%8F%AF%E4%BB%A5%E5%BF%98%E6%8E%89%E5%A4%9A%E5%B0%91%E4%BA%8B"><span class="post-toc-text">二、模块有多深，取决于使用者可以忘掉多少事</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#HTTP-%E8%AF%B7%E6%B1%82%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%AE%80%E5%8D%95%E5%9C%B0%E5%85%88%E8%AF%BB%E5%AE%8C%E5%86%8D%E8%A7%A3%E6%9E%90"><span class="post-toc-text">HTTP 请求为什么不能简单地先读完再解析</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E7%94%A8%E4%B8%80%E4%B8%AA%E7%BC%96%E8%BE%91%E5%99%A8%E6%A3%80%E9%AA%8C%E5%9B%9B%E7%A7%8D%E8%AE%BE%E8%AE%A1%E9%80%89%E6%8B%A9"><span class="post-toc-text">三、用一个编辑器检验四种设计选择</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%85%88%E8%AE%A9%E5%87%A0%E5%A5%97%E6%8E%A5%E5%8F%A3%E5%81%9A%E5%90%8C%E4%B8%80%E9%81%93%E9%A2%98"><span class="post-toc-text">先让几套接口做同一道题</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%A9%BA%E9%80%89%E5%8C%BA%E8%83%BD%E7%9C%81%E6%8E%89%E5%A4%9A%E5%B0%91%E5%88%86%E6%94%AF"><span class="post-toc-text">空选区能省掉多少分支</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E6%AC%A1%E6%92%A4%E9%94%80%E4%B8%BA%E4%BD%95%E9%9C%80%E8%A6%81%E4%B8%80%E9%81%93%E5%9B%B4%E6%A0%8F"><span class="post-toc-text">一次撤销为何需要一道围栏</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%90%88%E5%B9%B6%EF%BC%8C%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E6%8B%86%E5%BC%80"><span class="post-toc-text">四、什么时候合并，什么时候拆开</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E5%BC%82%E5%B8%B8%E8%AE%BE%E8%AE%A1%E5%85%88%E9%97%AE%E6%88%90%E5%8A%9F%E6%84%8F%E5%91%B3%E7%9D%80%E4%BB%80%E4%B9%88"><span class="post-toc-text">五、异常设计先问成功意味着什么</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E6%B3%A8%E9%87%8A%E5%86%99%E4%B8%8D%E4%B8%8B%E5%8E%BB%E6%97%B6%EF%BC%8C%E5%85%88%E6%A3%80%E6%9F%A5%E6%8A%BD%E8%B1%A1"><span class="post-toc-text">六、注释写不下去时，先检查抽象</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%9C%A8%E4%B8%A4%E4%B8%AA%E6%96%B9%E5%90%91%E4%B8%8A%E8%A1%A5%E5%85%85%E4%BF%A1%E6%81%AF"><span class="post-toc-text">在两个方向上补充信息</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%B8%80%E4%B8%AA%E5%90%8D%E5%AD%97%E6%9B%BE%E8%AE%A9%E4%BD%9C%E8%80%85%E6%9F%A5%E4%BA%86%E5%8D%8A%E5%B9%B4"><span class="post-toc-text">一个名字曾让作者查了半年</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%8A%8A%E5%86%99%E6%B3%A8%E9%87%8A%E6%94%BE%E8%BF%9B%E8%AE%BE%E8%AE%A1%E8%BF%87%E7%A8%8B"><span class="post-toc-text">把写注释放进设计过程</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E8%AE%A9%E7%BB%B4%E6%8A%A4%E8%80%85%E8%83%BD%E9%A2%84%E6%B5%8B%E4%B8%8B%E4%B8%80%E8%A1%8C"><span class="post-toc-text">七、让维护者能预测下一行</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E4%B8%80%E6%AC%A1%E6%9B%B4%E5%BF%AB%E4%B9%9F%E6%9B%B4%E5%AE%B9%E6%98%93%E8%AF%BB%E7%9A%84%E4%BC%98%E5%8C%96"><span class="post-toc-text">八、一次更快也更容易读的优化</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E5%90%88%E4%B8%8A%E4%B9%A6%E4%BB%A5%E5%90%8E%EF%BC%8C%E6%8B%BF%E4%B8%80%E6%AC%A1%E9%9C%80%E6%B1%82%E5%8F%98%E6%9B%B4%E5%A4%8D%E4%B9%A0"><span class="post-toc-text">九、合上书以后，拿一次需求变更复习</span></a></li></ol>
+            
+        
+        <div class=".article-gallery"><p>给文本编辑器加一个退格键，最顺手的写法大概是让界面调用文本对象的 <code>backspace</code>。调用只占一行。现在有人问，按下退格键究竟会删掉哪些字符？负责界面的人得打开文本类才能回答。下次加一个按词删除的快捷键，两边又要一起改。</p>
+<p>John Ousterhout 给出的改法让界面代码长了几行，却让这个问题在一处就能答完。顺着这个案例读下去，会发现<strong>一项设计决定放在哪里，决定了以后多少人要理解它、记住它，才能安全地改动程序。</strong></p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>底本与范围</strong>　John Ousterhout《软件设计的哲学》（A Philosophy of Software Design），本地单行本中英对照 PDF，共 408 页。选读前言、第 1–21 章及书末原则和危险信号汇总，重点细读编辑器、HTTP、异常处理、注释与 RAMCloud 性能案例。没有逐句对读两种语言或逐行核查图中代码。下文页码按 PDF 从封面起算，与书末索引所引原版页码有别。图表按书中论证重绘，标有“推演”的段落是我的应用练习。</p>
+</blockquote>
+<h2 id="一、改一处颜色，怎样知道自己改全了"><a href="#一、改一处颜色，怎样知道自己改全了" class="headerlink" title="一、改一处颜色，怎样知道自己改全了"></a>一、改一处颜色，怎样知道自己改全了</h2><p>第 1–3 章，PDF 第 13–57 页，尤其是第 29–35、47–51 页。</p>
+<p>书里给复杂性下了一个可以拿来做评审的定义。凡是系统结构中让人难以理解、难以修改的东西，都算复杂性。作者把各部分的复杂度按开发者在其中花费的时间加权，写成 <code>C = Σ(cp × tp)</code>。这给了维护者一个排序依据。一个很难懂、封装良好、几年才改一次的模块，给团队带来的负担可能小于一个每天都得查用法的简单接口。这里的时间指人的开发时间，和运行时热点是两回事。</p>
+<p>看第 2 章图 2.1。网站每页顶部有一条彩色横幅，产品要换主色。三个版本揭开了三种不同的困难。</p>
+<table>
+<thead>
+<tr>
+<th>设计</th>
+<th>修改者眼前的工作</th>
+<th>暴露的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每页写一遍背景色</td>
+<td>找齐所有页面，逐处替换</td>
+<td><strong>变更放大</strong>。一个决定产生许多编辑点</td>
+</tr>
+<tr>
+<td>各页引用共享颜色</td>
+<td>修改共享值，页面随之变化</td>
+<td>依赖依然存在，但有了明确、可见的表达</td>
+</tr>
+<tr>
+<td>主色共享，部分页面手写深色强调色</td>
+<td>改完主色看似收工，强调色却与新主色失配</td>
+<td><strong>未知的未知</strong>。没有线索提醒人还有一项工作</td>
+</tr>
+<tr>
+<td>知情人靠记忆维护第三版</td>
+<td>必须记得哪些页面有例外、深色应怎样随主色变化</td>
+<td><strong>认知负荷</strong>。即使最后只改两行，也得预先掌握一串事实</td>
+</tr>
+</tbody></table>
+<p>最后一行是把书中的第二种症状代入同一案例。知道有十处要改，尚能逐项核对。相信只需改一处，连核对的念头都不会有。作者因此格外看重第三种症状。</p>
+<pre class="mermaid">flowchart TD
+    A[同一决定散落多处] --&gt; B[各处形成依赖]
+    B --&gt; C[改动需要同步进行]
+    B --&gt; D[修改前要理解更多上下文]
+    E[命名含糊或约定缺失] --&gt; D
+    E --&gt; F[依赖难以发现]
+    B --&gt; F
+    F --&gt; G[遗漏必要改动]
+    G --&gt; H[赶工时补上局部特例]
+    H --&gt; A</pre>
+
+<p>第 3 章的“战术龙卷风”能很快交付功能，后来的同事却得反复处理遗留下来的特殊情况。只按每个人交付的功能计数，维护成本很容易算到别人头上。第 1 章又指出，大系统在动手前很难想清全部细节，开发者得靠增量工作持续修正设计。两章合起来读，战略编程有两种投资时机。</p>
+<ul>
+<li>开始写时，花时间比较接口、找合适的名字、写清行为。此时改一个决定可能只需改几句描述。</li>
+<li>需求变化时，留意哪项旧假设已被打破。若又要给同一个方法加例外，先回头检查抽象。</li>
+</ul>
+<p>作者建议持续投入总开发时间的 <strong>10%–20%</strong>。这是他的经验建议。第 51 页的进度曲线表达的是累计成本的方向，不能据此预测某个项目会在哪周回本。</p>
+<h2 id="二、模块有多深，取决于使用者可以忘掉多少事"><a href="#二、模块有多深，取决于使用者可以忘掉多少事" class="headerlink" title="二、模块有多深，取决于使用者可以忘掉多少事"></a>二、模块有多深，取决于使用者可以忘掉多少事</h2><p>第 4–5 章，PDF 第 58–103 页。</p>
+<p>图 4.1 把模块画成矩形。面积表示实现的功能，顶边长度表示接口的复杂程度。给定一组功能，顶边越短，矩形越深。读图时最容易低估顶边。编译器看得见参数和返回类型，调用者还得知道参数间的关系、何时可以调用、会改变什么状态、失败后怎么办。这些非形式化约定也占宽度。</p>
+<table>
+<thead>
+<tr>
+<th>原书案例</th>
+<th>使用者需要掌握</th>
+<th>藏起来或漏出去的决定</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unix 文件 I&#x2F;O，第 69–72 页</td>
+<td>打开文件、读写字节、调整位置、关闭</td>
+<td>路径查找、磁盘布局、调度与缓存等大量工作留在内部</td>
+</tr>
+<tr>
+<td>只向内部容器加入一项的短方法，第 73–74 页</td>
+<td>操作含义几乎等同于底下那行代码</td>
+<td>多一个名字和入口，调用者对表示方式的认识几乎没减少</td>
+</tr>
+<tr>
+<td>Java 输入流，第 76–79 页</td>
+<td>想读序列化对象且需要缓冲，得知道文件流、缓冲流、对象流怎样套接</td>
+<td>缓冲是常见需求，选择并装配它的责任反复落到使用者身上</td>
+</tr>
+<tr>
+<td>读文件和写文件分属两类，第 86–88 页</td>
+<td>外部看不到格式细节</td>
+<td>两个实现都懂同一格式，格式升级仍会迫使它们一起修改</td>
+</tr>
+</tbody></table>
+<p>最后一行解释了为什么把字段全设成私有仍可能泄漏信息。<strong>信息隐藏要追踪的是一项知识有几个主人。</strong> 格式规则可以同时藏在两个私有方法里，修改者照样要找到两处。反过来，一项重要限制即使使接口变长，也应该公开。第 263 页的类注释说明实例不支持多线程并发访问，正是使用者决定能否采用这个类所需的知识。</p>
+<h3 id="HTTP-请求为什么不能简单地先读完再解析"><a href="#HTTP-请求为什么不能简单地先读完再解析" class="headerlink" title="HTTP 请求为什么不能简单地先读完再解析"></a>HTTP 请求为什么不能简单地先读完再解析</h3><p>第 5 章第 92–100 页和第 9 章第 154 页讨论了同一份学生作业。一个类把连接里的请求读成字符串，另一个类解析字符串。按动作发生的先后分工很自然，却漏掉了一个问题。第一个类怎么知道读到哪里可以停？</p>
+<p>在书中的请求里，正文长度由 <code>Content-Length</code> 给出。读取者得先认出首部、找到长度、理解它的含义。后面的解析者还要读懂首部。于是两个阶段都实现了部分协议。作者把这种按时间顺序切分、导致同一知识横跨边界的做法称为时间分解。</p>
+<pre class="mermaid">flowchart TB
+    subgraph Old[按先后步骤分工]
+        A[读取请求] --&gt;|完整字符串| B[解析请求]
+        C[首部格式与长度规则] --&gt; A
+        C --&gt; B
+    end
+    subgraph New[按所需知识分工]
+        D[字节输入] --&gt; E[请求模块统一判断边界并解析]
+        E --&gt; F[按名称取参数]
+        E --&gt; G[按名称取整数参数]
+        F --&gt; H[业务处理]
+        G --&gt; H
+    end</pre>
+
+<p>请求读对了，下一处泄漏可能出现在取参数时。<code>getParams()</code> 把整个映射交给业务层，调用者于是知道参数存在哪种容器里，还得处理缺项、转换和报错。<code>getParameter(name)</code> 允许内部改变表示。<code>getIntParameter(name)</code> 又把 <code>photo_id</code> 一类参数反复出现的整数转换收了回来。到第 10 章，连转换失败后的公共响应也有了统一归宿。</p>
+<p><strong>推演</strong>　“能转换为整数”和“当前相册里确实有这张照片”分别需要协议知识与业务知识。若把后一个判断也塞进请求类，读参数就要依赖相册模型。第 8 章给复杂性下移划出的边界在这里很有用。</p>
+<h2 id="三、用一个编辑器检验四种设计选择"><a href="#三、用一个编辑器检验四种设计选择" class="headerlink" title="三、用一个编辑器检验四种设计选择"></a>三、用一个编辑器检验四种设计选择</h2><p>第 6 章第 104–117 页，第 7 章第 131 页，第 9 章第 161–174 页，第 10 章第 215–216 页，第 11 章第 220–225 页。</p>
+<p>作业要求同一文件能在多个窗口中显示，还要支持多级撤销和重做。文件内容可以共享，各窗口的光标和选择却有不同的含义。先列出用户动作，再为每个动作给文本类配一个方法，很快就会让文本类同时懂按键、选区和存储。</p>
+<h3 id="先让几套接口做同一道题"><a href="#先让几套接口做同一道题" class="headerlink" title="先让几套接口做同一道题"></a>先让几套接口做同一道题</h3><p>作者建议至少设计两次。第 11 章把前几章的编辑器重新拿来比较。只画出接口，再设想怎样剪切一段从本行中间延续到下一行中间的文字，已经足以淘汰一些方案。</p>
+<table>
+<thead>
+<tr>
+<th>接口围绕什么组织</th>
+<th>跨行剪切时，谁负责拼接剩余文字</th>
+<th>再加一个编辑命令会怎样</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>按键、菜单命令</td>
+<td>文本类了解每个界面动作的语义</td>
+<td>新命令很可能需要新方法，界面行为得进文本类查</td>
+</tr>
+<tr>
+<td>整行</td>
+<td>调用者拆出首尾两段、处理整行、重新拼接</td>
+<td>界面反复处理行边界，内部按行存储的选择外溢</td>
+</tr>
+<tr>
+<td>单个字符</td>
+<td>调用者用循环组织批量操作</td>
+<td>方法种类少，常用任务却要写大量协调代码</td>
+</tr>
+<tr>
+<td>位置、区间与字符串</td>
+<td>文本类实现区间删除，处理内部存储边界</td>
+<td>界面能用既有操作组合出多种新命令</td>
+</tr>
+</tbody></table>
+<p>第 111 页规定删除区间包含起点、排除终点，记作 <code>[start, end)</code>。文本类提供位置移动、插入字符串、删除区间的能力。界面用这些操作说明按键的含义。以下是对无选区、光标位于文本内部这一普通情形的简写。</p>
+<pre class="mermaid">flowchart LR
+    A[退格] --&gt; B[界面取光标前一位置至光标]
+    C[向后删除一个字符] --&gt; D[界面取光标至下一位置]
+    E[剪切选区] --&gt; F[界面取得选区内容及两端位置]
+    B --&gt; G[文本模块删除指定区间]
+    D --&gt; G
+    F --&gt; G
+    G --&gt; H[内部处理跨行与存储调整]</pre>
+
+<p>判断“足够通用”有三个问题。覆盖当前所有用途需要的最简单接口是什么？每个方法能在几种场景下用？用它完成眼前的任务费不费劲？第三问尤其重要。只提供单字符操作很容易通过前两问，却会把粘贴一段文字变成调用者的循环。作者主张从手头几个用途里寻找共同操作，把尚无用处的功能留到以后。</p>
+<h3 id="空选区能省掉多少分支"><a href="#空选区能省掉多少分支" class="headerlink" title="空选区能省掉多少分支"></a>空选区能省掉多少分支</h3><p>屏幕上没有高亮时，很容易给模型加一个“存在选区”的布尔量。接下来，取端点、复制、删除都得问一次是否存在。改为始终持有选区，两个端点相等便代表空区间，许多操作自然得到正确结果。复制拿到长度为零的内容，删除不改变文本。<strong>让普通操作在边界上仍有定义，能一次消掉分散在多个调用点的判断。</strong></p>
+<p>这与把光标和选区合成一个对象有微妙差别。第 163 页的反例试图从选区推导光标位置，省去单独存储。可输入文字时，上层仍要先删除选区，再取得插入位置。两个概念在使用时仍要分开，合并后还增加了推算位置的负担。空区间统一了同一概念的两种状态，强行合并却让两个独立概念互相牵制。</p>
+<h3 id="一次撤销为何需要一道围栏"><a href="#一次撤销为何需要一道围栏" class="headerlink" title="一次撤销为何需要一道围栏"></a>一次撤销为何需要一道围栏</h3><p>只在文本类里保存历史，起初能恢复文字。要把光标和选择也恢复原状，文本类便得回调界面。管理历史的通用机制、文本变更的细节、界面状态的细节交织在一起。</p>
+<p>书中改用 <code>History</code> 管动作序列。具体动作实现 <code>History.Action</code>，各自知道怎么撤销和重做。历史类只懂顺序和分组。围栏标出一次用户操作的边界，因而一次撤销能跨过多个内部动作。下面按书意画出一组动作的示意顺序。</p>
+<pre class="mermaid">flowchart LR
+    A[围栏] --&gt; B[改变选区] --&gt; C[删除文字] --&gt; D[移动光标] --&gt; E[围栏]
+    E -.撤销.-&gt; F[恢复光标] --&gt; G[恢复文字] --&gt; H[恢复选区]
+    H --&gt; I[到达上一道围栏后停止]</pre>
+
+<p>这里有两种容易混淆的通用性。文本模块用位置和区间统一多种编辑命令。历史模块允许不同对象提供各自的逆操作，统一管理调用顺序。前者找到了共同的数据语义，后者保留了行为差异。</p>
+<h2 id="四、什么时候合并，什么时候拆开"><a href="#四、什么时候合并，什么时候拆开" class="headerlink" title="四、什么时候合并，什么时候拆开"></a>四、什么时候合并，什么时候拆开</h2><p>第 7–9 章，PDF 第 118–181 页。</p>
+<p>先看相邻两层能否用不同的词讲清职责。上层讲“完成一次编辑”，下层讲“修改一个区间”，两个层次都在做事。若上层一串方法只把原参数交给同名下层方法，改一次签名就得沿途修改。第 125 页图 7.1 给出了几种选择，包括让调用者直接使用下层，重新分配职责以减少彼此调用，或把两类合并。</p>
+<table>
+<thead>
+<tr>
+<th>评审中看到的现象</th>
+<th>书中的判断线索</th>
+<th>可尝试的改动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两处代码都认得一种格式</td>
+<td>共享知识会使两处一起变化</td>
+<td>把依赖该规则的操作放在一起，保留内部辅助方法</td>
+</tr>
+<tr>
+<td>装饰器给窗口加滚动条，其余行为几乎全转发</td>
+<td>新能力和转发负担相差多大</td>
+<td>比较直接放进原类、放在使用方或保留独立扩展的成本</td>
+</tr>
+<tr>
+<td>中间几层从不使用某个参数，只负责传递</td>
+<td>底层需要的知识扩大了沿途每一层的接口</td>
+<td>检查对象是否已有取得信息的途径，必要时使用按实例共享的上下文</td>
+</tr>
+<tr>
+<td>通用历史管理里混入光标细节</td>
+<td>通用机制与专门用途的变化原因不同</td>
+<td>通用层管理顺序，具体动作拥有恢复细节</td>
+</tr>
+<tr>
+<td>两个方法分开后仍须对照阅读</td>
+<td>书末称为联合方法，拆分没有减轻理解负担</td>
+<td>合回去，或重新寻找能用一句话讲清的子任务</td>
+</tr>
+</tbody></table>
+<p>第 7 章的上下文对象有代价。全局变量能省参数，却妨碍同一进程中运行两个独立实例。每个实例各有上下文，可以分别保存超时值、计数器等公共信息。上下文若无限增长，依赖又会变得难以看见。判断是否采用它，要看多少层被迫传参，以及这些信息究竟由哪些对象共享。</p>
+<p>第 8 章再追问一步，<strong>谁最有条件做决定？</strong> 写模块的人不确定重试次数，给用户加一个配置项很省事。用户可能连一次尝试的代价都不知道。作者建议先问用户是否掌握更好的信息，再看模块能否自动算出合理默认值。被接下来的工作应与模块已有职责紧密相关，并能让其他地方显著简化。编辑器按键含义留在界面，恰好说明有些决定适合留在上层。</p>
+<p>第 9 章反对拿行数作硬界限。把长方法里的独立子任务抽出来，原入口不变，读主流程时可以跳过子任务细节。把长方法切成前后两半，让每个调用者记住先调哪半、两半之间保存哪些状态，成本就转移到了外面。另一种值得做的拆分，是两部分各自有独立用途，确实有人只需其中之一。</p>
+<h2 id="五、异常设计先问成功意味着什么"><a href="#五、异常设计先问成功意味着什么" class="headerlink" title="五、异常设计先问成功意味着什么"></a>五、异常设计先问成功意味着什么</h2><p>第 10 章，PDF 第 182–219 页。中文版章名“定义不存在的错误”略拗口。书里的关键做法是重新定义操作，使一部分原先被视为失败的输入也有自然的成功结果。</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>原书例子</th>
+<th>省掉的工作与保留的责任</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>重写后置条件</td>
+<td>Tcl 的 <code>unset</code> 可理解为保证变量此后不存在</td>
+<td>变量原本就不存在时目标已满足。若要核实先前状态，仍需相应信息</td>
+</tr>
+<tr>
+<td>分开名称与资源的生命周期</td>
+<td>书中 Unix 删除文件的例子</td>
+<td>目录项可以先消失，已打开文件的使用者继续访问，底层负责推迟回收</td>
+</tr>
+<tr>
+<td>扩大有定义的输入范围</td>
+<td>作者为 Java 子串提出的替代语义</td>
+<td>返回落在指定区间内的实际字符，省去调用者裁剪边界。这是设计提议，不能当作现有方法的行为</td>
+</tr>
+<tr>
+<td>内部屏蔽</td>
+<td>NFS 客户端等待服务器恢复</td>
+<td>应用免写恢复逻辑，代价是调用可能长时间挂起</td>
+</tr>
+<tr>
+<td>汇总处理</td>
+<td>多个 URL 处理器遇到缺参数或参数错误</td>
+<td>检测处给出具体原因，请求边界统一清理并生成响应</td>
+</tr>
+<tr>
+<td>提升到已有恢复机制</td>
+<td>RAMCloud 发现对象损坏后借助服务器级恢复</td>
+<td>复用已建好的恢复路径，代价是把局部故障扩大到更大范围</td>
+</tr>
+</tbody></table>
+<p>HTTP 案例把“知道出了什么错”和“知道出错后怎么办”分给了不同位置。参数读取处知道哪个名字缺失。请求循环知道怎样结束本次请求、释放相关状态、继续服务下一次请求。逐个调用点捕获异常，会在这两处之间复制大量几乎相同的响应代码。</p>
+<pre class="mermaid">flowchart TD
+    A[请求循环接收请求] --&gt; B[分派给具体处理器]
+    B --&gt; C[请求对象读取参数]
+    C --&gt;|合法| D[继续业务处理]
+    C --&gt;|缺失或格式错误| E[附上具体原因并中止本次请求]
+    E --&gt; F[请求边界统一处理错误和清理状态]
+    D --&gt; G[正常结束]
+    F --&gt; A
+    G --&gt; A</pre>
+
+<p>第 217 页的限制值得和 NFS 案例一起记。外部若需要知道特殊情况，内部就不该抹掉这项信息。书里还讨论了内存耗尽后连恢复代码都可能无法运行的情形，主张在无合理恢复办法时尽早终止。这项判断依赖具体的恢复能力。</p>
+<p><strong>推演</strong>　若界面必须在给定时间内向用户提供取消选项，无限等待就破坏了上层承诺。若调用目的是查明记录先前是否存在，“确保它消失”也答不完用户的问题。评审异常时可以先写下调用者随后可能作出的决定，再检查新接口是否保留了作决定所需的信息。</p>
+<h2 id="六、注释写不下去时，先检查抽象"><a href="#六、注释写不下去时，先检查抽象" class="headerlink" title="六、注释写不下去时，先检查抽象"></a>六、注释写不下去时，先检查抽象</h2><p>第 12–16 章，PDF 第 228–332 页。</p>
+<p>第 12 章处理四种常见顾虑。代码已经能说明自己，工期容不下文档，注释会过时，现有注释看起来也没什么用。作者的回应可以用一次交接来检验。让接手者只看公开声明，试着说出合法输入、结果、失败方式和设计理由。如果必须逐行读实现才能回答，模块原本能替他省去的工作又回来了。</p>
+<h3 id="在两个方向上补充信息"><a href="#在两个方向上补充信息" class="headerlink" title="在两个方向上补充信息"></a>在两个方向上补充信息</h3><p>第 13 章建议注释离开代码当下的抽象层次。往低处写，补足精确含义。往高处写，解释整段工作的意图。停在原地把语句译成自然语言，最容易写出多余的注释。</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>值得记录的内容</th>
+<th>原书案例与回查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字段</td>
+<td>单位、键值含义、有效范围、空值约定</td>
+<td><code>TreeMap</code> 的键是行宽，值是出现次数，还须说清宽度如何度量，第 254 页</td>
+</tr>
+<tr>
+<td>类</td>
+<td>一个实例代表什么，允许怎样使用</td>
+<td>是否能被多个线程并发访问，第 263 页</td>
+</tr>
+<tr>
+<td>方法接口</td>
+<td>调用者可观察的结果、前提、副作用、异常</td>
+<td>区间端点是否包含决定了调用方怎样计算位置，第 111、245、265 页</td>
+</tr>
+<tr>
+<td>实现中的一段循环</td>
+<td>多项测试共同服务于什么目标</td>
+<td>寻找可以再装入哈希值、发往合适服务器的 RPC，第 258–259 页</td>
+</tr>
+<tr>
+<td>跨模块约束</td>
+<td>哪些部分共同维持一个条件，改动时还需查看哪里</td>
+<td>RAMCloud 中被判定崩溃却仍在运行的服务器牵涉多个模块，第 282–283 页</td>
+</tr>
+</tbody></table>
+<p>接口与实现的读者关心不同问题。把内部遍历顺序写进接口，调用方可能误以为这是一项保证。把调用者必须遵守的限制藏在循环中间，外面的人又看不到。第 16 章建议让文档靠近最可能被改动的代码，同一个决定尽量只记一次，其他地方给出指引。重复的说明会把第 2 章的变更放大带进文档。</p>
+<h3 id="一个名字曾让作者查了半年"><a href="#一个名字曾让作者查了半年" class="headerlink" title="一个名字曾让作者查了半年"></a>一个名字曾让作者查了半年</h3><p>第 289–290 页的文件系统错误很具体。同一个 <code>block</code> 有时指文件中的逻辑块号，有时指磁盘上的物理块号。某处把逻辑块号传给期待物理块号的代码，结果无关的磁盘块被清零。两个值都像一个普通数字，这个名字让错误看起来顺理成章。</p>
+<p>名字既要精确，也要稳定。一个概念在不同位置使用同一个名字，两个容易混淆的概念要有明显不同的名字。布尔量 <code>cursorVisible</code> 让人能预测真值意味着光标可见，至于为什么时隐时现，可以去看闪烁机制。第 14 章讨论短名时也提醒读者考虑上下文，局部一眼可见的循环变量和跨越多屏的状态字段承担的解释任务不同。</p>
+<p><strong>推演</strong>　可以把块号分别命名为 <code>fileBlockIndex</code> 和 <code>diskBlockNumber</code>。如果两者仍频繁传错，再考虑用不同类型区分。前一步帮助人读出差异，后一步让类型检查也能参与。</p>
+<h3 id="把写注释放进设计过程"><a href="#把写注释放进设计过程" class="headerlink" title="把写注释放进设计过程"></a>把写注释放进设计过程</h3><p>第 15 章最有价值的建议，是在实现之前就让接口接受一次文字检验。先描述类代表什么，再写主要方法的行为和关键状态的含义，随后写实现。实现中发现承诺做不到，及时回改描述和接口。若一个方法的说明不得不枚举许多互不相关的情形，设计者此时还有机会低成本地拆开职责。</p>
+<p><strong>推演练习</strong>　试写一句“删除指定文字”。接手者依然不知道终点算不算、空区间怎样、位置失效怎样。改写成“删除从起点开始、到终点之前的文字。两端相同时内容不变”，前两个问题就有了答案。第三个仍要做设计决定。承认它尚未解决，比写一句“处理无效输入”更能推动评审。</p>
+<h2 id="七、让维护者能预测下一行"><a href="#七、让维护者能预测下一行" class="headerlink" title="七、让维护者能预测下一行"></a>七、让维护者能预测下一行</h2><p>第 16–19 章，PDF 第 318–373 页。</p>
+<p>修改旧代码时，最少的改动有时会保留一个已经失效的前提。作者建议先设想如果从一开始就知道今天的需求，系统会怎样组织，再看本次能向那个设计靠近多少。第 17 章又要求克制改变既有约定的冲动。这两条可以同时遵守。修正一个让每次新增功能都要打补丁的抽象，与单独给一个文件换套命名风格，给后人带来的影响很不同。</p>
+<p>书里有一个容易复用的例子。团队反复遇到文件混入回车符的问题，口头提醒难以维持一致。把检查放到提交前，并提供修复方式，约定便能在问题刚出现时给出反馈。读者最能从一致性中得到的好处，是在没有读完全部代码前，已经可以作出一部分可靠判断。</p>
+<table>
+<thead>
+<tr>
+<th>第 18–19 章讨论的做法</th>
+<th>作者看重的收益或风险</th>
+<th>评审时可以问什么（推演）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事件驱动</td>
+<td>注册和调用分离，静态阅读难以追踪控制流</td>
+<td>从事件名能找到注册处、处理者和触发条件吗？</td>
+</tr>
+<tr>
+<td>通用二元容器</td>
+<td><code>getKey()</code> 和 <code>getValue()</code> 抹掉结果中两个量的具体意义</td>
+<td>调用者是否每次都得查哪个值放在哪边？</td>
+</tr>
+<tr>
+<td>接口继承与实现继承</td>
+<td>前者让不同实现共享抽象，后者可能让父子类共同依赖内部状态</td>
+<td>改父类时是否必须了解所有子类怎样使用字段？</td>
+</tr>
+<tr>
+<td>增量开发</td>
+<td>允许从实际经验改进抽象，逐个功能赶工也可能固化局部特例</td>
+<td>哪一次迭代真正调整了旧边界？</td>
+</tr>
+<tr>
+<td>单元测试与测试驱动</td>
+<td>测试为大改提供反馈，作者担心只盯下一个通过的测试会挤掉设计时间</td>
+<td>在测试之外，是否比较过两种接口？</td>
+</tr>
+<tr>
+<td>模式与存取方法</td>
+<td>成熟方案有复用价值，机械套用会增加类或暴露内部表示</td>
+<td>这层结构藏住了哪项以后可能改变的决定？</td>
+</tr>
+</tbody></table>
+<p>作者对测试驱动开发的批评是他对工作节奏的判断。第 367–369 页一面讲 Tcl 从解释器改为字节码编译器时测试的价值，一面明确赞成修复缺陷前先写能重现问题的失败测试。回归测试回答“旧行为有没有被破坏”，比较多个设计回答“这个接口以后好不好用”。两项工作都需要时间。</p>
+<h2 id="八、一次更快也更容易读的优化"><a href="#八、一次更快也更容易读的优化" class="headerlink" title="八、一次更快也更容易读的优化"></a>八、一次更快也更容易读的优化</h2><p>第 20 章，PDF 第 374–397 页，重点看图 20.2、20.3。</p>
+<p>作者建议日常设计时了解常见操作的大致代价。若两个方案同样清楚，就选便宜的那个。系统确实太慢时，先测量，找到时间花在哪里，优先考虑能否消除整类工作。仍需优化关键路径时，先写出常见情形理论上最少要做哪些事，再看现有结构多做了什么。</p>
+<p>RAMCloud 的 <code>Buffer</code> 管理变长数据，允许用多块内存组织一条消息，从而减少复制。现在把问题缩到很小。假定最后一块内部空间后面还有余量，追加一点数据究竟需要做多少判断？</p>
+<p>旧路径先分配空间，再回头检查新空间是否恰好与末块相邻，若相邻就合并。加上多层分配逻辑，常见路径要测试六个条件。新设计增加一个字段 <code>extraAppendBytes</code>，直接记录末块后可供连续追加的字节数。没有块、末块属于外部、内部空间耗尽，这些不同状态对追加操作都给出同一个答案，余量为零。</p>
+<pre class="mermaid">flowchart TD
+    A[追加一段非空数据] --&gt; B{所需字节数是否在连续余量内}
+    B --&gt;|是| C[直接扩展末块]
+    C --&gt; D[更新长度和余量]
+    B --&gt;|否| E[进入处理特殊情况的路径]
+    E --&gt; F[根据新的末块状态维护余量]</pre>
+
+<table>
+<thead>
+<tr>
+<th>书中测量的具体操作</th>
+<th align="right">原实现</th>
+<th align="right">修改后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用内部存储追加 1 字节字符串</td>
+<td align="right">8.8 ns</td>
+<td align="right">4.75 ns</td>
+</tr>
+<tr>
+<td>创建缓冲区、在内部追加一小块、销毁</td>
+<td align="right">24 ns</td>
+<td align="right">12 ns</td>
+</tr>
+</tbody></table>
+<p>这些数字来自第 397 页的特定微基准。它们说明两段被测路径的变化，不能外推为整个系统吞吐量翻倍。</p>
+<p><strong>推演</strong>　新增字段也引入了维护义务。每次改变末块，都应重新核对余量是否准确。值得测的边界包括恰好装满、多一个字节、刚换成外部块、清空后首次追加。这与空选区的例子相通。先问下一步操作需要知道什么，再把对它等价的几种状态合在一起。这里合并的是“能否直接追加”的答案，底层仍保留各类块的区别。</p>
+<h2 id="九、合上书以后，拿一次需求变更复习"><a href="#九、合上书以后，拿一次需求变更复习" class="headerlink" title="九、合上书以后，拿一次需求变更复习"></a>九、合上书以后，拿一次需求变更复习</h2><p>第 21 章及书末总结，PDF 第 398–406 页。作者在结尾把设计投资的回报落到反复使用和回头修改上。下面用一个新需求复习前文，整节为读者推演。</p>
+<p>假设编辑器要增加“删除前一个词”，有选区时优先删选区，用户按一次撤销应当回到操作前。</p>
+<ol>
+<li><strong>找出变化的知识。</strong> 快捷键和选区优先级归界面。若双击选词、按词移动也需要同一套词边界规则，就把这套规则集中起来。先列实际用途，避免各个命令各写一遍。</li>
+<li><strong>比较两个接口。</strong> 给文本类加 <code>deletePreviousWord</code> 很直接。另一种方案提供查找前一词边界的能力，界面组合它与既有的区间删除。再拿“按词移动”试一次，第二种方案能独立复用定位能力。</li>
+<li><strong>写下边界承诺。</strong> 明确光标在文首、词间空白、跨行位置时如何选起点。文首可以产生空区间。是否跨行是产品行为，需要明确决定。</li>
+<li><strong>检查一次操作的范围。</strong> 删除文字、移动光标、改变选区可能由三个对象完成。把这组动作放在相邻两道历史围栏之间，验证一次撤销能恢复三者。空操作是否占用一次撤销也要说清。</li>
+<li><strong>用下一次变化验收。</strong> 如果只改快捷键就必须打开文本存储类，界面知识仍在泄漏。如果换一种存储方式便要改所有按键处理器，存储知识也在往外漏。</li>
+</ol>
+<p>最值得反复问的一句是，<strong>下一位开发者只读这个接口，能不能知道怎样做对，也知道哪些细节可以放心跳过？</strong></p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-13</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B/'>
+                            软件工程
+                        </a>
+                    
+                        <a href='/tags/%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1/'>
+                            软件设计
+                        </a>
+                    
+                        <a href='/tags/%E9%87%8D%E6%9E%84/'>
+                            重构
+                        </a>
+                    
+                        <a href='/tags/John-Ousterhout/'>
+                            John Ousterhout
+                        </a>
+                    
+                        <a href='/tags/%E4%BF%A1%E6%81%AF%E9%9A%90%E8%97%8F/'>
+                            信息隐藏
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/'>
+                            阅读笔记
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/reading/steal-like-an-artist/'>《偷师学艺》读书笔记：模仿到哪一步，才会长出自己的风格？</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/reading/onion-thinking/">《洋葱思考法》读书笔记：水槽有异味，为什么要去屋外找原因？</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
