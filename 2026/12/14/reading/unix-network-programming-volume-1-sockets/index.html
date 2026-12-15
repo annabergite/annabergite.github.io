@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="阅读笔记——《UNIX网络编程 卷1：套接字联网 API（第3版）》：从描述符生命周期到可诊断的并发服务" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    阅读笔记——《UNIX网络编程 卷1：套接字联网 API（第3版）》：从描述符生命周期到可诊断的并发服务
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-14</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：7.1k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：26分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8AUNIX%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B-%E5%8D%B71%EF%BC%9A%E5%A5%97%E6%8E%A5%E5%AD%97%E8%81%94%E7%BD%91-API%EF%BC%88%E7%AC%AC3%E7%89%88%EF%BC%89%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《UNIX网络编程 卷1：套接字联网 API（第3版）》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%AF%B4%E6%98%8E"><span class="post-toc-text">阅读说明</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%B8%A6%E8%B5%B0%E7%9A%84%E5%8D%81%E4%BA%8C%E4%B8%AA%E5%88%A4%E6%96%AD"><span class="post-toc-text">一、先带走的十二个判断</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81%E5%85%A8%E4%B9%A6%E7%9A%84%E5%BF%83%E6%99%BA%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">二、全书的心智模型</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81socket-%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%EF%BC%9A%E4%BB%8E%E5%9C%B0%E5%9D%80%E5%88%B0%E9%87%8A%E6%94%BE"><span class="post-toc-text">三、socket 生命周期：从地址到释放</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-TCP-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="post-toc-text">3.1 TCP 服务端与客户端</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E6%8F%8F%E8%BF%B0%E7%AC%A6%E5%BC%95%E7%94%A8%E8%AE%A1%E6%95%B0%E6%98%AF%E9%AB%98%E9%A2%91%E9%99%B7%E9%98%B1"><span class="post-toc-text">3.2 描述符引用计数是高频陷阱</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-TCP-%E7%8A%B6%E6%80%81%E8%A6%81%E6%8C%89%E4%BA%8B%E4%BB%B6%E7%90%86%E8%A7%A3"><span class="post-toc-text">3.3 TCP 状态要按事件理解</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81%E5%9C%B0%E5%9D%80%E6%97%8F%E4%B8%8E%E5%9C%B0%E5%9D%80%E8%BD%AC%E6%8D%A2"><span class="post-toc-text">四、地址族与地址转换</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E5%9C%B0%E5%9D%80%E7%BB%93%E6%9E%84%E6%80%8E%E4%B9%88%E9%80%89"><span class="post-toc-text">4.1 地址结构怎么选</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E7%BD%91%E7%BB%9C%E5%AD%97%E8%8A%82%E5%BA%8F"><span class="post-toc-text">4.2 网络字节序</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81TCP%E3%80%81UDP-%E4%B8%8E%E5%BA%94%E7%94%A8%E5%8D%8F%E8%AE%AE"><span class="post-toc-text">五、TCP、UDP 与应用协议</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-TCP-%E6%B6%88%E6%81%AF%E8%BE%B9%E7%95%8C%E5%BF%85%E9%A1%BB%E7%94%B1%E5%BA%94%E7%94%A8%E5%AE%9A%E4%B9%89"><span class="post-toc-text">5.1 TCP 消息边界必须由应用定义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-UDP-%E7%9A%84%E8%BE%B9%E7%95%8C%E4%B8%8E%E4%BB%A3%E4%BB%B7"><span class="post-toc-text">5.2 UDP 的边界与代价</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81I-O-%E6%A8%A1%E5%9E%8B%EF%BC%9A%E7%AD%89%E5%BE%85%E5%8F%91%E7%94%9F%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="post-toc-text">六、I&#x2F;O 模型：等待发生在哪里</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-1-%E4%BA%94%E7%A7%8D%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AF%B9%E7%85%A7"><span class="post-toc-text">6.1 五种模型的对照</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#6-2-select%E3%80%81poll%E3%80%81epoll-%E7%9A%84%E9%80%89%E6%8B%A9"><span class="post-toc-text">6.2 select、poll、epoll 的选择</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E9%98%BB%E5%A1%9E%E3%80%81%E9%9D%9E%E9%98%BB%E5%A1%9E%E3%80%81%E8%BF%9E%E6%8E%A5%E4%B8%8E%E8%B6%85%E6%97%B6"><span class="post-toc-text">七、阻塞、非阻塞、连接与超时</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E9%9D%9E%E9%98%BB%E5%A1%9E-connect"><span class="post-toc-text">7.1 非阻塞 connect</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E8%B6%85%E6%97%B6%E5%88%86%E5%B1%82"><span class="post-toc-text">7.2 超时分层</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%B9%B6%E5%8F%91%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">八、并发服务器模型</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E4%BF%A1%E5%8F%B7%E3%80%81EOF-%E4%B8%8E%E5%BC%82%E5%B8%B8%E8%B7%AF%E5%BE%84"><span class="post-toc-text">九、信号、EOF 与异常路径</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-SIGCHLD-%E4%B8%8E%E5%83%B5%E5%B0%B8%E8%BF%9B%E7%A8%8B"><span class="post-toc-text">9.1 SIGCHLD 与僵尸进程</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-EINTR%E3%80%81SA-RESTART-%E4%B8%8E%E5%8F%AF%E9%87%8D%E8%AF%95%E6%80%A7"><span class="post-toc-text">9.2 EINTR、SA_RESTART 与可重试性</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-SIGPIPE"><span class="post-toc-text">9.3 SIGPIPE</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-4-EOF-%E4%B8%8E%E5%8D%8A%E5%85%B3%E9%97%AD"><span class="post-toc-text">9.4 EOF 与半关闭</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81DNS%E3%80%81%E5%90%8D%E5%AD%97%E4%B8%8E%E5%9C%B0%E5%9D%80%E8%BD%AC%E6%8D%A2"><span class="post-toc-text">十、DNS、名字与地址转换</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%B9%BF%E6%92%AD%E4%B8%8E%E5%A4%9A%E6%92%AD"><span class="post-toc-text">十一、广播与多播</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E6%80%A7%E8%83%BD%EF%BC%9A%E4%BB%8E%E2%80%9C%E5%BF%AB%E2%80%9D%E8%BD%AC%E5%90%91%E5%8F%AF%E8%A7%A3%E9%87%8A"><span class="post-toc-text">十二、性能：从“快”转向可解释</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E5%85%88%E5%88%86%E8%A7%A3%E5%BB%B6%E8%BF%9F"><span class="post-toc-text">12.1 先分解延迟</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E7%BC%93%E5%86%B2%E5%8C%BA%E4%B8%8E%E8%83%8C%E5%8E%8B"><span class="post-toc-text">12.2 缓冲区与背压</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E8%BF%9E%E6%8E%A5%E4%B8%8E%E7%AB%AF%E5%8F%A3%E8%B5%84%E6%BA%90"><span class="post-toc-text">12.3 连接与端口资源</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5%E8%B7%AF%E5%BE%84"><span class="post-toc-text">十三、故障排查路径</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-1-%E7%8E%B0%E8%B1%A1%E5%88%B0%E8%AF%81%E6%8D%AE"><span class="post-toc-text">13.1 现象到证据</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#13-2-%E5%BB%BA%E8%AE%AE%E7%9A%84%E6%9C%80%E7%9F%AD%E6%8E%92%E6%9F%A5%E9%93%BE"><span class="post-toc-text">13.2 建议的最短排查链</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81API-%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">十四、API 速查表</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E7%94%9F%E4%BA%A7%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="post-toc-text">十五、生产检查清单</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E8%BF%9E%E6%8E%A5%E4%B8%8E%E5%9C%B0%E5%9D%80"><span class="post-toc-text">连接与地址</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%8D%8F%E8%AE%AE%E4%B8%8E%E6%94%B6%E5%8F%91"><span class="post-toc-text">协议与收发</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B9%B6%E5%8F%91"><span class="post-toc-text">事件循环与并发</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E4%BF%A1%E5%8F%B7%E4%B8%8E%E5%85%B3%E9%97%AD"><span class="post-toc-text">信号与关闭</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E8%A7%82%E6%B5%8B%E4%B8%8E%E5%AE%B9%E9%87%8F"><span class="post-toc-text">观测与容量</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E9%80%82%E5%90%88%E5%8F%8D%E5%A4%8D%E5%9B%9E%E7%9C%8B%E7%9A%84%E5%AD%A6%E4%B9%A0%E9%A1%BA%E5%BA%8F"><span class="post-toc-text">十六、适合反复回看的学习顺序</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《UNIX网络编程-卷1：套接字联网-API（第3版）》读书笔记"><a href="#《UNIX网络编程-卷1：套接字联网-API（第3版）》读书笔记" class="headerlink" title="《UNIX网络编程 卷1：套接字联网 API（第3版）》读书笔记"></a>《UNIX网络编程 卷1：套接字联网 API（第3版）》读书笔记</h1><blockquote>
+<p><strong>网络程序的难点不是记住几个 API，而是把地址、状态、缓冲、并发、信号和超时放进同一条可观察的因果链。</strong></p>
+</blockquote>
+<span id="more"></span>
+
+<h2 id="阅读说明"><a href="#阅读说明" class="headerlink" title="阅读说明"></a>阅读说明</h2><p>本文依据本地 AZW3 电子书整理，按书中第 1—31 章的主线重新编排。书中的系统示例带有较强的 UNIX&#x2F;BSD 时代背景；<code>select</code>、<code>poll</code>、<code>fork</code>、<code>信号</code> 等机制仍有解释力，但具体内核默认值、队列长度和平台行为必须以当前操作系统文档与实验结果为准。</p>
+<p>笔记刻意采用“问题—机制—工程动作”的写法，不逐段复述原书。引用只保留 API 名称、状态名和很短的术语；带有“工程推演”标记的内容是结合生产实践做的延伸。</p>
+<h2 id="一、先带走的十二个判断"><a href="#一、先带走的十二个判断" class="headerlink" title="一、先带走的十二个判断"></a>一、先带走的十二个判断</h2><ol>
+<li>**一个 socket 是文件描述符，也是内核状态机的入口。**应用看到的是整数描述符，内核维护的是地址、协议控制块、收发缓冲区、连接状态和待处理错误。</li>
+<li>**TCP 是字节流，不是消息队列。**一次 <code>send</code> 可能对应多次 <code>recv</code>，一次 <code>recv</code> 也可能读到多个业务消息；消息边界必须由应用协议自己定义。</li>
+<li>**“可读”不只表示有正常数据。**它也可能意味着对端有序关闭、发生错误，或监听 socket 上有新连接。事件到来后必须继续调用 <code>accept</code>&#x2F;<code>read</code>&#x2F;<code>recv</code> 判断真实结果。</li>
+<li>**阻塞、非阻塞、I&#x2F;O 复用、信号驱动和异步 I&#x2F;O 是等待方式，不是协议可靠性。**把 socket 设为非阻塞，不会自动解决半包、重试、背压和业务超时。</li>
+<li>**<code>select</code>&#x2F;<code>poll</code> 只告诉你“现在值得尝试”，不替你完成读写。**就绪后仍可能短读、短写、<code>EAGAIN</code> 或被信号打断；生产代码要以返回值为准。</li>
+<li>**监听 socket 与已连接 socket 的职责不同。**监听 socket 只负责连接队列；<code>accept</code> 返回的 connected socket 才承载一条会话。</li>
+<li><strong><code>close</code> 与 <code>shutdown</code> 不同。</strong><code>close</code> 释放一个描述符引用；<code>shutdown</code> 直接改变通信方向。多进程&#x2F;多线程共享描述符时，这个区别尤其关键。</li>
+<li>**超时解决的是资源占用和等待边界，不等于证明对端失败。**客户端可能超时后重试，而服务端已经完成第一次操作，所以写请求必须有幂等键或去重策略。</li>
+<li>**DNS、连接建立、业务处理、响应写回是不同阶段。**应分别计时，否则只能得到一个混合延迟，无法知道瓶颈在哪里。</li>
+<li>**并发模型的核心是隔离慢客户。**任何服务端都不能让一个慢读、慢写或永不发送结束标记的客户独占主循环。</li>
+<li>**性能来自减少无效唤醒、控制复制、合理批处理和稳定背压。**单纯扩大线程数或把缓冲区调大，可能只会把排队延迟和内存占用推迟到更晚暴露。</li>
+<li>**排障必须回到证据。**应用日志、系统调用跟踪、<code>ss</code>&#x2F;<code>netstat</code>、<code>lsof</code>、抓包和资源指标分别回答不同问题，不能用一个工具替代全部观察。</li>
+</ol>
+<h2 id="二、全书的心智模型"><a href="#二、全书的心智模型" class="headerlink" title="二、全书的心智模型"></a>二、全书的心智模型</h2><p>一次网络请求至少经过下面几层：</p>
+<pre class="mermaid">flowchart LR
+    A[业务消息] --&gt; B[应用协议
+    长度/分隔符/序列号/幂等键]
+    B --&gt; C[Socket API
+    fd + 地址 + 选项]
+    C --&gt; D[传输层
+    TCP字节流 / UDP数据报]
+    D --&gt; E[IP层
+    IPv4 / IPv6 / 路由]
+    E --&gt; F[链路与网卡]
+    F --&gt; G[对端内核缓冲区]
+    G --&gt; H[对端应用读取与处理]</pre>
+
+<p>因此，以下几个“成功”不能混为一谈：</p>
+<table>
+<thead>
+<tr>
+<th>观察到的事实</th>
+<th>它真正说明什么</th>
+<th>还不能说明什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>connect</code> 返回 0</td>
+<td>TCP 建连阶段完成</td>
+<td>业务服务可用、请求会成功</td>
+</tr>
+<tr>
+<td><code>send</code>&#x2F;<code>write</code> 返回正数</td>
+<td>数据被本端内核接受一部分</td>
+<td>对端应用已经读取</td>
+</tr>
+<tr>
+<td>对端 ACK</td>
+<td>TCP 已确认收到相应字节</td>
+<td>业务已经提交</td>
+</tr>
+<tr>
+<td><code>recv</code> 返回数据</td>
+<td>本端应用读到了字节</td>
+<td>一条完整业务消息已经到齐</td>
+</tr>
+<tr>
+<td><code>recv</code> 返回 0</td>
+<td>对端有序关闭了发送方向</td>
+<td>对端进程一定正常退出</td>
+</tr>
+<tr>
+<td>收到应用层响应</td>
+<td>该次请求得到业务响应</td>
+<td>下游副作用不会重复</td>
+</tr>
+</tbody></table>
+<h2 id="三、socket-生命周期：从地址到释放"><a href="#三、socket-生命周期：从地址到释放" class="headerlink" title="三、socket 生命周期：从地址到释放"></a>三、socket 生命周期：从地址到释放</h2><h3 id="3-1-TCP-服务端与客户端"><a href="#3-1-TCP-服务端与客户端" class="headerlink" title="3.1 TCP 服务端与客户端"></a>3.1 TCP 服务端与客户端</h3><pre class="mermaid">sequenceDiagram
+    participant S as 服务端
+    participant K as 内核/TCP
+    participant C as 客户端
+    S-&gt;&gt;K: socket(AF_INET/AF_INET6, SOCK_STREAM)
+    S-&gt;&gt;K: setsockopt(SO_REUSEADDR等)
+    S-&gt;&gt;K: bind(本地地址)
+    S-&gt;&gt;K: listen(backlog)
+    C-&gt;&gt;K: socket()
+    C-&gt;&gt;K: connect(服务端地址)
+    K--&gt;&gt;S: accept() 返回 connected fd
+    K--&gt;&gt;C: connect() 返回
+    C-&gt;&gt;K: send/write
+    K--&gt;&gt;S: recv/read
+    S-&gt;&gt;K: send/write
+    K--&gt;&gt;C: recv/read
+    C-&gt;&gt;K: shutdown(SHUT_WR) 或 close
+    K--&gt;&gt;S: recv 返回 0
+    S-&gt;&gt;K: close</pre>
+
+<p>核心 API 的职责：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>API</th>
+<th>关键检查</th>
+<th>常见错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>创建</td>
+<td><code>socket</code></td>
+<td>地址族、类型、协议</td>
+<td><code>EMFILE</code>、<code>ENFILE</code>、协议不支持</td>
+</tr>
+<tr>
+<td>绑定</td>
+<td><code>bind</code></td>
+<td>地址长度、端口、通配地址</td>
+<td><code>EADDRINUSE</code>、权限不足、地址族不匹配</td>
+</tr>
+<tr>
+<td>监听</td>
+<td><code>listen</code></td>
+<td><code>backlog</code> 是排队提示，不是并发上限</td>
+<td>监听队列满、资源不足</td>
+</tr>
+<tr>
+<td>建连</td>
+<td><code>connect</code></td>
+<td>区分立即成功、超时、拒绝、被中断</td>
+<td><code>ECONNREFUSED</code>、<code>ETIMEDOUT</code>、<code>EINTR</code></td>
+</tr>
+<tr>
+<td>接受</td>
+<td><code>accept</code></td>
+<td>先处理 <code>EINTR</code>，必要时循环接收</td>
+<td>连接在返回前被对端撤销、<code>EMFILE</code></td>
+</tr>
+<tr>
+<td>收发</td>
+<td><code>recv</code>&#x2F;<code>send</code></td>
+<td>处理短读短写、<code>EAGAIN</code>、EOF</td>
+<td><code>EPIPE</code>、<code>ECONNRESET</code>、<code>EINTR</code></td>
+</tr>
+<tr>
+<td>半关闭</td>
+<td><code>shutdown</code></td>
+<td>明确哪一方向结束</td>
+<td>误用 <code>close</code> 导致另一执行单元仍持 fd</td>
+</tr>
+<tr>
+<td>释放</td>
+<td><code>close</code></td>
+<td>每个引用都要正确关闭</td>
+<td>fd 泄漏、连接迟迟不进入预期状态</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-描述符引用计数是高频陷阱"><a href="#3-2-描述符引用计数是高频陷阱" class="headerlink" title="3.2 描述符引用计数是高频陷阱"></a>3.2 描述符引用计数是高频陷阱</h3><p><code>fork</code> 后父子进程都拥有同一个描述符引用。父进程调用 <code>close</code>，只减少自己的引用；只要子进程仍持有引用，内核就可能不会发送 FIN。需要明确结束某个方向时，使用 <code>shutdown</code>，并在各执行单元中关闭不再使用的副本。</p>
+<p>这条规则推广到线程、描述符传递和连接池：<strong>谁创建、谁持有、谁关闭、关闭后谁还可能访问</strong>，都应该在代码和排障文档中写清楚。</p>
+<h3 id="3-3-TCP-状态要按事件理解"><a href="#3-3-TCP-状态要按事件理解" class="headerlink" title="3.3 TCP 状态要按事件理解"></a>3.3 TCP 状态要按事件理解</h3><pre class="mermaid">stateDiagram-v2
+    [*] --&gt; CLOSED
+    CLOSED --&gt; LISTEN: 服务端 bind + listen
+    CLOSED --&gt; SYN_SENT: 客户端 connect
+    LISTEN --&gt; SYN_RCVD: 收到 SYN
+    SYN_SENT --&gt; ESTABLISHED: 收到 SYN+ACK并确认
+    SYN_RCVD --&gt; ESTABLISHED: 收到ACK
+    ESTABLISHED --&gt; FIN_WAIT_1: 本端主动关闭
+    FIN_WAIT_1 --&gt; FIN_WAIT_2: 收到ACK
+    FIN_WAIT_2 --&gt; TIME_WAIT: 收到对端FIN并确认
+    ESTABLISHED --&gt; CLOSE_WAIT: 收到对端FIN
+    CLOSE_WAIT --&gt; LAST_ACK: 本端关闭
+    LAST_ACK --&gt; CLOSED: 收到ACK
+    FIN_WAIT_1 --&gt; CLOSING: 同时关闭
+    CLOSING --&gt; TIME_WAIT: 收到ACK
+    TIME_WAIT --&gt; CLOSED: 等待结束</pre>
+
+<ul>
+<li><code>TIME_WAIT</code> 是主动关闭方为处理迟到报文、避免旧连接片段污染新连接而保留的状态；大量短连接会造成端口和内核资源压力。</li>
+<li><code>CLOSE_WAIT</code> 长时间堆积通常表示对端已关闭，而本端应用没有及时 <code>close</code>。</li>
+<li><code>SYN_RECV</code> 很多可能与突发流量、半连接队列、服务端处理能力或攻击有关，不能只看应用线程。</li>
+<li><code>ESTABLISHED</code> 很多不一定是流量大，也可能是慢客户端、连接池泄漏或读写超时缺失。</li>
+</ul>
+<h2 id="四、地址族与地址转换"><a href="#四、地址族与地址转换" class="headerlink" title="四、地址族与地址转换"></a>四、地址族与地址转换</h2><h3 id="4-1-地址结构怎么选"><a href="#4-1-地址结构怎么选" class="headerlink" title="4.1 地址结构怎么选"></a>4.1 地址结构怎么选</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>地址族&#x2F;结构</th>
+<th>生产建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IPv4</td>
+<td><code>AF_INET</code> &#x2F; <code>sockaddr_in</code></td>
+<td>地址字段使用网络字节序</td>
+</tr>
+<tr>
+<td>IPv6</td>
+<td><code>AF_INET6</code> &#x2F; <code>sockaddr_in6</code></td>
+<td>关注 <code>scope_id</code>、双栈策略和监听行为</td>
+</tr>
+<tr>
+<td>协议无关</td>
+<td><code>AF_UNSPEC</code> + <code>sockaddr_storage</code></td>
+<td>优先配合 <code>getaddrinfo</code></td>
+</tr>
+<tr>
+<td>UNIX 域</td>
+<td><code>AF_UNIX</code> &#x2F; <code>sockaddr_un</code></td>
+<td>本机 IPC，注意路径权限与残留文件</td>
+</tr>
+</tbody></table>
+<p>通用函数链：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">getaddrinfo(host, service, &amp;hints, &amp;result);</span><br><span class="line"><span class="keyword">for</span> (rp = result; rp != <span class="literal">NULL</span>; rp = rp-&gt;ai_next) &#123;</span><br><span class="line">    fd = socket(rp-&gt;ai_family, rp-&gt;ai_socktype, rp-&gt;ai_protocol);</span><br><span class="line">    <span class="keyword">if</span> (fd &lt; <span class="number">0</span>) <span class="keyword">continue</span>;</span><br><span class="line">    <span class="keyword">if</span> (connect(fd, rp-&gt;ai_addr, rp-&gt;ai_addrlen) == <span class="number">0</span>) <span class="keyword">break</span>;</span><br><span class="line">    close(fd);</span><br><span class="line">&#125;</span><br><span class="line">freeaddrinfo(result);</span><br></pre></td></tr></table></figure>
+
+<p>工程要点：</p>
+<ul>
+<li><code>getaddrinfo</code> 可能返回多个地址；客户端要尝试并记录每个地址的失败原因。</li>
+<li><code>getnameinfo</code> 用于反向格式化地址；日志中保留数字地址和端口，避免反向 DNS 让排障变慢。</li>
+<li><code>inet_pton</code>&#x2F;<code>inet_ntop</code> 比旧的 <code>inet_addr</code>&#x2F;<code>inet_ntoa</code> 更适合协议无关、线程安全和错误可判定的代码。</li>
+<li><code>sockaddr_storage</code> 给地址结构留足空间；不要假设所有地址都能塞进 IPv4 结构。</li>
+<li>IPv6 的 <code>::</code>、IPv4 映射地址、链路本地地址和 zone id 都可能造成“地址看起来一样但实际接口不同”的问题。</li>
+</ul>
+<h3 id="4-2-网络字节序"><a href="#4-2-网络字节序" class="headerlink" title="4.2 网络字节序"></a>4.2 网络字节序</h3><p>端口和协议头中的多字节整数使用网络字节序。使用 <code>htons</code>&#x2F;<code>ntohs</code>、<code>htonl</code>&#x2F;<code>ntohl</code>，不要把结构体直接当作可移植的线格式发送。二进制协议应明确字段宽度、字节序、对齐方式和版本号。</p>
+<h2 id="五、TCP、UDP-与应用协议"><a href="#五、TCP、UDP-与应用协议" class="headerlink" title="五、TCP、UDP 与应用协议"></a>五、TCP、UDP 与应用协议</h2><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>TCP</th>
+<th>UDP</th>
+<th>SCTP（书中补充）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>语义</td>
+<td>可靠、有序、全双工字节流</td>
+<td>不保证到达、无序、保留数据报边界</td>
+<td>可靠、保留消息边界、支持多宿</td>
+</tr>
+<tr>
+<td>建立</td>
+<td>三次握手</td>
+<td>无连接；可选 <code>connect</code> 绑定默认对端</td>
+<td>四路握手建立关联</td>
+</tr>
+<tr>
+<td>应用责任</td>
+<td>消息边界、超时、幂等、背压</td>
+<td>重试、去重、顺序、分片&#x2F;大小限制</td>
+<td>关联与消息错误处理</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>长连接、可靠传输、复杂会话</td>
+<td>简短请求、实时数据、广播&#x2F;多播</td>
+<td>特定信令与多宿场景</td>
+</tr>
+<tr>
+<td>典型误区</td>
+<td>把一次 <code>write</code> 当成一次消息</td>
+<td>把“发出”当成“送达”</td>
+<td>只当作 TCP 的替代名字</td>
+</tr>
+</tbody></table>
+<h3 id="5-1-TCP-消息边界必须由应用定义"><a href="#5-1-TCP-消息边界必须由应用定义" class="headerlink" title="5.1 TCP 消息边界必须由应用定义"></a>5.1 TCP 消息边界必须由应用定义</h3><p>常见 framing 方案：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固定长度</td>
+<td>解析简单、容易复用缓冲</td>
+<td>浪费空间；版本扩展受限</td>
+</tr>
+<tr>
+<td>分隔符</td>
+<td>文本协议直观</td>
+<td>分隔符转义、恶意超长输入</td>
+</tr>
+<tr>
+<td>长度前缀</td>
+<td>二进制高效、可快速跳过</td>
+<td>必须限制长度并校验整数溢出</td>
+</tr>
+<tr>
+<td>自描述格式</td>
+<td>扩展性较好</td>
+<td>解析和内存开销更高</td>
+</tr>
+</tbody></table>
+<p>可靠读写辅助函数应明确三种结果：完成、部分完成、遇到 EOF&#x2F;错误。对 <code>readn</code>&#x2F;<code>writen</code> 一类封装，不要隐藏取消、超时和 <code>EINTR</code> 语义；否则调用方无法决定重试还是终止会话。</p>
+<h3 id="5-2-UDP-的边界与代价"><a href="#5-2-UDP-的边界与代价" class="headerlink" title="5.2 UDP 的边界与代价"></a>5.2 UDP 的边界与代价</h3><p>UDP 每次接收对应一个数据报语义；缓冲区过小可能截断，数据报过大可能触发分片、丢包或路径 MTU 问题。生产协议通常需要：请求 ID、版本、校验、过期时间、重试上限、重复请求处理和响应关联。</p>
+<p><code>connect</code> 在 UDP 上不会做 TCP 握手；它主要设置默认对端、让 <code>send</code>&#x2F;<code>recv</code> 走固定路径，并使部分异步错误更容易关联到该对端。</p>
+<h2 id="六、I-O-模型：等待发生在哪里"><a href="#六、I-O-模型：等待发生在哪里" class="headerlink" title="六、I&#x2F;O 模型：等待发生在哪里"></a>六、I&#x2F;O 模型：等待发生在哪里</h2><h3 id="6-1-五种模型的对照"><a href="#6-1-五种模型的对照" class="headerlink" title="6.1 五种模型的对照"></a>6.1 五种模型的对照</h3><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>进程等待点</th>
+<th>CPU&#x2F;代码特点</th>
+<th>适用边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>阻塞式 I&#x2F;O</td>
+<td>系统调用本身</td>
+<td>代码直观；一个慢 fd 可卡住执行单元</td>
+<td>简单客户端、每连接独立执行单元</td>
+</tr>
+<tr>
+<td>非阻塞式 I&#x2F;O</td>
+<td>应用循环检查</td>
+<td>可能忙轮询；要配合事件通知</td>
+<td>控制 connect、短操作、事件循环</td>
+</tr>
+<tr>
+<td>I&#x2F;O 复用</td>
+<td><code>select</code>&#x2F;<code>poll</code>&#x2F;<code>epoll_wait</code></td>
+<td>一个线程等待多个 fd</td>
+<td>高并发连接、事件驱动服务</td>
+</tr>
+<tr>
+<td>信号驱动</td>
+<td>内核投递 <code>SIGIO</code></td>
+<td>异步通知复杂；信号安全约束多</td>
+<td>特定 UNIX 场景、较少作为首选主循环</td>
+</tr>
+<tr>
+<td>异步 I&#x2F;O</td>
+<td>提交与完成分离</td>
+<td>编程模型更复杂</td>
+<td>平台支持完善且确有收益的场景</td>
+</tr>
+</tbody></table>
+<p>关键区分：同步&#x2F;异步描述“完成通知与数据拷贝关系”；阻塞&#x2F;非阻塞描述调用是否等待。不要把两个维度混成一张标签。</p>
+<h3 id="6-2-select、poll、epoll-的选择"><a href="#6-2-select、poll、epoll-的选择" class="headerlink" title="6.2 select、poll、epoll 的选择"></a>6.2 <code>select</code>、<code>poll</code>、<code>epoll</code> 的选择</h3><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>关注集合</th>
+<th>返回方式</th>
+<th>主要成本&#x2F;风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>select</code></td>
+<td>位图，受 <code>FD_SETSIZE</code> 等限制</td>
+<td>返回后扫描集合</td>
+<td>每次调用重建集合，返回后线性扫描</td>
+</tr>
+<tr>
+<td><code>poll</code></td>
+<td><code>pollfd</code> 数组</td>
+<td>返回后扫描数组</td>
+<td>没有位图上限，但仍可能线性扫描</td>
+</tr>
+<tr>
+<td><code>epoll</code></td>
+<td>内核注册兴趣，返回就绪项</td>
+<td>就绪队列式返回</td>
+<td>Linux 特有；边沿&#x2F;水平触发、fd 生命周期更复杂</td>
+</tr>
+</tbody></table>
+<p>书中重点是 <code>select</code> 和 <code>poll</code>；在 Linux 生产服务中通常还要考虑 <code>epoll</code>。无论机制如何，都应遵循：</p>
+<ol>
+<li>事件循环只做有限工作，不在循环内执行不可控的慢任务。</li>
+<li>读事件到来后循环读取，直到读完、EOF 或 <code>EAGAIN</code>；写事件只在确有待发送数据时关注。</li>
+<li>维护每个连接的输入缓冲、输出缓冲、最后活动时间和状态；不要依赖一个系统调用完成一条消息。</li>
+<li>处理 fd 关闭、复用和事件对象生命周期；避免旧事件误命中新连接。</li>
+<li>给连接、请求和整个事件循环都设置边界；单个 fd 的饥饿要有配额或公平策略。</li>
+</ol>
+<pre class="mermaid">flowchart TD
+    A[事件循环] --&gt; B{等待事件}
+    B --&gt;|监听fd可读| C[循环 accept]
+    B --&gt;|连接fd可读| D[循环 recv/read]
+    B --&gt;|连接fd可写| E[刷出 output buffer]
+    B --&gt;|定时器到期| F[清理超时连接]
+    D --&gt; G{返回值}
+    G --&gt;|正数| H[解析帧并推进状态机]
+    G --&gt;|0| I[对端EOF
+    记录原因并关闭/半关闭]
+    G --&gt;|EAGAIN| B
+    G --&gt;|其他错误| J[分类记录并释放资源]
+    H --&gt; B
+    E --&gt; B</pre>
+
+<p>一个容易忽略的细节：<code>select</code> 报告可写，不代表对阻塞 socket 写入任意长度都不会阻塞；若要保证写操作只做有限进展，应配合非阻塞模式，并维护待发送队列。</p>
+<h2 id="七、阻塞、非阻塞、连接与超时"><a href="#七、阻塞、非阻塞、连接与超时" class="headerlink" title="七、阻塞、非阻塞、连接与超时"></a>七、阻塞、非阻塞、连接与超时</h2><h3 id="7-1-非阻塞-connect"><a href="#7-1-非阻塞-connect" class="headerlink" title="7.1 非阻塞 connect"></a>7.1 非阻塞 <code>connect</code></h3><p>典型流程：</p>
+<ol>
+<li>将 socket 设为非阻塞。</li>
+<li>调用 <code>connect</code>；立即成功，或返回 <code>EINPROGRESS</code>。</li>
+<li>用 <code>select</code>&#x2F;<code>poll</code>&#x2F;<code>epoll</code> 等待可写或异常事件。</li>
+<li>使用 <code>getsockopt(fd, SOL_SOCKET, SO_ERROR, ...)</code> 读取最终连接结果。</li>
+<li>为整个连接尝试设置单调时钟截止时间，并在超时后关闭 fd。</li>
+</ol>
+<p>“可写”只说明连接过程有结果可取，不能直接当成连接成功；<code>SO_ERROR == 0</code> 才是更可靠的判定。</p>
+<h3 id="7-2-超时分层"><a href="#7-2-超时分层" class="headerlink" title="7.2 超时分层"></a>7.2 超时分层</h3><table>
+<thead>
+<tr>
+<th>超时</th>
+<th>保护对象</th>
+<th>到期动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DNS 超时</td>
+<td>解析线程&#x2F;异步解析任务</td>
+<td>取消或切换 resolver</td>
+</tr>
+<tr>
+<td>建连超时</td>
+<td>SYN 阶段与连接槽位</td>
+<td>关闭 fd、记录地址候选</td>
+</tr>
+<tr>
+<td>首字节超时</td>
+<td>服务端是否开始响应</td>
+<td>取消请求或降级</td>
+</tr>
+<tr>
+<td>读空闲超时</td>
+<td>慢读&#x2F;挂起连接</td>
+<td>释放连接</td>
+</tr>
+<tr>
+<td>写排空超时</td>
+<td>对端不消费数据</td>
+<td>限制缓冲后断开&#x2F;降级</td>
+</tr>
+<tr>
+<td>请求总预算</td>
+<td>业务线程与下游调用</td>
+<td>取消、回滚或返回超时</td>
+</tr>
+<tr>
+<td>连接保活</td>
+<td>空闲长连接</td>
+<td>发送探测或清理</td>
+</tr>
+</tbody></table>
+<p>使用单调时钟计算剩余预算；不要在每一层重新给满一个独立超时，否则总耗时会超过业务 SLA。设置 <code>SO_RCVTIMEO</code>&#x2F;<code>SO_SNDTIMEO</code> 时也要理解其平台语义，它们不一定等价于完整的请求截止时间。</p>
+<h2 id="八、并发服务器模型"><a href="#八、并发服务器模型" class="headerlink" title="八、并发服务器模型"></a>八、并发服务器模型</h2><pre class="mermaid">flowchart TB
+    L[监听socket] --&gt; A{接入策略}
+    A --&gt; I[迭代服务器
+    一个客户处理完再接下一个]
+    A --&gt; P[每连接一个进程
+    fork + close未使用fd]
+    A --&gt; T[每连接一个线程
+    共享进程资源]
+    A --&gt; R[事件循环
+    select/poll/epoll]
+    A --&gt; W[预创建进程/线程池
+    控制创建成本]
+    R --&gt; Q[任务队列/工作线程]
+    W --&gt; Q</pre>
+
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>优势</th>
+<th>代价</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>迭代</td>
+<td>最简单、易验证</td>
+<td>一个慢客户阻塞全局</td>
+<td>教学、短请求、低流量</td>
+</tr>
+<tr>
+<td>每客户一进程</td>
+<td>隔离性强、故障影响小</td>
+<td>fork&#x2F;上下文&#x2F;内存成本高</td>
+<td>低到中等并发、强隔离</td>
+</tr>
+<tr>
+<td>每客户一线程</td>
+<td>共享内存、调用链直观</td>
+<td>锁、栈、调度和泄漏风险</td>
+<td>中等并发、阻塞式业务</td>
+</tr>
+<tr>
+<td>单线程事件循环</td>
+<td>连接成本低、可控</td>
+<td>业务必须非阻塞；慢任务会拖全局</td>
+<td>大量连接、I&#x2F;O 密集</td>
+</tr>
+<tr>
+<td>事件循环 + 工作池</td>
+<td>I&#x2F;O 与 CPU&#x2F;阻塞任务隔离</td>
+<td>队列背压、上下文切换</td>
+<td>生产通用架构</td>
+</tr>
+<tr>
+<td>预创建 worker</td>
+<td>降低创建抖动</td>
+<td>空闲容量、任务分配复杂</td>
+<td>高峰稳定性优先</td>
+</tr>
+</tbody></table>
+<p><code>fork</code>&#x2F;线程共享描述符时要明确：父子&#x2F;各线程分别关闭哪些 fd；<code>SIGCHLD</code> 如何回收子进程；是否存在多个 worker 同时 <code>accept</code> 的惊群；是否需要文件锁、进程共享互斥锁或由主进程统一 <code>accept</code> 后传递描述符。</p>
+<p>工程上更重要的不是选一个“最先进”的模型，而是确定：</p>
+<ul>
+<li>单个连接最多占用多少内存和 CPU 时间；</li>
+<li>阻塞调用是否会进入事件循环；</li>
+<li>高峰时连接、任务、输出缓冲哪个先限流；</li>
+<li>worker 满时返回什么，是否能被客户端安全重试；</li>
+<li>关闭和取消是否可观测、可回收。</li>
+</ul>
+<h2 id="九、信号、EOF-与异常路径"><a href="#九、信号、EOF-与异常路径" class="headerlink" title="九、信号、EOF 与异常路径"></a>九、信号、EOF 与异常路径</h2><h3 id="9-1-SIGCHLD-与僵尸进程"><a href="#9-1-SIGCHLD-与僵尸进程" class="headerlink" title="9.1 SIGCHLD 与僵尸进程"></a>9.1 <code>SIGCHLD</code> 与僵尸进程</h3><p>并发进程服务器要在 <code>SIGCHLD</code> 到来时用 <code>waitpid(-1, ..., WNOHANG)</code> 循环回收所有已结束子进程。信号处理函数应只做异步信号安全的最小工作，复杂清理交给主循环或自管道&#x2F;事件 fd。</p>
+<h3 id="9-2-EINTR、SA-RESTART-与可重试性"><a href="#9-2-EINTR、SA-RESTART-与可重试性" class="headerlink" title="9.2 EINTR、SA_RESTART 与可重试性"></a>9.2 <code>EINTR</code>、<code>SA_RESTART</code> 与可重试性</h3><p>系统调用被信号打断时可能返回 <code>EINTR</code>。是否自动重启取决于系统调用、信号处理方式和平台；不要无条件重试所有调用。重试前确认：操作是否已经产生部分副作用、剩余超时还有多少、fd 是否仍有效。</p>
+<h3 id="9-3-SIGPIPE"><a href="#9-3-SIGPIPE" class="headerlink" title="9.3 SIGPIPE"></a>9.3 <code>SIGPIPE</code></h3><p>向已关闭连接写入可能触发 <code>SIGPIPE</code>，默认处理动作可能终止进程。常见控制方式是忽略&#x2F;屏蔽信号，并检查 <code>send</code> 的错误；Linux 还可按调用使用 <code>MSG_NOSIGNAL</code>。处理策略必须统一，否则一个坏连接可能杀死整个服务。</p>
+<h3 id="9-4-EOF-与半关闭"><a href="#9-4-EOF-与半关闭" class="headerlink" title="9.4 EOF 与半关闭"></a>9.4 EOF 与半关闭</h3><ul>
+<li><code>recv == 0</code> 表示对端发送方向结束；应用要决定是立即关闭，还是继续发送剩余响应。</li>
+<li><code>shutdown(SHUT_WR)</code> 表示本端不再发送，但仍可读取。</li>
+<li>不要把 EOF 当成“协议消息结束”的唯一方式，除非协议明确采用连接即消息。</li>
+<li>日志记录“谁先发起关闭、哪个方向、是否已写完响应”，能显著缩短排障时间。</li>
+</ul>
+<h2 id="十、DNS、名字与地址转换"><a href="#十、DNS、名字与地址转换" class="headerlink" title="十、DNS、名字与地址转换"></a>十、DNS、名字与地址转换</h2><p>DNS 不是 socket 建连的附属细节，而是独立的分布式系统。使用 <code>getaddrinfo</code> 时，一个主机名可能返回多个 IPv4&#x2F;IPv6 候选；每个候选都有自己的连接结果和延迟。</p>
+<p>生产建议：</p>
+<ol>
+<li>区分解析耗时、连接耗时和首字节耗时。</li>
+<li>记录使用的解析结果、地址族、端口和 TTL 相关信息，但避免把短期地址当成永久配置。</li>
+<li>处理多个 A&#x2F;AAAA 结果；不要只取第一个地址就结束。</li>
+<li>明确失败缓存、成功缓存、负缓存和刷新策略；配置变更时避免所有实例同时刷新。</li>
+<li>对外部 DNS 依赖设置总预算；解析失败时区分 NXDOMAIN、超时、服务不可用和本地配置错误。</li>
+<li>日志中优先保留数字地址，反向解析放到异步或离线路径。</li>
+</ol>
+<h2 id="十一、广播与多播"><a href="#十一、广播与多播" class="headerlink" title="十一、广播与多播"></a>十一、广播与多播</h2><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>发送范围</th>
+<th>典型用途</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单播</td>
+<td>一个明确对端</td>
+<td>普通请求&#x2F;响应</td>
+<td>连接数和重复发送</td>
+</tr>
+<tr>
+<td>广播</td>
+<td>子网内多个节点</td>
+<td>局域网发现、旧式服务发现</td>
+<td>放大流量、跨路由受限、误接收</td>
+</tr>
+<tr>
+<td>多播</td>
+<td>加入组的成员</td>
+<td>发布订阅、媒体&#x2F;状态分发</td>
+<td>组管理、路由、丢包与重复</td>
+</tr>
+</tbody></table>
+<p>广播只适用于支持广播的链路和数据报语义，通常要设置 <code>SO_BROADCAST</code>；不能把广播建立在 TCP 上。多播要区分发送接口、TTL、组地址、加入&#x2F;退出组和接收过滤。</p>
+<p>工程检查：</p>
+<ul>
+<li>是否有消息 ID、版本和过期时间；</li>
+<li>接收者是否能去重、乱序处理和丢包恢复；</li>
+<li>是否限制广播&#x2F;多播速率，防止故障放大；</li>
+<li>多网卡机器是否明确选择出口接口；</li>
+<li>是否把发现协议与真正业务通道分开，避免发现包直接触发高成本操作。</li>
+</ul>
+<h2 id="十二、性能：从“快”转向可解释"><a href="#十二、性能：从“快”转向可解释" class="headerlink" title="十二、性能：从“快”转向可解释"></a>十二、性能：从“快”转向可解释</h2><h3 id="12-1-先分解延迟"><a href="#12-1-先分解延迟" class="headerlink" title="12.1 先分解延迟"></a>12.1 先分解延迟</h3><pre class="mermaid">flowchart LR
+    A[排队等待] --&gt; B[DNS]
+    B --&gt; C[connect/TLS]
+    C --&gt; D[服务端排队]
+    D --&gt; E[业务处理]
+    E --&gt; F[响应生成]
+    F --&gt; G[内核发送缓冲]
+    G --&gt; H[网络传输]
+    H --&gt; I[客户端读取]</pre>
+
+<p>至少分别记录：连接数、活跃请求、DNS、连接建立、首字节、完整响应、重试、超时、短读短写、发送队列长度、接收队列长度、CPU、内存和 fd 数。平均值之外，重点看 P95&#x2F;P99 和超时样本。</p>
+<h3 id="12-2-缓冲区与背压"><a href="#12-2-缓冲区与背压" class="headerlink" title="12.2 缓冲区与背压"></a>12.2 缓冲区与背压</h3><ul>
+<li>TCP 发送成功只说明数据进入本端路径；输出缓冲持续增长说明对端或下游消费慢。</li>
+<li>应用输出队列必须有上限；超过上限时暂停读取、丢弃低优先级数据、降级或断开。</li>
+<li>读写都采用有限进展，避免一个连接在单次事件处理中独占 CPU。</li>
+<li>批量处理能减少系统调用和上下文切换，但批量过大增加尾延迟和内存占用。</li>
+<li><code>TCP_NODELAY</code>、<code>SO_RCVBUF</code>、<code>SO_SNDBUF</code>、拥塞控制等选项必须以测量为依据，不能把选项名当成性能保证。</li>
+</ul>
+<h3 id="12-3-连接与端口资源"><a href="#12-3-连接与端口资源" class="headerlink" title="12.3 连接与端口资源"></a>12.3 连接与端口资源</h3><p>短连接多时要观察 <code>TIME_WAIT</code>、临时端口、监听队列、fd 上限和 NAT 设备状态。长连接多时要观察空闲连接清理、心跳成本、每连接内存、事件循环扫描和输出缓冲。</p>
+<p>“提高并发”前先回答：瓶颈是 CPU、fd、端口、内存、连接队列、网络带宽、单线程事件循环，还是业务下游？每个瓶颈的修复方向不同。</p>
+<h2 id="十三、故障排查路径"><a href="#十三、故障排查路径" class="headerlink" title="十三、故障排查路径"></a>十三、故障排查路径</h2><h3 id="13-1-现象到证据"><a href="#13-1-现象到证据" class="headerlink" title="13.1 现象到证据"></a>13.1 现象到证据</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先证据</th>
+<th>常见方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连不上</td>
+<td><code>getaddrinfo</code> 日志、<code>ss</code>、抓包 SYN</td>
+<td>DNS、端口未监听、防火墙、监听队列</td>
+</tr>
+<tr>
+<td>建连慢</td>
+<td>DNS&#x2F;连接分段计时、SYN 重传</td>
+<td>地址候选、路由、丢包、服务端过载</td>
+</tr>
+<tr>
+<td>连接成功但请求挂起</td>
+<td>系统调用栈、事件循环日志</td>
+<td>半包、未刷新输出、下游阻塞、缺少截止时间</td>
+</tr>
+<tr>
+<td><code>CLOSE_WAIT</code> 堆积</td>
+<td>fd 所属进程、代码关闭路径</td>
+<td>本端没有在 EOF 后释放</td>
+</tr>
+<tr>
+<td><code>TIME_WAIT</code> 很多</td>
+<td>连接方向、连接寿命、端口使用</td>
+<td>主动关闭过多、短连接设计</td>
+</tr>
+<tr>
+<td><code>EMFILE</code></td>
+<td>进程 fd、监听 fd、打开文件类型</td>
+<td>fd 泄漏、连接暴增、日志&#x2F;文件泄漏</td>
+</tr>
+<tr>
+<td><code>EPIPE</code>&#x2F;<code>ECONNRESET</code></td>
+<td>对端关闭时序、写队列</td>
+<td>半关闭、超时重试、客户端取消</td>
+</tr>
+<tr>
+<td>CPU 高但吞吐低</td>
+<td>系统调用、事件循环、上下文切换</td>
+<td>忙轮询、无效唤醒、惊群、锁竞争</td>
+</tr>
+<tr>
+<td>丢 UDP 包</td>
+<td>接收队列、抓包、数据报大小</td>
+<td>缓冲不足、突发、MTU、应用处理慢</td>
+</tr>
+</tbody></table>
+<h3 id="13-2-建议的最短排查链"><a href="#13-2-建议的最短排查链" class="headerlink" title="13.2 建议的最短排查链"></a>13.2 建议的最短排查链</h3><ol>
+<li><strong>确认配置</strong>：解析到什么地址，监听在哪个地址族和端口，是否有多个实例。</li>
+<li><strong>确认内核状态</strong>：<code>ss -lntup</code>、<code>ss -ant</code>、<code>lsof -nP -i</code>，看监听、连接状态和进程归属。</li>
+<li><strong>确认系统调用</strong>：用 <code>strace</code>&#x2F;<code>truss</code> 等看 <code>connect</code>、<code>accept</code>、<code>read</code>、<code>write</code>、<code>poll</code> 返回值与 errno。</li>
+<li><strong>确认线上的事实</strong>：用 <code>tcpdump</code>&#x2F;Wireshark 区分没有发出、发出未到达、对端已回包但应用没读。</li>
+<li><strong>确认应用状态</strong>：连接 ID、请求 ID、帧解析位置、输出队列和截止时间。</li>
+<li><strong>最后才调参</strong>：在根因明确后再调整队列、缓冲、线程数和内核限制。</li>
+</ol>
+<h2 id="十四、API-速查表"><a href="#十四、API-速查表" class="headerlink" title="十四、API 速查表"></a>十四、API 速查表</h2><table>
+<thead>
+<tr>
+<th>API</th>
+<th>典型用途</th>
+<th>记忆点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>socket</code></td>
+<td>创建 endpoint</td>
+<td>族、类型、协议三者要匹配</td>
+</tr>
+<tr>
+<td><code>bind</code></td>
+<td>固定本地地址</td>
+<td>服务端常用；客户端通常让内核选临时端口</td>
+</tr>
+<tr>
+<td><code>listen</code></td>
+<td>进入监听状态</td>
+<td>只对面向连接的 socket 有意义</td>
+</tr>
+<tr>
+<td><code>accept</code></td>
+<td>取出已完成连接</td>
+<td>返回新 fd，监听 fd 继续使用</td>
+</tr>
+<tr>
+<td><code>connect</code></td>
+<td>发起连接&#x2F;绑定 UDP 默认对端</td>
+<td>非阻塞时检查 <code>SO_ERROR</code></td>
+</tr>
+<tr>
+<td><code>send</code>&#x2F;<code>recv</code></td>
+<td>面向 socket 收发</td>
+<td>可短读短写；TCP 无消息边界</td>
+</tr>
+<tr>
+<td><code>sendto</code>&#x2F;<code>recvfrom</code></td>
+<td>UDP 带地址收发</td>
+<td>一个调用对应一个数据报语义</td>
+</tr>
+<tr>
+<td><code>shutdown</code></td>
+<td>关闭一个方向</td>
+<td>与引用计数无关地表达半关闭</td>
+</tr>
+<tr>
+<td><code>getsockname</code></td>
+<td>查看本地地址</td>
+<td>客户端获取临时端口、连接后确认地址</td>
+</tr>
+<tr>
+<td><code>getpeername</code></td>
+<td>查看对端地址</td>
+<td>日志、审计和连接归属</td>
+</tr>
+<tr>
+<td><code>setsockopt</code>&#x2F;<code>getsockopt</code></td>
+<td>配置&#x2F;查询 socket</td>
+<td>先确认平台语义和生效时机</td>
+</tr>
+<tr>
+<td><code>getaddrinfo</code></td>
+<td>名字到地址</td>
+<td>支持 IPv4&#x2F;IPv6、多候选和服务名</td>
+</tr>
+<tr>
+<td><code>select</code>&#x2F;<code>poll</code></td>
+<td>I&#x2F;O 复用</td>
+<td>就绪不等于完成，返回后仍要处理边界</td>
+</tr>
+<tr>
+<td><code>fcntl</code></td>
+<td>非阻塞、fd 标志</td>
+<td>修改共享描述符时注意并发影响</td>
+</tr>
+<tr>
+<td><code>fork</code>&#x2F;<code>pthread_create</code></td>
+<td>并发执行</td>
+<td>明确 fd 所有权、退出和资源回收</td>
+</tr>
+</tbody></table>
+<h2 id="十五、生产检查清单"><a href="#十五、生产检查清单" class="headerlink" title="十五、生产检查清单"></a>十五、生产检查清单</h2><h3 id="连接与地址"><a href="#连接与地址" class="headerlink" title="连接与地址"></a>连接与地址</h3><ul>
+<li><input disabled="" type="checkbox"> 明确监听 IPv4、IPv6 还是双栈；记录实际绑定地址。</li>
+<li><input disabled="" type="checkbox"> 客户端使用 <code>getaddrinfo</code>，能处理多个候选地址和地址族失败。</li>
+<li><input disabled="" type="checkbox"> 服务启动时验证端口、权限、监听队列和 socket 选项。</li>
+<li><input disabled="" type="checkbox"> 连接建立有独立超时；重试有上限、退避和抖动。</li>
+</ul>
+<h3 id="协议与收发"><a href="#协议与收发" class="headerlink" title="协议与收发"></a>协议与收发</h3><ul>
+<li><input disabled="" type="checkbox"> TCP 消息有长度、分隔符或固定格式；解析器限制最大帧长。</li>
+<li><input disabled="" type="checkbox"> 所有读写都处理短计数、<code>EINTR</code>、<code>EAGAIN</code>、EOF 和连接重置。</li>
+<li><input disabled="" type="checkbox"> 请求带 request ID&#x2F;幂等键；超时重试不会制造无法识别的重复副作用。</li>
+<li><input disabled="" type="checkbox"> 二进制协议定义字节序、字段宽度、版本和兼容策略。</li>
+</ul>
+<h3 id="事件循环与并发"><a href="#事件循环与并发" class="headerlink" title="事件循环与并发"></a>事件循环与并发</h3><ul>
+<li><input disabled="" type="checkbox"> 事件回调不执行不可控的 DNS、磁盘、锁等待或慢下游调用。</li>
+<li><input disabled="" type="checkbox"> 每连接有输入&#x2F;输出上限、空闲超时和单次处理配额。</li>
+<li><input disabled="" type="checkbox"> 关闭 fd 后从事件机制和连接表中一起移除，避免 fd 复用误命中。</li>
+<li><input disabled="" type="checkbox"> 线程&#x2F;进程模型写明 fd 所有权；子进程和线程都能正确回收。</li>
+</ul>
+<h3 id="信号与关闭"><a href="#信号与关闭" class="headerlink" title="信号与关闭"></a>信号与关闭</h3><ul>
+<li><input disabled="" type="checkbox"> 统一处理 <code>SIGPIPE</code>，不让坏连接终止服务进程。</li>
+<li><input disabled="" type="checkbox"> <code>SIGCHLD</code> 有可靠回收路径；不会积累僵尸进程。</li>
+<li><input disabled="" type="checkbox"> 区分对端 EOF、本端主动关闭、超时关闭和协议错误。</li>
+<li><input disabled="" type="checkbox"> 需要半关闭时使用 <code>shutdown</code>，不靠多次 <code>close</code> 猜测语义。</li>
+</ul>
+<h3 id="观测与容量"><a href="#观测与容量" class="headerlink" title="观测与容量"></a>观测与容量</h3><ul>
+<li><input disabled="" type="checkbox"> 指标区分 DNS、connect、排队、首字节、完整响应和重试耗时。</li>
+<li><input disabled="" type="checkbox"> 监控 fd、监听队列、连接状态、收发缓冲、事件循环延迟和线程池队列。</li>
+<li><input disabled="" type="checkbox"> 日志带连接 ID、请求 ID、对端数字地址、地址族和错误分类。</li>
+<li><input disabled="" type="checkbox"> 用抓包与系统调用跟踪验证关键结论，而不是只看应用层“超时”。</li>
+</ul>
+<h2 id="十六、适合反复回看的学习顺序"><a href="#十六、适合反复回看的学习顺序" class="headerlink" title="十六、适合反复回看的学习顺序"></a>十六、适合反复回看的学习顺序</h2><ol>
+<li><strong>第 3—5 章</strong>：先写出能正确处理地址结构、TCP 生命周期、EOF 和信号的最小客户端&#x2F;服务端。</li>
+<li><strong>第 6—8 章</strong>：用回射程序理解 <code>select</code>&#x2F;<code>poll</code>、半关闭、UDP 数据报边界和并发状态。</li>
+<li><strong>第 11—16 章</strong>：补齐 DNS、守护进程、高级 I&#x2F;O、非阻塞 connect 和超时。</li>
+<li><strong>第 20—22 章</strong>：按需学习广播、多播和高级 UDP；不要把可靠性假设移植到 UDP。</li>
+<li><strong>第 25—30 章</strong>：比较信号驱动、线程和各种并发服务器范式，重点看资源所有权与惊群。</li>
+<li><strong>附录 C</strong>：把调试工具串起来，形成从配置到抓包的证据链。</li>
+</ol>
+<p>这本书最适合当作“网络系统调用的实验手册”和“故障现象的解释词典”。真正读懂的标志，不是能背出 <code>bind</code> 的参数，而是面对一个连接堆积、请求超时或响应截断的问题时，能明确下一条证据应该从哪个层面取得。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-14</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/'>
+                            故障排查
+                        </a>
+                    
+                        <a href='/tags/%E9%AB%98%E5%B9%B6%E5%8F%91/'>
+                            高并发
+                        </a>
+                    
+                        <a href='/tags/TCP-IP/'>
+                            TCP/IP
+                        </a>
+                    
+                        <a href='/tags/UNIX%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/'>
+                            UNIX网络编程
+                        </a>
+                    
+                        <a href='/tags/Socket/'>
+                            Socket
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/12/14/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/UNIX%E7%8E%AF%E5%A2%83%E9%AB%98%E7%BA%A7%E7%BC%96%E7%A8%8B%EF%BC%88%E7%AC%AC3%E7%89%88%EF%BC%89%E2%80%94%E2%80%94%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>《UNIX环境高级编程（第3版）》读书笔记</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/12/14/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/C%20Primer%20Plus%EF%BC%88%E7%AC%AC6%E7%89%88%EF%BC%89%E2%80%94%E2%80%94%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">《C Primer Plus（第6版）中文版》阅读笔记</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>

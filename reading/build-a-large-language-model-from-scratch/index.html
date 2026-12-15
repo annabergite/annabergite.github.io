@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    
+    <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta name="description" content="《从零开始构建大型语言模型》读书笔记：从 Tokenizer 到 GPT 训练与指令微调" />
+    <meta name="hexo-theme-A4" content="v2.0.1" />
+    <link rel="alternate icon" type="image/webp" href="/images/20261018-231127.jpeg">
+    <title>艾迪的技术之路 | 记录博客与成长</title>
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/highlight/style1.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/a11y-dark.min.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/reset.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/markdown.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/fonts.css">
+
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/ui.css">
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToTop.css">
+
+    
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/unicons.css">
+
+    
+    
+        
+<link rel="stylesheet" href="/css/toc.css">
+
+    
+
+    
+        
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/returnToLastPage.css">
+
+    
+
+    
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/css/lightgallery-bundle.min.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/custom.css">
+
+    
+
+    
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    
+
+    
+
+
+
+    
+
+    <!-- <link rel="stylesheet" href="https://chinese-fonts-cdn.deno.dev/packages/lxgwwenkai/dist/LXGWWenKai-Regular/result.css" /> -->
+    <link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/@chinese-fonts/lxgwwenkai@3.0.0/dist/LXGWWenKai-Regular/result.css' /> 
+<!-- hexo injector head_end start --><style>pre.mermaid {  background: transparent;  border: none;  padding: 0;  margin: 1.2em 0;  display: flex;  justify-content: center;  overflow-x: auto;  line-height: normal;}pre.mermaid svg { max-width: 100%; height: auto; }</style><style>.plantuml-container { display: flex; justify-content: center; margin: 1.2em 0; overflow-x: auto; }.plantuml-container svg { max-width: 100%; height: auto !important; }.plantuml-container img.plantuml { max-width: 100%; height: auto; }</style><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head>
+
+    
+    
+
+    
+    
+
+
+
+    
+
+    
+    
+
+
+
+
+    
+    
+
+
+    <body>
+        
+        <script src="https://cdn.jsdelivr.net/npm/darkreader@4.9.80/darkreader.min.js"></script>
+        <script>
+            const drOptions = {
+                brightness: 100,
+                contrast: 95,
+                sepia: 10,
+                darkSchemeTextColor: '#e0e0e0',  // 粉笔白文字
+                darkSchemeBackgroundColor: '#1e1e1e', // 黑板灰背景
+                scrollbarStyle: 'native'
+            };
+
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && systemDark)) {
+                DarkReader.enable(drOptions);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const btn = document.createElement('button');
+                btn.innerText = '🌓';
+                // 按钮样式：仿照你之前的布局，放在右下角
+                btn.style.cssText = `
+                    position: fixed; 
+                    bottom: 40px; 
+                    left: 42px; 
+                    z-index: 9999;
+                    width: 44px; 
+                    height: 44px; 
+                    border-radius: 50%; 
+                    border: 1px solid #ccc;
+                    background: #f7f5ed; 
+                    color: #000;
+                    font-size: 22px; 
+                    cursor: pointer;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+                    transition: transform 0.2s, background-color 0.3s;
+                `;
+                // 根据当前状态初始化按钮颜色
+                if (DarkReader.isEnabled()) {
+                    btn.style.backgroundColor = '#1e1e1e';
+                    btn.style.color = '#fff';
+                }
+                btn.onmouseover = () => btn.style.transform = 'scale(1.1)';
+                btn.onmouseout = () => btn.style.transform = 'scale(1)';
+                document.body.appendChild(btn);
+                // 点击切换逻辑
+                btn.addEventListener('click', () => {
+                    if (DarkReader.isEnabled()) {
+                        DarkReader.disable();
+                        localStorage.setItem('theme', 'light');
+                        btn.style.backgroundColor = '#f7f5ed';
+                        btn.style.color = '#000';
+                    } else {
+                        DarkReader.enable(drOptions);
+                        localStorage.setItem('theme', 'dark');
+                        btn.style.backgroundColor = '#1e1e1e';
+                        btn.style.color = '#fff';
+                    }
+                });
+            });
+        </script>
+        
+        
+            
+                <div class="left-toc-container">
+                    <nav id="toc" class="bs-docs-sidebar"></nav>
+                </div>
+            
+        
+        <div class="paper">
+
+            
+
+            
+                <div class="shadow-drop-2-bottom paper-main">
+                    
+
+
+<div class="header">
+    <div class="header-container">
+        <style>
+            .header-img {
+                width: 56px;
+                height: auto;
+                object-fit: cover; /* 保持图片比例 */
+                transition: transform 0.3s ease-in-out; 
+                border-radius: 0; 
+            }
+            
+        </style>
+        <img 
+            alt="^-^" 
+            cache-control="max-age=86400" 
+            class="header-img" 
+            src="/images/20261018-231127.jpeg" 
+        />
+        <div class="header-content">
+            <a class="logo" href="/">艾迪的技术之路</a> 
+            <span class="description">记录博客与成长,Java，架构</span> 
+        </div>
+    </div>
+    
+   
+    <ul class="nav">
+        
+            
+                <li><a href="/">首页</a></li>
+            
+        
+            
+                <li><a href="/list/">文章</a></li>
+            
+        
+            
+                <li><a href="/about/">关于</a></li>
+            
+        
+            
+                <li><a href="/tags/">标签</a></li>
+            
+        
+            
+                <li><a href="/categories/">分类</a></li>
+            
+        
+        <!-- 暂时注释掉，还需要调整css  -->
+    </ul>
+</div>
+
+                    
+                    
+
+                    
+                    
+
+                    <!--说明是文章post页面-->
+                    
+                        <div class="post-main">
+    
+
+    
+
+    
+        
+            
+                <div class="post-main-title" style="text-align: center;">
+                    《从零开始构建大型语言模型》读书笔记：从 Tokenizer 到 GPT 训练与指令微调
+                </div>
+            
+        
+      
+    
+
+    
+
+        
+            <div class="post-head-meta-center">
+        
+                
+                    <span>最近更新：2026-12-14</span> 
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                     <span>字数总计：6.5k</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span>阅读估时：25分钟</span>
+                
+                
+                    
+                        &nbsp; | &nbsp;
+                    
+                    <span id="busuanzi_container_page_pv">
+                        阅读量：<span id="busuanzi_value_page_pv"></span>次
+                    </span>
+                
+            </div>
+    
+
+    <div class="post-md">
+        
+            
+                <ol class="post-toc"><li class="post-toc-item post-toc-level-1"><a class="post-toc-link" href="#%E3%80%8A%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E6%9E%84%E5%BB%BA%E5%A4%A7%E5%9E%8B%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E3%80%8B%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0"><span class="post-toc-text">《从零开始构建大型语言模型》读书笔记</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E9%98%85%E8%AF%BB%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%86%85%E5%AE%B9%E8%BE%B9%E7%95%8C"><span class="post-toc-text">阅读范围与内容边界</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E5%BB%BA%E7%AB%8B%E6%80%BB%E5%9B%BE%EF%BC%9ALLM-%E6%98%AF%E4%B8%80%E6%9D%A1%E5%8F%AF%E9%AA%8C%E8%AF%81%E7%9A%84%E6%95%B0%E6%8D%AE%E6%B5%81"><span class="post-toc-text">一、先建立总图：LLM 是一条可验证的数据流</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%8C%E3%80%81Tokenizer%EF%BC%9A%E6%A8%A1%E5%9E%8B%E9%A6%96%E5%85%88%E5%AD%A6%E4%B9%A0%E7%9A%84%E6%98%AF%E7%A6%BB%E6%95%A3%E7%AC%A6%E5%8F%B7%E7%B3%BB%E7%BB%9F"><span class="post-toc-text">二、Tokenizer：模型首先学习的是离散符号系统</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%9B%B4%E6%8E%A5%E6%8A%8A%E5%AD%97%E7%AC%A6%E6%88%96%E5%8D%95%E8%AF%8D%E5%96%82%E7%BB%99%E6%A8%A1%E5%9E%8B"><span class="post-toc-text">2.1 为什么不能直接把字符或单词喂给模型</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-2-BPE-%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%90%AB%E4%B9%89"><span class="post-toc-text">2.2 BPE 的工程含义</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-3-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3%EF%BC%9A%E4%BB%8E%E8%BF%9E%E7%BB%AD%E6%96%87%E6%9C%AC%E6%9E%84%E9%80%A0%E8%AE%AD%E7%BB%83%E6%A0%B7%E6%9C%AC"><span class="post-toc-text">2.3 滑动窗口：从连续文本构造训练样本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#2-4-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%8D%E6%98%AF%E5%8F%AF%E6%9C%89%E5%8F%AF%E6%97%A0%E7%9A%84%E8%A3%85%E9%A5%B0"><span class="post-toc-text">2.4 位置编码不是可有可无的装饰</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%89%E3%80%81%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%9A%E8%AE%A9%E6%AF%8F%E4%B8%AA%E4%BD%8D%E7%BD%AE%E6%8C%89%E5%86%85%E5%AE%B9%E8%AF%BB%E5%8F%96%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="post-toc-text">三、注意力：让每个位置按内容读取上下文</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-1-%E4%BB%8E%E5%8A%A0%E6%9D%83%E5%B9%B3%E5%9D%87%E5%88%B0-Query%E3%80%81Key%E3%80%81Value"><span class="post-toc-text">3.1 从加权平均到 Query、Key、Value</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-2-%E5%9B%A0%E6%9E%9C%E6%8E%A9%E7%A0%81%EF%BC%9A%E7%94%9F%E6%88%90%E5%BC%8F%E6%A8%A1%E5%9E%8B%E4%B8%8D%E8%83%BD%E5%81%B7%E7%9C%8B%E6%9C%AA%E6%9D%A5"><span class="post-toc-text">3.2 因果掩码：生成式模型不能偷看未来</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#3-3-%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%9A%84%E5%BD%A2%E7%8A%B6%E6%A0%B8%E5%AF%B9"><span class="post-toc-text">3.3 多头注意力的形状核对</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%9B%9B%E3%80%81Transformer-Block%EF%BC%9A%E7%A8%B3%E5%AE%9A%E5%A0%86%E5%8F%A0%E7%9A%84%E9%87%8D%E5%A4%8D%E5%8D%95%E5%85%83"><span class="post-toc-text">四、Transformer Block：稳定堆叠的重复单元</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-1-%E4%B8%80%E4%B8%AA-GPT-%E9%A3%8E%E6%A0%BC-Block-%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88"><span class="post-toc-text">4.1 一个 GPT 风格 Block 做了什么</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-LayerNorm%E3%80%81GELU-%E5%92%8C%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5"><span class="post-toc-text">4.2 为什么需要 LayerNorm、GELU 和残差连接</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#4-3-GPT-%E9%85%8D%E7%BD%AE%E6%98%AF%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E6%9E%B6%E6%9E%84%E5%90%88%E5%90%8C"><span class="post-toc-text">4.3 GPT 配置是可执行的架构合同</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%BA%94%E3%80%81%E4%BB%8E-logits-%E5%88%B0-loss%EF%BC%9A%E8%AE%AD%E7%BB%83%E7%9B%AE%E6%A0%87%E5%BF%85%E9%A1%BB%E5%AF%B9%E9%BD%90"><span class="post-toc-text">五、从 logits 到 loss：训练目标必须对齐</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-1-%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E7%9A%84%E7%9B%AE%E6%A0%87%E5%87%BD%E6%95%B0"><span class="post-toc-text">5.1 语言模型的目标函数</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-2-%E8%AE%AD%E7%BB%83%E5%92%8C%E9%AA%8C%E8%AF%81%E6%8D%9F%E5%A4%B1"><span class="post-toc-text">5.2 训练和验证损失</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#5-3-%E8%AE%AD%E7%BB%83%E7%A8%B3%E5%AE%9A%E6%80%A7%E5%B7%A5%E5%85%B7"><span class="post-toc-text">5.3 训练稳定性工具</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AD%E3%80%81%E8%A7%A3%E7%A0%81%EF%BC%9A%E6%A8%A1%E5%9E%8B%E5%88%86%E5%B8%83%E5%92%8C%E8%BE%93%E5%87%BA%E7%AD%96%E7%95%A5%E6%98%AF%E4%B8%A4%E4%BB%B6%E4%BA%8B"><span class="post-toc-text">六、解码：模型分布和输出策略是两件事</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B8%83%E3%80%81%E9%A2%84%E8%AE%AD%E7%BB%83%E3%80%81%E6%9D%83%E9%87%8D%E5%92%8C%E5%BE%AE%E8%B0%83%EF%BC%9A%E5%85%88%E5%A4%8D%E7%94%A8%E5%9F%BA%E7%A1%80%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%86%8D%E6%94%B9%E5%8F%98%E4%BB%BB%E5%8A%A1%E5%A4%B4"><span class="post-toc-text">七、预训练、权重和微调：先复用基础模型，再改变任务头</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-1-%E9%A2%84%E8%AE%AD%E7%BB%83%E7%9A%84%E6%9C%AC%E8%B4%A8"><span class="post-toc-text">7.1 预训练的本质</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#7-2-%E6%9D%83%E9%87%8D%E5%8A%A0%E8%BD%BD%E7%9A%84%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="post-toc-text">7.2 权重加载的检查清单</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%85%AB%E3%80%81%E5%88%86%E7%B1%BB%E5%BE%AE%E8%B0%83%EF%BC%9A%E5%A4%8D%E7%94%A8%E5%BA%8F%E5%88%97%E8%A1%A8%E7%A4%BA%EF%BC%8C%E6%9B%BF%E6%8D%A2%E8%BE%93%E5%87%BA%E5%A4%B4"><span class="post-toc-text">八、分类微调：复用序列表示，替换输出头</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E4%B9%9D%E3%80%81%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%EF%BC%9A%E8%AE%AD%E7%BB%83%E7%9A%84%E6%98%AF%E2%80%9C%E5%9B%9E%E7%AD%94%E8%A1%8C%E4%B8%BA%E2%80%9D"><span class="post-toc-text">九、指令微调：训练的是“回答行为”</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-1-%E4%BB%8E-prompt-response-%E6%95%B0%E6%8D%AE%E5%88%B0%E8%AE%AD%E7%BB%83-batch"><span class="post-toc-text">9.1 从 prompt&#x2F;response 数据到训练 batch</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81-mask-prompt-%E9%83%A8%E5%88%86"><span class="post-toc-text">9.2 为什么要 mask prompt 部分</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#9-3-%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83%E8%AF%84%E4%BC%B0"><span class="post-toc-text">9.3 指令微调评估</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E3%80%81LoRA%EF%BC%9A%E7%94%A8%E4%BD%8E%E7%A7%A9%E6%9B%B4%E6%96%B0%E9%99%8D%E4%BD%8E%E5%BE%AE%E8%B0%83%E6%88%90%E6%9C%AC"><span class="post-toc-text">十、LoRA：用低秩更新降低微调成本</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E5%AE%9E%E7%8E%B0%E6%97%B6%E6%9C%80%E6%9C%89%E4%BB%B7%E5%80%BC%E7%9A%84%E5%BC%A0%E9%87%8F%E6%A3%80%E6%9F%A5"><span class="post-toc-text">十一、实现时最有价值的张量检查</span></a></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E4%BB%8E%E4%B9%A6%E4%B8%AD%E6%8F%90%E7%82%BC%E5%87%BA%E7%9A%84%E5%B7%A5%E7%A8%8B%E6%96%B9%E6%B3%95"><span class="post-toc-text">十二、从书中提炼出的工程方法</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-1-%E5%85%88%E5%81%9A%E5%8F%AF%E8%A7%A3%E9%87%8A%E7%9A%84%E5%B0%8F%E7%B3%BB%E7%BB%9F%EF%BC%8C%E5%86%8D%E6%89%A9%E5%A4%A7%E8%A7%84%E6%A8%A1"><span class="post-toc-text">12.1 先做可解释的小系统，再扩大规模</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-2-%E6%8A%8A%E5%8F%AF%E5%A4%8D%E7%8E%B0%E6%80%A7%E5%BD%93%E4%BD%9C%E6%A8%A1%E5%9E%8B%E5%8A%9F%E8%83%BD"><span class="post-toc-text">12.2 把可复现性当作模型功能</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#12-3-%E7%94%9F%E6%88%90%E6%A0%B7%E4%BE%8B%E6%98%AF%E5%BF%85%E8%A6%81%E7%9A%84%EF%BC%8C%E4%BD%86%E4%B8%8D%E6%98%AF%E5%85%85%E5%88%86%E7%9A%84%E8%AF%84%E4%BC%B0"><span class="post-toc-text">12.3 生成样例是必要的，但不是充分的评估</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E5%AE%9E%E8%B7%B5%E6%A3%80%E6%9F%A5%E8%A1%A8"><span class="post-toc-text">十三、实践检查表</span></a><ol class="post-toc-child"><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%BC%80%E5%A7%8B%E5%AE%9E%E7%8E%B0%E5%89%8D"><span class="post-toc-text">开始实现前</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%8F%AF%E8%AE%AD%E7%BB%83%E7%89%88%E6%9C%AC"><span class="post-toc-text">第一个可训练版本</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E6%89%A9%E5%A4%A7%E9%A2%84%E8%AE%AD%E7%BB%83"><span class="post-toc-text">扩大预训练</span></a></li><li class="post-toc-item post-toc-level-3"><a class="post-toc-link" href="#%E5%88%86%E7%B1%BB%E6%88%96%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83"><span class="post-toc-text">分类或指令微调</span></a></li></ol></li><li class="post-toc-item post-toc-level-2"><a class="post-toc-link" href="#%E7%BB%93%E8%AF%AD%EF%BC%9A%E7%9C%9F%E6%AD%A3%E8%A6%81%E6%8E%8C%E6%8F%A1%E7%9A%84%E6%98%AF%E2%80%9C%E5%8F%AF%E9%AA%8C%E8%AF%81%E7%9A%84%E5%9B%A0%E6%9E%9C%E9%93%BE%E2%80%9D"><span class="post-toc-text">结语：真正要掌握的是“可验证的因果链”</span></a></li></ol></li></ol>
+            
+        
+        <div class=".article-gallery"><h1 id="《从零开始构建大型语言模型》读书笔记"><a href="#《从零开始构建大型语言模型》读书笔记" class="headerlink" title="《从零开始构建大型语言模型》读书笔记"></a>《从零开始构建大型语言模型》读书笔记</h1><blockquote>
+<p><strong>这本书最重要的价值，是把“LLM 很复杂”拆成了一条可以逐个张量验证的工程链路：文本 → token ID → token&#x2F;position embedding → 因果多头注意力 → Transformer block → logits → loss → 参数更新 → 预训练模型 → 分类或指令微调。</strong></p>
+</blockquote>
+<p>本文依据 Sebastian Raschka 的 <em>Build a Large Language Model (From Scratch)</em> 本地 EPUB 整理。书中主线覆盖第 1—7 章，附录进一步介绍 PyTorch、训练循环增强和 LoRA。本文按工程师真正需要复用的概念重新组织，代码和图表用于解释机制，不是对原书代码的逐行复制。</p>
+<h2 id="阅读范围与内容边界"><a href="#阅读范围与内容边界" class="headerlink" title="阅读范围与内容边界"></a>阅读范围与内容边界</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本文处理方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原书内容</td>
+<td>用“原书要点”标记书中直接讲解、实现或实验的内容</td>
+</tr>
+<tr>
+<td>我的推导</td>
+<td>用“工程推导”标记从原书机制进一步推导出的设计判断、排错方法和实践建议</td>
+</tr>
+<tr>
+<td>代码状态</td>
+<td>公式、形状和伪代码用于核对理解；没有把本文当作已经跑通的完整训练仓库</td>
+</tr>
+<tr>
+<td>规模边界</td>
+<td>书中用小数据和 GPT-2 124M 风格配置解释原理；生产级模型还需要分布式训练、数据治理和系统工程</td>
+</tr>
+<tr>
+<td>版本边界</td>
+<td>本地 EPUB 元数据的日期字段不可靠，本文只依据文件内的正式目录和正文，不把模型名称或库接口当作当前版本承诺</td>
+</tr>
+</tbody></table>
+<h2 id="一、先建立总图：LLM-是一条可验证的数据流"><a href="#一、先建立总图：LLM-是一条可验证的数据流" class="headerlink" title="一、先建立总图：LLM 是一条可验证的数据流"></a>一、先建立总图：LLM 是一条可验证的数据流</h2><p>原书把构建 LLM 分成三个阶段：实现架构与数据准备、在未标注文本上预训练基础模型、将基础模型微调为分类器或指令助手。这个划分比“先选一个模型再调 API”更有用，因为每个阶段的输入、输出和失败模式不同。</p>
+<pre class="mermaid">flowchart LR
+    A[原始文本] --&gt; B[Tokenizer]
+    B --&gt; C[token IDs]
+    C --&gt; D[Token Embedding]
+    C --&gt; E[Position Embedding]
+    D --&gt; F[相加得到输入表示]
+    E --&gt; F
+    F --&gt; G[重复 N 次 Transformer Block]
+    G --&gt; H[最终 LayerNorm]
+    H --&gt; I[线性输出头]
+    I --&gt; J[Logits: 每个位置预测词表分布]
+    J --&gt; K[Shifted Cross Entropy]
+    K --&gt; L[反向传播与优化器]
+    L --&gt; G
+    J --&gt; M[解码：argmax / temperature / top-k]
+    M --&gt; N[生成文本]</pre>
+
+<p><strong>原书要点</strong>：GPT 是 decoder-only Transformer，目标是根据左侧上下文逐 token 预测下一个 token。训练时可以并行计算所有位置的预测；生成时则必须自回归地把新 token 追加回上下文。</p>
+<p><strong>工程推导</strong>：任何 LLM 问题都可以先定位到这条链上的一个阶段：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查的阶段</th>
+<th>常见根因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>文本变长后语义突然崩坏</td>
+<td>Tokenizer、context length、position embedding</td>
+<td>截断、位置上限、训练和推理长度不一致</td>
+</tr>
+<tr>
+<td>loss 不下降</td>
+<td>batch 构造、label shift、logits 维度、学习率</td>
+<td>输入和目标错位、把 padding 算进损失、梯度异常</td>
+</tr>
+<tr>
+<td>loss 下降但生成重复</td>
+<td>解码、数据分布、模型容量</td>
+<td>greedy 解码、训练语料重复、过拟合</td>
+</tr>
+<tr>
+<td>指令格式学不会</td>
+<td>指令数据模板和 loss mask</td>
+<td>prompt&#x2F;answer 拼接不一致、没有只训练 answer</td>
+</tr>
+<tr>
+<td>预训练权重加载后结果异常</td>
+<td>参数命名、转置、bias、位置编码</td>
+<td>权重映射或 shape 对不上</td>
+</tr>
+</tbody></table>
+<h2 id="二、Tokenizer：模型首先学习的是离散符号系统"><a href="#二、Tokenizer：模型首先学习的是离散符号系统" class="headerlink" title="二、Tokenizer：模型首先学习的是离散符号系统"></a>二、Tokenizer：模型首先学习的是离散符号系统</h2><h3 id="2-1-为什么不能直接把字符或单词喂给模型"><a href="#2-1-为什么不能直接把字符或单词喂给模型" class="headerlink" title="2.1 为什么不能直接把字符或单词喂给模型"></a>2.1 为什么不能直接把字符或单词喂给模型</h3><p>神经网络接收的是数值张量，而自然语言是字符串。Tokenizer 的职责是把字符串拆为 token，再把 token 映射为整数 ID。整数本身只是索引，不能直接作为有意义的连续特征；模型随后通过 embedding table 把每个 ID 查成向量。</p>
+<pre class="mermaid">flowchart LR
+    A["It's time to learn"] --&gt; B[分词]
+    B --&gt; C["It's | time | to | learn"]
+    C --&gt; D[词表映射]
+    D --&gt; E["4 | 91 | 27 | 634"]
+    E --&gt; F[Embedding 查表]
+    F --&gt; G["4 个 d 维向量"]</pre>
+
+<p><strong>原书要点</strong>：简单的按空格切分容易遇到标点、未知词和词形变化问题。书中逐步加入标点处理、特殊 token（如 <code>&lt;|endoftext|&gt;</code>、<code>&lt;|unk|&gt;</code>）和字节对编码（BPE），说明真实 GPT Tokenizer 为什么要在“词级语义”和“字符级覆盖率”之间取平衡。</p>
+<p>BPE 的核心直觉是：从基础字符或字节开始，反复合并语料中最常见的相邻 token 对，得到更长、更常复用的子词单元。这样，常见词可以用一个或少数 token 表示，罕见词也能拆成已知片段，避免完全依赖 <code>&lt;unk&gt;</code>。</p>
+<h3 id="2-2-BPE-的工程含义"><a href="#2-2-BPE-的工程含义" class="headerlink" title="2.2 BPE 的工程含义"></a>2.2 BPE 的工程含义</h3><table>
+<thead>
+<tr>
+<th>设计选择</th>
+<th>优点</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字符级</td>
+<td>覆盖率高、无未知词</td>
+<td>序列很长，注意力成本高</td>
+</tr>
+<tr>
+<td>词级</td>
+<td>序列短、语义直观</td>
+<td>词表大，未知词和词形变化麻烦</td>
+</tr>
+<tr>
+<td>子词 BPE</td>
+<td>兼顾覆盖率和序列长度</td>
+<td>Tokenizer 本身需要训练和版本管理</td>
+</tr>
+<tr>
+<td>字节级 BPE</td>
+<td>对任意 Unicode 字符有覆盖能力</td>
+<td>token 边界不一定符合人类直觉</td>
+</tr>
+</tbody></table>
+<p><strong>工程推导</strong>：Tokenizer 是模型接口的一部分，不能把它当作可随意替换的预处理脚本。以下对象必须和模型权重绑定保存：词表、合并规则、特殊 token、大小写策略、Unicode 归一化策略以及最大上下文长度。只要其中一项变化，token ID 的语义就可能变化，旧权重也就不再对应同一套输入。</p>
+<h3 id="2-3-滑动窗口：从连续文本构造训练样本"><a href="#2-3-滑动窗口：从连续文本构造训练样本" class="headerlink" title="2.3 滑动窗口：从连续文本构造训练样本"></a>2.3 滑动窗口：从连续文本构造训练样本</h3><p>给定 token ID 序列 <code>t0, t1, ..., tn</code>，训练样本不是随机独立句子，而是连续窗口：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">输入: [t0, t1, t2, ..., t(L-1)]</span><br><span class="line">目标: [t1, t2, t3, ..., tL]</span><br></pre></td></tr></table></figure>
+
+<p>窗口向前移动 <code>stride</code> 个 token，得到多个 <code>(input, target)</code> 对。<code>max_length</code> 决定上下文长度；<code>stride</code> 决定样本重叠程度。</p>
+<pre class="mermaid">flowchart TD
+    A[连续 token 流] --&gt; B[窗口 0: t0 ... tL]
+    A --&gt; C[窗口 1: tS ... tS+L]
+    A --&gt; D[窗口 2: t2S ... t2S+L]
+    B --&gt; E[输入右移一位形成 target]
+    C --&gt; E
+    D --&gt; E</pre>
+
+<p><strong>工程推导</strong>：<code>stride &lt; max_length</code> 会提高文本覆盖率，但增加重复 token 和训练计算；<code>stride = max_length</code> 更省算力，却可能让边界上下文利用不足。做数据规模估算时，应该按“有效 target token 数”计算，而不是只数文档条数。</p>
+<h3 id="2-4-位置编码不是可有可无的装饰"><a href="#2-4-位置编码不是可有可无的装饰" class="headerlink" title="2.4 位置编码不是可有可无的装饰"></a>2.4 位置编码不是可有可无的装饰</h3><p>自注意力本身对 token 顺序不敏感：如果只把一组 token 向量交给注意力，交换位置并不会从机制上告诉模型“谁在前、谁在后”。因此输入表示通常是：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><msub><mi>E</mi><mrow><mi>t</mi><mi>o</mi><mi>k</mi><mi>e</mi><mi>n</mi></mrow></msub><mo>+</mo><msub><mi>E</mi><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mi>i</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">X = E_{token} + E_{position}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">os</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>书中采用可训练位置嵌入。工程上也应理解为：位置编码方案属于架构合同，训练时和推理时必须一致；它还决定模型能否自然扩展到更长上下文。</p>
+<h2 id="三、注意力：让每个位置按内容读取上下文"><a href="#三、注意力：让每个位置按内容读取上下文" class="headerlink" title="三、注意力：让每个位置按内容读取上下文"></a>三、注意力：让每个位置按内容读取上下文</h2><h3 id="3-1-从加权平均到-Query、Key、Value"><a href="#3-1-从加权平均到-Query、Key、Value" class="headerlink" title="3.1 从加权平均到 Query、Key、Value"></a>3.1 从加权平均到 Query、Key、Value</h3><p>对序列中每个位置的输入向量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，通过三个可训练投影得到：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>W</mi><mi>Q</mi></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>W</mi><mi>K</mi></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>W</mi><mi>V</mi></msub></mrow><annotation encoding="application/x-tex">q_i = x_i W_Q, \qquad k_i = x_i W_K, \qquad v_i = x_i W_V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">Q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07153em;">K</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 对位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> 的相关性由点积给出：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>q</mi><mi>i</mi></msub><msubsup><mi>k</mi><mi>j</mi><mi>T</mi></msubsup></mrow><annotation encoding="application/x-tex">s_{ij} = q_i k_j^T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2744em;vertical-align:-0.3831em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.453em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>缩放后进行 softmax：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo></mrow><mi>j</mi></msub><mrow><mo fence="true">(</mo><mfrac><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\alpha_{ij} = \operatorname{softmax}_j\left(\frac{s_{ij}}{\sqrt{d_k}}\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">softmax</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.2528em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
+<p>最后聚合 value：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">z_i = \sum_j \alpha_{ij}v_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4638em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p>除以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{d_k}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1828em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8572em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.8172em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1828em;"><span></span></span></span></span></span></span></span></span> 的原因是防止维度变大后点积方差增大，使 softmax 过早饱和，梯度变得难以学习。</p>
+<h3 id="3-2-因果掩码：生成式模型不能偷看未来"><a href="#3-2-因果掩码：生成式模型不能偷看未来" class="headerlink" title="3.2 因果掩码：生成式模型不能偷看未来"></a>3.2 因果掩码：生成式模型不能偷看未来</h3><p>GPT 的位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 只能读取位置 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>。实现时在 softmax 前把未来位置的 score 设为负无穷：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mi>S</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">S&#x27;_{ij} =
+\begin{cases}
+S_{ij}, &amp; j \le i \\
+-\infty, &amp; j &gt; i
+\end{cases}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.185em;vertical-align:-0.3831em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-2.453em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">ij</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3em;vertical-align:-1.25em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size4">{</span></span><span class="mord"><span class="mtable"><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span style="top:-3.69em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span></span></span><span style="top:-2.25em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord">−</span><span class="mord">∞</span><span class="mpunct">,</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.19em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:1em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span style="top:-3.69em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">i</span></span></span><span style="top:-2.25em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.19em;"><span></span></span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<pre class="mermaid">graph TD
+    A[输入序列] --&gt; B[Q K V 线性投影]
+    B --&gt; C[QKᵀ / √dₖ]
+    C --&gt; D[因果下三角 Mask]
+    D --&gt; E[Softmax]
+    E --&gt; F[加权聚合 V]
+    F --&gt; G[输出投影]</pre>
+
+<p><strong>原书要点</strong>：因果注意力通过下三角掩码隐藏未来词；dropout 可以施加在注意力权重上；多头注意力把表示维度拆成多个 head，使不同 head 能学习不同类型的依赖关系。</p>
+<h3 id="3-3-多头注意力的形状核对"><a href="#3-3-多头注意力的形状核对" class="headerlink" title="3.3 多头注意力的形状核对"></a>3.3 多头注意力的形状核对</h3><p>假设 batch size 为 <code>B</code>、token 数为 <code>T</code>、模型维度为 <code>D</code>、head 数为 <code>H</code>，则 <code>head_dim = D / H</code>：</p>
+<table>
+<thead>
+<tr>
+<th>张量</th>
+<th>形状</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入 <code>x</code></td>
+<td><code>(B, T, D)</code></td>
+</tr>
+<tr>
+<td><code>Q/K/V</code> 投影后</td>
+<td><code>(B, T, D)</code></td>
+</tr>
+<tr>
+<td>拆头并转置</td>
+<td><code>(B, H, T, head_dim)</code></td>
+</tr>
+<tr>
+<td>注意力分数 <code>QKᵀ</code></td>
+<td><code>(B, H, T, T)</code></td>
+</tr>
+<tr>
+<td>聚合结果</td>
+<td><code>(B, H, T, head_dim)</code></td>
+</tr>
+<tr>
+<td>合并 heads</td>
+<td><code>(B, T, D)</code></td>
+</tr>
+</tbody></table>
+<p>一次性投影再 reshape 的实现通常比“每个 head 单独建一个注意力模块”更高效，因为 Q、K、V 的线性变换可以批量完成。输出投影则把所有 head 的结果重新混合。</p>
+<p><strong>工程推导</strong>：注意力的主要内存压力来自 <code>(T, T)</code> 矩阵，因此序列长度翻倍，注意力分数相关的计算和显存大致按四倍增长。长上下文优化的第一问题通常不是“模型有没有更多参数”，而是能否承受这张矩阵。</p>
+<h2 id="四、Transformer-Block：稳定堆叠的重复单元"><a href="#四、Transformer-Block：稳定堆叠的重复单元" class="headerlink" title="四、Transformer Block：稳定堆叠的重复单元"></a>四、Transformer Block：稳定堆叠的重复单元</h2><h3 id="4-1-一个-GPT-风格-Block-做了什么"><a href="#4-1-一个-GPT-风格-Block-做了什么" class="headerlink" title="4.1 一个 GPT 风格 Block 做了什么"></a>4.1 一个 GPT 风格 Block 做了什么</h3><p>书中把 GPT 模型拆为多个重复的 Transformer block，每个 block 包含因果多头注意力、前馈网络、层归一化和快捷连接。以常见的 pre-norm 表达：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">LN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Y = X + \operatorname{MHA}(\operatorname{LN}(X))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">MHA</span></span><span class="mopen">(</span><span class="mop"><span class="mord mathrm">LN</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">))</span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>Y</mi><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">LN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Y</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Z = Y + \operatorname{FFN}(\operatorname{LN}(Y))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FFN</span></span><span class="mopen">(</span><span class="mop"><span class="mord mathrm">LN</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mclose">))</span></span></span></span></span></p>
+<p>前馈网络对每个 token 独立作用，典型形式是升维、GELU、降维：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>W</mi><mn>2</mn></msub><mtext> </mtext><mi mathvariant="normal">GELU</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>W</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\operatorname{FFN}(x) = W_2\,\operatorname{GELU}(W_1x+b_1)+b_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FFN</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm">GELU</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<pre class="mermaid">flowchart TD
+    A[X] --&gt; B[LayerNorm]
+    B --&gt; C[Causal Multi-Head Attention]
+    C --&gt; D[Dropout]
+    A --&gt; E((+))
+    D --&gt; E
+    E --&gt; F[LayerNorm]
+    F --&gt; G[Linear: D → 4D]
+    G --&gt; H[GELU]
+    H --&gt; I[Linear: 4D → D]
+    I --&gt; J[Dropout]
+    E --&gt; K((+))
+    J --&gt; K
+    K --&gt; L[Block 输出]</pre>
+
+<h3 id="4-2-为什么需要-LayerNorm、GELU-和残差连接"><a href="#4-2-为什么需要-LayerNorm、GELU-和残差连接" class="headerlink" title="4.2 为什么需要 LayerNorm、GELU 和残差连接"></a>4.2 为什么需要 LayerNorm、GELU 和残差连接</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>解决的问题</th>
+<th>工程观察</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LayerNorm</td>
+<td>激活尺度在深层网络中漂移</td>
+<td>检查归一化维度是否是最后一维，训练和推理都使用同一统计方式</td>
+</tr>
+<tr>
+<td>GELU</td>
+<td>提供平滑的非线性门控</td>
+<td>不要把激活函数替换后仍直接加载不匹配的预训练权重</td>
+</tr>
+<tr>
+<td>残差连接</td>
+<td>让信息和梯度跨层流动</td>
+<td>形状必须保持为 <code>(B, T, D)</code>，是深层堆叠能训练的基础</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>降低过拟合</td>
+<td><code>model.train()</code> 与 <code>model.eval()</code> 的行为必须明确区分</td>
+</tr>
+</tbody></table>
+<p><strong>原书要点</strong>：书中先用占位模型理解数据流，再逐步替换成真实的 Transformer block，最后拼出 GPTModel。这样的实现顺序很适合学习和排错：先保证形状流通，再加入可训练组件。</p>
+<h3 id="4-3-GPT-配置是可执行的架构合同"><a href="#4-3-GPT-配置是可执行的架构合同" class="headerlink" title="4.3 GPT 配置是可执行的架构合同"></a>4.3 GPT 配置是可执行的架构合同</h3><p>书中使用的 GPT-2 124M 风格配置包括：词表大小 <code>50257</code>、上下文长度 <code>1024</code>、嵌入维度 <code>768</code>、<code>12</code> 个头、<code>12</code> 层、dropout <code>0.1</code>，并讨论 QKV bias 对权重加载的影响。</p>
+<p>从参数量角度，模型大小主要由 embedding、每层注意力和前馈网络、输出头决定。配置中 <code>D</code>、<code>H</code>、<code>N</code>、<code>T</code> 任一项变化，都可能影响 checkpoint 的 shape 和显存预算。工程上应把配置连同 tokenizer 一起写入 checkpoint，而不是依赖代码里的默认值。</p>
+<h2 id="五、从-logits-到-loss：训练目标必须对齐"><a href="#五、从-logits-到-loss：训练目标必须对齐" class="headerlink" title="五、从 logits 到 loss：训练目标必须对齐"></a>五、从 logits 到 loss：训练目标必须对齐</h2><h3 id="5-1-语言模型的目标函数"><a href="#5-1-语言模型的目标函数" class="headerlink" title="5.1 语言模型的目标函数"></a>5.1 语言模型的目标函数</h3><p>模型对每个位置输出词表大小为 <code>V</code> 的 logits：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">logits.shape = (B, T, V)</span><br><span class="line">targets.shape = (B, T)</span><br></pre></td></tr></table></figure>
+
+<p>对 logits 做 softmax 得到概率：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mrow><mi mathvariant="normal">logits</mi><mo>⁡</mo></mrow><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(y_t\mid x_{\le t}) = \operatorname{softmax}(\operatorname{logits}_t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2952em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">≤</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2452em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">softmax</span></span><span class="mopen">(</span><span class="mop"><span class="mop"><span class="mord mathrm">logits</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p>
+<p>交叉熵是目标 token 负对数概率的平均：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mi>B</mi><mi>T</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>B</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mrow><mi>b</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mi>b</mi><mo separator="true">,</mo><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{L} = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{t=1}^{T}\log p(y_{b,t}\mid x_{b,\le t})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathcal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.1304em;vertical-align:-1.3021em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">BT</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8479em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3021em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2671em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="mpunct mtight">,</span><span class="mrel mtight">≤</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></p>
+<p>实际实现通常把 <code>(B, T, V)</code> 展平为 <code>(B*T, V)</code>，把 target 展平为 <code>(B*T,)</code> 后交给 <code>CrossEntropyLoss</code>。注意：<code>CrossEntropyLoss</code> 通常内部已经包含 log-softmax，不要提前再做 softmax 造成数值和效率问题。</p>
+<h3 id="5-2-训练和验证损失"><a href="#5-2-训练和验证损失" class="headerlink" title="5.2 训练和验证损失"></a>5.2 训练和验证损失</h3><p><strong>原书要点</strong>：书中用训练集和验证集损失评估预训练进展，并通过周期性生成文本检查模型是否从乱码走向可读文本。训练损失下降但验证损失上升，通常说明过拟合；两者都不下降，则要先排查数据、目标错位、学习率和梯度。</p>
+<pre class="mermaid">flowchart LR
+    A[batch 输入] --&gt; B[GPT forward]
+    B --&gt; C[logits]
+    C --&gt; D[与 shifted target 对齐]
+    D --&gt; E[Cross Entropy]
+    E --&gt; F[train: backward]
+    F --&gt; G[optimizer.step]
+    E --&gt; H[val: no_grad]
+    H --&gt; I[记录曲线与样例生成]</pre>
+
+<p><strong>工程推导</strong>：单个 loss 数字不能证明模型有用。至少要同时记录：训练 loss、验证 loss、学习率、梯度范数、吞吐、有效 token 数、固定 prompt 的生成样例和 checkpoint 版本。否则你无法区分“模型真的学会了”和“评估代码碰巧变了”。</p>
+<h3 id="5-3-训练稳定性工具"><a href="#5-3-训练稳定性工具" class="headerlink" title="5.3 训练稳定性工具"></a>5.3 训练稳定性工具</h3><p>附录 D 对训练循环补充了几个非常实用的组件：</p>
+<ol>
+<li><strong>学习率预热</strong>：从较小学习率逐步增加到峰值，减少训练初期的大更新。</li>
+<li><strong>余弦衰减</strong>：在达到峰值后平滑降低学习率，让后期更新更细。</li>
+<li><strong>梯度裁剪</strong>：限制梯度范数，避免偶发的大梯度破坏参数。</li>
+</ol>
+<p>一种常见的余弦调度表达为：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>η</mi><mi>t</mi></msub><mo>=</mo><msub><mi>η</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false">(</mo><msub><mi>η</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>−</mo><msub><mi>η</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false">)</mo><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi>π</mi><mfrac><mrow><mi>t</mi><mo>−</mo><msub><mi>t</mi><mi>w</mi></msub></mrow><mrow><mi>T</mi><mo>−</mo><msub><mi>t</mi><mi>w</mi></msub></mrow></mfrac><mo fence="true">)</mo></mrow><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\eta_t = \eta_{min} + \frac{1}{2}(\eta_{max}-\eta_{min})\left(1+\cos\left(\pi\frac{t-t_w}{T-t_w}\right)\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">min</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">min</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2921em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02691em;">w</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
+<p>其中 <code>t_w</code> 是 warmup 结束步数。实际训练还需要明确：梯度累积时调度器按 optimizer step 还是 micro-batch step 更新，裁剪发生在 unscale 前还是后，以及保存 checkpoint 时是否保存 optimizer 和 scheduler 状态。</p>
+<h2 id="六、解码：模型分布和输出策略是两件事"><a href="#六、解码：模型分布和输出策略是两件事" class="headerlink" title="六、解码：模型分布和输出策略是两件事"></a>六、解码：模型分布和输出策略是两件事</h2><p>模型输出的是下一个 token 的概率分布，不是唯一答案。书中比较了 greedy、温度缩放和 top-k 采样。</p>
+<p>温度缩放：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mi>i</mi></msub><mi mathvariant="normal">/</mi><mi>τ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p_i = \operatorname{softmax}(z_i / \tau)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">softmax</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose">)</span></span></span></span></span></p>
+<p><code>τ &lt; 1</code> 使分布更尖锐，<code>τ &gt; 1</code> 增加随机性。top-k 先只保留概率最高的 k 个 token，再重新归一化。</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>行为</th>
+<th>适用场景</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Greedy &#x2F; argmax</td>
+<td>每步取最大概率</td>
+<td>调试、稳定复现</td>
+<td>重复、缺少多样性</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>调整分布尖锐程度</td>
+<td>控制创造性</td>
+<td>温度过高会引入噪声</td>
+</tr>
+<tr>
+<td>Top-k</td>
+<td>限制候选集合</td>
+<td>避免极低概率尾部 token</td>
+<td>k 太小会僵化</td>
+</tr>
+<tr>
+<td>组合策略</td>
+<td>温度后 top-k 再采样</td>
+<td>一般生成</td>
+<td>参数需要按任务评估</td>
+</tr>
+</tbody></table>
+<p><strong>工程推导</strong>：生成问题要把“模型能力”和“解码策略”分开实验。固定 checkpoint、prompt 和随机种子，分别切换解码参数，才能知道重复是模型退化还是 greedy 造成的。</p>
+<h2 id="七、预训练、权重和微调：先复用基础模型，再改变任务头"><a href="#七、预训练、权重和微调：先复用基础模型，再改变任务头" class="headerlink" title="七、预训练、权重和微调：先复用基础模型，再改变任务头"></a>七、预训练、权重和微调：先复用基础模型，再改变任务头</h2><h3 id="7-1-预训练的本质"><a href="#7-1-预训练的本质" class="headerlink" title="7.1 预训练的本质"></a>7.1 预训练的本质</h3><p>预训练使用大量未标注文本，让模型学习下一 token 预测。它得到的是通用的语言和世界知识表示，但不等于它已经学会遵循用户指令、输出固定格式或完成业务分类。</p>
+<pre class="mermaid">flowchart TD
+    A[大规模未标注文本] --&gt; B[Tokenizer + 滑动窗口]
+    B --&gt; C[自回归 next-token objective]
+    C --&gt; D[基础模型 checkpoint]
+    D --&gt; E[分类微调]
+    D --&gt; F[指令监督微调]
+    D --&gt; G[继续预训练 / 领域适配]</pre>
+
+<h3 id="7-2-权重加载的检查清单"><a href="#7-2-权重加载的检查清单" class="headerlink" title="7.2 权重加载的检查清单"></a>7.2 权重加载的检查清单</h3><p>书中讨论了在 PyTorch 中保存、加载模型权重，以及把公开 GPT-2 权重映射到自己实现的结构。这里最值得迁移的是检查方法：</p>
+<ul>
+<li>模型配置的词表大小、上下文长度、层数、嵌入维度和 head 数完全一致。</li>
+<li>参数名映射完整，没有静默丢失 key。</li>
+<li>需要转置的线性层权重按来源格式处理。</li>
+<li>bias 是否存在与 checkpoint 一致，尤其是 QKV 层。</li>
+<li><code>strict=True</code> 加载时认真处理 missing keys 和 unexpected keys。</li>
+<li>加载后先 <code>eval()</code>，用固定输入比较 logits 或生成结果。</li>
+<li>保存 tokenizer、配置、权重、训练状态和版本信息，而不是只保存一个 <code>.pth</code>。</li>
+</ul>
+<h2 id="八、分类微调：复用序列表示，替换输出头"><a href="#八、分类微调：复用序列表示，替换输出头" class="headerlink" title="八、分类微调：复用序列表示，替换输出头"></a>八、分类微调：复用序列表示，替换输出头</h2><p>书中先把 GPT 作为语言模型骨干，再添加分类头，把最后一个 token 的隐藏表示映射到类别 logits。训练时可以冻结一部分参数，也可以对整个模型做监督微调。</p>
+<pre class="mermaid">flowchart LR
+    A[文本] --&gt; B[Tokenizer]
+    B --&gt; C[GPT Backbone]
+    C --&gt; D[最后位置 hidden state]
+    D --&gt; E[Linear 分类头]
+    E --&gt; F[类别 logits]
+    F --&gt; G[分类交叉熵]</pre>
+
+<p>分类微调和预训练的区别在于目标：</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>输入</th>
+<th>输出</th>
+<th>loss</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预训练</td>
+<td>token 序列</td>
+<td>每个位置的下一 token 分布</td>
+<td>token-level cross entropy</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>文本序列</td>
+<td>一个或多个类别</td>
+<td>sequence-level cross entropy &#x2F; BCE</td>
+</tr>
+<tr>
+<td>指令微调</td>
+<td>指令、输入、回答</td>
+<td>回答 token 序列</td>
+<td>answer token-level cross entropy</td>
+</tr>
+</tbody></table>
+<p><strong>工程推导</strong>：分类微调最容易被忽略的是标签和 padding 的处理。批内序列需要统一长度时，padding token 不应被当作真实监督信号；如果模型取最后一个位置作为分类表示，则必须确保这个位置不是 padding，或显式使用 attention mask 找到最后一个有效 token。</p>
+<h2 id="九、指令微调：训练的是“回答行为”"><a href="#九、指令微调：训练的是“回答行为”" class="headerlink" title="九、指令微调：训练的是“回答行为”"></a>九、指令微调：训练的是“回答行为”</h2><h3 id="9-1-从-prompt-response-数据到训练-batch"><a href="#9-1-从-prompt-response-数据到训练-batch" class="headerlink" title="9.1 从 prompt&#x2F;response 数据到训练 batch"></a>9.1 从 prompt&#x2F;response 数据到训练 batch</h3><p>指令微调数据通常是结构化样本：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;instruction&quot;</span><span class="punctuation">:</span> <span class="string">&quot;解释什么是梯度裁剪&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;input&quot;</span><span class="punctuation">:</span> <span class="string">&quot;面向刚接触深度学习的工程师&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;output&quot;</span><span class="punctuation">:</span> <span class="string">&quot;梯度裁剪是在更新参数前限制梯度范数……&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>训练时把它们格式化为一致的对话模板，再 tokenize、padding、截断。最关键的决定是 loss 计算范围：可以让模型对整个拼接序列学习，也可以只对 assistant response 的 token 计算损失。</p>
+<pre class="mermaid">flowchart TD
+    A[Instruction/Input/Output JSON] --&gt; B[统一 prompt 模板]
+    B --&gt; C[拼接 prompt + response]
+    C --&gt; D[Tokenizer]
+    D --&gt; E[input_ids]
+    D --&gt; F[labels]
+    E --&gt; G[模型 forward]
+    F --&gt; G
+    G --&gt; H[只在有效 response token 上计算 loss]
+    H --&gt; I[反向传播]</pre>
+
+<h3 id="9-2-为什么要-mask-prompt-部分"><a href="#9-2-为什么要-mask-prompt-部分" class="headerlink" title="9.2 为什么要 mask prompt 部分"></a>9.2 为什么要 mask prompt 部分</h3><p>如果目标是让模型学会回答，常见做法是把 prompt 对应的 label 设为忽略值（PyTorch 中通常是 <code>-100</code>），只对 response token 计算交叉熵。这样梯度主要推动模型生成目标答案，而不是把有限训练预算花在复述用户问题上。</p>
+<p><strong>原书要点</strong>：书中实现指令数据集、批处理、padding、训练和评估，并用本地模型或外部模型辅助评价微调结果。重点不是某个模板的固定字符串，而是端到端流程必须保持一致：训练使用的格式、推理使用的格式、评估使用的格式要相互匹配。</p>
+<p><strong>工程推导</strong>：指令微调最常见的隐性 bug 是模板漂移：训练数据用一种 system&#x2F;user&#x2F;assistant 标记，线上请求换成另一种；或者训练时 response 前有分隔符，推理时没有。应把模板当作版本化代码，并为 tokenizer 后的 token 边界写单元检查。</p>
+<h3 id="9-3-指令微调评估"><a href="#9-3-指令微调评估" class="headerlink" title="9.3 指令微调评估"></a>9.3 指令微调评估</h3><p>自动 loss 只能说明 token 预测是否贴近标注，不能完整说明回答是否有帮助。至少组合以下评估：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>检查问题</th>
+<th>示例指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>格式遵循</td>
+<td>是否按要求输出 JSON、列表或步骤</td>
+<td>schema pass rate</td>
+</tr>
+<tr>
+<td>任务正确性</td>
+<td>事实、分类或计算是否正确</td>
+<td>exact match、任务准确率</td>
+</tr>
+<tr>
+<td>完整性</td>
+<td>是否覆盖必要约束</td>
+<td>rubric score、人工抽检</td>
+</tr>
+<tr>
+<td>安全与拒答</td>
+<td>越权请求是否正确处理</td>
+<td>refusal precision &#x2F; recall</td>
+</tr>
+<tr>
+<td>稳定性</td>
+<td>不同 prompt 表述是否仍有效</td>
+<td>paraphrase consistency</td>
+</tr>
+</tbody></table>
+<h2 id="十、LoRA：用低秩更新降低微调成本"><a href="#十、LoRA：用低秩更新降低微调成本" class="headerlink" title="十、LoRA：用低秩更新降低微调成本"></a>十、LoRA：用低秩更新降低微调成本</h2><p>附录 E 介绍参数高效微调的 LoRA。它冻结原始权重 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span></span></span></span>，只学习低秩增量：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>W</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>W</mi><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>W</mi><mo>=</mo><mi>W</mi><mo>+</mo><mi>B</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">W&#x27; = W + \Delta W = W + BA</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord mathnormal">A</span></span></span></span></span></p>
+<p>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span> 的秩 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 远小于原矩阵维度。前向时可以将增量路径加入原线性层，训练时只更新 A、B。</p>
+<p><strong>工程推导</strong>：LoRA 降低的是可训练参数量和优化器状态，不等于推理时所有成本都消失。需要明确 adapter 的挂载方式、合并方式、多个 adapter 的兼容性、量化精度以及训练&#x2F;服务 tokenizer 是否一致。比较 LoRA 和全量微调时，应该固定数据、训练步数预算和评估集，而不是只比较 loss。</p>
+<h2 id="十一、实现时最有价值的张量检查"><a href="#十一、实现时最有价值的张量检查" class="headerlink" title="十一、实现时最有价值的张量检查"></a>十一、实现时最有价值的张量检查</h2><p>下面这张表适合作为第一次自己实现 GPT 时的“逐层验收单”：</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>应检查的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tokenizer</td>
+<td>decode(encode(text)) 是否基本可逆；特殊 token 是否可识别</td>
+</tr>
+<tr>
+<td>DataLoader</td>
+<td><code>input_ids[:, 1:]</code> 是否等于 <code>targets[:, :-1]</code> 的反向对应关系；batch shape 是否稳定</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>token embedding 和 position embedding shape 都是 <code>(B, T, D)</code></td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>mask shape 可广播到 <code>(B, H, T, T)</code>；未来位置 softmax 权重为零</td>
+</tr>
+<tr>
+<td>Multi-head</td>
+<td><code>D % H == 0</code>；拆头和合并后 shape 回到 <code>(B, T, D)</code></td>
+</tr>
+<tr>
+<td>Transformer block</td>
+<td>每个残差相加的两侧 shape 完全一致</td>
+</tr>
+<tr>
+<td>Output head</td>
+<td>logits 是 <code>(B, T, V)</code>；target 是 <code>(B, T)</code></td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>padding 或被 mask 的 label 没有参与平均</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>每步只追加一个 token；总长度不超过 context length</td>
+</tr>
+<tr>
+<td>Checkpoint</td>
+<td>配置、tokenizer、权重、optimizer、scheduler 和训练步数可恢复</td>
+</tr>
+</tbody></table>
+<p>一个非常有效的最小测试是“过拟合极小数据集”：取几十个短样本，关闭大部分正则化，让模型在很少步数内把训练 loss 压低。如果做不到，先不要扩大数据和模型，优先排查目标错位、mask、权重更新和学习率。</p>
+<h2 id="十二、从书中提炼出的工程方法"><a href="#十二、从书中提炼出的工程方法" class="headerlink" title="十二、从书中提炼出的工程方法"></a>十二、从书中提炼出的工程方法</h2><h3 id="12-1-先做可解释的小系统，再扩大规模"><a href="#12-1-先做可解释的小系统，再扩大规模" class="headerlink" title="12.1 先做可解释的小系统，再扩大规模"></a>12.1 先做可解释的小系统，再扩大规模</h3><p>书中先实现简单 Tokenizer、无训练权重的注意力、带权重的单头注意力、因果注意力、多头注意力、占位 GPT，最后才训练。这种顺序的价值在于每一步都有清晰的输入输出，可以用小张量打印和 shape assertion 验证。</p>
+<p><strong>我的推导</strong>：大型模型工程也应该保留这种分层验证：</p>
+<ol>
+<li>先验证数据和 token 边界。</li>
+<li>再验证单个 attention head 的数值。</li>
+<li>再验证 mask 后的因果性。</li>
+<li>再验证 block 堆叠和残差。</li>
+<li>再验证 loss 能在极小数据上下降。</li>
+<li>最后才做长时间预训练和微调。</li>
+</ol>
+<h3 id="12-2-把可复现性当作模型功能"><a href="#12-2-把可复现性当作模型功能" class="headerlink" title="12.2 把可复现性当作模型功能"></a>12.2 把可复现性当作模型功能</h3><p>训练脚本至少固定并记录随机种子、Tokenizer 版本、数据切分、配置、硬件和精度、梯度累积步数、学习率曲线、checkpoint 频率、评估 prompt 以及解码参数。否则“这次效果更好”没有可审计的含义。</p>
+<h3 id="12-3-生成样例是必要的，但不是充分的评估"><a href="#12-3-生成样例是必要的，但不是充分的评估" class="headerlink" title="12.3 生成样例是必要的，但不是充分的评估"></a>12.3 生成样例是必要的，但不是充分的评估</h3><p>训练曲线能发现优化问题，固定 prompt 能发现语言行为变化，任务基准能发现业务能力，人工检查能发现自动指标遗漏的错误。四者缺一不可。</p>
+<h2 id="十三、实践检查表"><a href="#十三、实践检查表" class="headerlink" title="十三、实践检查表"></a>十三、实践检查表</h2><h3 id="开始实现前"><a href="#开始实现前" class="headerlink" title="开始实现前"></a>开始实现前</h3><ul>
+<li><input disabled="" type="checkbox"> 明确 Tokenizer、词表、特殊 token 和最大上下文长度。</li>
+<li><input disabled="" type="checkbox"> 写出输入、目标、logits、loss 的完整 shape。</li>
+<li><input disabled="" type="checkbox"> 确认模型是 causal decoder，未来位置不会进入注意力。</li>
+<li><input disabled="" type="checkbox"> 选择 pre-norm&#x2F;post-norm、position embedding、QKV bias 等配置并版本化。</li>
+</ul>
+<h3 id="第一个可训练版本"><a href="#第一个可训练版本" class="headerlink" title="第一个可训练版本"></a>第一个可训练版本</h3><ul>
+<li><input disabled="" type="checkbox"> 先在极小数据集上过拟合，证明梯度链路有效。</li>
+<li><input disabled="" type="checkbox"> 为 attention mask、head reshape、残差连接和 output head 加 assertion。</li>
+<li><input disabled="" type="checkbox"> 对训练&#x2F;验证集分别记录 loss，并定期用固定 prompt 生成。</li>
+<li><input disabled="" type="checkbox"> 使用 <code>model.train()</code> 和 <code>model.eval()</code> 正确切换 dropout 行为。</li>
+</ul>
+<h3 id="扩大预训练"><a href="#扩大预训练" class="headerlink" title="扩大预训练"></a>扩大预训练</h3><ul>
+<li><input disabled="" type="checkbox"> 统计有效 token 数、重复率、文档长度和数据泄漏风险。</li>
+<li><input disabled="" type="checkbox"> 配置 warmup、学习率衰减、梯度裁剪和 checkpoint 恢复。</li>
+<li><input disabled="" type="checkbox"> 记录吞吐、显存、梯度范数和异常 batch。</li>
+<li><input disabled="" type="checkbox"> 评估集与训练集在文档或来源层面隔离。</li>
+</ul>
+<h3 id="分类或指令微调"><a href="#分类或指令微调" class="headerlink" title="分类或指令微调"></a>分类或指令微调</h3><ul>
+<li><input disabled="" type="checkbox"> 明确是全量微调、冻结部分层还是 LoRA。</li>
+<li><input disabled="" type="checkbox"> 固定并版本化 prompt 模板。</li>
+<li><input disabled="" type="checkbox"> 确认 padding、截断和 label mask 的行为。</li>
+<li><input disabled="" type="checkbox"> 除 loss 外，加入任务正确性、格式遵循和安全性评估。</li>
+<li><input disabled="" type="checkbox"> 用未见过的 prompt 变体检查模板过拟合。</li>
+</ul>
+<h2 id="结语：真正要掌握的是“可验证的因果链”"><a href="#结语：真正要掌握的是“可验证的因果链”" class="headerlink" title="结语：真正要掌握的是“可验证的因果链”"></a>结语：真正要掌握的是“可验证的因果链”</h2><p>读完这本书后，LLM 不再只是一个黑盒：Tokenizer 决定模型看见什么离散单元，位置表示补充顺序，因果多头注意力决定每个位置能读取哪些上下文，Transformer block 反复变换表示，输出头把表示变成词表分布，交叉熵把预测误差传回参数，预训练获得通用语言能力，分类和指令微调再把能力塑造成具体任务行为。</p>
+<p>最值得带走的工程习惯，是每次扩大系统之前先问：<strong>输入是什么，输出是什么，shape 是什么，监督信号落在哪里，失败能在哪一层被观测到？</strong> 只要这条因果链仍然清楚，模型规模可以增长，训练策略可以替换，微调方式可以变化；如果链路已经无法解释，增加参数通常只会把问题变得更昂贵。</p>
+</div>
+    </div>
+
+    <div class="post-meta">
+        <i>
+        
+            <span>2026-12-14</span>
+            
+                <span>该篇文章被 annabergite</span>
+            
+            
+                <span>打上标签:
+                    
+                    
+                        <a href='/tags/%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/'>
+                            读书笔记
+                        </a>
+                    
+                        <a href='/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/'>
+                            大语言模型
+                        </a>
+                    
+                        <a href='/tags/Transformer/'>
+                            Transformer
+                        </a>
+                    
+                        <a href='/tags/GPT/'>
+                            GPT
+                        </a>
+                    
+                        <a href='/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/'>
+                            深度学习
+                        </a>
+                    
+                        <a href='/tags/PyTorch/'>
+                            PyTorch
+                        </a>
+                    
+                        <a href='/tags/Tokenizer/'>
+                            Tokenizer
+                        </a>
+                    
+                        <a href='/tags/%E6%8C%87%E4%BB%A4%E5%BE%AE%E8%B0%83/'>
+                            指令微调
+                        </a>
+                    
+                </span>
+             
+             
+                <span>归为分类:
+                    
+                    
+                        <a href='/categories/%E6%8A%80%E6%9C%AF/'>
+                            技术
+                        </a>
+                    
+                </span>
+            
+        
+        </i>
+    </div>
+
+    
+    <br>
+    
+    
+        
+            
+    
+            <div class="post-footer-pre-next">
+                
+                    <span>上一篇：<a href='/2026/12/14/reading/circuit-design-simulation-pcb/'>阅读笔记——《电路设计、仿真与PCB设计》：从需求、模型到可制造与可验证的硬件工程闭环</a></span>
+                
+
+                
+                    <span class="post-footer-pre-next-last-span-right">下一篇：<a href="/2026/12/14/%E9%98%85%E8%AF%BB%E7%AC%94%E8%AE%B0/Linux%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%EF%BC%88%E7%AC%AC4%E7%89%88%EF%BC%89%E2%80%94%E2%80%94%E8%AF%BB%E4%B9%A6%E7%AC%94%E8%AE%B0/">《Linux程序设计（第4版）》高价值读书笔记</a>
+                    </span>
+                
+            </div>
+    
+        
+    
+
+    
+        
+
+
+     
+</div>
+
+
+
+
+                    
+
+                    <div class="footer">
+    
+        <span>
+            © 1949-2026 China
+
+            
+                
+            
+                
+                    / <a href="/friends/"> 友链 </a>
+                
+            
+                
+                    / <a href="/contact/"> 联系 </a>
+                
+            
+                
+                    / <a href="/support/"> 支持 </a>
+                
+            
+        </span>
+    
+</div>
+
+
+
+<!--这是指一条线往下的内容-->
+<div class="footer-last">
+    
+            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
+            
+                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
+            
+    
+</div>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlight.min.js"></script>
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/highlightjs-line-numbers.js"></script>
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
+    
+<script src="/js/toc.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/randomHeaderContent.js"></script>
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToTop.js"></script>
+
+
+
+    
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/returnToLastPage.js"></script>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/lightgallery.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/hexo-theme-a4@2.0.1/source/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+
+
+<script type="text/javascript">
+    if (typeof lightGallery !== "undefined") {
+        var options1 = {
+            selector: '.gallery-item',
+            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager],
+            thumbnail: true,
+            zoom: true,
+            rotate: true,
+            autoplay: true,
+            fullScreen: true,
+            pager: false,
+            zoomFromOrigin: true,
+            actualSize: true,
+            enableZoomAfter: 300,
+        };
+        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1);
+    }
+</script>
+
+
+    <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+                </div>
+            
+            
+                <!-- 回到顶部的按钮-->
+                <div class="progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+            
+                <!-- 返回的按钮-->
+                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
+                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+                    </svg>
+                </div>
+            
+
+        
+            
+<button class="search-trigger" type="button" data-search-open aria-label="搜索文章" title="搜索文章">
+    <i class="uil uil-search" aria-hidden="true"></i>
+</button>
+
+
+            
+
+<div class="site-search" id="site-search" hidden>
+    <div class="site-search-backdrop" data-search-close></div>
+    <section class="site-search-dialog" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+        <header class="site-search-header">
+            <h2 id="site-search-title">搜索</h2>
+            <button class="site-search-close" type="button" data-search-close aria-label="关闭搜索" title="关闭搜索">
+                <i class="uil uil-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <input
+            id="site-search-input"
+            class="site-search-input"
+            type="search"
+            placeholder="输入标题或关键词"
+            autocomplete="off"
+            spellcheck="false"
+            data-search-provider="auto"
+            data-search-path="/search.json"
+            data-search-limit="20"
+            data-algolia-application-id=""
+            data-algolia-api-key=""
+            data-algolia-index-name=""
+        >
+        <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+        <ul class="site-search-results" id="site-search-results"></ul>
+    </section>
+</div>
+
+
+
+        
+
+        <script defer src="/js/emojiHandler.js"></script>
+        <script defer src="/js/search.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof wrapEmojis === 'function') {
+                    wrapEmojis('.paper');
+                }
+            });
+        </script>
+    <!-- hexo injector body_end start --><script defer src="/js/vendor/mermaid.min.js"></script><script>document.addEventListener("DOMContentLoaded", function () {  if (!window.mermaid) { return; }  mermaid.initialize({ startOnLoad: false, theme: "default" });  mermaid.run({ querySelector: ".mermaid" }).catch(function (error) {    console.error("Mermaid 渲染失败:", error);  });});</script><!-- hexo injector body_end end --></body>
+</html>
